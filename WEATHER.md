@@ -9,7 +9,7 @@ Rain, snow, storms, fog, wind and, on sand maps, sandstorms where the sky is ope
 - You see drops, flakes, splashes, clouds, the light of far lightning, fog, and breath in the cold. You hear rain, wind and thunder, muffled under a roof.
 - Nothing falls where there is a roof overhead. A map where no player can stand under the sky shows no weather. Each game finds that out from the map file, so nothing has to be set for it.
 - Snow, water and sand lie on the ground, with puddles and footprints, for players with h9_newrenderer 1 (h9_nr_ground; [NEW_RENDERER.txt](NEW_RENDERER)).
-- They gather on people and creatures too, and come off when they move or go under a roof, for players with h9_newrenderer 1 (h9_nr_wetmodels).
+- They gather on people and creatures too, and come off when they move or go under a roof, for players with h9_newrenderer 1 (h9_nr_wetmodels). Sand settles on whoever stays out in a sandstorm, where no snow is; running shakes it off and rain washes it away. Your own body in third person shows it all as everyone else's does.
 - Snow, water and sand lie on glass too, such as skylights and glass roofs (h9_newrenderer 1, h9_nr_ground). Windows only get drops and a thin line at the sill. When a pane breaks, what lay on it falls down, and it rains, snows or blows in until the pane is back.
 - On roleplay and adventure maps players are told as it turns: a line in the event log ("A storm is brewing.", "The rain is stopping.") and a short flash of the screen as something begins to fall. Each player's own setting: cl_h9_weather_notice (1 both, 2 the line alone, 0 neither).
 - It works on roleplay, adventure and match maps. In the match modes fewer flakes fall and footprints last 12 seconds.

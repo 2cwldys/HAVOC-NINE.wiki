@@ -6,7 +6,7 @@ The short version
 
 - What it is: when a player types in chat (say or say_team), the players near him HEAR it, at once, in a voice for his model: a man's, a woman's, a Mech's or a bot's, quieter the farther away he is, and muffled when his model wears a gas mask. With h9_tts_global 1 every player who has text to speech hears it instead, wherever he is, at full volume (section 2). It is not voice chat: no sound travels on the network, only the text the chat already shows. Each listener's own machine speaks it, with the voices installed on that machine, and speakers who talk at the same moment are heard together, mixed (section 5).
 - On a roleplay map say_team is out of character chat (OOC). It is never spoken, not even to the player who wrote it, and neither is a line that begins with (( there.
-- It is on. A server turns it off with h9_texttospeech 0 (default 1), and a player for himself with cl_h9_tts 0.
+- It is on for roleplay and adventure maps and off on every other (h9_texttospeech auto, the default). A server sets h9_texttospeech 0 or 1 to have it off or on everywhere, and a player turns it off for himself with cl_h9_tts 0.
 - NPCs can speak too, with a switch of their own (h9_tts_npcs, section 3f).
 - It needs H9's client.dll or the H9 web client (Windows SAPI on a native game, the browser's speech synthesis in the web client; a native game can also use the Kokoro neural voices, which each player turns on for himself, section 3e). A game without it is sent nothing and notices nothing. A player turns it off for himself with cl_h9_tts 0.
 - The server is h9_tts.amxx; its settings are configs\h9_tts.cfg and the list of gas-masked models configs\h9_tts_gasmask.cfg. [COMMANDS.txt](COMMANDS) has the cvars (TEXT TO SPEECH); this file is the rest.
@@ -18,7 +18,8 @@ The short version
 - h9_tts.cfg (the plugin executes it on every map) holds:
 
 ```text
-       h9_texttospeech   1     1: chat is spoken. 0: nothing is sent
+       h9_texttospeech   auto  1: chat is spoken. 0: nothing is sent. auto:
+                               on roleplay and adventure maps, off on the others
        h9_tts_range      800   units from the speaker out to which a line is
                                heard
        h9_tts_maxchars   96    the most characters spoken of a line (8 to 150)
@@ -39,8 +40,8 @@ The short version
 
      From a player's console, h9_texttospeech (or h9_tts) prints the state: the
      server's switch, whether this game can speak (_h9tts) and whether he hears
-     his own lines. h9_texttospeech 1 or 0 (an admin with the cvar flag) switches
-     it. The cvar lives in the server, so a game that is not the server's own
+     his own lines. h9_texttospeech 1, 0 or auto (an admin with the cvar flag)
+     switches it; a 0 or 1 counts on every map until auto is set again. The cvar lives in the server, so a game that is not the server's own
      does not see it; the plugin answers the same name as a command.
 ```
 

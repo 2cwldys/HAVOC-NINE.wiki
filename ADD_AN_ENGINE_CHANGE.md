@@ -96,7 +96,7 @@ WHERE you put the line is part of the change. Patches apply in that order and a 
 Two traps that have each cost real time here:
 
 - Do not split one change across two call :patch lines where the second edits lines the first adds in the same region. That was tried on 2026-11-17 and broke the master build: the second patch then applies neither forward nor in reverse, and cannot even be recognised as already applied. Fold it into one patch instead.
-- The :dllpatch description line near the end of xash.bat is near cmd's 8,191-character limit -- currently 8,160 characters, so 31 to spare. If you add a name there, keep it short, or the batch file stops parsing and the build dies before it starts.
+- The :dllpatch description line near the end of xash.bat is near cmd's 8,191-character limit -- currently 8,183 characters, so 8 to spare. If you add a name there, keep it short, or the batch file stops parsing and the build dies before it starts.
 
 ## 6. RECORD IT. THIS IS NOT OPTIONAL
 

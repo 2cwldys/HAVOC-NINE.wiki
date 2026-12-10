@@ -1,6 +1,6 @@
 # AGENT ENGINE PREVIEW -- recording a clip of the game (picture + sound) on this PC without touching the owner's game
 
-For agents (and the owner) who need a short video of something running in the engine: a ragdoll, gore, a new weapon, bots doing something. Make one ONLY when the owner asks for it. The normal rule is: build, install, the owner tests in game.
+For agents (and the owner) who need a short video of something running in the engine: gore, a new weapon, bots doing something. Make one ONLY when the owner asks for it. The normal rule is: build, install, the owner tests in game.
 
 Everything below runs from D:\temp\ships. Nothing here is in the repository; this file describes the tools there.
 
@@ -12,7 +12,7 @@ Everything below runs from D:\temp\ships. Nothing here is in the repository; thi
 ```text
        $env:TEMP='D:\temp\tmp'; $env:TMP='D:\temp\tmp'
        pwsh -NoProfile -File D:\temp\ships\heavy.ps1 -What "what this is" -Dir D:\temp\ships -Exe python `
-            -Arguments "ragdoll_clip.py" -Log D:\temp\ships\ragdoll_clip.log -Game
+            -Arguments "engine_clip.py" -Log D:\temp\ships\engine_clip.log -Game
 ```
 
 * TEMP and TMP on D:\temp\tmp for the game, ffmpeg and anything else. C: is nearly full.
@@ -44,16 +44,12 @@ D:\temp\ships\amxx\h9t_cam.sma  Test plugin (h9t_cam.amxx), copied into the rig 
      h9t_ready A B count cfg [s] polls each second; when at least count bots named A* and count named B* are alive, runs
                                  "exec cfg" on player 1. Gives up after s seconds (default 120) and runs it anyway.
                                  Compile: D:\temp\tmp\guards_compile.cmd h9t_cam  (output in D:\temp\tmp\amxx).
-```
-
-D:\temp\ships\ragdoll_scout.py  Scouting pass: screenshots of candidate spots, ranked by brightness, contact sheet in
-
-```text
+ D:\temp\ships\engine_scout.py   Scouting pass: screenshots of candidate spots, ranked by brightness, contact sheet in
                                  D:\temp\hfvideo\sheets\scout.jpg.
- D:\temp\ships\ragdoll_clip.py   The recording: overlay, scripted run, frames + sound, the mp4.
+ D:\temp\ships\engine_clip.py    The recording: overlay, scripted run, frames + sound, the mp4.
 ```
 
-## 3. HOW A RECORDING RUNS (ragdoll_clip.py)
+## 3. HOW A RECORDING RUNS (engine_clip.py)
 
 a. OVERLAY. The files under test are copied from the git copy's H9XASH over rig\game: engine DLLs, mp.dll, client.dll,
 
@@ -69,7 +65,7 @@ b. THE MAIN SCRIPT (ts\h9clip.cfg). Settings first (sv_lan 1, volume, no music, 
     cvars under test), then "map <name>". Every command after "map" waits in the command buffer until the load is over,
     so the next lines run in the loaded game:
         ms_charsel load 1 / respawn / menuselect 0       a character, in the game, menus closed
-        server cvars for the test                        e.g. h9_ragdoll 1, h9_gore 1, arp_h9_factionai 1
+        server cvars for the test                        e.g. h9_gore 1, arp_h9_factionai 1
         h9t_cam x y z yaw pitch                          the camera
         h9t_ready Insurgent Enforcer 2 h9clipshots.cfg 180
     Do not count on fixed "wait" lines for the bots: they join late and at different times. h9t_ready waits for them.
@@ -78,7 +74,7 @@ b. THE MAIN SCRIPT (ts\h9clip.cfg). Settings first (sv_lan 1, volume, no music, 
 c. THE SHOTS SCRIPT (ts\h9clipshots.cfg), run by h9t_ready: h9t_gather the two teams in front of the camera, spawn what
 
 ```text
-    the test needs (msscript_soldier ...), "echo CLIP_START", then 340 x ("wait 2", "screenshot scrshots/rag/f_NNN.bmp"),
+    the test needs (msscript_soldier ...), "echo CLIP_START", then 340 x ("wait 2", "screenshot scrshots/clip/f_NNN.bmp"),
     a re-gather now and then, "echo CLIP_DONE", "quit". At fps_max 60 that is about 30 pictures a second.
 ```
 
@@ -96,8 +92,8 @@ e. THE VIDEO. Each picture is shown for the time until the next one, read from t
     (an ffmpeg concat list: file / duration lines). The sound is cut to the same span and both go into one mp4:
         ffmpeg -f concat -safe 0 -i frames.txt -f s16le -ar 44100 -ac 2 -ss <start> -t <length> -i audio.raw
                -vf fps=30,scale=1280:-2:flags=lanczos -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k
-               -shortest -movflags +faststart ragdoll_gore_clip.mp4
-    Output: D:\temp\ships\clip\ragdoll_gore_clip.mp4.
+               -shortest -movflags +faststart engine_clip.mp4
+    Output: D:\temp\ships\clip\engine_clip.mp4.
 ```
 
 ## 4. LINING UP THE SOUND
@@ -112,10 +108,10 @@ seconds into the file. Check the printed line "audio N s long, the clip starts S
 
 ## 5. PICKING A SPOT
 
-Many corners of a map are dark in a 1280x720 shot. Scout first: ragdoll_scout.py puts the camera on a list of spots (each with two yaws), takes one screenshot of each, and prints them ranked by mean brightness (and contrast), with a contact sheet. Pick a bright one with room for the fight, then give the camera and the fight point to the clip script:
+Many corners of a map are dark in a 1280x720 shot. Scout first: engine_scout.py puts the camera on a list of spots (each with two yaws), takes one screenshot of each, and prints them ranked by mean brightness (and contrast), with a contact sheet. Pick a bright one with room for the fight, then give the camera and the fight point to the clip script:
 
 ```text
-    H9CLIP_CAM=x,y,z  H9CLIP_FIGHT=x,y,z  (environment), or edit the defaults in ragdoll_clip.py.
+    H9CLIP_CAM=x,y,z  H9CLIP_FIGHT=x,y,z  (environment), or edit the defaults in engine_clip.py.
 ```
 
 The fight point is about 300 units in front of the camera, on the floor (use a standing player's origin from showpos, minus 36 for the floor).
@@ -127,7 +123,7 @@ The fight point is about 300 units in front of the camera, on the floor (use a s
 - A dark street: scout first (section 5).
 - Fake clients never see client_cmd, so only player 1 (the real rig client) can run h9t_ready's exec.
 - Bash heredocs halve backslashes (\\n becomes a newline, \a a bell byte). Write these scripts with the Write tool, and build Windows paths with chr(92) inside Python.
-- Screenshots are BMP and big (2.7 MB each at 1280x720). Delete scrshots\rag after the mp4 is made if space is short.
+- Screenshots are BMP and big (2.7 MB each at 1280x720). Delete scrshots\clip after the mp4 is made if space is short.
 - The game's log is rig\game\engine.log (run_gif.ps1 follows it); CLIP_START / CLIP_DONE mark the recorded span.
 
 ## 7. AFTER THE RUN

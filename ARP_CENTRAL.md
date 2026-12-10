@@ -81,6 +81,7 @@ What a player sees:
 - The character screen of the adventure plugin, on roleplay and adventure maps alike, with the characters of the central database. A server without that plugin has a text menu instead.
 - ts_character (or /characters) opens it again. Picking another character saves the one in play and lets it go first.
 - After a map change the character in play is loaded again without asking.
+- Where a character left a map is in its data as "spot:&lt;map&gt;", with the SHA-256 of the map's file: the next time it comes into play on that map, on any server with that file, it comes out there (arp_h9_logoff_spot; ARP_H9Gate). Places on other maps older than 7 days are taken out at a save. With arp_h9_autospawn 1 the player is brought into play as soon as the character he picks, or had in play, is loaded: no Fire to press.
 - A name and a gender are chosen when a character is made, and the gender stays.
 What a map does not know stays in the database as it is: an item it does not have, a job it does not offer (the player is Unemployed there), and the guns, uniform, bounties, the time of the last free equipment (enlist) or the faction when the plugin that keeps them does not run. So a visit to an adventure map costs nobody their rank or their things.
 

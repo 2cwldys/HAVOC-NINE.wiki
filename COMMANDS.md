@@ -7,7 +7,7 @@
           h9_community.amxx 1.1   ts_rtv.amxx 1.0-h9.2   h9_compete.amxx 1.2
           ts_floatchat.amxx 1.0   h9_rank.amxx 1.0   h9_link.amxx 1.0
           h9_msgstats.amxx 1.0   h9_staticprops.amxx 1.0   h9_p2p.amxx 1.0   h9_radio.amxx 0.1
-          h9_fallbackmodel.amxx 0.1
+          h9_fallbackmodel.amxx 0.1   h9_attachments.amxx 1.0
           Apollo RP (ARP_*.amxx, apollo-rp\ORIGIN.txt)
 ```
 
@@ -515,6 +515,16 @@ Every cvar is listed at the end, in CVAR REFERENCE: its default, and the shipped
      .radio ambient returns to the server's own music, .radio off stops it, and
      .radio alone prints the help. It is the dotted form that works on Apollo
      RP maps, where a line starting with a slash belongs to the roleplay chat.
+```
+
+```text
+ /attachment   (also in team chat; attachment in the console)
+     Changes the attachments of the weapon in your hands (h9_attachments.amxx,
+     needs h9_attachments 1): silencer, laser sight, flashlight and scope, as
+     far as that weapon can mount them, free and in every mode. A number key
+     puts one on or takes it off and the menu shows the new state; one the
+     weapon ships with is shown as built in and stays. A game that draws H9
+     VGUI gets the menu as a panel, any other the text menu.
 ```
 
 .relay &lt;text&gt;
@@ -2434,6 +2444,9 @@ ITS H9 SWITCHES. Every addition H9 made to stock Apollo RP has a server cvar nam
    arp_h9_plaque_level  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
        1: the plaque of a player has a LEVEL line, the level and the title of the adventure character in play ("12 Gunslinger"), on roleplay and on adventure maps. A disguise does not
        hide it. Bots have none. It needs arp_h9_plaque 1 and the adventure plugin (msscript), which says them to the server with arp_h9_level. 0: no such line.
+   arp_h9_zone_hint  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: a terminal without a body (a zone NPC: a ship's terminal, its fuel port) is named with "Press use" only within the use key's reach, 100 units. 0: stock ARP, which
+       names it wherever it is in sight, however far.
    arp_h9_level <player> <level> "<title>"  (the server's console; the adventure plugin gives it)
        What the player's character has reached, for the plaque. -1: no character in play. With the player alone it prints what is known.
    arp_h9_zonefix  (cvar, default 1; configs\arp\arp.cfg; the zones are read from the file's line when the map loads, so a change needs a map change)
@@ -2641,6 +2654,37 @@ ITS SHIPS ([docs\\ARP_SHIPS.txt](ARP_SHIPS)). arp_h9_ships  (cvar, default 1; co
        cruise drops out of it. 0: trips go at once, as before.
    arp_h9_ships_ambience  (cvar, plugin default 0; configs\arp\arp.cfg ships "25")
        The quiet air of open space aboard (sound\h9\space_ambience.wav), everywhere on the open-space map: its volume in percent. 0: none.
+   arp_h9_ships_flight_sounds  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a take-off and a landing that fly play their own sound once, from the ship (sound\h9\ship_takeoff.wav, ship_landing.wav), beside the engines' loop and as far
+       as arp_h9_ships_sound_reach carries the engines. A ship that is there at once plays neither. Read when the map loads. 0: none.
+   arp_h9_ships_sound_reach  (cvar, plugin default 0; configs\arp\arp.cfg ships "16000")
+       How far a ship's engines are heard, in units: while it lands and takes off, in the countdown before a take-off, the cruise and the slow-down after it, and the
+       thrusters cutting out at the end of a cruise. 64000 or more: everywhere on the map. 0: the game DLL's own, which fades out about 3,300 units away.
+   arp_h9_ships_shake  (cvar, plugin default 100; configs\arp\arp.cfg ships "15")
+       How hard the ship shakes while this plugin runs its engines (the countdown, the cruise, the slow-down) and in the jolt at the end of a cruise, in percent of the
+       game DLL's. 0: not at all. 100: the DLL's own. A landing and a take-off shake by it too (the game DLL reads it), and arp_h9_ships_sound_reach
+       carries their engines and the clamps' clang as well.
+   arp_h9_ships_space_fuel  (cvar, plugin default -1; configs\arp\arp.cfg ships "0")
+       The fuel a trip to open space alone takes (from a bay of this game or from a port), as landing from orbit takes none. A cruise on to a
+       port or an adventure takes arp_h9_ships_trip_fuel. -1: what any trip takes.
+   arp_h9_ships_from_sky  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: where a bay is under the sky, a landing begins and a take-off ends with the whole ship over the sky's brush (4096 units over the pad at
+       most), so it comes down through the sky and goes up into it. A bay with no sky over it is as before. 0: the flight begins and ends under
+       the sky, as high as there is room (1400 units at most). The game DLL reads it (reTS\dlls\h9_subbsp.cpp).
+   arp_h9_ships_stash_space  (cvar, plugin default 0; configs\arp\arp.cfg ships "0": a ship that is away is fetched for the fee)
+       1: "Stash it" at the Dock Master for a ship in open space or in orbit: stashed at once, for nothing, when nobody uses it (a ship of the central books that this
+       server does not have is fetched first). 0: such a ship is recalled for arp_h9_ships_recall_fee.
+   arp_h9_ships_own_game  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: in a player's own game the terminal says "Fly to a port in your own game", the confirmation says that no server is open for that port and the landing loads it
+       in his own game, and everybody is told when it does. 0: nothing of it is said.
+   arp_h9_ships_keep_course  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: the central books keep where a ship in open space waits (over an adventure, or the server Join random found) or the course it is on, with the time its cruise
+       ends. Boarded again from the menu, or from an adventure, it is back there: "Transporter: beam down" at the terminal, or the course flies on with the seconds left
+       once its pilot is aboard. 0: that is forgotten when the game that has the ship ends.
+   arp_h9_ships_password  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a player's own game that runs his ship in open space gets a password of its own (sv_password, 16 letters and digits, new for each such game); havoc9.org gives it
+       only to those it lets in through its relay (crew, guests, squad, followers), whose games set it before they connect. The game's earlier password comes back on any
+       other map. 0: no password.
    arp_h9_ships_return  (cvar, default 30; configs\arp\arp.cfg)
        "Return to ship" in /menu, and /ship: the seconds somebody stands still before the transporter takes him up to his ship, or that of his crew. The ship has to be in
        orbit of this server; from an adventure map it can be anywhere in space. Whoever moves starts again. At a spacedock it is 5 seconds. 0: only at a spacedock.
@@ -2667,9 +2711,17 @@ ITS SHIPS ([docs\\ARP_SHIPS.txt](ARP_SHIPS)). arp_h9_ships  (cvar, default 1; co
    arp_h9_tags_ask  (cvar, plugin default 30; configs\arp\arp.cfg ships "30")
        The seconds the question "go with them?" waits for an answer.
    arp_h9_logoff_spot  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
-       1: a character that logs off alive keeps the place it stood at (data\arp_h9_spot.txt, 7 days), and the next time it comes into play on that map it is put back
-       there, a few seconds after the game has placed it. Not when it died, went through the gate, or comes with a ship (aboard, or the transporter), which have their
-       own places, and not into a wall. 0: everybody comes into the world where the map puts him.
+       1: a character that logs off alive keeps the place it stood at (7 days), and the next time it comes into play on that map it is put back there, in the
+       frame it comes into the world. A central character keeps it in the central database, in its own data as "spot:<map>" with the SHA-256 of the map's file,
+       so every server with that file puts it there and another file of the same name does not; a local one in data\arp_h9_spot.txt. Not when it died,
+       went through the gate, or comes with a ship (aboard, or the transporter), which have their own places, nor where he cannot stand (in a wall, out of the
+       world, his head under water, his feet in slime or lava, no ground under him). 0: everybody comes into the world where the map puts him.
+   arp_h9_autospawn  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: on a roleplay or an adventure map nobody presses Fire to play (ARP_H9Gate). Whoever joins is brought into play as soon as his character is in play: at
+       once without a character screen, else once he picks or makes a character, or his character comes back without asking after a map change, an adventure or
+       a ship's landing. TS's welcome window and weapon menu are shut (H9Go "aboard"). TS's own respawn gate runs first (respawntime, 5 seconds at least after the
+       join). Never while a round-based mode holds him for the next round, never for bots; a ship brings its own people. Where msscript holds players until they
+       have a character, msscript brings them into play (its spawngate.cpp) by this cvar. 0: Fire, as in TS.
    arp_h9_beam <player's slot> <seconds|0|go [x y z]>  (the server's console)
        The same light by hand: for that many seconds, let go, or taken. msscript uses it when a character leaves the world.
    arp_h9_ships_smuggle  (cvar, default 1; configs\arp\arp.cfg)
@@ -3078,9 +3130,16 @@ ITS FACTION GUARDS AND HUNTERS (ARP_H9Guards and msscript's soldiers; [docs\\ARP
        arp_h9_factionai. 0: none.
    arp_h9_patrols_every  (cvar, default 60; configs\arp\arp.cfg)
        The seconds between two looks for the patrol soldiers that fell.
+   arp_h9_patrols_towns  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Each town has its own patrol: arp_h9_patrols soldiers of the side that holds it, counted by town (msscript_patrols_alive), who walk
+       from one roam spot of that town to another along the map's net of points, and never leave it but in a fight. When the town changes
+       hands its patrol walks off and goes once nobody sees it (msscript_patrol_end), and the new holder's comes at once. 0: arp_h9_patrols
+       for each town a side holds, counted by side, who walk about anywhere.
    arp_h9_doors_autoclose  (cvar, plugin default 0; configs\arp\arp.cfg ships "5")
-       The doors of the towns' faction buildings (every cop property of ARP_SiegeDoors, the Lord Minister's rooms too) shut this many seconds
-       after they came to rest open, unless a living player stands in one. A door that shuts by itself sooner does. 0: the map's own behaviour.
+       The doors of the towns' state property, the buildings a siege claims (every cop property of ARP_SiegeDoors with a town, the Lord
+       Minister's rooms too), and the doors siege.ini names with autoclose in [doors], shut this many seconds after they came to rest open,
+       unless a living player stands in one. A door that shuts by itself sooner does. Every other door (houses, shops, the map's own) keeps
+       the map's behaviour. 0: none is shut.
    arp_h9_npc_reach  (cvar, plugin default 0; configs\arp\arp.cfg ships "180")
        How far the use key reaches a salesman or any other NPC of Apollo RP over his counter, in units, or as far as the NPC's own plugin
        says (a port's), whichever is more. 0: stock ARP (100).
@@ -3093,9 +3152,24 @@ ITS FACTION GUARDS AND HUNTERS (ARP_H9Guards and msscript's soldiers; [docs\\ARP
        (ARP_H9Ranks: reputation, and a demotion after enough); not outside the towns, in a siege or an insurgency. Hurting one makes the
        Proletarians' soldiers angry with him a while. They drop nothing. A map with no roam spots has none. msscript_civilians (the
        server's console) lists them. 0: none.
+   arp_h9_npc_footing  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       No citizen or soldier comes at a roam spot or waypoint where it would stand in water over its knees (msscript's citizens and patrols,
+       the roam bots of tsrp_roambots). msscript's citizens walk along the map's net of points (addons\msscript\mutants\<map>.txt) where it has
+       one, and every citizen and soldier of msscript refuses a step that would put it in such water or over a fall of more than 72 units: it
+       turns aside as from a wall, or stops and takes another way. A roam bot that has stood in water up to its waist for 5 seconds is put
+       elsewhere, once no player sees it. 0: none of it.
+   arp_h9_npc_spread  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       The citizens are dealt out over the towns evenly (a town: the district names of configs\tsrp_roamspots_<map>.cfg before their last
+       _<number>, al_3 is in al). msscript's come in the town with the fewest of them, in a district of it picked first, and walk the spots of
+       their own town only; tsrp_roambots' are placed in the town with the fewest citizens and in it the district with the fewest, and every
+       10 seconds, when the fullest town has two or more over the emptiest, one of the fullest that nobody sees and that is busy with nobody is
+       put in the emptiest. 0: as the spots fall (a town with many spots draws most).
    arp_h9_factionai_follow_far  (cvar, default 800; configs\arp\arp.cfg)
        The use key (E) on a free soldier of your own side opens its orders: follow me, stay here, walk about, hold fire, engage. One that follows
        and falls this many units behind is put behind its leader. Guards and hunters take no orders.
+   arp_h9_factionai_defend  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       A free soldier told to hold fire fights back: an enemy of its side (arp_h9_guard_foes) who hurt it, or hurt the player who gave
+       the hold-fire order, is fought for 15 seconds after the hit; then it holds its fire again. 0: a soldier holding fire never fires.
    arp_h9_soldier_used  (the server's console)
        msscript tells Apollo RP that a player pressed the use key on a free soldier. Not for people.
    arp_h9_guards_show  (the server's console)
@@ -3183,9 +3257,27 @@ STORING A WEAPON ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY)). /store  (chat; arp_
        Puts the weapon in your hands into your inventory, with its rounds and attachments.
 ```
 
-ITS PLAYERS ([docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS)). arp_h9_wrist  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+ITS PLAYERS ([docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS)). arp_h9_law_player_seize  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
 
 ```text
+       1: a search by a member of the side that holds the town where the searched one stands, in peace, fines and takes what a patrol's
+       search would (the weapons no licence covers and the contraband, arp_h9_law_take and arp_h9_law_fine), as the search opens; the
+       search window then shows what is left. 0: the searcher takes by hand.
+   arp_h9_law_contraband_stars  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Stars of a bounty with the side whose law runs there (the town's holder, else the Republic) when a search finds contraband on a player:
+       a patrol bot's or an NPC cop's search (fined and taken as before), and a search by a member of the side that holds the town where he
+       stands, in peace (ARP_H9Wanted, ARP's Player_Search). Once a minute at most for one player. 0: a search only fines and takes.
+   arp_h9_uniform_sounds  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: putting a uniform on and taking it off are heard, by the wearer and those near him (ARP_Uniforms; sound/h9/uniform_on.wav and
+       uniform_off.wav, precached when it is 1 as the map loads). One that comes off because it went into his body as he died is not heard.
+   arp_h9_logout_wait  (cvar, plugin default 0; configs\arp\arp.cfg ships "30")
+       Seconds a player stands still in the transporter's light before a disconnect (the menu's Disconnect, or disconnect typed) leaves the
+       server, as before the character screen (ARP_H9Logout); his character is saved first. Moving keeps him on the server. Dead, he leaves
+       at once; quitting the game is never held. Needs the engine of engine-h9-logout.patch: an older game leaves at once. 0: no wait.
+   arp_h9_payday_clock  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: paydays fall on the real clock, every arp_h9_payday minutes counted from midnight UTC: every server pays at the same moment and
+       the countdown follows a player between servers and maps. 0: each server counts its own minutes.
+   arp_h9_wrist  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        1: while a window or menu of Apollo RP is open for a player (the inventory, a search, a trade, a shop, a terminal, any item's menu) his left wrist comes up as if to look
        at a watch, the fist closed and a purple light on it; he sees it on his weapon view and everyone else on his model, with a quiet sound as it comes up and goes down. Not
        for a Mech, nor for a player who is dead, handcuffed or tied. The menu itself opens at once, as before. 0: nothing moves, as stock ARP. (docs\CONTEXT_ANIMATIONS.txt; the
@@ -3210,6 +3302,10 @@ ITS PLAYERS ([docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS)). arp_h9_wrist  (cva
        same rounds, spare rounds and attachments; and a player who leaves alive has the same weapons at the next join. 0: stock ARP. The plugin's own default is 0.
    /ship  (chat)
        Back aboard your ship, as "Return to ship" in /menu.
+   /squad  (chat)
+       The squad window (ARP_H9Tags, docs\ARP_TAGS.txt): every member by his character's name, the leader marked, here with his health, on
+       which server, or logged off; the leader sends a member away or hands him the lead; Invite my crew in a ship; Untag all or Leave squad.
+       /menu has Squad, and Untag all (the leader) or Leave squad (a member). Needs arp_h9_tags 1.
    arp_h9_guns_list  (the server's console)
        For each player: how many weapons are stored and how many are still to be handed back.
    arp_h9_additem <player> <count> <item>  (not typed)
@@ -4042,13 +4138,14 @@ cl_h9_muzzlecrack_dist &lt;units&gt;  the distance at which the crack of a weapo
  h9_update_check [open]          the command behind it; the menu runs it
                                  (open when it opens: after a failure it
                                  asks again at once)
- h9_update game|hd|both          close the game and update it with
-                                 H9XASH-Updater from the game folder: the
-                                 game alone, the HD textures alone, or both;
-                                 the updater starts the game again. Without
-                                 H9XASH-Updater.exe in the game folder it
-                                 starts nothing and the menu says so in red
-                                 for a few seconds
+ h9_update game|hd|both          close the game and update it with the game
+                                 folder's updater (updater\h9xash-update.exe,
+                                 which every update keeps current, else
+                                 H9XASH-Updater.exe): the game alone, the HD
+                                 textures alone, or both; the updater starts
+                                 the game again. With neither in the folder
+                                 it starts nothing and the menu says so in
+                                 red for a few seconds
 ```
 
 \_h9upd, \_h9upd\_build, \_h9upd\_have, \_h9upd\_msg, \_h9upd\_msgn
@@ -4109,9 +4206,24 @@ h9_travel &lt;a.b.c.d:port&gt; [name] that offer; servers send it, and only your
                                  server. H9's client.dll; saved
                                  (docs\ARP_SHIPS.txt)
  cl_h9_gatetravel 0|1           your game goes through the gate of a city
-                                 into an adventure match of its own (1);
-                                 0: it stays on this server. H9's client.dll;
-                                 saved (docs\ARP_GATE.txt)
+                                 into an adventure match of its own (1), and
+                                 follows the leader you are tagged to into
+                                 his own game; 0: it stays on this server.
+                                 H9's client.dll; saved (docs\ARP_GATE.txt)
+ h9_follow_join [cancel]         follow your leader into his own game through
+                                 havoc9.org's relay, once it is up; the
+                                 client DLL runs it when a gate takes him
+                                 there. Only you, never a server
+                                 (docs\ARP_TAGS.txt)
+ cl_h9_minimize 0|1              a "_" on ARP menus and on the faction, bank
+                                 and rank windows (1): it hides the window,
+                                 which stays open, and the inventory window
+                                 shows a strip that brings it back; 0: none,
+                                 and what was minimized comes back. Saved.
+                                 H9's client.dll (docs\H9_VGUI.txt, 10)
+ h9_minimize                     minimize the newest ARP window or menu that
+                                 is up; unbound, Options, Controls lists it
+                                 as "Minimize the newest ARP window"
  cl_h9_avatars 0|1               players' havoc9.org pictures on the
                                  scoreboard (1); 0, the silhouette for all
  h9_profile <slot>               open the havoc9.org profile of the player in
@@ -4478,16 +4590,6 @@ cl_h9_arpinv_state [item name]  what this game has read of the inventory, the
  cl_h9_gore_headgibs <count>    the gibs a burst head throws besides its own
                                  pieces (8): a skull, bones and meat. 0 none, at
                                  most 16. Saved. H9's client.dll
- cl_h9_ragdoll 0|1               the bodies of dead players, bots and monsters
-                                 of human shape fall, slump and come to rest as
-                                 bodies do (ragdolls), seen by your game alone;
-                                 the server's body stays where it lies, within
-                                 28 units. On by default (1), off by default in
-                                 the browser client. A server with h9_ragdoll 0
-                                 shows none. Saved. H9's client.dll;
-                                 docs\RAGDOLLS.txt
- cl_h9_ragdoll_max <count>       how many fall at once (8); the others wait
-                                 where they are. Saved. H9's client.dll
  cl_h9_npc_gait 0|1              a soldier or other creature in a TS player
                                  model that walks or runs with a weapon in its
                                  hand: its legs walk and its upper body holds
@@ -4510,7 +4612,8 @@ cl_h9_arpinv_state [item name]  what this game has read of the inventory, the
                                  alone; 0: neither. Roleplay and adventure maps
                                  with a sky, not the match modes. Saved
  cl_h9_tts 0|1                   spoken chat (1): when a server has
-                                 h9_texttospeech 1, what players near you say
+                                 h9_texttospeech on (by default on roleplay and
+                                 adventure maps), what players near you say
                                  is read out by your own voices (Windows SAPI;
                                  the browser's in the web client). 0: silence
                                  for you at once (what plays fades out, what
@@ -5934,6 +6037,20 @@ RADIO  (h9_radio.amxx, configs\h9_radio.cfg)
  h9_radio_volume           0.8        MP3volume set on the client
 ```
 
+ATTACHMENTS  (h9_attachments.amxx)
+
+```text
+ h9_attachments            1          1: /attachment changes the attachments of
+                                      the held weapon. 0: the command, the menu
+                                      and the game library's h9_attach refuse
+ h9_attach <slot> [mask]   (command)  the game library's, for the plugin (server
+                                      console): the held weapon's attachments
+                                      become mask (silencer 1, laser 2,
+                                      flashlight 4, scope 8); without a mask it
+                                      only answers. The answer goes into the cvar
+                                      h9_attach_answer
+```
+
 FALLBACK MODEL  (h9_fallbackmodel.amxx, configs\h9_fallbackmodel.cfg)
 
 ```text
@@ -6536,12 +6653,6 @@ GORE  (the game library; server.cfg or the server console)
                                       begins ts_), fading over the last two
                                       thirds; at least 1. Every other map keeps
                                       TS's 10. mp.dll
- h9_ragdoll                1          1: the players' games may show the bodies as
-                                      ragdolls (their cl_h9_ragdoll). 0: none on
-                                      this server; bodies already falling stop
-                                      where they are. The server's bodies stay
-                                      where they are either way. mp.dll;
-                                      docs\RAGDOLLS.txt
 ```
 
 A monster's script can set NPC_GORE, a number that times the chances for it (0: never). What a player sees is his own choice: cl_h9_gore.
@@ -6601,10 +6712,13 @@ What a map can have: a line "&lt;map&gt; &lt;words&gt;" in configs\h9_weather_ma
 TEXT TO SPEECH  (h9_tts.amxx; h9_tts.cfg sets its cvars; [docs\\TEXT_TO_SPEECH.txt](TEXT_TO_SPEECH))
 
 ```text
- h9_texttospeech           1          1: what a player says in chat is spoken to
+ h9_texttospeech           auto       1: what a player says in chat is spoken to
                                       the players near him, by their own game
                                       (Windows SAPI; the browser's speech in the
-                                      web client). 0: nothing is sent
+                                      web client). 0: nothing is sent. auto: on
+                                      roleplay and adventure maps, off on every
+                                      other, worked out on each map. A 0 or 1 set
+                                      by hand counts on every map
  h9_tts_range              800        units from the speaker out to which a line
                                       is heard: full volume within a quarter of
                                       it, fading to nothing at the range. Walls
@@ -6646,7 +6760,11 @@ h9_tts_replace &lt;entity&gt; &lt;voice&gt; &lt;text&gt;  (server command) the s
                                       what it is saying: its waiting words go, the
                                       words it is at are cut off in the players'
                                       games, these come at once (story dialog)
- h9_texttospeech [0|1]     (command)  in a player's console: prints the state
+```
+
+h9_texttospeech [0|1|auto] (command) in a player's console: prints the state
+
+```text
  h9_tts [0|1]                         (the server's switch; whether this game can
                                       speak, _h9tts; whether he hears himself); an
                                       admin with the cvar flag gives 1 or 0 to

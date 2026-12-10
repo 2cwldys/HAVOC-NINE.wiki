@@ -1,0 +1,1472 @@
+=============================================================================== H9 VGUI: SERVER-DRIVEN VGUI PANELS FOR AMX MOD X PLUGINS (THE MATCH MODE'S MENUS AND HUD TEXT ARE THE FIRST USER) ===============================================================================
+
+Who this is for: whoever builds H9's reTS client or the match mode plugins, and any plugin author who wants a real panel on an H9XASH player's screen instead of AMX Mod X's text.
+
+Update (2026-11-09): what players say in chat (ts_floatchat's words over heads) is drawn by an H9 client itself, in a box of the panels' style (the banner art, the H9 Text fonts, the purple) over the head of the speaker its crosshair is on: reTS cl_dll\h9_chatbubble.cpp, the H9Say message, [docs\\CHAT_BUBBLES.txt](CHAT_BUBBLES). It is not an H9Vgui message and has switches of its own (cl_h9_chatbubble_*).
+
+Update (2026-11-08): the line an eliminated or spectating player reads (his side, the teammate he is watching, the key that changes who) is a banner NOTICE for an H9 game too, slot tsm.spec, at the height the hudmessage had, 0.72 (section 4h). Every other game keeps the hudmessage.
+
+Update (2026-11-05): the panels are drawn a quarter smaller (section 2c: menus 0.51, banners 0.45, on text ladders of their own in the textschemes, 3d); a mode that keeps one pool of lives sends the scoreboard H9Pool (reTS cl_dll vgui_ScorePanel.cpp); and the MARK op (protocol 3, section 4i) draws a point of the world on the screen through the walls: the objectives of the mode plugins: the capture points of ts_assault, the zones and the uplink of ts_uplink and the flags and the pads of ts_ctf, all through include\h9_marks.inc.
+
+Update (2026-11-08): Apollo RP's menus are H9 VGUI menus too, on a roleplay map as on any other (section 1e, include\ApolloRP_VGui.inc): its text menus through arpvgui_show_menu() and its paged ones (the inventory, the shops, the phonebook, the client menu) through arpvgui_menu_display().
+
+Status (2026-11-03): steps 1 and 2 of section 5 are built. The client side is in reTS\cl_dll (h9_vgui.cpp, vgui_H9Panel.cpp, hooked in hud.cpp, menu.cpp, ammo.cpp and the viewport's KeyInput), in the client.dll of 2026-11-03 that also draws the scoreboard's level badges (SHA256 417D00113232E0DA0CD358A22A7683E8 7E51407CADFD14B9116D9A02D5F7D56C, item 14 of its client.dll.patch). The plugin side is in include\h9_vgui.inc, and ts_matchmode sends its side and class menus through it (h9_vgui 1). Then: the match bar (4g; the client's protocol 2, and ts_survival's breather on it), and step 3's menus, ts_rtv's map vote and nominations and h9_community's portal confirm. The decisions of section 7 are taken. The panel sprites and the chat bubble are H9 purple (section 9). Line numbers are those of ts_matchmode 1.54-gameplay7 (2026-11-02, 20:01) before this work and ts_rtv 1.0-h9.2. Other work is editing those files and the reTS client, so when a number has moved, find the code by the function named beside it.
+
+The short version
+
+- The match mode talks to players through AMX Mod X text menus (side, class, the .menu legend, the RTV vote and nominations, the portal question) and some forty set_hudmessage lines. An H9 client can draw all of it as VGUI, with the two panel sprites as the backgrounds and the scheme fonts for the text.
+- One plugin-registered user message, H9Vgui, carries three kinds of thing: MENUS (the VGUI twin of an AMX text menu), NOTICES (what a hudmessage says) and PANELS (any layout a plugin builds from labels, images, buttons, progress bars and text entries).
+- A menu stays an AMX menu. The plugin still calls show_menu(); a client with H9's client.dll draws the twin in place of the text and answers with the same "menuselect N", so every menu handler stays as it is, and every other client gets the text menu, as today.
+- A client says it can draw them in its userinfo, \_h9vgui "1". The player's cl\_h9\_vgui 0 turns the system off for him, and his game then tells the server so.
+- Nothing new is needed in the engine or in AMX Mod X: one reTS client build, one include (include\h9_vgui.inc) and the plugins' own edits.
+- The panels' top stack takes the top of the screen, and TS's own notices ("&lt;name&gt; is The Specialist", the killing sprees: they stack down from 32 px at the top centre) are drawn beneath it while it shows something. The client keeps panels out of the other bands the HUD writes in (section 4c).
+CONTENTS
+
+```text
+    1. What is on screen today
+    2. The panel sprites
+    3. What the reTS client already has
+    4. The design
+    5. Order of work
+    6. Risks
+    7. Questions for the user
+    8. For plugin authors: a short guide
+    9. The purple: the recolour made with this design
+```
+
+- WHAT IS ON SCREEN TODAY
+-------------------------- 1a. Menus
+
+Every AMX menu is drawn by the client's CHudMenu (reTS cl_dll\menu.cpp, Draw 136-219): at the left edge, x 20 px, centred on the screen's height (menu.cpp:168-176), in the HUD font, in the four colours the client parses (\w \d \y \r, plus TS's \g; menu.cpp:96-124). A number key comes in as slot1..slot10 (ammo.cpp:705-716), and SelectMenuItem sends it back as "menuselect N", N 1-9, 10 for the 0 key (menu.cpp:222-235). AMX Mod X routes that to the plugin by the menu id and key mask that show_menu() set (AMXMODX\amxmodx\amxmodx.cpp:1341-1460, meta_api.cpp:1129-1220).
+
+Raw show_menu() rather than menu_create(), on purpose: AMX Mod X strips the colour codes out of a menu_create() menu on a mod it does not know, TS among them (ts_matchmode.sma:1152-1155, 3210-3227; ts_rtv.sma:586).
+
+```text
+ TSM Side     ts_matchmode.sma show_team_menu() 3261, show_menu at 3314
+   Shows      "1. Join <side 1>", "2. Join <side 2>", "3. Spectate Match"
+              (dimmed), "0. Exit", in orange (\y). The text is built once
+              by build_team_menu() 3197 (3240), keys 1 2 3 0 (3242), with
+              no time limit (-1). A chat line with the side counts and a
+              hint go with it (3308-3316).
+   When       about 3 s after joining (tsm_menu_delay, 4720), again every
+              20 s to anyone still without a side (task_tick, 24520), to
+              everyone after a match (20257), on say .team (cmd_team 8748),
+              on changeteam (cmd_block_changeteam 8508) and from .menu.
+   Answer     register_menucmd(g_side_menuid, 1023, "team_menu_key") 5622;
+              team_menu_key() 3184 -> pick_side() 3065.
+```
+
+```text
+ TSM Class    ts_matchmode.sma show_class_menu() 3514, show_menu at 3604
+   Shows      one row per class the map offers: "N. <class>  [hp, lives]"
+              and "(N left)", or the row dimmed with "(full)" (still
+              pressable: pick_class() says why it is refused); "0. Exit"
+              under ten classes. Built fresh for each player with the
+              counts as they are now, about 400 of the client's 512 bytes.
+   When       the first freeze of a match: shown at 20694, re-offered by
+              task_freeze_tick() 20972 every tsm_class_retry seconds (4735)
+              to whoever has not picked, one player per frame (21004-21018:
+              a burst of ShowMenus once dropped clients with svc_bad); on
+              say .class (cmd_class 8780) and from .menu. Taken down at
+              go-live by drop_class_menu() 3501 (from task_go_live, 21593),
+              which sends a menu with no keys.
+   Answer     register_menucmd(g_class_menuid, 1023, "class_menu_key") 5623;
+              class_menu_key() 3616 -> pick_class() 2984.
+```
+
+```text
+ TS Match legend (.menu)   ts_matchmode.sma cmd_legend() 8684
+   Shows      menu_create("\yTS Match \d-- \ymenus") 8692 with Pick a side,
+              Pick a class, Match status (8693-8695); menu_display 8698.
+   When       say .menu (5699); the chat prints name it as the way back.
+   Answer     an AMX Mod X "new menu": AMX Mod X writes the page (seven
+              items, 8 back, 9 more, 0 exit) and calls legend_menu_handler()
+              8619 with the item.
+```
+
+```text
+ RTV Vote     ts_rtv.sma show_vote() 626, show_menu at 628
+   Shows      "Vote for the next map:", then "N. <map>" (number orange, map
+              white), "Keep <map>" for the kept map, "0. No vote" (dim). The
+              text is built once a vote, in start_vote() 530.
+   When       the vote starts (one player every 0.1 s), and again on .rtv
+              while it runs (cmd_rtv, 339). 20 s limit (RTV_VOTE_TIME);
+              closed with a no-key menu at the end (task_vote_end, 696).
+   Answer     register_menucmd(register_menuid("RTV Vote"), 1023,
+              "vote_key") 124; vote_key() 631.
+```
+
+RTV Nominate ts_rtv.sma nominate_menu() 930
+
+```text
+   Shows      menu_create("Nominate a map ...") 941, one item per map that
+              may be nominated (957), "(nominated)" marked; menu_display 959.
+   When       .nominate with nothing after it, or a part matching several.
+   Answer     a new menu, paged by AMX Mod X; nominate_menu_key() 962 reads
+              the item's info string, the map name.
+```
+
+```text
+ H9 Portal    h9_community.sma offer() 1772, show_menu at 1796
+   Shows      "Travel to <server>?", "[tag] N / M players", "1. Go",
+              "2. Stay".
+   When       walking into a portal, or pressing E at one; 15 s limit.
+   Answer     register_menucmd(g_menuid, keys 1 2 0, "menu_portal") 224;
+              menu_portal() 1799: the 1 key (key 0) travels.
+```
+
+1b. HUD text: the match mode and its family
+
+Each is set_hudmessage(r, g, b, x, y, effect, fxtime, hold, fadein, fadeout, channel) then show_hudmessage(): AMX Mod X sends a TE_TEXTMESSAGE and the client's message.cpp draws it. x -1.0 is centred; "all" is show_hudmessage(0, ...). GoldSrc keeps four text channels and Xash eight (the note in task_hover_info). The last column is where it goes in this design (4a): BANNER is the status banner, FLASH a short notice, BAR a progress notice, STAYS stays HUD text.
+
+ts_matchmode.sma 21138-21217 show_round_timer()  -1/0.03 ch 1, all, every second live:
+
+```text
+               "ROUND n -- m:ss[ -- mode]" over "T1 a -- b T2", purple
+               186 116 255, red 255 60 60 in the last 15 s .......... BANNER
+   21204-21205 show_round_timer()  -1/0.36 ch 4, all, 3 s, once:
+               "SUDDEN DEATH / Everyone is marked" ..................... BANNER
+   21048-21061 task_freeze_tick()  -1/0.28 ch 2, all, each freeze second:
+               "ROUND n / Starting in N... / score"; 21060 blanks it ... BANNER
+   21688-21692 task_go_live()      blank on ch 2, then -1/0.32 ch 4, all,
+               1.5 s, green: "LIVE" .................................... BANNER
+   21455-21456 show_score_hud()    -1/0.18 ch 3, all, 4 s, a round's end:
+               "Round n -- a : b  (first to N)." ....................... FLASH
+   21260-21273 task_team_objmsg()  -1/0.43 ch 3, each side's players, 5 s,
+               side colour, one second into a round: tsm_objmsg1/2 text,
+               '|' breaking lines ........................... BANNER (2nd)
+   24648-24649 task_tick()         -1/0.20 ch 2, all, every warmup second,
+               purple: "WARMUP -- PLAYERS HELD", the reason, the ready
+               counts ................................................. BANNER
+   24535-24536 task_tick()         -1/0.22 ch 2, all, every idle second,
+               red: "MATCH MODE IDLE / Waiting for two teams ..." ...... BANNER
+   1542-1572   alarm_draw()        -1/0.40 ch 2, each side, the siren's
+               length: tsm_alarm_msg / tsm_alarm_msg_attack ............ FLASH
+   16381-16396 task_wave_tick()    -1/0.12 ch 4, per player (waiting, or a
+               living Officer), every second: "RESPAWN WAVE IN Ns -- N
+               lives left", "WAVE IN Ns -- REINFORCE ..." ...... BANNER line
+   16305-16306 show_waiting_list() 0.74/0.26 ch 0, the Officer, 1.2 s:
+               "WAITING FOR A WAVE (n)" and names ..................... STAYS
+   task_hover_info()               -1/0.56 ch 1, per player, 0.4 s, four
+               times a second: the teammate under the crosshair, his
+               class and health ..... BAR (4j) for an H9 game (tsm_hover_plaque),
+                                     the green text for any other
+   12819-12825 plant_bar()         -1/0.47 ch 3, the planter, 0.25 s:
+               "PLANTING THE SATCHEL / [====      ]" ...................... BAR
+   21117-21118 show_spectator_hud() -1/0.72 ch 3, each watcher, every
+               second: "Your side / Watching / Attack to switch" .. BANNER (4h)
+   Centre prints (client_print print_center; the engine draws them centred
+   at 0.25 of the height, FWGS engine\client\dll_int\cl_game.c:2055):
+   10462 10476 10485 (medic), 12030 (scanner), 12735 12769 12843 12914
+   (siege), 13346 (objective order), 15139 15145 15160 (turret repair),
+   15572 15658 (perks), 16614 16621 (reinforce), 18302 (mech), and
+   center_tell() 19834, which some 110 refusals and cooldowns use: one
+   text a player, not repeated within 1.5 s ........................ STAYS
+```
+
+ts_survival.sma
+
+```text
+   226-227     -1/0.28 ch 2, all: "WAVE n CLEARED / Next wave in n" .. BANNER
+   355-356     -1/0.32 ch 4, all, 2.5 s: "WAVE n" ..................... FLASH
+```
+
+ts_uplink.sma
+
+```text
+   914-915     -1/0.47 ch 3, the carrier: "YOU HAVE THE UPLINK" ........ FLASH
+   1110-1116   -1/0.47 ch 3, 0.25 s: "TAKING THE ZONE / [bar]" .......... BAR
+   641 926     centre prints .......................................... STAYS
+```
+
+h9_community.sma
+
+```text
+   1748-1749   show_label() -1/0.62, sync object, 0.4 s, near a portal:
+               server, players, "Press E to travel" ................... STAYS
+   1777        centre print ........................................... STAYS
+```
+
+ts_floatchat.sma
+
+```text
+   837-839     a talker's words over his head, re-projected every tick,
+               channels 0, 6 and 7 (ts_floatchat.sma:63-74) ............ STAYS
+               (an H9 client with cl_h9_chatbubble 1 is sent the H9Say message
+               instead and draws the words itself: docs\CHAT_BUBBLES.txt)
+```
+
+ts_rtv, ts_mechwarrior, h9_compete, h9_link, h9_motd, h9_presence, ts_advertise, tsrp_roambots and ts_probe show no menu and no HUD text. (h9_motd's splash is drawn by the engine, engine-h9-motd.patch.)
+
+1c. The other text on an H9 player's screen
+
+TS's own notices. "&lt;name&gt; is The Specialist", the killing sprees, the frag bonuses, headshots and the rest come from TS itself (mp.dll), not from a TSX plugin. The server sends TSMessage (r, g, b, flags, hold, text) through TSHudMessageAll (reTS dlls\ts_utils.cpp:16-33): multiplay_gamerules.cpp  768 frag bonus, 908 Specialist suicide, 931-946
+
+```text
+                            headshot, knife, katana, coldcock, double frag,
+                            953 killed the Specialist, 963-964 spree ended,
+                            970-971 Unstoppable, 978 "<name> #TS_Specialist"
+                            (5.5 s), 1019-1020 killing spree: all flag 1
+   TS_entities.cpp          116 307 573 map messages: flag 8; 904 1033: 1
+   player.cpp               2148 "Press Fire To Play!": flag 16
+```
+
+The client (cl_dll\ts_message.cpp:75-103) puts flag 1 at y 32 px, top centre; flag 8 at the height less 64 px, bottom centre; anything else at the middle. Each live notice already at that place moves the new one 16 px further in (down at the top), up to 15 times. These are pixels at any resolution, not fractions.
+
+TSX-based plugins. AMX Mod X's TS stats (stats.amxx, statssounds.amxx, stats_logging.amxx) are installed in ts\addons\amxmodx\plugins but commented out in configs\plugins.ini, under "; The Specialists" (the H9XASH and Steam copies of plugins.ini are the same). With stats.amxx on (AMXMODX\plugins\ts\stats.sma), all on channel -1:
+
+```text
+   334-337  damage dealt and taken     0.45/0.85 and 0.55/0.85
+   362-387  grenade kill and suicide   -1/0.25, 6 s
+   398-402  headshot                   -1/0.29, 6 s
+   410-414  double kill                -1/0.35, 6 s
+   444-445  to the killer              0.02/0.85
+   457-459  who killed you, 8+ lines   0.05/0.15, 12 s
+   467-472  your victims, attackers    0.55/0.60 and 0.55/0.35
+   482-483  to the victim              0.02/0.90
+```
+
+AMX Mod X's own plugins in plugins.ini: adminchat  amx_tsay left 0.05, y 0.64-0.72; amx_csay centred, 0.19-0.27;
+
+```text
+              say @ left 0.64-0.72, @@ centred 0.29-0.37, @@@ centred
+              0.79-0.87 (adminchat.sma:23, 131-138, 375-383: a base y plus
+              channel/35, the channel cycling 3-6)
+   imessage   -1/0.20, 12 s (imessage.sma:17-19, 66)
+   scrollmsg  y 0.90, moving right to left, channel 2 (scrollmsg.sma:56)
+   timeleft   -1/0.85 (timeleft.sma:253-261)
+   mapchooser, adminvote, mapsmenu, plmenu, cmdmenu and the rest: text
+   menus, drawn by CHudMenu like the match mode's
+```
+
+The TS HUD (reTS client, pixels):
+
+```text
+   round time    (W-72, 12)                          roundtime.cpp:105
+   kill feed     right-aligned, rows 20 px apart     death.cpp:44-48, 135
+   objectives    icons x W-56; prompt (W-w-32, 320)  ts_objectives.cpp:213-227
+   powerups      label (8, 8); icons centred at H-56 ts_powerup_hud.cpp:178-212
+   health box    (8, H-48), 127 wide; team box above ts_status.cpp:288-330
+   chat          5 lines from H-60-7 x line height   saytext.cpp:32, 248
+   status bar    H-52; the centre id near H/2        statusbar.cpp:187-202
+   damage arrows around the crosshair                health.cpp:346-392
+   buy menu      columns from (8, 8), rows of 20     reference\MENUS.md
+   AMX text menu x 20, centred on the height         menu.cpp:168-176
+```
+
+1d. The screen, with the bands this design keeps clear
+
+```text
+     0 px +---------------------------------------------------------------+
+          | powerup label   [ STATUS BANNER: tsm_banner art ]  round time |
+   16 px  |                 (the stack starts 16 px down)     kill feed   |
+          |                                                   (20-100 px) |
+          |                 TS NOTICES beneath the stack: from 32 px,     |
+          |                 or its bottom edge, +16 px per live notice:   |
+          |                 Specialist, sprees, frags, headshots          |
+          | stats' "who    csay 0.19-0.27, imessage 0.20                  |
+          | killed you"    centre print 0.25, stats 0.25-0.35             |
+   0.34 H | +-----------+ @@ say 0.29-0.37              Officer list      |
+          | | MENU      | alarm 0.40, objective 0.43     0.74/0.26        |
+          | | tsm_panel | plant and zone bars 0.47       stats lists      |
+          | | art, left |     ( crosshair 0.50 )         0.55/0.35, 0.60  |
+          | | column    | teammate readout 0.56, portal label 0.62        |
+          | +-----------+ tsay and @ say, left 0.64-0.72                  |
+          |               spectator lines 0.72, @@@ 0.79-0.87,            |
+          |               timeleft 0.85, stats 0.85-0.90                  |
+```
+
+H-196 px - - - - - - - - - - - - BOTTOM BAND STARTS - - - - - - - - - - - -
+
+```text
+          | chat, five lines    TS notices at H-64     status and ammo    |
+          | health and team box powerup icons H-56                        |
+          +---------------------------------------------------------------+
+```
+
+1e. Apollo RP's menus (include\ApolloRP_VGui.inc, apollo-rp\)
+
+The client menu (arp_menu, say /menu) is filled by plugins calling ARP_AddMenuItem while it is displayed; ARP_H9Menu adds Inventory, My money and job, Jobs on this map and Commands. The player's HUD at the left of the screen (title, wallet, bank, payday, salary, job, and the lines other plugins add) is an H9 panel for an H9 player (the end of this section) and an AMX Mod X HUD message for every other.
+
+Apollo RP (ARP) is the roleplay mod H9 ships for the roleplay maps (rp\_ and tsrp\_ names, h9\_tsrp\_hive, h9\_tsrp\_newbyzantium). Its menus are AMX Mod X menus, the TS text menu, in two kinds:
+
+```text
+   RAW      built with format() and shown with show_menu(), answered by a register_menucmd() handler
+            (id, key). Sixteen of them.
+   PAGED    built with menu_create() and menu_additem(), shown with menu_display(), answered by a
+            handler (id, menu, item) that reads the item with menu_item_getinfo() and destroys the
+            menu. AMX Mod X writes the pages: seven items, 8 Back, 9 More, 0 Exit. Six of them.
+```
+
+Why no panel showed on a roleplay map: none of ARP's plugins used the H9 VGUI include, so every one of its menus was the text menu (the side and class menus of the match mode are not offered on a roleplay map either: it is not an H9 map, tsm_enabled is 0 there). Nothing else stood in the way. ARP_*.amxx are in plugins.ini and in the three presets' plugins.*.ini, ts_matchmode registers H9Vgui in its plugin_precache on every map (before it decides what the map is), the client's panels have no test of the map, and h9_vgui is 1 (ts_matchmode.cfg; the plugin registers it with 1 when it is not set). A player on a client.dll older than 2026-11-03, or with cl_h9_vgui 0, still gets the text.
+
+The design. One include, ApolloRP_VGui.inc, that ARP's plugins call in place of show_menu() and menu_display(); a wrapper (the choice a) rather than a hook on AMX Mod X's ShowMenu message (the choice b), because the panel must be the TWIN of the text menu (4b, the pairing rule): the client shows it only when the text that arrives has the CRC the TWIN carried, so the plugin that writes the text has to be the one that sends the twin. A hook on the message sees AMX Mod X's text of a menu_create() menu after the fact, cannot tell ARP's menus from another plugin's without guessing from their titles, and could not name a panel or split a row into its label and its price. The wrapper is the same pattern ts_matchmode and ts_rtv use (3 and 8), one line at each of the 22 calls.
+
+```text
+   arpvgui_precache()                   plugin_precache: h9vgui_precache()
+   arpvgui_init("<ns>")                 plugin_init: h9vgui_init(ns), and for a plugin with paged menus
+                                        the key handler of their text menu ("ARP_Paged_<ns>")
+   arpvgui_show_menu(id, keys, text, time, amx, panel, title = "")
+                                        in place of show_menu(); it is h9vgui_show_menu(): the rows are
+                                        read out of the same text, and every player gets show_menu()
+   arpvgui_menu_display(id, menu, panel, title, handler, page = 0)
+                                        in place of menu_display(id, menu, page), after
+                                        #define ARPVGUI_PAGED and before #include <ApolloRP_VGui>
+   arpvgui_wanted(id)                   whether the player wants ARP's menus as panels (cl_h9_arpvgui, below)
+```
+
+The player's switch. cl\_h9\_arpvgui 0|1 (1), a client cvar of H9's client.dll, turns Apollo RP's panels off for that player alone: his game keeps it in the private userinfo key \_h9arpvgui ("1" or "0"; an older client has no such key, and a player with none wants the panels). arpvgui\_wanted(id) reads it (empty means wanted), and arpvgui\_show\_menu() and arpvgui\_menu\_display() give a player who does not want them what a game without H9 VGUI gets, show\_menu() and menu\_display(): the text menus, unchanged. Every other panel stays as it was (cl\_h9\_vgui turns all of them off for a player, h9\_vgui for the server).
+
+A PAGED menu for a player whose game cannot draw H9 VGUI (no \_h9vgui, cl\_h9\_vgui 0, h9\_vgui 0, a bot) or who does not want ARP's panels (cl\_h9\_arpvgui 0) is menu\_display(id, menu, page): the same AMX Mod X menu, page and handler as before. For an H9 player the include pages the menu's items itself, the way AMX Mod X does: the items of page N are numbered 1 to 7, "8. Back" is there from the second page, "9. More" until the last, "0. Exit" always, the title gets " N/M" when there are several pages, and it is sent as a MENU/ROWS pair, a TWIN and a text menu (menu name "ARP\_Paged\_&lt;ns&gt;"). A key calls the menu's own handler by name with (id, menu, item): item is the item's number in the whole menu, as AMX Mod X gives it, and key 0 gives MENU\_EXIT. The handler reads the item and destroys the menu as it always did; AMX Mod X never displayed it. Back and More only turn the page and send it again. An item named "&lt;name&gt; - $&lt;price&gt;" or "&lt;name&gt; x &lt;count&gt;" is drawn as the name with "$&lt;price&gt;" or "x &lt;count&gt;" after it in the detail font, so a shop reads as two columns. The menu leaves one thing the text menu has: the blank line menu\_addblank(menu, 0) puts under the first item of the shops (a spacing line, never a slot).
+
+Limits that show. A row's label and detail are cut to 31 characters on the panel (4d), so an item named with 40 characters loses its end; the text a keyless line carries ("&lt;name&gt; has offered you") is cut the same way. At most 16 rows a menu: ARP's longest has twelve. A plugin has one paged menu up for a player at a time, and a menu a player leaves with ESC is never destroyed (as with AMX Mod X); the next paged menu of the plugin for that player replaces it.
+
+Every menu of ARP, by plugin (panel ids are "&lt;ns&gt;.&lt;name&gt;"):
+
+ARP_Core (ns arpcore)
+
+```text
+   ARP Client Menu     PAGED  say /menu, arp_menu: the items other plugins add with ARP_AddMenuItem
+                              arpcore.client   ClientMenuHandle
+   ARP Items           PAGED  say /items, /inventory: one item per held item, "<item> x <count>"
+                              arpcore.items    ItemsHandle
+   ARP Item Options    RAW    1 Use 2 Give 3 Examine 4 Show 5 Drop, after an item of the list
+                              arpcore.itemopt  ItemsOptions
+   ARP Give Items      RAW    give 1, 5, 20, 50, 100 or all       arpcore.itemgive   ItemsGive
+   ARP Drop Items      RAW    drop 1, 5, 20, 50, 100 or all       arpcore.itemdrop   ItemsDrop
+```
+
+ARP_Commands (ns arpcmd)
+
+```text
+   ARP Fine Menu       RAW    1 Pay 2 Refuse, to the fined player            arpcmd.fine    FineHandle
+   ARP Employment Offer RAW   1 Accept 2 Decline, to the player offered a job arpcmd.employ  EmployHandle
+```
+
+ARP_Config (ns arpcfg)
+
+```text
+   ARP Config Menu     RAW    arp_config (admins)                            arpcfg.main    HandleCmdConfig
+   ARP Database Modification Menu RAW  its second entry                      arpcfg.db      HandleDbMenu
+```
+
+ARP_Items (ns arpitems)
+
+```text
+   ARP Lock Pick       RAW    the lockpick item: up, down, left, right       arpitems.lock  LockMenuHandle
+```
+
+ARP_JailMod (ns arpjail)
+
+```text
+   Jail Mod            RAW    jailmodmenu (police): the jails, free, last/next page
+                              arpjail.menu     MenuHandle
+```
+
+ARP_NPCs (ns arpnpc)
+
+```text
+   ARP Shop            PAGED  a shop NPC ("Edeka"): "* Rob" and the goods, "<item> - $<price>"
+                              arpnpc.shop      EdekaMenuHandle
+   ARP Doctor          PAGED  a doctor NPC: "* Heal Me ($n)" and the goods
+                              arpnpc.doctor    DoctorMenuHandle
+   ARP Gunshop         RAW    a gunshop NPC: Permitted, Restricted, Licenses, Fill Ammo
+                              arpnpc.gunshop   GunshopMenuHandle
+   ARP Gunshop (goods) PAGED  the category's goods, "<item> - $<price>"
+                              arpnpc.gunbuy    GunshopUseMenuHandle
+   ARP Bank            RAW    a banker NPC                                   arpnpc.bank    BankMenuHandle
+   ARP ATM             RAW    an ATM, and a bank's Withdraw/Deposit: wallet, bank account, withdraw, deposit, the
+                              faction's bank                                 arpnpc.atm     AtmMenuHandle
+   ARP ATM Withdraw / Deposit RAW  the amounts, $10 to $1000, all of it, or one that is typed
+                                                                             arpnpc.atmuse  AtmUseMenuHandle
+```
+
+ARP_TalkArea (ns arptalk)
+
+```text
+   ARP Phonebook       PAGED  the phone item's call entry: the players with a phone
+                              arptalk.book     CallHandle
+   ARP Call Menu       RAW    1 Answer 2 Ignore, to the player called        arptalk.answer AnswerHandle
+   ARP Phone Menu      RAW    the phone item: status, ring, 0 Exit           arptalk.status StatusHandle
+```
+
+ARP_TS (ns arpts) ARP &lt;gun&gt; Attachments RAW  a gun item with attachments: flashlight, lasersight, scope, suppressor
+
+```text
+                              arpts.attach     AttachMenuHandle
+```
+
+ARP_PropertyTax (ns arptax)
+
+```text
+   ARP Property Tax    RAW    say /renew, /paytax facing a door of the player's property (arp_h9_tax_manual 1): what it costs and owes, 1 Pay, 2 Automatic payment
+                              ON or OFF, 0 Close                              arptax.pay     TaxMenuHandle
+```
+
+ARP_HUD, ARP_HungerMod, ARP_RobMod and ARP_Zones show no menu. ARP_CS and ARP_TFC are not built, and the author's extra\ plugins are not shipped. ARP is paused on a map that is not a roleplay map (apollo-rp\ORIGIN.txt 1), so none of this runs there.
+
+The HUD as panels (H9ArpHud, reTS cl\_dll\h9\_arphud.cpp, ARP\_Core.sma RenderHud). Not part of the H9Vgui message: a message of its own, because what the client does with it is Apollo RP's, and its switches are the player's. A player whose game keeps the userinfo key \_h9arphud at 1 (cl\_h9\_arphud 1 and cl\_h9\_vgui 1; the server also needs arp\_hud\_panel 1, h9\_vgui 1 and a game with \_h9vgui) is sent each of ARP's four HUDs (HUD\_PRIM to HUD\_QUAT) as lines with their kinds (HUDK\_TITLE, \_WALLET, \_BANK, \_PAYDAY, \_SALARY, \_JOB, \_STATUS, \_EXTRA, \_NEED; ARP\_AddHudItemKind) instead of the one hudmessage text, reliably, when the lines change and every arp\_hud\_refresh seconds (10); every other player is sent the text as ever. A HUD longer than a message (188 bytes) is sent in parts of one content, and the client changes what it holds only when the last part has come. The client draws HUDs 1 to 3 on the tsm\_panel art (the "#panel" art, a quarter under the menus' scale: 0.40 x the screen height over 480 x cl\_h9\_vgui\_scale) and HUD 4 on the tsm\_banner art ("#banner", 0.45, as a notice), nine-sliced and cached as the other H9 panels' art is. The text is in the "H9 Text 1-4" ladder (the stock Primary Button Text and the schemes under it where a textscheme file lacks it), stepped down while the rows do not fit, in the scheme's Primary Button Text colour 223 213 245; the first line is a heading in the rail's lit purple 182 145 234 with a line of the rail's purple 133 98 178 under it, as a menu's title is; a "label: value" line has its label in 166 154 192. An item's picture (the kind HUDK\_ICON, 9; the text "icon:&lt;the item's name&gt;", in the notice HUD) is not a row: the picture the sheet sprites/h9\_arpicons.spr has for the item stands above the notice's box (cl\_h9\_arphud\_icon). A PLAQUE is a notice HUD with a line of kind 10 to 16 (HUDK\_PLAQUE heading, \_ROW a "&lt;Label&gt;: &lt;value&gt;" field, \_TAG the affiliation, \_OPEN and \_SEALED the status, \_WARN a restriction, \_HINT a hint; what a player looks at: a property door, an NPC, a player): the client draws it, with cl\_h9\_arphud\_plaque 1, as one plate on the "#panel" art at 0.45, in the notice's place and held 2.5 seconds (the notice 3), of one width for the screen (26 percent of it, 200 px to 45 percent), its heading and labels and values in upper case, the heading in 182 145 234 with the rail under it, a label in 166 154 192, the affiliation and the status as a framed wash (the rail's purple, or the dim purple for CIVILIAN and PROLETARIAN; green 96 200 120 for OPEN, yellow 236 204 84 for SEALED), a restriction in red 236 96 96, a hint dim; a game without it draws the lines as the plain notice they read as (docs\APOLLO\_RP.txt, 2). WANTED lines (the kinds 17 to 19, HUDK\_WANTED\_MSR, \_INS and \_FAC; the text "Wanted, &lt;faction&gt;: &lt;1 to 5&gt; of 5, $&lt;bounty&gt;", with ", on sight" at its end when that faction's bots attack) come with the second HUD and are a panel of their own under it, "WANTED" (cl\_h9\_arphud\_wanted; docs\ARP\_WANTED.txt, 2). A need (the kind HUDK\_NEED, 8; the text "&lt;label&gt;: &lt;0 to 100&gt;%"; ARP\_AddNeedItem adds one) is a row of its own in any HUD but the notice: the label (the widest label sets the column, at most two fifths of the room), a bar on a dark track (alpha 160) with the rail's frame, filled to the value in a colour that is green 96 200 120 at 0, yellow 236 204 84 half way to 75 and red 236 96 96 from 75, a light mark across it at 75 and at 90, and the number at the right (red from 75); the run of needs that opens the second or third HUD is headed "Needs"; a status line (HUDK\_STATUS) in those two HUDs is a red row; and a second or third HUD that holds a need is not shown while the player is dead or spectating. The server's own colours (arp\_hudN\_r, \_g, \_b) are not used. Where: the safe area (4c), by the place arp\_hudN\_x and \_y give, to the nearest of three columns and three rows: the left column 16 px in, its top row from 32 px (under the powerup label) and under TS's weapon select bar (8 px below the lowest cell of the bar over the columns the panel covers, taken as the bar is drawn with the select open, shut or not, so the panel does not move when the select opens; CHudTSWeaponBar::DrawnBottom; it slides, a fifth of a second, when that changes, and is held in the safe area when it cannot fit), the right column's top row from 104 px (under the kill feed and the round time), the middle column's top row beneath the top stack (H9Vgui\_StackBottom), the bottom row on the bottom band, the middle row at the height asked, panels of one column stacking one under another, the middle column off the crosshair box. A panel is at most 24% of the width (the notice 40%) and 55% of the height; its width never narrows (a few sizes of art are made, not one for each digit). It is hidden with the scoreboard, during the intermission, with the HUD hidden or nohud 1, over the buy menu, and, for a panel at the left whose bottom is below a quarter of the height, while a menu is open there. Every HUD but the notice is dropped after 150 seconds with no message; a notice after 3; a map change clears them. The switches: cl\_h9\_arphud (the master), cl\_h9\_arphud\_left, \_top, \_side and \_notice (HUD 1 to 4), and for the lines of the first HUD \_title, \_wallet, \_bank, \_payday, \_salary, \_job, \_status and \_extra, and \_needs for the needs (a second or third HUD that holds one), each 1 or 0 and saved; cl\_h9\_arphud\_list prints them, what the game has had of the server (messages, when) and for each HUD what it holds and why it is or is not shown. On the server, arp\_hudstate says who is sent what.
+
+- THE PANEL SPRITES
+-------------------- 2a. Where they come from, where they ship, and what uses them
+
+Source: modelling\make-menu-panel.mjs draws both (panel(), from line 107) and writes each as an IDSP version 2 sprite to its three outputs (make-menu-panel.mjs:35-39): TSM\sprites, the source of truth; TSM\export\ts\sprites; and the Steam install's ts\sprites. It also writes previews, TSM\export-mdl\tsm_panel.png and tsm_banner.png. Run it from TSM\modelling: node make-menu-panel.mjs. Nothing else builds them.
+
+Shipping:
+
+```text
+   export.bat     TSM\sprites into export\ts\sprites (export.bat:430-432),
+                  H9XASH into export\H9XASH (667), export\ into the git
+                  mirror with /E /XO (865)
+   xash.bat       assets: export\ts into H9XASH\ts with /XO (xash.bat:427-440)
+   web client     webclient-build\stage takes H9XASH's ts
+   build.bat      does NOT copy sprites into the Steam install. It copies
+                  sounds, models, resource and textschemes (build.bat:
+                  128-204); the Steam copies come from the generator alone.
+```
+
+What uses them today: nothing. No plugin source, no reTS client source and no engine source names them, and the compiled ts_matchmode.amxx in the Steam install and in H9XASH holds tsm_class.spr but neither of these (checked by inflating the plugin's code). ts_matchmode.cfg:1057-1078 records why: a sprite placed in front of the player's eye was tried as a menu background and taken out, because a world entity lags every turn and swims across the screen. A server plugin cannot draw a picture at screen coordinates; a client can, which is what this design does.
+
+2b. What they are
+
+```text
+   file             size     type         frames  format          bytes
+   tsm_panel.spr    256x256  VP_PARALLEL  1       SPR_ALPHTEST    66366
+   tsm_banner.spr   256x96   VP_PARALLEL  1       SPR_ALPHTEST    25406
+```
+
+A 256-colour palette of which indices 0-7 and 9 are used; 255, the alpha-test key, is not: the surround is filled rather than cut away (make-menu-panel.mjs:102-105). Each is a slab of brushed metal (a vertical grain, a light falling from the top, a scanline every third row) with chamfered corners, a dark two-pixel rim, corner brackets, and a rail: down the left of the panel, where a menu's numbers start, and along the top of the banner, whose text is centred. Previews of both, before and after the recolour: D:\temp\vgui-design (section 9).
+
+Measured from the frames, in sprite pixels:
+
+```text
+                      tsm_panel 256x256        tsm_banner 256x96
+   rim                4..251                   x 2..253, y 2..93
+   slab               6..249, 23 px chamfer    x 4..251, y 4..91, 10 px
+   rail               x 13-17, y 25-230        y 12-14, x 10-245
+   brackets, 3 px     arms 36 px: x 29-31 and  arms 16 px: x 14-16 and
+                      224-226, y 8-10, 245-247 239-241, y 6-8 and 87-89
+   content box        x 36..222, y 16..240     x 22..234, y 18..86
+   insets L T R B     36 16 34 16              22 18 22 10
+   corner slices      68 x 68                  32 x 32
+```
+
+The content box is the room inside the rail and brackets where text sits. A corner slice is the part of each corner that must never stretch: the chamfer, the rim and the bracket's full arm.
+
+2c. The sprites as panel backgrounds
+
+The client reads the .spr itself: gEngfuncs.COM_LoadFile, then the header, the palette and frame 0, into RGBA, with alpha 0 for index 255 in an alpha-test sprite and 255 elsewhere, as the engine reads it. From that it builds a vgui::Bitmap at the panel's size in pixels, the way CAvatarBitmap builds a picture at the size of its cell (vgui_ScorePanel.h:239-243, vgui_ScorePanel.cpp:385-480). The resample is a nine-slice with nearest-neighbour sampling: the four corner slices at the art's scale, the edges stretched along their length, the middle both ways. At exactly the art's proportions that is the same as scaling the whole image; the rail, rim and brackets stay sharp at any other size. Each bitmap is kept for the life of the client, per art and size (VGUI1 has no call that frees a texture, so the client reuses them, as the scoreboard does with its pictures). Widths are rounded, a menu's to 8 px and a banner's to 16 px, so few sizes are ever made; past 64 a new size draws without its art.
+
+Why the .spr and not a TGA copy in gfx\vgui: one file, one source. The generator stays the only thing that draws the art, and a recolour like the one in section 9 reaches the panels with no second file to update.
+
+The size of a panel comes from its art (the numbers are in 4c):
+
+- a scale, s = (screen height / 480) x the client's cl_h9_vgui_scale (0.51 for menus, 0.45 for banners by default; 0.68 and 0.60 until 2026-11-05, and 0.8 and 0.6 in the first design);
+- the panel starts at the art's own size x s (a menu 256 x 256 x s, a banner 256 x 96 x s), and its text goes in the content box x s;
+- a menu's rows share the content box's height: title, rows, footer;
+- if they do not fit, the footer goes first, then the fonts step down one scheme (Primary Button Text, CommandMenu Text, Scoreboard Text), then the panel grows, through the nine-slice, inside the safe area, or, on a screen too small for that (a phone's), on down over the chat band, so that no row is ever cut off;
+- a row wider than the box widens the panel the same way; text is never squeezed or cut;
+- a menu with few rows (the side menu has four) keeps the art's full square (decision 1, section 7).
+At 1920x1080 a menu is then 294 px square (content 213 x 257 px: twelve rows of 21 px, the class menu's maximum), a banner 259 x 97 px.
+
+- WHAT THE reTS CLIENT ALREADY HAS
+----------------------------------- Paths are reTS\cl_dll unless they say otherwise.
+
+3a. Panels to build on
+
+```text
+   TeamFortressViewport  vgui_TeamFortressViewport.h:486-638, .cpp:514-607.
+       The root VGUI panel. It owns the scheme manager, the scoreboard and
+       the stack of menu panels (m_pCurrentMenu); Initialize() (.cpp:610)
+       runs at every level, which is where server panels are dropped.
+   CTransparentPanel     .h:1468-1488. A panel with a black background
+       of a set alpha.
+   CMenuPanel            .h:1491-1565. The menu stack's panel: Open,
+       Close, SetNextMenu, a menu id, SlotInput. ShowVGUIMenu() (.cpp:1454)
+       queues one behind another; HideTopMenu() (.cpp:1555). A panel in
+       this stack owns the cursor (UpdateCursorState, .cpp:1656-1694):
+       right for a MODAL server panel, wrong for a PASSIVE one (4d), which
+       stays out of the stack.
+   CTeamMenuPanel        vgui_teammenu.cpp:49-157, Update 177-321,
+       SlotInput 325-355. TS's team menu: a title in "Title Font",
+       CommandButtons with bound keys, an info window with a LineBorder.
+       The pattern for a modal picker.
+   CClassMenuPanel       vgui_ClassMenu.cpp. TFC's, mostly stubbed in TS.
+   CommandButton         .h:163-221, vgui_CustomObjects.cpp:72-233. The
+       TFC button: "  N  text" with its bound key, armed colours from the
+       scheme. It cuts its text at MAX_BUTTON_SIZE, 32 (.h:82;
+       vgui_CustomObjects.cpp:153-159), too short for a class row; H9's
+       button keeps its own longer text.
+   ColorButton           .h:223-320. Armed and unarmed colours per button.
+   CImageLabel           .h:116-133, vgui_CustomObjects.cpp:46-70 and
+       323-395. TGA pictures by resolution (gfx\vgui\640_*.tga).
+   CTFScrollPanel        .h:1593. A scrolling area, for a long list such
+       as the nominations.
+   CAvatarBitmap         vgui_ScorePanel.h:239-243, .cpp:385-480. A
+       vgui::Bitmap filled from RGBA in memory at its drawn size: the model
+       for the art bitmap in 2c.
+   Plugin messages       __MsgFunc_H9Board (vgui_ScorePanel.cpp:52-82),
+       hooked with H9Link and H9Level beside it (hud.cpp:313-317): a
+       server plugin's message, hooked by the client, already works.
+   The TS buy menu       ts_buymenu.h:16-35, reTS reference\MENUS.md. Not
+       VGUI: drawn by the HUD, driven by the slot keys, and clickable
+       through IN_MouseEvent (inputw32.cpp:500-501). A precedent for a
+       menu that works from the keys alone.
+   The context menu      h9_arpctx.cpp, h9_arpctx_ui.h and h9_arpctx_model.h (docs\ARP_INVENTORY_WINDOW.txt, 7). Like the inventory window a HUD
+       element and not a VGUI panel: its cursor is UpdateCursorState's (it asks H9ArpCtx_IsUp), its buttons come from IN_MouseEvent and its keys from
+       TeamFortressViewport::KeyInput, before every other rule. A list of rows with a reason on each greyed one, for a plugin's own list of choices
+       that is a short list of what can be done now (ARP_H9Ctx, the use key on a player).
+```
+
+3b. Text menus and keys
+
+```text
+   CHudMenu   menu.cpp: MsgFunc_ShowMenu 245-296 (keys, time, a "more"
+       flag, a string of up to 512 bytes, MAX_MENU_STRING at 29), Draw
+       136-219 (nothing while the scoreboard is up, 149-151),
+       SelectMenuItem 222-235.
+   Slots      CHudAmmo::UserCmd_Slot1..10 -> TS_MenuTakesSlot()
+       (ammo.cpp:705-716): an open text menu takes the key first, the TS
+       weapon bar otherwise.
+   Keys       HUD_Key_Event (input.cpp:372-402) ->
+       TeamFortressViewport::KeyInput (vgui_TeamFortressViewport.cpp:
+       1826-1929). FWGS gives the client every key in game before its own
+       Escape handling (xash3d-fwgs engine\client\input\in_keys.c:
+       749-771; the Escape block only at 805-821), and a 0 from the client
+       keeps the key from the engine. So the client can close a server
+       panel on ESC with no engine change. A key the client keeps still
+       reaches VGUI (VGui_KeyEvent, in_keys.c:767): that is how a
+       text entry gets its typing.
+```
+
+3c. Draw order
+
+FWGS draws the HUD, then all of VGUI, then the H9 splash MOTD (xash3d-fwgs engine\client\cl_view.c:578-580). A VGUI panel is therefore always over HUD text where the two meet, whatever the client does. Putting panels under HUD text would take an engine change that would also put the scoreboard and the MOTD under it. So this design keeps panels out of the HUD's way instead (4c).
+
+3d. Fonts and schemes
+
+```text
+   CSchemeManager  vgui_SchemeManager.cpp. Reads <res>_textscheme.txt,
+       res being the largest of 320, 400, 512, 640, 800, 1024, 1152, 1280,
+       1600 not above the screen's WIDTH (96-109, 111-142, 179). freevgui
+       makes each scheme's font (380-437). A colour's alpha in the file is
+       turned into VGUI's inverted alpha (440-446). getSchemeHandle() gives
+       the first scheme for a name it does not know (464-474).
+   The files       TSM\textscheme\*_textscheme.txt, carried to the Steam
+       install by build.bat:204 and to export\ts by export.bat:469. Every
+       scheme in them names the face "Arial".
+   freevgui-h9-fonts.patch   xash3d-h9-patches\patches, built into
+       vgui.dll. Registers ts\resource\fonts\*.ttf for the game alone and
+       reads fonts.txt there; the overlay's
+       xash3d-h9-patches\overlay\ts\resource\fonts\fonts.txt says
+           font Arial = Square721 BT weight 700
+       so every scheme draws in Square 721 Bold, SQR721B.TTF
+       (docs\CUSTOM_FONT.txt).
+   freevgui-h9-scheme.patch  freevgui's six default colours are H9's:
+       PRIMARY1 223 213 245, PRIMARY2 138 66 196, PRIMARY3 178 146 226,
+       SECONDARY1 122 86 180, SECONDARY2 255 250 255, SECONDARY3 200 186 230.
+       h9_customvgui 0 gives TS 3.0's own colours and Arial back (4l).
+
+   Font sizes (px) in the textschemes, by screen width:
+                              640   800  1024  1152  1280  1600+
+     Primary Button Text       16    20    23    25    27    27
+     CommandMenu Text          14    17    21    23    25    24
+     Briefing Text             14    15    18    21    23    23
+     Scoreboard Text           12    15    18    21    23    23
+     Title Font                23    26    34    36    41    43
+
+   THE FONT FOR MENU OPTIONS: the "Primary Button Text" scheme. It is the
+   one TS's own VGUI buttons use: the viewport makes it Scheme::sf_primary1
+   and takes its colours for sc_primary1, sc_primary2 and sc_secondary2
+   (vgui_TeamFortressViewport.cpp:535-561). Square 721 Bold through
+   fonts.txt, 16 to 27 px as above, text 223 213 245 (H9's lavender),
+   armed white on 138 66 196. Beside it:
+     numbers, hp, lives, counts    "Briefing Text", in the dim colour
+     titles                        "Primary Button Text" in the rail's lit
+                                   purple, 182 145 234 ("Title Font" is
+                                   the team menu's full-screen size)
+     flashes (LIVE, SUDDEN DEATH)  "Title Font"
+   Optional, in the textschemes: "H9 Menu Title", "H9 Menu Text", "H9 Menu
+   Detail" and "H9 Banner Text", each falling back to the scheme above in
+   code (getSchemeHandle's 0 is the file's first scheme, not a match).
+   Since 2026-11-05 the panels' own text comes from three ladders of four schemes in every
+   textscheme file, each step three quarters of the stock scheme it stands for at the same
+   step and never under 10 px: "H9 Text 1-4" (menu rows, notices), "H9 Detail 1-4" (numbers,
+   hp, small print) and "H9 Flash 1-4" (the flashes). H9Font in vgui_H9Panel.cpp takes the
+   first of a ladder that fits and steps down. A textscheme file without them gives the
+   stock schemes at the same steps (the stock schemes are untouched: TS's own buy menu and
+   scoreboard use them).
+                              640   800  1024  1152  1280  1600+
+     H9 Text 1-4              12/11/10/10  15/13/11/10  17/16/14/10  19/17/16/12
+                              20/19/17/13  20/18/17/13
+     H9 Detail 1-4            11/10/10/10  11/11/10/10  14/14/10/10  16/16/12/12
+                              17/17/13/13  17/17/13/13
+     H9 Flash 1-4             17/12/11/10  20/15/13/11  26/17/16/14  27/19/17/16
+                              31/20/19/17  32/20/18/17
+   (in the order of the columns above: 640, 800, 1024, 1152, 1280, 1600+)
+   fonts.txt forces weight 700 on every "Arial"; a lighter detail font
+   would name "Square721 BT" itself with FontWeight 400, which fonts.txt
+   does not remap.
+
+   The web client draws VGUI fonts through the browser's canvas, by family
+   name (xash3d-fwgs 3rdparty\freevgui\platform\emscripten\font.cpp:1-60).
+   fonts.txt is read on Windows only, so the web client's menus are in the
+   browser's Arial.
+```
+
+- THE DESIGN
+------------- 4a. Three kinds of thing, one message
+
+```text
+   MENU    The VGUI twin of an AMX text menu. The plugin says what is on it
+           (a title, rows with their keys and flags, a footer); the client
+           lays it out on the tsm_panel art. The AMX menu still runs
+           underneath: the reply is "menuselect N", the handler is the one
+           the plugin already has, and a client without H9's client.dll
+           simply gets the text.
+   NOTICE  What a hudmessage says: a slot (which, like a channel, a newer
+           notice replaces), text, a colour, hold and fade times and a
+           style. The client draws it on the tsm_banner art or as plain
+           scheme text, where 4c puts it. It comes up over 0.35 s when
+           it appears, holds, and fades out over its fade; a notice that
+           replaces one still showing keeps the first one's rise, so a
+           bar sent every tick does not come up again each time.
+   STATUS  A notice that stays until its slot is replaced or cleared,
+           stacks first from the top of the safe area, and counts its own clock
+           down: {t} (m:ss) and {s} (seconds) in its text, from the one
+           message (protocol 2).
+   MARK    A point of the world drawn on the screen through the walls, and in
+           a row under the top notices (protocol 3, section 4i).
+   PANEL   Any layout: a panel and its controls, each by id. Labels,
+           images, buttons, a progress bar, a text entry. The reply is a
+           client command, "h9vgui <panel> <control> <value>", that the
+           plugin registers.
+```
+
+The match mode's side and class menus are MENUs; its round line, the freeze countdown, the warmup readout and a round's result are one STATUS, the match bar (4g); the rest of 1b are NOTICEs; PANEL is what a plugin author uses for anything else.
+
+4b. The message: H9Vgui
+
+Registered by every plugin that uses it, in plugin_precache:
+
+```text
+     g_h9vgui = engfunc(EngFunc_RegUserMsg, "H9Vgui", -1);
+```
+
+The engine gives every plugin the same id for the same name (FWGS engine\server\sv_game.c:3500-3504), and the client learns it at connect because it is registered while the map loads. Sent only with fakemeta, one player at a time:
+
+```text
+     engfunc(EngFunc_MessageBegin, MSG_ONE, g_h9vgui,
+         Float:{0.0, 0.0, 0.0}, id);
+     ... write_byte / write_short / write_char / write_string ...
+     message_end();
+```
+
+Metamod-R does not record a plugin's messages, so AMX Mod X's own message\_begin refuses them (ts\_matchmode.sma:4083-4087, h9\_motd.sma:72-74, board\_sync() at ts\_matchmode.sma:19287 does exactly this). Never MSG\_ALL or MSG\_BROADCAST: only a player whose userinfo has \_h9vgui gets one.
+
+Size: at most 188 bytes a message. GoldSrc's user messages stop at 192 (FWGS allows 2048, engine\common\common.h:137), and staying under it keeps the protocol right for an HLDS server too. The include splits what is longer.
+
+Every message starts with a byte, the op. Ids are 1-23 characters of a-z 0-9 . _ -, written "&lt;plugin&gt;.&lt;name&gt;" (tsm.side, tsm.class, rtv.vote, h9c.portal); the part before the dot is the plugin's own (4e). A new MENU, PANEL or NOTICE with an id that is already up replaces it.
+
+```text
+  op  name    then
+   1  MENU    string id, short keys (bit 0 = key 1 ... bit 9 = key 0),
+              char time (-1 none, else seconds), byte style (0 panel art,
+              1 banner art, 2 no art), byte flags (1 asks for the mouse,
+              4d; 2 the client numbers the rows itself), string title,
+              string footer
+   2  ROWS    string id, byte count, then per row: byte key (1-10, 0 for a
+              row without a key), byte flags (1 dim but pressable, 2 red,
+              4 a gap above, 8 highlighted, 16 not pressable), string
+              label (31 at most), string detail (31 at most). Rows append
+              in order; a long menu takes several ROWS messages.
+   3  TWIN    string id, short keys, short crc. Sent right before every
+              show_menu() of that menu: see the pairing rule below.
+  10  PANEL   string id, byte flags (1 modal: wants the mouse; 2 stays
+              open over death and respawn), byte anchor (4c), short x,
+              short y (offset from the anchor), short w, short h (0 = the
+              art's own size), string art ("" none, "#panel", "#banner",
+              or an image path, 4d), byte timeout (seconds, 0 none).
+              Lengths are virtual units: 1/480 of the screen height, times
+              the panel scale.
+  11  CTRL    string id, byte control (1-48), byte type (1 label, 2 image,
+              3 button, 4 progress, 5 entry), byte anchor (within the
+              panel's content box), short x, y, w, h, byte font (0 text,
+              1 title, 2 detail, 3 flash), byte align (0 left, 1 centre,
+              2 right), byte r, g, b, a (a 0: the scheme's colour), byte
+              flags (1 hidden, 2 disabled), byte key (0, or the number
+              key 1-10 that presses it), string text (a button's or
+              label's text, an image's path, an entry's first text)
+  12  SET     string id, byte control, byte what (1 text: string;
+              2 visible: byte; 3 enabled: byte; 4 value: short 0-1000;
+              5 colour: four bytes; 6 image: string)
+  13  SHOW    string id
+  14  HIDE    string id
+  15  CLOSE   string id ("<plugin>.*" closes all of that plugin's)
+  16  COMMIT  string id. A PANEL and its CTRLs are drawn only once COMMIT
+              arrives, so a panel never shows half-built, and a rebuilt one
+              swaps in whole.
+  20  NOTICE  string slot (an id), byte style (0 text, 1 banner art,
+              2 flash, 3 bar), byte anchor, short y (offset), byte r, g,
+              b, byte hold and byte fade (tenths of a second), short value
+              (0-1000 for a bar, else -1), string text ("^n" breaks lines,
+              160 bytes at most); then, optionally, the colours of its
+              lines: byte n (0 to 8), then n times byte r, g, b. Line i of
+              the text is drawn in colour i, the lines past n in the
+              notice's own colour (h9vgui_notice_lines; a line colour of
+              0 0 0 is the panels' text colour, as for the notice's own).
+              A count above 8 or colours cut short are read as none. A game
+              that reads no line colours stops at the text: the bytes after
+              it are dropped and it draws every line in r, g, b, so the
+              colours need no protocol number.
+  21  STATUS  string slot, byte style (as NOTICE), byte r, g, b, short
+              clock (seconds, -1 none), string text, its {t} and {s}
+              the clock; then, optionally, the colours of its lines, as
+              NOTICE. Protocol 2. An empty text clears the slot.
+  22  MARK    byte slot (1-32; 0 takes every mark down), byte owner (0
+              nobody, 1 and 2 a side, 3 takes the slot's mark down), byte
+              state (0 quiet, 1 being taken, 2 contested), byte side taking
+              it, byte pct (0-100), short x, y, z (the world's, in units),
+              string label (7 characters). Protocol 3.
+```
+
+The client answers with exactly two commands, and nothing else:
+
+```text
+   menuselect N      from a MENU: its number keys and, when it has the
+                     mouse, a click on a row. The same command, through the
+                     same CHudMenu::SelectMenuItem (menu.cpp:222-235), that
+                     the text menu sends.
+   h9vgui <id> <control> <value>
+                     from a PANEL: a button (value 1); an entry, on Enter or
+                     its button (value: the text); control 0 with "close"
+                     when the player closed the panel (ESC or its close
+                     button). Sent with gEngfuncs.pfnServerCmd, straight to
+                     the server, never through the client's own command
+                     buffer, so nothing a server wrote can run on the
+                     client. The id is the one the client accepted (only
+                     a-z 0-9 . _ -); typed text loses quotes, semicolons
+                     and control characters and stops at 63 characters.
+```
+
+How a client says it can draw them: userinfo \_h9vgui, the protocol version: "1" for all but STATUS, "2" with it (the client of 2026-11-03's match bar build), "3" with MARK too (2026-11-05), "4" when the game also reads H9Buy, the loadout rework's buy window (2026-11-09): not an H9Vgui op but a message of its own that has no key, because a client's userinfo is full (docs\LOADOUT\_REWORK.txt section 12; ts\_matchmode sends it to a game of protocol 4 or more), "5" when it also reads H9Look (2026-11-10, section 4j), "6" when it also draws Apollo RP's inventory and exchange windows (H9Inv and H9Trade, docs\ARP\_INVENTORY.txt; a game that keeps the text inventory says 5), "7" when it also draws the credit sign (the cent sign Apollo RP shows for money with arp\_h9\_credits 1: the single byte 0xA2 in a panel's or the HUD font's text, U+00A2 as UTF-8 in console, chat and centre text; include\h9\_vgui.inc H9VGUI\_CREDIT\_PROTOCOL), "8" when it also draws the search of a handcuffed player (H9Search, docs\ARP\_INVENTORY\_WINDOW.txt, 3.4; ARP\_Inventory carries the constant until include\h9\_vgui.inc has it), "9" when it also takes money from the player searched (H9Search op 5, MONEY; H9VGUI\_SEARCHMONEY\_PROTOCOL, carried by ARP\_Inventory likewise), "10" when it also draws the context menu of the use key on a player (H9Ctx, docs\ARP\_INVENTORY.txt, 10; H9VGUI\_CTXMENU\_PROTOCOL, carried by ARP\_H9Ctx likewise; a game with cl\_h9\_ctxmenu 0 says 9). A plugin sends a STATUS only to a game of protocol 2 or more (h9vgui\_status says whether it did) and a MARK only to a game of protocol 3 or more (h9vgui\_mark), and the rest keep the hudmessage or what the plugin gives them instead. The client registers it as a FCVAR\_USERINFO cvar; FWGS puts such a cvar into the userinfo as soon as it exists (engine\common\ cvar.c:463, from pfnCvar\_RegisterClientVariable at engine\client\ dll\_int\cl\_game.c:1753), and sends the change when it is set. It reads "0" while the player has cl\_h9\_vgui 0. A plugin reads it with get\_user\_info(id, "\_h9vgui", ...), as h9\_community reads \_h9travel (h9\_community.sma:1838), each time it is about to send, so a change is seen at once. A bot never has it. (h9\_motd's test, the h9\_clientid key, says which ENGINE a player runs, not whether his client.dll can draw panels: the wrong test here.)
+
+The pairing rule: a MENU and its AMX menu. AMX Mod X keeps ONE menu per player: the last show_menu() or menu_display() decides where his next menuselect goes. The match mode already lives by this: its side menu waits while the RTV vote is up (rtv_holds_side_menu, ts_matchmode.sma:3292-3302). So the client must show the panel only while the AMX menu it stands for is the one the server would answer:
+
+- The plugin sends MENU and ROWS when the menu's content changes, and TWIN immediately before every show_menu() of it: the menu's id, its keys and the CRC-16/CCITT-FALSE (polynomial 0x1021, start 0xFFFF) of the exact text it passes to show_menu().
+- The client puts the TWIN aside. When the next ShowMenu has arrived whole (CHudMenu puts its parts together, menu.cpp:262-282), it compares the keys, and the CRC of the text as received. Both equal: the panel shows and CHudMenu draws no text. Anything else: no panel, and the text menu draws as it always has.
+- Every later ShowMenu decides again. One with no keys (how drop_class_menu and task_vote_end take a menu down), a menuselect, or the menu's time running out closes the panel with the text menu. Another plugin's menu, or AMX Mod X's own admin menus, have no TWIN, so they close the panel and draw as text.
+- The re-offers that ts_matchmode makes every second send only TWIN plus the ShowMenu, about 30 bytes more than today; MENU and ROWS go again only when a row changes (a class filling up).
+The fallback is in the rule. A client without H9's client.dll never gets H9Vgui and draws the text. An H9 client whose panel cannot be built (the art missing, say) draws the text too, because CHudMenu still has it. With cl_h9_vgui 0 the server sends no H9Vgui at all.
+
+4c. Placement: keep clear of the HUD's text
+
+FWGS draws VGUI after the HUD (3c), so a panel would cover any HUD text under it. The client keeps every server panel inside a SAFE AREA, with bands taken out where the HUD writes, in pixels as the client sees the screen:
+
+```text
+   top margin   0 to 16 px (1.5% of the height, 8 at least), the full
+                width: the stack of notices and the panels anchored along
+                the top start there. TS's own notices start at 32 px and
+                come 16 px lower for each live one (ts_message.cpp:
+                75-103); while the stack shows something they are drawn
+                beneath it (H9Vgui_StackBottom, CHudTSMessage::Draw), else
+                they keep their place. The round time (top right) and the
+                powerup label (top left) are corner text the centred stack
+                does not meet. cl_h9_vgui_top changes the margin. A panel
+                anchored along the top counts as part of the stack only
+                when it is in the top quarter of the height and reaches into
+                the middle half of the width; one pinned to a corner that
+                stops short of that (the Officer's waiting list, at the top
+                right) sits beside the stack and pushes nothing down, so the
+                row of marks and TS's notices keep their place as it grows.
+   bottom band  the full width, from 10 px above the chat's top, which is
+                H - 60 - 7 x the HUD font's height (saytext.cpp:248): 196 px
+                with the stock 18 px font. It also holds TS's bottom
+                notices at H-64, the status bar, the health, team and
+                powerup boxes.
+   crosshair    W/2 +-12% of the width, H/2 +-6% of the height. No passive
+                panel covers it; the teammate readout (0.56) and the plant
+                and zone bars sit by it as HUD text.
+   centre column  the middle half of the width between 0.19 and 0.40 of
+                the height: admin csay (0.19-0.27), imessage (0.20), the
+                engine's centre print (0.25), the TS stats plugin's
+                grenade, headshot and double kill lines (0.25-0.35), and
+                adminchat's @@ (0.29-0.37). Only a banner anchored at the
+                top edge of the safe area enters it, and never past 0.25
+                of the height (see Default placement).
+```
+
+Anchors: TL T TR, L C R, BL B BR (0-8), relative to the safe area: T is centred along its top, L is 16 px from the left edge and centred on the safe area's height, and so on. x and y move the panel from its anchor, in virtual units. Whatever a plugin asks, the client clamps the result into the safe area (moving it, then shrinking it), keeps passive panels off the crosshair box, and never lets a passive panel be larger than 45% of the width or 55% of the height (a modal one 90% and 80%).
+
+Default placement, at 1920x1080 for the numbers:
+
+```text
+   menus      L: the left column, 16 px in, as the AMX text menus are. The
+              top at 0.34 of the height (the text menu's top is about
+              there, menu.cpp:171, and it clears the TS stats plugin's
+              "who killed you" card, 0.15 to about 0.33 on the left), then
+              moved up, never above the top margin, if the bottom would
+              reach the bottom band. 461 px square: 367 to 828 px.
+   banner     T: centred, its top edge on the top margin, 346 x 130 px:
+              16 to 146 px. Its bottom stays above 0.25 of the height
+              (270 px here), where the centre print and the stats lines
+              start: on a smaller screen the banner's scale comes down to
+              keep it there, to half the art's size at least.
+   notices    under the banner, one below another, newest last (LIVE
+              and SUDDEN DEATH are banner notices); a FLASH (WAVE n) in the
+              same column; a BAR (the satchel and zone) at its hudmessage's
+              place, 0.47, just above the crosshair box, because it
+              answers the player's own +USE.
+   TS's       beneath the stack: the top row of TS's own notices, which
+   notices    start 32 px down, is drawn from the stack's bottom edge
+              (+4 px) while the stack shows something, else where TS
+              puts it.
+   panels     where the plugin anchors them, inside the safe area.
+```
+
+What the defaults still meet: the left column overlaps adminchat's amx_tsay and "say @" lines (left, 0.64-0.72), and the centre column's messages when a host enables the stats plugin; a seventh TS notice in one burst would draw under the banner. Section 7 asks about these.
+
+4d. Input, safety and limits
+
+A server is untrusted to the client. The client holds to these, whatever a message says:
+
+```text
+   Input      A PASSIVE panel (the default, and every MENU unless the
+              player allows the mouse) takes no cursor and no keyboard.
+              Its number keys reach it the way they reach a text menu
+              today, through the slot commands; nothing else is read.
+              A MODAL panel shows the cursor, like TS's team menu, and
+              takes its own controls' clicks, the number keys and ESC; the
+              movement keys still move. One modal at a time; the player's
+              cl_h9_vgui_mouse 0 makes every panel passive. This client
+              keeps every panel passive, a modal one too (decision 2,
+              section 7): no cursor at all. A text entry
+              takes keys only after the player clicks into it, and lets
+              go on Enter, ESC or a click elsewhere. A server can never
+              give focus, read a key, change a binding or run a command.
+   ESC        always closes the newest server panel (TeamFortressViewport::
+              KeyInput, kept from the engine, 3b), before the game menu
+              opens; a second ESC opens it as ever. Closing a MENU this
+              way sends nothing (its AMX menu runs out on the server as
+              an ignored text menu would; a 0 key would be wrong, since
+              on a ten-class map 0 is the tenth class); closing a PANEL
+              sends "h9vgui <id> 0 close".
+   Opt-out    cl_h9_vgui 0 closes every panel, refuses all H9Vgui, and
+              turns _h9vgui to "0" so servers stop sending.
+   Images     The two built-in arts, "#panel" and "#banner", are
+              sprites\tsm_panel.spr and sprites\tsm_banner.spr. Any other
+              image: a .tga or .spr; a path in lower-case a-z 0-9 _ . - /
+              under gfx/vgui/, sprites/ or resource/; no "..", no leading
+              slash, no drive, no backslash; at most 512 x 512 pixels and
+              1 MB; at most 16 different images a map. And only the game's
+              own files: the client asks filesystem_stdio's
+              VFileSystem009::GetLocalPath (xash3d-fwgs filesystem\
+              VFileSystem009.h:107) where the file was found, and refuses
+              one under ts_downloads, the folder FWGS mounts for downloads
+              (filesystem\searchpath.c:376-377). Nothing is ever fetched
+              for a panel. This client draws the two built-in arts and
+              nothing else; other images, with that test, come with a
+              later build, and a text entry too (decision 8).
+   Limits     8 server panels open at once, 48 controls a panel, 16 rows
+              a menu; ids 23 characters, labels 63, a menu row's label and
+              detail 31 each, a notice 160; a message over 192 bytes, or
+              one that reads past its end, is dropped whole; at most 64
+              H9Vgui messages a second are read (the rest dropped, and
+              said once in the console).
+   Text       drawn as text, never interpreted; a "#token" is looked up in
+              titles.txt, as menu and HUD text already are; characters
+              below 32 other than line breaks are removed.
+   Lifetime   every server panel closes at a disconnect and a map change
+              (TeamFortressViewport::Initialize, 3a); a passive one hides
+              while the scoreboard is up (as CHudMenu does, menu.cpp:
+              149-151), during intermission, and with the HUD hidden; in
+              demo playback panels show but never take the mouse.
+```
+
+4e. The plugin side
+
+One include, include\h9_vgui.inc, of stocks; nothing to load first.
+
+```text
+   h9vgui_precache()          in plugin_precache: registers H9Vgui
+   h9vgui_init("ns")          in plugin_init: this plugin's ids are ns.*,
+                              and it registers the "h9vgui" command
+   bool:h9vgui_supported(id)  _h9vgui >= 1, not a bot, the message
+                              registered, h9_vgui 1 on the server
+   MENUs
+   h9vgui_show_menu(id, keys, const text[], time, const amx[], const panel[],
+                    const title[] = "", style = 0)
+       The one-line change: in place of show_menu(). It reads the rows out
+       of the text itself: "N." starts a row, a \d row is dim, \r red,
+       the lines before the first row are the title unless one is given,
+       and two spaces or a \d split a row's label from its detail.
+       It sends MENU, ROWS and TWIN to an H9 client, then calls
+       show_menu() for every client.
+   h9vgui_menu_begin(const panel[], const title[], style = 0)
+   h9vgui_menu_row(key, flags, const label[], const detail[] = "")
+   h9vgui_menu_send(id, keys, const text[], time, const amx[])
+       The same, built row by row, for a plugin that has the parts at
+       hand (the class menu does).
+   NOTICEs
+   h9vgui_notice(id, const slot[], style, const text[], Float:hold,
+                 Float:fade, r, g, b, Float:x = -1.0, Float:y = -1.0,
+                 channel = -1)
+       To an H9 client a NOTICE; to any other, the set_hudmessage and
+       show_hudmessage it replaces, with the same text, colour, place and
+       channel. id 0 goes to every player, each the right way.
+   h9vgui_notice_bar(id, const slot[], const text[], permille, r, g, b, ...)
+   h9vgui_notice_lines(id, const slot[], style, const text[], Float:hold,
+                 Float:fade, r, g, b, const line_rgb[][3], n, ...)
+       include\h9_vgui_lines.inc, built on this file (only Apollo RP's
+       ARP_SiegeAlarm includes it, so h9_vgui.inc and every plugin built
+       on it stay as they are): a NOTICE whose first n lines (at most
+       H9VGUI_LINE_COLOURS, 8) are drawn in line_rgb[i] and the rest in
+       r, g, b (4b, NOTICE); any other game the hudmessage of
+       h9vgui_notice in r, g, b.
+   h9vgui_alert(id, const slot[], style, const text[], r, g, b,
+                Float:y, Float:hold, Float:fade)
+       For what was a set_hudmessage and a show_hudmessage pair: call
+       set_hudmessage for the old look as before, then this. An H9
+       client gets a NOTICE with that colour, y, hold and fade; any
+       other the show_hudmessage, so its old look is exactly what it
+       was. id 0 goes to every player.
+   PANELs
+   h9vgui_panel(id, const panel[], flags, anchor, x, y, w, h,
+                const art[], timeout = 0)
+   h9vgui_label(id, const panel[], ctl, anchor, x, y, w, h, const text[],
+                font = 0, align = 0)
+   h9vgui_button(id, const panel[], ctl, anchor, x, y, w, h,
+                 const text[], key = 0)
+   h9vgui_image(...), h9vgui_progress(...), h9vgui_entry(...)
+   h9vgui_set_text / _value / _visible / _enabled (id, panel[], ctl, ...)
+   h9vgui_commit, h9vgui_show, h9vgui_hide, h9vgui_close (id, panel[])
+   h9vgui_crc16(const text[])  the TWIN's CRC
+   Constants  H9V_TL ... H9V_BR (anchors 0-8); H9V_FONT_TEXT, _TITLE,
+              _DETAIL, _FLASH; H9V_LEFT, H9V_CENTRE, H9V_RIGHT; row flags
+              H9V_DIM, H9V_RED, H9V_GAP, H9V_HOT, H9V_OFF; panel flags
+              H9V_MODAL, H9V_KEEP.
+   Each stock checks h9vgui_supported() and does nothing for a player who
+   is not, so a plugin needs no second code path except where it wants
+   the text fallback, which h9vgui_show_menu and h9vgui_notice already
+   give.
+```
+
+Callbacks. h9vgui_init() registers the client command "h9vgui" to a public the include defines. It reads &lt;id&gt; &lt;control&gt; &lt;value&gt;, returns PLUGIN_CONTINUE for an id outside the plugin's own namespace (so the next plugin's handler gets it) and otherwise calls the plugin's
+
+```text
+     public h9vgui_event(id, const panel[], ctl, const value[])
+```
+
+through callfunc_begin("h9vgui_event") on the plugin itself, then returns PLUGIN_HANDLED. That is the forward-like helper: each plugin gets only its own panels' events. The include drops a player's commands past ten a second. Like any client command it can arrive at any time, forged or late, so the plugin checks its own state before acting on it, as class_menu_key does with may_pick_class (ts_matchmode.sma:3616).
+
+Server switch: h9_vgui (1), registered by the first plugin that includes the stocks; 0 sends no H9Vgui at all, so every player gets text.
+
+Would an AMX Mod X module add anything a Pawn include cannot? Nothing that is needed. A module could take arrays in its natives, keep one table of open panels for every plugin, and catch every show_menu() in the core to send twins for plugins that were never changed. Stocks do the first well enough; a hub plugin, h9_vgui.amxx with natives and a real multi-forward, would do the second if many plugins come to share the system (not now: decision 6); and the third is better done by the client, which could skin any AMX text menu from its text with no server change at all (not now: decision 3).
+
+Is the engine needed? No. Each thing the system relies on is already there:
+
+```text
+   ESC first to the client         in_keys.c:749-771 (3b)
+   messages from plugins           engfunc and sv_game.c:3500-3504; H9Board,
+                                   H9Link and H9Lives prove it
+   the userinfo flag from client.dll cvar.c:463, cl_game.c:1753
+   telling ts_downloads apart      VFileSystem009::GetLocalPath
+   keys for a text entry           VGui_KeyEvent, in_keys.c:767
+```
+
+Two things only the engine could change, and this design does without: drawing VGUI under HUD text (cl_view.c:578-580: it would move the scoreboard and the MOTD too), and, if the web client's build has no filesystem_stdio interface to ask, the downloads test, which an engine export could answer. Until then the web client takes only the two built-in arts and gfx\vgui images shipped with H9XASH.
+
+4f. The client side
+
+New files in reTS\cl_dll, each a "---- H9 VGUI" block in the style of the H9 BOARD and H9 SCROLL code: h9_vgui.h, h9_vgui.cpp
+
+```text
+       the H9Vgui hook (__MsgFunc_H9Vgui) and parser, with every limit of
+       4d; the registry of server panels by id; the TWIN store and the
+       pairing call CHudMenu makes; the safe area and the anchors (4c);
+       the image path test; cl_h9_vgui, cl_h9_vgui_mouse, cl_h9_vgui_scale,
+       cl_h9_vgui_top, cl_h9_marks, cl_h9_marks_strip and the _h9vgui
+       userinfo cvar kept in step with cl_h9_vgui; the "h9vgui" reply through pfnServerCmd.
+   vgui_H9Panel.h, vgui_H9Panel.cpp
+       CH9ArtBitmap      a .spr frame as an RGBA vgui::Bitmap through the
+                         nine-slice, per art and size (2c)
+       CH9Panel          the panel: art, content box, children, passive or
+                         modal (a CMenuPanel in the viewport's stack when
+                         modal, a plain child of the viewport when passive)
+       CH9MenuPanel      lays a MENU out (2c, 4c)
+       CH9Label, CH9Button, CH9Progress, CH9Entry
+                         scheme fonts and colours, text of any length
+                         (not CommandButton's 32), a number key's label
+       CH9Notice         the banner, flash and bar notices
+   h9_theme_math.h, h9_theme.h, tests\test_theme.cpp
+       the colour a player gives the panels (4k)
+```
+
+Existing files that change:
+
+```text
+   hud.cpp            HOOK_MESSAGE(H9Vgui) with H9Board's (313-317); the
+                      cvars beside cl_h9_linkicons (327-330)
+   menu.cpp           MsgFunc_ShowMenu (245-296): ask the pairing once the
+                      string is whole; Draw (136-219): draw no text while
+                      paired; the panel closes when CHudMenu turns off
+   ammo.cpp           TS_MenuTakesSlot (705-716): after the text menu, a
+                      passive panel's number-key buttons
+   vgui_TeamFortressViewport.cpp
+                      KeyInput (1826) closes one on ESC. The panels are
+                      made under the viewport by h9_vgui.cpp the first
+                      time it exists, and its HUD element closes them at
+                      a map change (InitHUDData); with no cursor, the
+                      cursor code is left as it is
+   CMakeLists.txt     the four new files, in the explicit source list
+                      (both the Windows and the web build use it)
+```
+
+And the records: reTS\reference\DEVIATIONS.md (an added message, client command and cvars; coverage.py will list the cvars as EXTRA) and new items in reTS\binaries\ts\cl_dlls\client.dll.patch.
+
+4g. The match bar
+
+ts_matchmode's round line (0.03), freeze countdown (0.28), warmup and idle readouts (0.20, 0.22) and its round's result (0.18) are, for a game of protocol 2, one STATUS in the slot tsm.bar: two lines on the tsm_banner art, the first notice of the top stack, centred. The first line is the state and its clock, the second the score:
+
+```text
+   idle        MATCH MODE IDLE / Waiting for players on two teams (red)
+   warmup      WARMUP -- PLAYERS HELD / the reason, or, while it is the
+               ready-up, TYPE .ready -- MSR 3/5 -- INS 2/5
+   freeze      ROUND 3 -- STARTING IN {s} / MSR 2  --  1 INS (orange)
+   live        ROUND 3 -- {t}, then " -- " and the mode's text (uplink's
+               ZONES 2 - 1, survival's WAVE 3) and " -- SUDDEN DEATH",
+               over the score; red in the last 15 seconds
+   breather    a mode's own countdown in the first line's place
+               (tsm_hud_count): WAVE 3 CLEARED -- NEXT WAVE IN {s}
+   round end   ROUND 3 WON BY MSR (or DRAWN) / the score -- FIRST TO 4
+   match end   MATCH OVER -- MSR WINS / the score; RUN OVER for a
+               one-run mode (green)
+```
+
+bar_set() in ts_matchmode composes it where the hudmessage is shown, and bar_flush() sends it to a game only when its text or colour changed or its clock was set to another end: a round costs a message at the start, at 15 seconds, at sudden death and at each score or state change. Every other game gets the hudmessages as before (bar_hud), and ts_survival draws its breather's hudmessage only for those (tsm_bar_shown). Mech Warrior has no text of its own: its bar is the live one. With tsm_show_timer 0 the bar goes, as the round line does. The LIVE and SUDDEN DEATH announcements are BANNER notices for an H9 game (4h); every other game has them as hudmessages.
+
+4h. The siege's popups, and the other alerts
+
+Step 4 of section 5, done for the match mode and the survival mode. A game that draws H9 VGUI shows each of these as a NOTICE (the fuse's countdown as a STATUS, the planter's bar as a BAR notice); every other game gets the hudmessage or the centre text it always had, and a game that draws none of them is sent nothing new. h9vgui_alert() (include\h9_vgui.inc) is the call for what was a set_hudmessage and a show_hudmessage pair.
+
+```text
+   slot            what                           who, where, how long
+   tsm.alarm       the siege alarm's two lines    the other side reads
+                   (tsm_alarm_msg to the other    tsm_alarm_msg, the
+                   side, tsm_alarm_msg_attack to  trigger's side
+                   the trigger's own)             tsm_alarm_msg_attack, each
+                                                  in its own side colour,
+                                                  under the round timer; it
+                                                  pops every tsm_alarm_every
+                                                  seconds (20), stays 5 s and
+                                                  fades; 0 keeps it up
+   tsm.plant       PLANTING THE SATCHEL over a    the planter only; y 0.47,
+                   bar that fills across          the attacking side's
+                   tsm_obj_time                   colour, sent each tenth
+   tsm.plant.warn  SATCHEL BEING PLANTED /        the OTHER side, once as a
+                   OBJECTIVE n                    hold begins and not again
+                                                  for 3 s of the same
+                                                  planter; 3 s and a fade
+   siege.claim     CLAIMING <TOWN> over a bar     the claimant only; y 0.47,
+                   that fills across              orange 255 140 0, sent each
+                   arp_h9_claim_secs (Apollo      tenth; hold 0.25 s, so it goes
+                   RP's ARP_SiegeClaim)           when the hold ends
+   tsm.fuse        GET CLEAR -- OBJECTIVE n       everyone, a STATUS in
+                   BLOWS IN {s} (the planter's    orange: the client counts
+                   side) or SATCHEL SET ON        it down; it goes at the
+                   OBJECTIVE n -- BLOWS IN {s}    blast, at the round's end
+                                                  and on amx_tsm_siege_reset
+   tsm.siege       the siege's centre text:       the one player; 2 s
+                   an objective not yet takeable,
+                   Charge not set, The satchel is
+                   already planted, Breached.
+   siege.alarm     SIEGE ENABLED and a row for    every human; near the top,
+                   each town in siege (Apollo     the rows of the message in
+                   RP's ARP_SiegeAlarm,           arp_h9_siege_alarm_rgb, the
+                   arp_h9_siege_alarm_msg)        town rows in
+                                                  arp_h9_siege_alarm_town_rgb;
+                                                  pops every
+                                                  arp_h9_siege_alarm_every
+                                                  seconds (20), stays 5 s and
+                                                  fades; 0 keeps it up
+   tsm.objective   tsm_obj_msg_1 and _2, one      each side in its own
+                   second into a round            colour; y 0.43, 5 s
+   tsm.live        LIVE                           everyone; 1.5 s
+   tsm.sudden      SUDDEN DEATH / Everyone is     everyone; 3 s
+                   marked
+   tsm.wave        RESPAWN WAVE IN n -- n lives   a player waiting for a
+                   left, or WAVE IN n --          respawn wave, or an
+                   REINFORCE ...                  officer; sent each second,
+                                                  1.2 s each
+   tsm.spec        Your side: x / Watching: y /   a player out of the round or
+                   Attack to switch player        spectating, while he follows
+                                                  a teammate; centred at y 0.72,
+                                                  in his side's colour (the
+                                                  bar's purple with none); sent
+                                                  when it changes and each 15 s,
+                                                  a 20 s hold; down at once
+   sur.wave        WAVE n (ts_survival)           everyone; 2.5 s
+```
+
+A notice at y 0.38 or more sits at its y, centred; below that it stacks under the top band, so LIVE, SUDDEN DEATH, the wave timer and the wave flash stack with the rest. ts_uplink's news (upl.news) and carrier (upl.carrier) were the first notices of this kind. Mech Warrior has no alert of its own: what a game of it shows is the match bar's live line and the match mode's alerts above. What still shows as text for everyone: the classes' cooldown lines (medkit, scanner, turret repair, resupply, reinforcements), the scanner's name and HP, the officers' waiting list and the floating chat for a game that cannot draw it itself (an H9 client draws it, [docs\\CHAT_BUBBLES.txt](CHAT_BUBBLES)).
+
+The spectator's line (tsm.spec) is a NOTICE and not a STATUS on purpose. A status is always drawn in the top stack, first, right under the match bar (which carries the freeze countdown), so it would push the wave timer down the screen; a notice at y 0.72 is drawn on its own at that height, below the stack and the crosshair box, whatever the stack holds. It is sent when its text or colour changes (the watched player, the side) and again once it is 15 seconds old, inside its 20 second hold, so it neither flickers nor runs out; show_spectator_hud() looks each second of a live round. It comes down with an empty notice in its slot the moment the player is back (a wave), at a round's start and end, at a match's end, and when he follows no teammate (nobody is left to watch, or he is on .roam), and within a second in any state but a live round. A game that draws no H9 VGUI gets the hudmessage every second, as before.
+
+4i. The capture points' marks (MARK, protocol 3)
+
+A MARK is a point of the world a mode wants every player to know of, wherever it is and whatever stands between: ts_assault sends one for each of its capture points, ts_uplink one for each zone and one for the uplink (UPLINK, CARRIER over whoever has it, DROPPED where it lies), ts_ctf one for each flag (FLAG, CARRIED, DROPPED with a bar draining to the moment it flies home) and each pad (BASE). The three share include\h9_marks.inc, which keeps the table of marks, sends a mark when what it shows changes, refreshes two a second and gives a game with no marks TS's own objective markers. The client draws it where the point lands on the screen (pTriAPI-&gt;WorldToScreen), so through any wall or floor, and keeps it on the screen's edge, in its direction, while it is out of view or behind the player. A player sees every mark whatever they are doing: living, dead or spectating.
+
+```text
+   the badge       a square of 30 x (screen height / 480) x cl_h9_vgui_scale x 0.5 px
+                   (22 px on a 708 px screen, 33 at 1080), framed in the owner's colour,
+                   dark inside, the label in white: blue (0 170 255) for side 1, red (255 70
+                   60) for side 2, grey (225) for nobody; the frame blinks yellow (255 220
+                   80) while the point is contested. A bar under it, in the colour of the
+                   side taking the point, fills as pct. Out of view the badge is three
+                   quarters the size and fainter, pinned to the edge.
+   the row         from two marks, the same badges in a row at the top of the screen under
+                   the notices, centred, so the whole map's points are always in one place.
+                   TS's own notices go on beneath the row (H9Vgui_StackBottom).
+   when it shows   not with cl_h9_marks 0, not with the HUD hidden (nohud), not under the
+                   scoreboard, not in an intermission. cl_h9_marks_strip 0 takes the row
+                   away and leaves the badges in the world.
+   how long        a mark lives 30 seconds without a message for its slot, and every new map
+                   or server clears them all: a plugin sends again, as h9_marks.inc does at
+                   once when a mark changes and two marks a second in turn the rest of the
+                   time, so a game that joined late has them all within seconds.
+```
+
+Plugin side: h9vgui_mark(id, slot, owner, phase, side, pct, const Float:at[3], label) in include\h9_vgui.inc; it sends nothing to a game of protocol 2 or less and says so, and h9_marks.inc gives that game TS's own Objective marker instead (a compass icon and the label text at the point, drawn where TS draws objectives). No game gets both.
+
+4j. The aim names (H9Look, protocol 5) TS draws the name of the player the crosshair is on in the middle of the screen: red for anyone who is not on your side, green for a teammate (CHudTSStatus, TS_AimNames in reTS\cl_dll\ts_reticle.cpp). Two things want that name left out, and the server says which in a message of its own, H9Look, registered by ts_matchmode in plugin_precache and sent to a game of protocol 5 or more once a second:
+
+```text
+     byte 1 (the op), byte flags
+     flags bit 0   no teammate's name: the server draws the teammate as a plaque, a notice in the slot "aim" over a bar of his health
+                   (his name, his class, his health and armour, and that he carries an objective; task_hover_info, tsm_hover_plaque).
+                   Set in a live round while tsm_hover_info and tsm_hover_plaque are 1.
+     flags bit 1   no name at all: a roleplay map, where Apollo RP says who anyone is (arp_h9_hidenames, g_map_rp).
+     flags bit 2   no green dot over a teammate: TS draws a 4 x 4 dot over each teammate's head while team play is on
+                   (CHudTSStatus::DrawTeamDots); a roleplay map's teams follow the jobs, so every nearby player of the same job
+                   would wear one (arp_h9_hideteamdots, g_map_rp). The client's H9Look_HideTeamDots; the same 15 seconds.
+```
+
+The client keeps the word for 15 seconds and forgets it at a new map; cl_h9_aimplaque 0 draws TS's names always and shows no "aim" notice. A game that has no H9 VGUI gets the teammate's readout as the green text it always was, and TS's names. Check, in a game with the new client.dll and server: in a live round aim at a teammate (a bot will do): a purple plaque with his name, class, health and armour over a bar of his health, in the colour of how well he is, and no green name over it; aim at an enemy: TS's red name as ever. cl_h9_aimplaque 0: the green name and no plaque. On a roleplay map no name over anyone; arp_h9_hidenames 0 on the server brings TS's names back within a second or two.
+
+4k. The colour of the panels (cl\_h9\_vgui\_r, \_g, \_b, cl\_h9\_vgui\_color) The panels are purple, and a player who does not want the purple, or the pink it reads as, gives them another colour with three saved cvars, cl\_h9\_vgui\_r, cl\_h9\_vgui\_g and cl\_h9\_vgui\_b (0 to 255). The colour they name is the colour of the highlight band: 138 66 196 as shipped, which changes nothing. cl\_h9\_vgui\_color sets the three in one command (r g b, #rrggbb, or default) and prints them with no argument. What follows the colour: every colour that H9's drawing takes through CH9Surface (the menus, the notices, the match bar, the panels of Apollo RP's HUD, the chat bubbles) and through the inventory window's canvas (h9\_arpinv.cpp), and the art (sprites/tsm\_panel.spr and tsm\_banner.spr), which is made in the colour when a size is first drawn. A colour of H9's that is one of its purples (a hue from 248 to 284 degrees that is not a grey: the art, the rails, the headings, the highlights and the text colour of the scheme) is moved to the hue of the player's colour and its saturation multiplied by the player's over the shipped one's, at its own lightness (h9\_theme\_math.h). Each purple keeps its distance from the band's hue (the art's run from 255 to 275 degrees), and the dark greys of the art keep their faint cast in the new hue. A grey (or white or black) player's colour takes the colour out. What is not a purple is left as it is: a warning's red, the green, yellow and red of a need's bar, a team's colour, the pictures of items, a notice's white. TS's own menus (the team and class menus, the scoreboard) take their colours from the text scheme files and are not changed by these cvars; h9\_customvgui 0 gives them TS 3.0's own (4l). The cvars are read through a settle time of 0.4 seconds, so a colour typed as three commands is one change, and a change is made once (h9theme::Generation counts them). VGUI1 frees no texture, so the old art stays with the engine when a new colour makes it again: no more than twelve colours do that in one game, and then the art keeps the colour it has until the game is restarted (the rest follows the cvars as ever). Check, in a game with the new client.dll: cl\_h9\_vgui\_color 40 160 255 and open a menu, take a notice (a mode's banner), look at Apollo RP's HUD and the inventory window: all blue, the art and the text and the rails, the red warning rows still red, the need bars still green to red. cl\_h9\_vgui\_color default: the purple again. cl\_h9\_vgui\_color 128 128 128: grey. cl\_h9\_vgui\_color with no argument prints what it is. reTS\cl\_dll\tests\test\_theme.cpp checks the arithmetic without the game (1363 checks: the shipped colour moves nothing, every purple of H9's becomes a green, a blue, a grey of its own lightness, what is not a purple is left alone, the edges of the hue range, no value out of 0 to 255): build and run it with cl /std:c++17 /EHsc test\_theme.cpp in that folder.
+
+4l. TS 3.0's own colours (h9_customvgui) h9_customvgui (saved, 1 as shipped) is H9's look or The Specialists 3.0's own. 1: everything above, the purple. 0: what TS 3.0 shows, and H9's panels in its colour:
+
+```text
+   TS's own VGUI   the menus, the scoreboard, the team and class windows: the colours of Half-Life's valve\*_textscheme.txt, which TS 3.0 uses
+                   (it ships no text scheme of its own). H9's files carry three purples in their place (the text 223 213 245, the panel behind
+                   it 26 14 40 141, a lit row 138 66 196 67), and vgui_SchemeManager.cpp puts Half-Life's back as it reads them (255 170 0
+                   255, 0 0 0 141, 255 170 0 67). The font is Arial: on Windows the schemes ask for "Helvetica", which Windows gives as
+                   Arial (its font substitutes), so fonts.txt, which draws Arial as Square 721 (3d), passes them by. VGUI's sc_secondary3,
+                   the one scheme colour the viewport leaves to VGUI, is VGUI's own grey, 204 204 204 (freevgui-h9-scheme.patch gives VGUI
+                   H9's purples).
+   H9's panels     the menus, the notices, the match bar, Apollo RP's HUD, the chat bubbles, the marks and the inventory window:
+                   TS 3.0's HUD grey-blue, 125 150 165, in place of the purple, through the recolouring of 4k, with white text
+                   (cl_h9_vgui_r, _g and _b apply again once h9_customvgui is 1).
+   The TS HUD      and its crosshair: TS 3.0's own 125 150 165 (its config.cfg's) where hud_r, hud_g and hud_b are H9's purple, 190 160
+                   255, which H9XASH's userconfig.cfg sets at every start; a colour a player set is left as it is.
+   The console     and the chat text: Xash's own 240 180 24 where con_color is H9's purple, 190 140 255 (userconfig.cfg's).
+   Not changed     the main menu (the engine's own, H9's mainui), the pictures of items, and everything that is not a colour or a font.
+```
+
+When: TS's own VGUI is made once, with the viewport, as the game starts, and Xash makes the viewport before it runs config.cfg, so the client reads the value saved in config.cfg itself (h9customvgui::StockAtStart): a change shows in the menus and the scoreboard at the next start of the game. The rest changes at once, and the console says so when the value changes. It is in H9XASH's client.dll; the Steam install's GoldSrc package keeps its older client until that one is replaced (reTS\binaries\goldsrc\). Code: reTS\cl_dll\h9_customvgui.h (the cvar, and where it applies) and h9_customvgui_rules.h (the values), tested without the game by reTS\cl_dll\tests\test_customvgui.cpp: cl /std:c++17 /EHsc test_customvgui.cpp in that folder (37 checks), or g++ -std=c++17 elsewhere. Check, in a game with the new client.dll: h9_customvgui 0, and the HUD and its crosshair are grey-blue, the console's text orange, a notice and an H9 menu grey-blue with white text; restart the game, and the team menu and the scoreboard are orange on black, in Arial. h9_customvgui 1 and a restart: all purple again.
+
+4m. Where the windows lie (cl_h9_windows, h9_windows_reset)
+
+BY THEMSELVES no two of H9's windows and panels lie over each other while the screen has room for both. A panel that opens where another one is drawn goes to the nearest free room: clear of the crosshair, of TS's weapon bar, of the kill lines and of the chat. It goes back to its own place when that is free. Nothing is made smaller. Only where the screen has no room for both does Apollo RP's status panel stay hidden under a menu.
+
+BY HAND: while the mouse cursor is up in one of H9's windows (the inventory, the exchange, the search, the faction, the bank, the ranks, the use key's menu), press the left button on a panel and drag it. It stays there, in the next game too.
+
+```text
+   anywhere on it      Apollo RP's status panel ("status"), the needs ("needs"), the bounties ("wanted"), the third HUD ("side"), the notice and
+                       the plaque ("notice"); the menus ("menu"); the stack of notices at the top, as one ("notices"), and each notice elsewhere
+                       ("n.<its slot>"); a server's panels ("p.<its id>": the skills window is p.ms.stats, the character window p.ms.char); the
+                       objectives ("objectives"), their popup ("objpopup"), the key list ("keys"), the event log ("log"), the ability meters as
+                       one ("abilities"), the shield bar ("shield"), the boss's bar ("boss")
+   by its title bar    the inventory ("inv"), the exchange ("trade"), the search and the storage ("search"), the use key's menu ("use"); the
+                       faction, the bank and the rank window, which are also sized at their edges
+```
+
+A press on a button, a tile or a field of a window is that window's, as ever, and so is the drag of an item. A press that moves less than 4 pixels is a click. A click on a window or a panel puts it in front and gives it the focus; the keys go to the window in front. The light from the wrist goes to the window that is moved, else to the one in focus. Not moved: the adventure's character screen (it fills the screen), TS's own HUD, its weapon bar and its buy menu, the race's HUD, the marks and the chat over a player's head (they are where the thing is), and the invitation to an exchange (there for seconds, with two buttons).
+
+WHERE IT IS KEPT: cl_h9_windows, in the player's ts\config.cfg, a word for each window he has moved: "status=l83t1200" is 0.83 % of the screen's width from the left side and 12 % of its height from the top; r is the right side, c the middle, b the bottom. It is the side the window is nearest to, so the place holds on a screen of another size and while the panel grows. 24 places are kept; the one moved longest ago goes first. The faction, the bank and the rank window keep theirs in cl_h9_faction_place, cl_h9_bank_place and cl_h9_rank_place. ANOTHER RESOLUTION: every window is whole on the screen. One whose place would be more than a quarter off this screen is in its own place again, and back where it was put when the screen has that place again. ALL BACK: h9_windows_reset in the console, or Options, Reset windows in the main menu (it asks first). h9_customvgui 0: every window lies in its own place, as without this, and only the inventory, exchange, search, faction and bank windows are moved.
+
+For a new window: H9Win_Add once, H9Win_Show in every frame it is drawn in (h9_windows.h). One with the mouse gives its buttons through H9Win_Mouse. Code: reTS\cl_dll\h9_windows_calc.h (the rules), tested without the game by tests\windows_test.cpp, and h9_windows.cpp (the engine's part). Check, in a game: an adventure on a roleplay server, the skills window open: the status panel does not lie over it. Open the inventory, drag the status panel: the light follows it. Restart: it is where it was put. Options, Reset windows: it is at the top left.
+
+4n. The recruiters' rank window (cl_h9_rankwin)
+
+"Ranks and promotion" at a recruiter of the Republic or the Insurrection (docs\ARP\_FACTIONS.txt, 1b) opens this window in place of its menu. It shows the side; the player's rank and reputation; a bar to the next rank of his ladder with the number it needs; and each ladder of that side from the lowest rank to the highest, with the pay an hour and the reputation. His own rank is marked, the ones he has reached have a live TAKE, the others are grey. A line says when innocents he killed put his rank at risk, and another why he can take none: he is no member, has his rank from his superiors, or the server's reason why the side does not take him in (dismissed, removed, barred). WHO GETS IT: a player whose game says \_h9rank 2 in its userinfo, on a server with arp\_h9\_ranks\_window 1. The game says it with cl\_h9\_rankwin 1, cl\_h9\_vgui and cl\_h9\_arpvgui not 0 and h9\_customvgui not 0. Everybody else has the menu. The server decides: the game sends "h9rank take &lt;line of ranks.ini&gt;" or "h9rank close", and ARP\_H9Ranks looks at it with the same function as a choice in the menu (rank\_pick). The window closes when he is more than 150 units from where he opened it, or dead. ESC and the X close it. A ladder has the name that ranks.ini gives it. Two columns of eight ranks are shown; a longer list has pages. The message H9RankWin is described at the top of reTS\cl\_dll\h9\_rank\_ui.h, which is the reading, the layout and the clicks, tested without the game by tests\test\_ranks.cpp. h9\_faction.cpp is the engine's part, for the faction, the bank and the rank window: one of them is open at a time. Check, in a game: a Cadet with a reputation of 10 or more opens it at a recruiter, clicks TAKE at Enforcer I: the mark moves there, and the status panel has the new job. Walk away: it closes. cl\_h9\_rankwin 0: the menu.
+
+- ORDER OF WORK
+---------------- Step 0, done: the two panel sprites are H9 purple (section 9).
+
+Step 1. The client: all of 4f, in ONE reTS client build. The reTS client build is shared. Today's cl_dll already carries other work waiting for, or riding, the same build: H9Board, H9Link, H9Level, the lives column, the link icons (hud.cpp and vgui_ScorePanel.cpp were changed again at 16:40 on 2026-11-02), each with its client.dll.patch item, and each build is one heavy job under D:\temp\HEAVY-JOB.lock. So the client learns the whole protocol at once, MENU, NOTICE and PANEL, and every later step is plugins only, through build.bat. The client may go out before any plugin uses it: H9Vgui only ever comes to a client that asks for it.
+
+```text
+   Files     reTS\cl_dll: h9_vgui.h/.cpp and vgui_H9Panel.h/.cpp (new),
+             hud.cpp, menu.cpp, ammo.cpp, vgui_TeamFortressViewport.cpp
+             and .h, CMakeLists.txt; reTS\reference\DEVIATIONS.md;
+             reTS\binaries\ts\cl_dlls\client.dll.patch.
+   Before    read client.dll.patch and what other work has changed in
+             cl_dll since the last build, so nothing is built over.
+   Build     reTS\scripts\build-win32-dropin.ps1 with RETS_REBUILD=1, the
+             client target; client.dll into reTS\binaries\ts\cl_dlls and
+             H9XASH\ts\cl_dlls (the old one as client.dll.bak_<tag>), its
+             client.dll.patch items, then export. The web client gets it
+             at its next build-webclient.cmd, which compiles the same
+             cl_dll with freevgui.
+   Test      a listen server with the guide's example plugin (section 8);
+             cl_h9_vgui 0 and 1; a game without _h9vgui still gets text.
+```
+
+Step 2. The side and class menus, the first user. include\h9_vgui.inc (new). build.bat: sync it like tsm_api.inc (build.bat:74-90); export.bat:
+
+```text
+             copy it like tsm_api.inc (export.bat:89-91, 229-231); scan
+             both edited .bat files for control bytes.
+   ts_matchmode.sma
+     plugin_precache   h9vgui_precache() beside H9Board's registration
+                       (4085-4087)
+     plugin_init       h9vgui_init("tsm")
+     show_team_menu()  3261: the show_menu at 3314 becomes
+                       h9vgui_show_menu(id, g_team_menu_keys,
+                       g_team_menu_text, -1, TSM_SIDE_MENU, "tsm.side",
+                       "Pick a side")
+     show_class_menu() 3514: the show_menu at 3604 becomes
+                       h9vgui_show_menu(id, keys, text, -1,
+                       TSM_CLASS_MENU, "tsm.class", "Pick a class"):
+                       the rows come out of the menu's own text, the
+                       class the label, its hp, lives and "N left" or
+                       "full" the detail, a full class dim
+     unchanged         team_menu_key 3184, class_menu_key 3616, pick_side,
+                       pick_class, drop_class_menu 3501 (its no-key menu
+                       closes the panel), task_freeze_tick's re-offer
+                       (20972; it calls show_class_menu, which then sends
+                       TWIN only while the rows are the same)
+   COMMANDS.txt and ts_matchmode.cfg, in the same edit, if ts_matchmode
+   is the plugin that registers the h9_vgui cvar.
+   Build: build.bat ts_matchmode (Deployed: N Failed: 0), then a full
+   server restart.
+```
+
+Step 3. The other menus.
+
+```text
+   ts_rtv.sma        show_vote() 626: show_menu at 628 becomes
+                     h9vgui_show_menu(..., "rtv.vote", ""), the title read
+                     from the text start_vote() builds (530).
+   h9_community.sma  offer() 1772: show_menu at 1796, "h9c.portal".
+   The two new menus, ts_rtv's nominate_menu() 930 and ts_matchmode's
+   cmd_legend() 8684, have no text of their own to twin: AMX Mod X writes
+   their pages. They stay text (decision 3) until the plugins send them
+   as raw show_menu() pages with a menucmd handler like the others (the
+   legend has three rows; the nominations need their own paging, 8 back
+   and 9 more).
+   Build: build.bat ts_rtv h9_community ts_matchmode.
+```
+
+Step 4. HUD text to NOTICEs: the BANNER, FLASH and BAR rows of 1b. ts_matchmode.sma  show_round_timer 21123 (and the sudden death flash at
+
+```text
+                     21204), task_freeze_tick's countdown 21048,
+                     task_go_live's LIVE 21688, show_score_hud 21453,
+                     task_team_objmsg 21236, task_tick's warmup 24648 and
+                     idle 24535 readouts, alarm_draw 1511, task_wave_tick
+                     16381, plant_bar 12793
+   ts_survival.sma   226, 355
+   ts_uplink.sma     914, 1110
+   Each set_hudmessage and show_hudmessage pair becomes one
+   h9vgui_notice() with the same text, colour, place and channel, which
+   it still uses for every other client. What STAYS in 1b stays text.
+   Build: build.bat for the three plugins.
+   Done for ts_matchmode and ts_survival on 2026-11-04: section 4h.
+```
+
+Step 5. PANELs for everyone: the CTRL types, h9vgui_event, section 8 as the head of include\h9_vgui.inc. The text entry last, after a test of typing through VGui_KeyEvent on Windows and in the web client.
+
+- RISKS
+--------
+
+- One AMX menu per player. Anything that shows another menu (another plugin, AMX Mod X's admin menus) takes the keys; a panel left up would then send its menuselect to the wrong handler. The pairing rule (4b) closes the panel on any ShowMenu without its TWIN.
+- Bandwidth. A class menu's MENU and ROWS come to about 700 bytes, once per player per change; the re-offers add a 30-byte TWIN to today's ShowMenu, and the round banner about 70 bytes a second for each H9 player. Keep ts_matchmode's one-menu-a-frame spread (21004-21018): a burst of reliable menus has dropped clients with svc_bad before.
+- Overlap that placement cannot avoid: on a screen under about 600 px tall the banner, at half size, still meets the 0.25 band; a seventh TS notice in one burst; the left column against adminchat's tsay and "say @" lines (4c); on a phone's screen a long menu over the chat band.
+- A notice of four lines, the freeze countdown, does not fit the band above 0.25 of the height at a readable size (134 px at 1080): its fonts step down to Scoreboard Small Text. Step 4 has to send it as two lines, or let that banner pass the line.
+- Moving targets. ts_matchmode.sma changed twice while this was being written (the numbers here are of 1.54-gameplay7, 20:01), and cl_dll at 16:40: the line numbers drift, the function names do not.
+- reTS's swap contract. H9Vgui, the h9vgui reply and the cl\_h9\_vgui cvars are additions to TS's client, as the scoreboard's H9 messages are, and coverage.py will report the cvars as EXTRA. A stock client never receives H9Vgui, because it never sets \_h9vgui.
+- FWGS paths not yet exercised by reTS: typing into a VGUI1 TextEntry (VGui_KeyEvent), the art bitmaps' texture memory (VGUI1 frees no texture, so they are kept per size, 64 at most), textures that are not powers of two (a 461 px panel; round up if a renderer needs it).
+- The web client: the browser draws the fonts (Arial, not Square 721), and it may have no filesystem_stdio interface for the downloads test (4e). Both are worth one run before the web client ships it.
+- The two new menus (legend, nominations) stay text (decision 3).
+- DECISIONS (2026-11-03)
+------------------------ The questions this section asked, as they were answered. Any can change. 1  Menus fill the art's full square; a row too wide widens it. 2  Keys only: no panel takes the mouse, for now. 3  Only H9's own menus get the art: other AMX menus stay text, so the
+
+```text
+      legend and the nominations stay text until they are sent as raw
+      menus with a twin.
+   4  The 1b split as designed; the text players' round line stays at
+      0.03 for now.
+   5  The banner centred at the top, TS's notices beneath it; a
+      left-column menu may meet amx_tsay text.
+   6  Include only, include\h9_vgui.inc; no hub plugin.
+   7  Scale 0.8 for menus and 0.6 for banners, the schemes as in 3d; no
+      web font yet, so the web client draws the browser's Arial.
+   8  The text entry comes later, not in this build.
+   9  h9_vgui defaults to 1, so H9 players see the panels; every other
+      game gets the text menus as before.
+   10 The Steam install's sprite copies are purple.
+   11 The *.spr.backup copies stay.
+   12 tsm_typing.spr, the chat bubble, is purple too (section 9).
+   13 Yes: TS's own notice band, and the stats plugin's lines when a host
+      turns it on.
+   14 The text menus keep their \y orange for now.
+```
+
+- FOR PLUGIN AUTHORS: A SHORT GUIDE
+------------------------------------ (This part is also the head of include\h9_vgui.inc. Both ship in the repository: export.bat carries docs\ into the git mirror (export.bat:770), and the include once it has copy lines beside tsm_api.inc's (89-91, 229-231).)
+
+What you get: on the screen of a player running H9XASH with H9's client.dll, a real VGUI panel, in H9's purple art and the game's own fonts, that you build from your plugin. Every other player gets what you send them as text. Nothing to install on the server but the include.
+
+The rules
+
+- Register in plugin_precache with h9vgui_precache(), and name your namespace in plugin_init with h9vgui_init("yours"). Your ids are then "yours.&lt;name&gt;": 23 characters at most, a-z 0-9 . _ -.
+- Send only through the stocks. They use engfunc(EngFunc_MessageBegin, MSG_ONE, ...) (AMX Mod X's message_begin refuses a plugin's message under Metamod-R), keep each message under 188 bytes, and send nothing to a player whose client cannot draw it.
+- Have a fallback. A menu through h9vgui_show_menu() and a notice through h9vgui_notice() fall back to text by themselves. For a PANEL, test h9vgui_supported(id) and give everyone else a menu or a chat line.
+- Placement. Anchor your panel (H9V_TL ... H9V_BR); anchors are relative to the client's safe area, and the client moves anything that leaves it back inside. The safe area starts at the top of the screen (a 16 px margin at 1080; TS's kill notices, "is The Specialist" and the sprees, are drawn beneath what the top of it holds) and ends 196 px above the bottom (chat, TS's HUD). Leave the crosshair alone, and the centre column between 0.19 and 0.40 of the height to the HUD's centred messages; a banner anchored H9V_T sits at the top margin. A menu goes in the left column, as AMX text menus do.
+- A panel is passive unless you set the modal flag: no cursor, its number-key buttons and nothing else. Ask for the mouse only for something the player asked for. ESC always closes a panel, and the player may refuse the mouse, or every panel.
+- Images: "#panel", "#banner", or the game's own .tga and .spr files under gfx/vgui/, sprites/ or resource/. Nothing else loads, and nothing is ever downloaded for a panel.
+- A reply is a client command, "h9vgui &lt;id&gt; &lt;control&gt; &lt;value&gt;", that reaches your public h9vgui_event() for your own ids only. Anyone can type one at any time: check your own state before acting on it.
+- Build once, update small: send a panel once, then h9vgui_set_*(); a re-offered menu costs a 30-byte TWIN while its rows stay the same.
+- Test with cl_h9_vgui 0 and with a game that is not H9XASH.
+- A plugin whose menus are made with menu_create() (AMX Mod X writes their text, so a twin cannot be paired with it) pages them itself for an H9 player: apollo-rp's ApolloRP_VGui.inc, section 1e, is a drop-in for the menu_display() call, and gives every other player menu_display().
+A worked example: a ready check ------------------------------- #include &lt;amxmodx&gt; #include &lt;fakemeta&gt; #include &lt;h9_vgui&gt;
+
+```text
+   #define RC_MENU  "RC Ready"   // the AMX menu, as register_menuid names it
+   #define RC_PANEL "rc.ask"     // a panel of this plugin's namespace, "rc"
+
+   new bool:g_ready[MAX_PLAYERS + 1];
+
+   public plugin_precache()
+   {
+       h9vgui_precache();
+   }
+
+   public plugin_init()
+   {
+       register_plugin("Ready Check", "1.0", "you");
+       h9vgui_init("rc");
+       register_menucmd(register_menuid(RC_MENU), (1 << 0) | (1 << 1),
+           "rc_key");
+       register_clcmd("say .rc", "cmd_rc");
+       register_clcmd("say .rcpanel", "cmd_rc_panel");
+   }
+
+   // 1. A MENU: one call where show_menu() was. Every player gets the AMX
+   //    menu; an H9 player sees it on the panel art. rc_key answers both.
+   public cmd_rc(id)
+   {
+       h9vgui_show_menu(id, (1 << 0) | (1 << 1),
+           "\yReady for the next round?^n^n1. Ready^n2. Not yet", 15,
+           RC_MENU, "rc.menu");
+       return PLUGIN_HANDLED;
+   }
+
+   public rc_key(id, key)
+   {
+       g_ready[id] = (key == 0);
+       return PLUGIN_HANDLED;
+   }
+
+   // 2. A PANEL: a banner at the top, a question and two buttons
+   //    on the 1 and 2 keys. A player who cannot draw it gets the menu.
+   public cmd_rc_panel(id)
+   {
+       if (!h9vgui_supported(id))
+       {
+           return cmd_rc(id);
+       }
+       h9vgui_panel(id, RC_PANEL, 0, H9V_T, 0, 0, 0, 0, "#banner", 15);
+       h9vgui_label(id, RC_PANEL, 1, H9V_T, 0, 4, 200, 20,
+           "Ready for the next round?", H9V_FONT_TITLE, H9V_CENTRE);
+       h9vgui_button(id, RC_PANEL, 2, H9V_BL, 8, -6, 90, 20, "Ready", 1);
+       h9vgui_button(id, RC_PANEL, 3, H9V_BR, -8, -6, 90, 20, "Not yet", 2);
+       h9vgui_commit(id, RC_PANEL);
+       return PLUGIN_HANDLED;
+   }
+
+   // "h9vgui rc.ask <control> <value>": only this plugin's ids come here.
+   public h9vgui_event(id, const panel[], ctl, const value[])
+   {
+       if (!equal(panel, RC_PANEL))
+       {
+           return;
+       }
+       if (ctl == 2 || ctl == 3)
+       {
+           g_ready[id] = (ctl == 2);
+           h9vgui_close(id, RC_PANEL);
+       }
+   }
+```
+
+What happens: say .rc shows the menu, as text for most players and on the purple panel for an H9 player, who presses 1 or 2 either way, and rc_key() gets the key. say .rcpanel shows an H9 player the banner at the top with two buttons (keys 1 and 2; clickable only if he allows the mouse); his choice comes back through h9vgui_event(). ESC closes either and sends "h9vgui rc.ask 0 close" for the panel.
+
+An entry in the context menu of the use key on a player (a shove, a faction NPC's order, a siege claim) is not a panel of the plugin's own: it takes include\ApolloRP_H9Ctx.inc, the forward ARP_H9CtxBuild(id, target) and the native ARP_H9CtxAdd(label, handler, enabled, note), and the menu draws it, greyed with the note as the reason when it is not enabled, for a player whose game says 10 ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY), 10).
+
+- THE PURPLE: THE RECOLOUR MADE WITH THIS DESIGN
+------------------------------------------------- The original sprites, same names and paths, are H9 purple: TSM\sprites\ tsm_panel.spr and tsm_banner.spr, through their source, modelling\ make-menu-panel.mjs. Size, type (VP_PARALLEL), format (SPR_ALPHTEST), frame count, every pixel and the alpha-test key are unchanged; only palette entries 0-9 differ.
+
+How the colours were chosen: each keeps its OKLab lightness (so each is as bright as before) and its chroma, and takes the OKLCH hue of H9's purple, 302.5 degrees: the site's accent #be8cff, 190 140 255 (havoc9.org assets\presence.js:54, forum\forum.css:942; it is also the console colour, con_color 190 140 255). The VGUI scheme's purples in xash3d-h9-patches\patches\freevgui-h9-scheme.patch sit within four degrees of it: PRIMARY2 138 66 196 (306), SECONDARY1 122 86 180 (299), PRIMARY3 178 146 226 (302). The new rail lands beside SECONDARY1, the brackets beside PRIMARY3 and #be8cff.
+
+```text
+   index  part                  blue before     purple after    OKLab L
+     0    rim                   6 8 11          8 7 10          0.13
+     1    slab, deepest         17 21 27        22 19 26        0.19
+     2    slab, mid             26 32 40        33 30 39        0.24
+     3    slab, lit             35 43 54        45 40 52        0.29
+     4    brushed highlight     48 58 72        60 54 70        0.35
+     5    rail, shadow          22 72 112       78 56 107       0.39
+     6    rail                  38 124 186      133 98 178      0.57
+     7    rail lit, brackets    74 176 240      182 145 234     0.73
+     8    hot (not in these)    150 214 255     216 192 252     0.85
+     9    surround              9 12 26         16 10 24        0.16
+   255    alpha-test key        0 0 255         0 0 255, unchanged
+```
+
+The chat bubble, sprites\tsm_typing.spr (ts_floatchat's), is purple too (2026-11-03): the same ink, the same method, its four frames, pixels and colour key unchanged. The script has one INK for all three sprites. It was rebuilt through the script with its writes held to TSM\sprites and TSM\export-mdl (D:\temp\vgui-design\tools\run-panel-local.mjs hid export\ and the Steam install from it). Before the first change the same run reproduced all three sprites and their PNGs byte for byte.
+
+Where the purple is now: TSM\sprites and TSM\export-mdl (the source and its previews), export\ts\sprites, export\H9XASH\ts\sprites, H9XASH\ts\sprites, the git mirror's ts\sprites and H9XASH\ts\sprites, the Steam install's ts\sprites, and both webclient-build\stage copies: all three sprites byte-identical everywhere. What does not follow the source The Steam install's copies are written only by make-menu-panel.mjs
+
+```text
+     itself (its third output); build.bat has no sprites step.
+   tsm_panel.spr.backup and tsm_banner.spr.backup, blue, never loaded by
+     the game and made by no pipeline, in H9XASH\ts\sprites,
+     export\ts\sprites, export\H9XASH\ts\sprites, the git mirror's
+     ts\sprites and H9XASH\ts\sprites, webclient-build\stage\game\ts\
+     sprites and the mirror's copy of that; kept (decision 11).
+   modelling\make-menu-viewmodel.mjs imports the panels' palette: its
+     v_tsmpanel.mdl, built nowhere and shipped nowhere, would come out
+     purple at its next build.
+```
+
+In game: the chat bubble shows purple at once; the panel and banner art shows with the H9 VGUI client (2a).
+
+Previews and the originals, in D:\temp\vgui-design
+
+```text
+   compare_before_after.png             both sprites, before and after, x3
+   compare_typing_before_after.png      the bubble's four frames, x3;
+                                        before-typing\ and after-typing\
+                                        hold its frames and the original
+   before\tsm_panel_f0.png, _f0_x3.png   the blue frames, 1x and 3x
+   before\tsm_banner_f0.png, _f0_x3.png
+   after\tsm_panel_f0.png, _f0_x3.png    the purple frames, read back from
+   after\tsm_banner_f0.png, _f0_x3.png   the new .spr files
+   before\export-mdl_*.png, after\export-mdl_*.png   the generator's PNGs
+   before\tsm_panel.spr, tsm_banner.spr, tsm_typing.spr   the originals
+   before\make-menu-panel.mjs.orig   the script as it was
+```

@@ -1,0 +1,247 @@
+# ARP SIEGE AND TOWN CONTROL -- how it works
+
+STATUS: BUILT (Phase 1). Tried on a private test server with bots only: what a game with players must still show is [docs\\ARP_SIEGE_CHECKS.txt](ARP_SIEGE_CHECKS). [docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS) lists everything else H9 added to Apollo RP. Where a line says "shipped", it is what configs\arp\arp.cfg sets: every feature is one cvar, and a "no" is one cvar or one line of siege.ini.
+
+## 1. THE IDEA
+
+The hive has three towns: Alexandria (key al), Paradise City (pc) and Xenon City (xe). Each is held by one side: the Ministry (msr), the Insurrection (ins) or the Proletarians (pro). A new server has the Ministry holding all three. An admin, or a player with a Writ of Cassus Belli (section 15), opens a siege on a town. While it lasts, a player whose side does not hold the town can take it for his own side by holding E on a console in the Ministry's detention area. The side that holds a town has its Ministry and Civil Protection doors, its name on their plaques and a "Held by:" line on the HUD. Who can start a siege: the server console, rcon, an ARP admin (when arp_h9_siege_cmd is 1), and a member of a faction who uses a writ (when arp_h9_siege_writ is 1). With arp_h9_siege_writ 0 only the admins decide when a town can change hands. There are no sieges while team play is off (arp_teamplay 0), and none on a map without a siege.ini. ARP_Siege waits until team play runs (a player in the game) and reads the holders from the database once one of its switches needs them.
+
+## 2. A SIEGE, FROM THE COMMAND TO THE END
+
+- The admin types  arp_h9_siege "pc"  ("al", "pc", "xe", "al xe" or "all"), or  arp_h9_siege_start pc 30  for a siege that ends by itself after 30 minutes. Or a player uses a writ in the town (section 15): that siege has a time limit too.
+- Within a second the town is in siege. Everyone reads "The siege of Paradise City has begun. The doors of the Ministry of Defense stand open to everyone until the town is claimed." After a writ it begins with who declared it: "The Insurrection has declared the siege of Paradise City. The doors of ..." (a popup over the crosshair for an H9 player whose popups are on, else a chat line that starts [ARP]). The siege mode's siren (sound\bloblarm.wav) loops for everybody for as long as any town is in siege, and one banner box stays under the top of the screen for as long as a town is in siege: "SIEGE ENABLED" in blue, and under it each town in siege on a row of its own in white ("PARADISE CITY"), with the time its siege has left when it was started with minutes ("PARADISE CITY - 29:41", counting down; each town its own, and a town leaves the box when its siege ends while the others go on). An older H9 game gets the box every 20 seconds for 5 seconds, and a game that draws no H9 panels the same rows as a centre print every 20 seconds.
+- The roaming citizens (the TSRP bots) take up arms, one every tsrp_roambots_pace seconds (1.0): half of them for the side that attacks the town, half for the side that holds it (section 14, "The sides of a siege"). They shoot the other side, players and bots, and never their own. They come to the town in siege and fight for it there (section 16). An admin's .civilians puts them down until the next siege.
+- The Ministry's and the Civil Protection's doors of that town (section 4) open to anybody who presses E. Walking into a door does not open it. The plaque of such a door says "Status: Unlocked" and has no Restricted line.
+- In the Ministry's detention area of that town the console wakes up: it glows orange and an orange ring lies on the floor around it, pulsing once a second.
+- A player whose side does not hold the town holds E on the console for 30 seconds (arp_h9_claim_secs) under an orange bar "CLAIMING PARADISE CITY". A civilian can do it too: he takes the town for the Proletarians. At 25, 50 and 75 per cent the holder's side, and everyone within 600 units of the console, read "The console of Paradise City is being claimed (50 per cent).". Letting go, death, a step away, a wall between, cuffs or jail, a job of another side or the end of the siege stop it ("Claim interrupted."), and the next press starts again from nothing. The first to fill the bar takes the town.
+- Everyone reads "The Insurrection now holds Paradise City, claimed by &lt;name&gt;." and the claimant reads "You hold the keys of Paradise City's doors for as long as you are its claimant.". That ENDS the siege: the siren stops (when no other town is in siege), the armed citizens lay down their arms one by one, the doors the siege left open shut again within about 6 seconds (one that a player stands in waits until he steps away), and the doors now answer to the new holder's cop jobs, its leaders and the claimant, not the old holder's. The console disappears until the town's next siege.
+A siege also ends when the admin types  arp_h9_siege_end pc , takes the town out of arp_h9_siege (arp_h9_siege "0" ends them all: "The siege of Paradise City has been called off."), when its minutes run out ("... has run out of time."), at a hand-over, or at the map change. A siege is never saved. The holder is.
+
+## 3. WHERE THE THREE CONSOLES ARE
+
+Each stands in the Ministry's detention area of its town (the claim line of the town's [town] section of configs\arp\maps\h9_tsrp_hive\siege.ini: one line to move one). A console is the Uplink mode's device on the floor under a glow shell, with an invisible body that E reaches from 100 units when the player can see it. A player walks through it.
+
+- ALEXANDRIA (-1950 -96 -3324, facing 41): the Ministry's Detention Facility 07 on the lower level. Ride a lift down (the funicular from the Paradise portal, the other lift from the Xenon portal) and walk to the "MSR DET FAC 07" gate (al_armorygate). Ed's Steak House is on the same street. The console is in the big hall behind the gate, near its west wall, facing the gate.
+- PARADISE CITY (-2436 -800 -920, facing 270): the Ministry of Defense Facility, across the street from the second bank kiosk (the one with the rotating BANK sign). The console is in the middle of the hall behind the gate (pc_mdfacgate).
+- XENON CITY (-100 780 1052, facing 311): the Civil Protection post at the north end of the concourse, the lowest stop of the main elevator. The console is in the front hall behind the CP gate (xe_xenoncpgate), near the Licensing Clerk.
+Known limit: a player who comes through the Paradise portal lands where no walking route reaches Xenon's concourse. He has to come round through Alexandria's portal to reach the Civil Protection post. The roaming citizens have no waypoint in the three halls.
+
+## 4. WHAT OPENS AND WHAT STAYS SHUT
+
+A "cop property" is a state property (no owner, price 0), locked and sealed to a cop letter (the Ministry's a, the Insurrection's i, the Proletarians' o) or to a leader's letter (g, n). The hive has 19 (Alexandria 6, Paradise City 4, Xenon City 9), with 47 doors. In a siege of a town, 35 of them open to everyone in that town; 9 stay shut; the Throne Room's 3 never open to a siege.
+
+```text
+  TOWN        OPEN TO EVERYONE IN A SIEGE                                                   KEPT SHUT
+  Paradise    7: the facility gate pc_mdfacgate, the office pc_msrmdoffice1, the armoury      5: the four cells pc_mdcell1 to 4,
+              pc_mdarmorydoor, the MSR gate's two halves pc_MSRGATEUP and pc_MSRGATEDOWN      the lift screen pc_mdelescreen1
+              and the gate's two key panels pc_MSRGATEKEY (E on either moves both halves
+              3 s later)
+  Xenon       19: the CP post's gate, shield and two help doors, its armoury (2), barracks,   4: the glass cells xe_cp_prison2
+              control room, the cell block's hall and far doors (xe_cp_prison1, 6), the      to 5
+              Cyber Lab (2), the Data Centre (3), the generator (2), the lab control (2)
+  Alexandria  9: the detention gates al_armorygate and al_prisongate, the Aurora labs (4),    the Throne Room (al_thronegate's
+              maps room and annex, the Golgotha armoury                                       two doors and al_throneroom)
+```
+
+The cells stay shut because an open cell would free its prisoner. The Throne Room opens to the holder's leader letters (d e f g under the Ministry: Sergeant I and every rank above it, the Lord Minister's own among them; k l m n under the Insurrection: Squad Leader and above) and to a Proletarian claimant, never to a siege. The jail's four wall panels (h9_jail) are never touched. Outside a siege the MSR gate and its key panels follow the town's holder like every cop door (under the Ministry only its letter a opens them). arp_h9_siege_doors_scope 1 makes a siege of any town open every town's 35 doors, for as long as any siege runs. Lifts and map doors that are not properties work as the map makes them.
+
+## 5. WHO CAN TAKE A TOWN
+
+Any living, unrestrained player whose side does not hold the town, while the town is in siege. A civilian counts as a Proletarian. Only one claim ends a siege: the first to fill the bar; a second bar that fills while the first claim is being written is told "&lt;name&gt; has taken it.". A bot cannot claim or defend a console: bots press no buttons.
+
+## 6. AFTER A CLAIM
+
+- The town's holder is saved in the database (the faction column of the town's row of arp_h9_treasury, and a row of the log arp_h9_holderlog for every change: when, from whom, to whom, how, and the claimant's character and name). It stays after a restart and a map change. The use of a writ has a row there too (section 15).
+- The plaques of the town's cop doors and the HUD name the holder (siege.ini's [faction] and [names]):
+
+```text
+     HOLDER          HEADING (Paradise facility)   AFFILIATION              RESTRICTED                 HELD BY (HUD)
+     Ministry (msr)  the .sql's own words           the .sql's own words     the .sql's own words       Ministry of Defense
+     Insurrection    Insurgent Headquarters         Affiliation: Insurgency  Restricted: Insurgency only  Insurgent Headquarters
+     Proletarians    Labor Protection Office        Affiliation: Proletarian Restricted: Labor Protection only  Labor Protection
+   " (sieged)" follows the Held by line while the town is in siege. Under the Proletarians the Xenon clerks are the "Labor
+   Protection Quartermaster" and the "Labor Protection Licensing Clerk" (the Insurrection's: "Insurgent ..."); they sell the same.
+```
+
+* The doors answer to the new holder's cop jobs and leaders, and to the claimant while he stays on the holder's side. The old holder's cop jobs do not open them. An owner or a keyholder of a property passes whoever holds the town.
+
+- Nothing is written to the claimant's character: no job, no right, no team. He is the claimant until the next change of the town.
+- A player-made faction ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)) that takes a town is named by its title everywhere above. Its members open the town's doors, and the leader's rooms open to the ranks with that right. When the faction ends, the town is the Ministry's again.
+An admin can also hand a town to a side without a siege: arp_h9_siege_hand &lt;town&gt; &lt;msr|ins|pro|f&lt;number&gt;&gt; [player], when arp_h9_town_hand is 1. Handing a town back to msr puts back the Ministry's words, the clerks' own names and the stock doors.
+
+- The bots of the faction that took the town patrol it from then on, and the old holder's leave it (section 14).
+
+## 7. THE PROLETARIAN COP JOBS
+
+The Proletarians have eight cop jobs, "Consolidated Labor Protection" (plaques say "Labor Protection"), jobs 41 to 48 of the hive (h9_tsrp_hive.sql; New Byzantium has none): Security Associate 20, Patrol Officer 25, Senior Officer 30 (letters op); Shift Supervisor 45, Site Supervisor 50 (oq);
+
+```text
+  Security Manager 70, Regional Director 80, Chief of Protection 90 (or)   (credits a minute; one pay.ini line each changes it)
+```
+
+* They open the doors of a town the Proletarians hold (their letter o, arp_h9_cops_pro), as the Ministry's and the Insurrection's cops open theirs. They open nothing while the Proletarians hold no town.
+
+- They are not police: no cuffs, no jail menu, no /com (that needs the Ministry's letter, which would make them Ministry). Taking one moves nobody to another team: a holder stays a Proletarian.
+- Who hires them, with arp_employ: an admin; anybody given a "p", "pq" or "pqr" job right with arp_setjobright; and the claimant of a town the Proletarians hold, while he is on the Proletarians' team (arp_h9_holder_hire). The claimant of a Ministry or Insurrection capture hires nothing by this rule.
+- The claimant of a town the Proletarians hold is their highest authority (ARP_ClaimantRank): he is made Chief of Protection (arp_h9_claimant_job) with the hiring letters pqr (arp_h9_claimant_right), so he hires and promotes the whole ladder, as soon as he is in the game after his claim. When the Proletarians lose the town (and he claimed no other of theirs) a job still Chief of Protection becomes Unemployed and the letters are taken away, on his saved character when he is away.
+- The jobs come with the map's .sql at the first start after the update (SQLite, arp_mapsql_autoload 1). On a MySQL server the file is run by hand (arp_config, entry 3), as every line of it is.
+
+## 8. JOINING AND LEAVING A SIDE
+
+Everybody starts as a Proletarian, and there is no Proletarian recruiter. The Ministry's and the Insurrection's recruiting offices (arp_h9_recruit) take a Proletarian in and let a member leave; an accepted arp_employ offer of a Ministry or Insurrection job puts the player on that side at once, because a player's team follows his job. Leaving at the office, or losing the job (arp_fire, an admin's arp_setjob, /unemploy), takes him back to Proletarian.
+
+Enemies are marked (ARP_FactionMarks, arp_h9_marks): a red reticle over the head of a player of a hostile faction, seen only by his enemies and hidden by walls as he is. The Middle Sea Republic and the Insurrection are hostile to each other always; while any town is in siege every faction is hostile to the other two, the roaming citizens included (their team is their faction). With arp_h9_factions_relations 1 two factions at war are hostile always, and two friends never, not even in a siege: player-made ones with each other and with the Republic or the Insurrection, their bots included ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)). A change shows within a second. A player whose own faction wants him on sight (arp_h9_marks_wanted 1: four stars or more with it, as the WANTED panel counts, [docs\\ARP_WANTED.txt](ARP_WANTED)) is marked too, for the members of that faction, whatever team he is on: a wanted teammate is a hostile one to them. A disguise, a pair of cuffs or no bounty show nothing. It needs arp_h9_marks_stars 1.
+
+Each faction wears its own models (ARP\_ForceModel, arp\_h9\_forcemodel): a player's model must be one of his faction's list (arp\_h9\_models\_msr, \_ins, \_pro; by default the match modes' side models and the citizens' models). A model in the list is kept; any other is replaced, by his own model when the list has it, and he gets his own model back when he changes faction or the force is turned off. With arp\_h9\_uniforms\_only 1 the Republic's and the Insurrection's models come with a worn uniform only: a member without one is dressed as a citizen, except on a map with no recruiter of his faction. A recruit (arp\_h9\_team\_inplay 1) keeps playing: he is not taken out of play, only his team changes; the office gives him his uniform, free. The roaming citizens follow the lists too: an insurgent wears one of the Insurrection's models, and its own again when it stands down. A member of a player-made faction wears the model its leader chose, where he would be dressed as a citizen (arp\_h9\_faction\_models, docs\ARP\_FACTIONS.txt).
+
+Uniforms (ARP_Uniforms, arp_h9_uniforms; [docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS)) are items that pick one of these models by base and variant and have the force keep it while worn: the MSR Uniform for the Republic, the Insurgent Uniform for the Insurrection. The Black Market's smuggler copies may be worn by any faction while arp_h9_uniforms_disguise is 1, so a player can dress as the enemy.
+
+## 9. THE COMMANDS AND THE SWITCHES
+
+```text
+  arp_h9_siege_start <town|all> [minutes]    puts a town in siege now; with minutes (1 to 1440) it ends by itself
+  arp_h9_siege_end <town|all>                ends it
+  arp_h9_siege_status                        each town's holder, claimant and siege, then the cvar, team play and the database
+  arp_h9_siege_hand <town> <msr|ins|pro> [player]   gives the town to a side, the player as its claimant (needs arp_h9_town_hand 1)
+```
+
+The server console and rcon may always use them; an ARP admin in the game needs arp_h9_siege_cmd 1 for start, end and hand. Each feature has its own cvar. The plugin's own default is the stock off; the second value is what configs\arp\arp.cfg ships.
+
+```text
+  arp_h9_siege "<towns>"          "0" / "0"   the towns in siege: "pc", "al xe", "all"; "0" none. Read every second.
+  arp_h9_siege_cmd                0 / 0       1: an in-game ARP admin may start, end and hand over sieges
+  arp_h9_siege_writ               0 / 1       players start sieges with the Writ of Cassus Belli (section 15)
+  arp_h9_siege_writ_cost          100000 / 100000   its price at a recruiter (the Black Market's: npcs.ini)
+  arp_h9_siege_writ_minutes       30 / 30     the minutes the siege of a writ lasts, 1 to 1440
+  arp_h9_siege_writ_wait          180 / 180   the minutes between two writs on the same town; 0: none
+  arp_h9_siege_writ_war           1 / 1       1: only on the town of a faction the player's own is at war with
+  arp_h9_siege_writ_holders       2 / 2       the holder's players who must be in the town (no bots); 0: none
+  arp_h9_town_hand                0 / 1       arp_h9_siege_hand (and another plugin's event) may give a town to a side
+  arp_h9_claim                    0 / 1       the three consoles
+  arp_h9_claim_secs               30 / 30     the seconds of the hold, 5 to 600
+  arp_h9_siege_doors              0 / 1       a siege opens its town's 35 doors
+  arp_h9_siege_doors_scope        0 / 0       1: a siege of any town opens every town's
+  arp_h9_siege_doors_close        0 / 1       the doors a siege left open shut when it ends
+  arp_h9_holder_doors             0 / 1       the cop doors follow the town's holder and its claimant
+  arp_h9_holder_names             0 / 1       the plaques and the two Xenon clerks name the holder
+  arp_h9_holder_hud               0 / 1       the "Held by:" line on the HUD
+  arp_h9_holder_recruit           0 / 1       a town's recruiting offices recruit for its holder
+  arp_h9_holder_hire              0 / 1       the claimant of a Proletarian town hires the eight jobs
+  arp_h9_cops_pro                 "o" / "o"   the Proletarians' cop letters
+  arp_h9_siege_alarm              0 / 1       the siren and the banner
+  arp_h9_siege_alarm_vol          0.3 / 0.3   the siren's volume, 0.0 to 1.0
+  arp_h9_siege_alarm_every        20 / 20     seconds between two pops of the banner on a game that draws no status (0: every beat)
+  arp_h9_siege_alarm_msg          "SIEGE ENABLED|{town}"   the banner's rows ({town}: one row for each town in siege)
+  arp_h9_siege_alarm_scope        0 / 0       1: only the players inside a town in siege hear the siren
+  arp_h9_siege_alarm_rgb          "0 170 255"     the colour of the banner's message rows (blue)
+  arp_h9_siege_alarm_town_rgb     "255 255 255"   the colour of its town rows (white)
+  arp_h9_siege_bots               0 / 1       the citizens fight for the two sides of a siege (needs team play and the TSRP bots out)
+  arp_h9_siege_places             0 / 1       the bots of both sides are in the town in siege (section 16)
+  arp_h9_marks                    0 / 1       the red mark over hostile players (section 8; needs team play)
+  arp_h9_marks_height             52 / 52     the mark's height over a player's origin, in units
+  arp_h9_marks_scale              0.25 / 0.25 the mark's size
+  arp_h9_marks_wanted             0 / 1       the red mark over a player his own faction wants on sight (needs arp_h9_marks_stars)
+  arp_h9_forcemodel               0 / 1       each faction wears a model of its list (section 8; needs team play)
+  arp_h9_models_msr, _ins, _pro   lists       the models each faction may wear, split by ";"
+  arp_h9_pro_anymodel             0 / 0       1: a Proletarian wears any model he picks, custom ones too (the lists still hold the other two factions)
+  arp_h9_team_inplay              0 / 1       a living player moved to another team by his job stays in play
+  arp_h9_claimant_job             "" / "Chief of Protection"   the job the claimant of a Proletarian town holds (section 7)
+  arp_h9_claimant_right           "" / "pqr"  the hiring letters he holds with it
+```
+
+Off is clean for each: nothing half-running, and what a feature saved (the holders, the log) is kept, so switching it on again loses nothing. With ARP_Siege out of plugins.ini there are no sieges and the other three siege plugins idle; with one of the others out the rest still runs, and without ARP_SiegeClaim a town changes hands by arp_h9_siege_hand only.
+
+## 10. WHAT A SIEGE DOES NOT DO
+
+- It never starts by itself: only the server console, rcon, an allowed ARP admin or a player's writ (section 15) start one.
+- It never opens a cell, the Paradise lift screen or the Throne Room, and never touches the jail's wall panels.
+- It does not end when the claimant or a defender dies or leaves; only a claim, an admin, its timer, a hand-over or the map change end it. A map change or a restart ends every siege and keeps every holder.
+- It writes nothing to a character (no job, no job right, no access letter, no team) and changes no player model.
+- It does not change who may arrest, cuff or jail: the Labor Protection jobs are door roles only.
+- The roaming citizens it raises are bots: they fight in the streets and never claim.
+
+## 11. WHAT ONLY A GAME CAN SHOW
+
+The feel of holding E, the orange glow and ring, the siren over the music, the banner's colours, the plaque words, the doors with real players near them and the fight at the gates. The engineers' test server has bots only, and a bot cannot press E: [docs\\ARP_SIEGE_CHECKS.txt](ARP_SIEGE_CHECKS) lists what to look at, in the order a tester meets it.
+
+## 12. THE PLUGINS AND FILES
+
+ARP_Siege.sma (the towns, the switch, the holders and their log, the claim, the end, the commands), ARP_SiegeClaim.sma (the consoles, the hold and the bar), ARP_SiegeDoors.sma (the doors rule, the plaque words, the clerks' names, the "Held by:" line, the close-up of the doors and the hiring right), ARP_SiegeAlarm.sma (the siren, the banner and the citizens), ARP_FactionMarks.sma (the marks over hostile players), ARP_ForceModel.sma (the factions' models), ARP_ClaimantRank.sma (the Proletarian claimant's rank), include\ApolloRP_H9Siege.inc (their natives and forwards), configs\arp\maps\h9_tsrp_hive\siege.ini (the towns, the console spots, the factions' words, the shut doors, the names: [docs\\ARP_CONTENT.txt](ARP_CONTENT), section 10), sprites\h9_claim_ring.spr (the ring). Two hooks in ARP_Core and ARP_Commands answer the doors and the hiring (apollo-rp\H9-arpsiege.patch); the eight jobs are in h9_tsrp_hive.sql and pay.ini; tsrp_roambots has the server command the alarm raises the citizens with, the sides they fight for and the factions' bots (section 14); the banner's two colours are drawn by H9's client (include\h9_vgui_lines.inc; [docs\\H9_VGUI.txt](H9_VGUI), 4b). apollo-rp\ORIGIN.txt items 54, 55 and 57 to 62 say what changed.
+
+## 13. KNOWN LIMITS, AND WHAT COMES LATER
+
+- The shipped arp.cfg sets the consoles, the holders' doors and names, the "Held by:" line, the hand-over and the alarm to 1, so the consoles stand and the "Held by:" line shows even while no siege runs. Each has its own 0.
+- The ring sprite, the console model and the siren are loaded on every roleplay map that runs ARP_Siege, even with their switches at 0 (a few more files to download, nothing drawn or played).
+- Each claim is a database write. If the database takes longer than 120 seconds to answer, the claim is given up and the town stays as it was; an answer that comes after that is not read until the next map start.
+- The claimant is read back from the newest row of arp_h9_holderlog. If that row fails to be written, the next map names the previous claimant.
+- On MySQL, ARP_Siege makes its two tables with a connection that waits: while the database cannot be reached, the server may stall once a minute until it can.
+- The official presets do not list the siege's four plugins (nor ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_H9Ctx or ARP_PropClip): presets\plugins.&lt;Mode&gt;.ini stops at ARP_H9Menu.
+- Later phases on the same branch: the Ministry's armed guards that search players for contraband (drugs other than cigarettes), with the RepuHeavy models and the MSR assault loadout. Nothing of them is in Phase 1.
+
+## 14. THE FACTIONS' BOTS
+
+Besides the roaming citizens, tsrp_roambots (1.7) keeps a few armed bots of the Middle Sea Republic (team 1, RepuTengu faces, M4A1 and Glock 20) and of the Insurrection (team 2, XCCP and insurgent faces, AK47 and Glock 20) in the city while team play runs: tsrp_roambots_msr_count and tsrp_roambots_ins_count, 0 each in the plugin, 3 each in configs\tsrp_roambots.cfg. They take their slots before the citizens, from the same room (tsrp_roambots_reserve slots stay free for players), and with arp_h9_forcemodel 1 they wear the factions' forced models as the players do. They need the rcbot_mm.dll of rcbot-patch CHANGE 15.
+
+- Whom they fight. A Republic's bot is always hostile to the Insurrection (its players, its bots and the insurgent citizens) and friendly to the Proletarians, players and citizens, unless one hurts it: then that one, for that life. An Insurrection's bot is always hostile to the Republic and friendly to the Proletarians the same way. In a siege their side is in, each also fights the other side of it. A siege their side is not in does not concern them. Neither ever fights its own team.
+- Where they go. Each faction's bots keep to the towns their faction holds (ARP_H9_TownHolder): with a new server the Republic's patrol all three, and the Insurrection's, which hold nothing, roam the whole city. Once a claim gives a town to the Insurrection its bots keep to that town (and to any other it holds), and the Republic's keep to what the Republic still holds. A town is the box of its zone in zones.ini (siege.ini's zone line names it). A bot is put in one of its faction's towns (any town while its faction holds none) each time it is back on its feet, at one of RCBot's waypoints there, out of the players' sight where it can; RCBot then sends it only to places inside them, so one that a portal or a long path took out walks back. They cannot be fenced in. tsrp_roambots_patrol 0: they go anywhere.
+- A bot cannot press E: the factions' bots never claim a console and never stop a claim, they only fight around it.
+THE SIDES OF A SIEGE. The holder of the town defends it. The attacker is the faction that used the writ (section 15). A siege that an admin starts names no attacker: it is the Insurrection's, or the Republic's when the Insurrection holds the town (H9's proposal). arp_h9_siege_status shows the attacker. Who may claim the town does not depend on it.
+
+- The citizens are split evenly between the two sides (H9's proposal); with an odd number the attacker has one more. With more than one town in siege each citizen fights for a side of one of them. When a siege begins or ends they are dealt out again.
+- Each is on its side's team: 1 the Republic, 2 the Insurrection, 3 the Proletarians, 4 for every player-made faction. Its plaque names its side; for a player-made faction it reads "Soldier" and the faction's title.
+- Faces. The Republic's and the Insurrection's are those of their bots and insurgents, or of the forced lists (arp_h9_forcemodel 1). A player-made faction's bots wear the model that faction has chosen; without one, the insurgent version of their own face. Who fights for the Proletarians keeps its own face.
+- Weapons. The Republic's carry tsrp_roambots_msr_weapons, all others tsrp_roambots_insurgent_weapons.
+- Whom they fight: the other side of a siege their side is in, the Republic and the Insurrection each other, and who hurts them. Never their own side, and not two sides that are friends ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)). Two player-made factions are told apart although they share a team. Where they are: section 16.
+- When the last siege ends they come back as citizens. .insurgency still raises all of them for the Insurrection: one that was on before the siege stays as it is.
+- They need the rcbot_mm.dll of rcbot-patch CHANGE 22. An older one takes all player-made factions for one side that nobody fights.
+amx_roambots shows the factions' bots, the towns with their holders, the sides of each siege with the number of their citizens, and what RCBot is told. [COMMANDS.txt](COMMANDS) (ROAMING CITIZENS) has the cvars.
+
+## 15. THE WRIT OF CASSUS BELLI
+
+With arp_h9_siege_writ 1 a player can start a siege himself, with an item: the Writ of Cassus Belli. It is an ordinary item: it can be dropped, given away, stored, and taken in a search, and it stays with the character from map to map.
+
+- Who sells it. The Republic's recruiting officer sells it to members of the Republic, the Insurrection's recruiter to members of the Insurrection, for arp_h9_siege_writ_cost, from the wallet and the rest from the bank (the recruiters need arp_h9_recruit 1). The Black Market's dealers sell it to members of a player-made faction ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)), which has no recruiter: for the price of their line in npcs.ini, from the wallet only, as all they sell. The row is there for everybody; who may not buy is told why. A Proletarian can buy it nowhere.
+- How it is used. A member of a faction stands in the town and picks USE on the writ in his inventory. The town he is in goes into siege for arp_h9_siege_writ_minutes, as with arp_h9_siege_start, and the writ is used up. Everyone reads "The Insurrection has declared the siege of Paradise City. ..." From then on it is a siege like any other (section 2): whoever claims the town has it, whether his faction declared the siege or not. Half of the citizens fight for the faction that declared it (section 14).
+- When it is refused. He reads one sentence that says why, and keeps the writ: he stands in no town, or the map has none; his own faction or an allied one (friends in the factions' relations) holds the town; his faction is not at war with the one that holds it; fewer than arp_h9_siege_writ_holders living players of the holder are in the town; the town is in siege already; he has no faction (a Proletarian); he is dead, cuffed or in jail; team play is off; a writ was used on the town less than arp_h9_siege_writ_wait minutes ago; the database cannot be written at that moment.
+- The town he is in is the zone he entered last (zones.ini), the one his HUD names.
+- Enemies. The Republic and the Insurrection are always at war. A player-made faction declares war on either of them, or on another player-made faction, in its window ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)); that needs arp_h9_factions_relations 1. A town the Proletarians hold can be besieged by every faction: they are nobody's enemy and nobody's ally. arp_h9_siege_writ_war 0: neutral factions' towns too.
+- Defenders. They are counted when the writ is used, in that town alone; soldiers (bots) are none. Who leaves later changes nothing.
+- The wait counts from the use of the last writ on that town, whatever became of its siege, and goes on over a restart. It holds for writs only: an admin's commands never wait.
+- The log. arp_h9_holderlog gets a row for each writ used, how = writ: when, the town, who held it, the faction that declared the siege, and the character and name of who used it. The town's holder and its claimant are not changed by that row.
+- 0 as the map starts: there is no such item, no row at the recruiters and none at the dealers, and the admins' commands work as before. The writs the characters have are kept in the database and are back when it is 1 again. 0 in the middle of a map: none is sold and none works until it is 1 again.
+The Black Market sells the writ and no other shop does, so the law's patrols and ship inspections count it as contraband (arp_h9_law_dealers). A patrol that searches somebody fines him for it and, with arp_h9_law_take 1, takes it. The patrols do not search the members of the Republic and of the Insurrection, unless one is disguised as somebody else.
+
+## 16. WHERE THE BOTS OF A SIEGE ARE, AND A NEW MAP STEP BY STEP
+
+With arp_h9_siege_places 1 the bots of both sides are in the town in siege: the armed citizens, and the bots of the Republic and of the Insurrection when their faction is a side of it.
+
+- The attackers come in at the town's edge: its entrances, or the far end of a level that only a lift goes to. The defenders stand round the claim console and before its gate. Both fight for the ground round the console, and a dead bot comes back at a place of its side in the same town.
+- With several towns in siege they are shared out between them. With every town of the map in siege they are all over the map, as without this. On a map with one town they come to it, unless its zone is the whole map.
+- Nobody sees them come or go. A bot is moved, one a second, only where no player sees it, and to where none does. A citizen somebody looks at takes up arms when he looks away; until then it is an ordinary citizen. A bot that fights, or that follows somebody (.follow), is not moved.
+- The gate. A police gate between the attackers and the console is shut in peace. While arp_h9_siege_doors is 1 an attacking bot that stands at it opens it. It opens those gates alone, in the town in siege, and only doors the siege has opened to everybody: no home, no shop, no bank, no cell.
+- When the siege ends the citizens lay down their arms and the patrols go back to their rounds, where no player sees it.
+- amx_roambots shows for each town its places, how many bots attack and defend it, how many of them are there, and the gates opened.
+- 0 (the plugin's own default): they fight wherever they are in the city. Read live.
+THE FILE. configs\arp\maps\&lt;map&gt;\siege_spots.ini, written by export-map\siegespots.mjs, may be edited by hand:
+
+```text
+  [pc]                                  the town's key in siege.ini
+  front "<x y z>" "<x y z>"             two corners of the box the bots of its siege walk in; without it the town's zone
+  gate <targetname>                     a door an attacking bot opens, at most 8
+  attack <x> <y> <z> <yaw>              a place of the attackers, the origin of a standing player (the floor + 36), at most 32
+  defend <x> <y> <z> <yaw>              a place of the defenders
+```
+
+A changed file is read at the next map start. Without the file, or for a town it does not name, the bots are put at waypoints anywhere in the town's zone, where no player sees them.
+
+A NEW MAP, STEP BY STEP. h9_tsrp_hive is the example for every file; they go into configs\arp\maps\&lt;map&gt;\.
+
+- The map. A room for the claim console in each town, behind a police gate or open. Places for the bots of your own, if you want them: info_target entities named siege_attack_&lt;key&gt; and siege_defend_&lt;key&gt; ([docs\\MAP_ENTITIES.txt](MAP_ENTITIES), 7).
+- zones.ini: a zone for each town, a name and two corners. It has to hold the whole town: the HUD, the writ and the bots go by it.
+- siege.ini: a [town &lt;key&gt;] section for each, with its name, its zone line and a claim line, the place of the console. Then the factions' words, and under [doors] what a siege keeps shut, the cells first ([docs\\ARP_CONTENT.txt](ARP_CONTENT), section 10).
+- The properties (&lt;map&gt;.sql): the police's are state property, locked, with a police letter. Their doors are what a siege opens.
+- npcs.ini: a recruiter for the Republic and one for the Insurrection, so that people can join a side and buy the writ, and a Black Market for the player-made factions.
+- The bots' waypoints, rcbot\waypoints\ts\&lt;map&gt;.rcw, on the streets, with the .rcv2 file RCBot makes of them (tools\waypoints). In the map's mapconfig tsrp_roambots 1.
+- node export-map\siegespots.mjs &lt;map&gt; --plan=&lt;folder&gt;  writes the places, the waypoints that are missing on the way to each console, and a picture of each town from above: red the attackers, blue the defenders, a yellow ring the console, a yellow box the front, green rings the entrances. It names what it could not find. Look at the pictures. node export-map\siegespots.mjs &lt;map&gt; deploy  puts the files where the game reads them. Run it again after a change of the map, of the waypoints, of zones.ini or of siege.ini; a siege_spots.ini that was edited by hand is kept unless you add --force.
+- On the server: arp_h9_siege_start &lt;key&gt;, then amx_roambots. arp_h9_siege_end &lt;key&gt;.
+The waypoints the tool adds are marked "opens later": only the bots of a siege are sent there, so nobody strolls through the police station in peace. The ones that were there keep their numbers.

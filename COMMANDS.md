@@ -1,0 +1,6685 @@
+=============================================================================== TS MATCH MODE -- COMMAND REFERENCE
+
+```text
+ Plugins: ts_matchmode.amxx 1.59   ts_uplink.amxx 1.0   ts_survival.amxx 1.0
+          ts_mechwarrior.amxx 1.0   ts_assault.amxx 1.0   ts_ctf.amxx 1.0
+          h9_presence.amxx 1.11   h9_motd.amxx 1.0   tsrp_roambots.amxx 1.9
+          h9_community.amxx 1.1   ts_rtv.amxx 1.0-h9.2   h9_compete.amxx 1.2
+          ts_floatchat.amxx 1.0   h9_rank.amxx 1.0   h9_link.amxx 1.0
+          h9_msgstats.amxx 1.0   h9_staticprops.amxx 1.0   h9_p2p.amxx 1.0   h9_radio.amxx 0.1
+          h9_fallbackmodel.amxx 0.1
+          Apollo RP (ARP_*.amxx, apollo-rp\ORIGIN.txt)
+```
+
+===============================================================================
+
+Keep this file current. When a command or cvar is added, renamed or removed in any of the plugins, change it here in the same edit -- a reference that is only sometimes right is worse than none, because it gets trusted.
+
+Every cvar is listed at the end, in CVAR REFERENCE: its default, and the shipped .cfg's value where that differs. The full account of each is beside it in its plugin's .cfg. Which game each map plays is under WHICH GAME A MAP PLAYS.
+
+;; NOT PRINTED: a line that starts with two semicolons is a note for whoever ;; edits this file. make_commands_cfg.ps1 leaves it out of commands.cfg, so ;; typing "exec commands" in the game console does not show it. ;; ;; EDIT CONFIGS IN THE SOURCE COPY (the project's TSM folder). build.bat ;; copies ts_matchmode.cfg over the server's copy on every build, so changes ;; made server-side are overwritten. ;; ;; build.bat also regenerates export\ in that folder -- a drop-in server ;; package for setting this up on another machine. It is GENERATED; never edit ;; it by hand. See export\README.txt for what is in it and how to install it. ;;
+
+=============================================================================== PLAYER COMMANDS  (typed in chat, available to everyone) ===============================================================================
+
+.menu
+
+```text
+     Opens the menu of menus: pick a side, pick a class, match status.
+     The way back to anything dismissed by accident.
+```
+
+.team
+
+```text
+     Opens the side menu (MSR / Insurrectionists / Spectate).
+     During warmup this also RELEASES your current side first, so you can
+     switch. Once a match is running it refuses -- sides are locked -- unless
+     tsm_latejoin is on for the mode (every mode by default): a person who
+     arrived late, or leaves the spectators, then picks a side as usual and is
+     let in at his side's next respawn (the next wave, else the next round);
+     until then he watches, and .team lets him change the side he waits on.
+     Whoever already plays a side keeps it.
+
+     Choosing Spectate is not a black screen: you get the same follow
+     camera an eliminated player does. Your view stands with a living
+     player and follows them, ATTACK (or attack2) moves you on to the
+     next one, and because you have no side the cycle runs over BOTH
+     teams -- an eliminated ghost is held to their own team, you watch
+     everybody. If nobody is left alive to watch you are parked out of
+     the way until someone stands up again. The click is a camera
+     control, not a shot: it never reaches TS as one.
+```
+
+.class
+
+```text
+     Opens the class menu, DURING THE FREEZE COUNTDOWN BEFORE A ROUND and at no
+     other time. That is when the loadout is handed out, so it is the only
+     moment a pick does anything.
+
+     Outside it you are told why rather than shown a menu. A class chosen in
+     warmup or ready-up used to be accepted, confirmed, and then thrown away by
+     the match starting -- the menu worked and the choice did not.
+
+     Note that a match HALTED for an uneven side sits in ready-up with the score
+     intact, so "we are in ready-up" does not mean no match is running. Picks
+     are refused there too.
+
+     tsm_classchange (on in every mode by default; 2 is Wave Survival alone) lets you ask for
+     another class at any time: .class opens the menu again, your class marked
+     (yours) and a pick marked (next). A pick made outside the freeze countdown
+     is held, and goes on at your NEXT RESPAWN -- the revive of a wave after a
+     death, else the start of the next round -- with that class's kit, health,
+     armour, speed, height, model and lives; you keep playing your class until
+     then, and are told so. The pick takes its class's slot at once (a full
+     class is refused as always) and your old class's slot is freed only when
+     it goes on; picking again replaces the pick, and picking the class you
+     play drops it. In the freeze countdown a pick is the class at once, as a
+     first pick is. A late joiner (tsm_latejoin) picks his first class the same
+     way: it goes on when he is let in. With tsm_classchange 0 a class is
+     locked once picked.
+
+     Four classes have a job of their own:
+
+       Combat Engineer   +USE on a teammate resupplies them, every 30 seconds
+                         (tsm_eng_cooldown). They glow YELLOW while it lands
+                         and it is audible to anyone nearby. .turret stands
+                         a sentry turret; +USE on one of your side's repairs
+                         it.
+       Breacher          +USE forces a DOOR open -- and shows "Breached." --
+                         that part is still one press, and doors only respond
+                         when they were actually LOCKED ("Use Only" spawnflag)
+                         or whose targetname is on one of the map's
+                         tsm_breachdoor_# lists; an everyday unlocked door
+                         gets stock TS behaviour and no message. On siege
+                         objectives the Breacher is the only PLANTER: hold
+                         +USE for the ten-second plant (a bar fills at the
+                         centre of their screen), the satchel burns its fuse,
+                         and the explosion is what takes the objective --
+                         nothing falls on a single press of E. No other
+                         class may plant; they can only destroy bodies that
+                         CAN break, by gunfire and grenades. A same-side
+                         player can never breach their own objective.
+                         Carries the Benelli M3.
+       Officer           Commands bots with .follow and .unfollow, and .scan
+                         exposes cloaked enemies nearby. Carries the Laser
+                         Rifle (H9's reTS), the Glock 18 and a Katana (the M4A1
+                         in the Rifle's place on a game library without it, or
+                         with h9_customweapons 0).
+                         When an Officer is slain, both teams hear it
+                         (tsm_officerslain_sound).
+       Medic             +USE on a teammate heals them 50hp on a 15s cooldown,
+                         capped at that teammate's own class health. They glow
+                         RED while it lands, also audible nearby. Sidearm only,
+                         no primary.
+
+     Both of those sounds come off the player being worked on rather than being
+     sent to the two involved, so the squad standing around them hears it too --
+     that is the point of them.
+
+     Two classes do something you do not press a key for:
+
+       Marksman          Barrett M82 and a Glock 20. On MSR they wear the
+                         repughillie suit; an Insurrectionist marksman falls
+                         back to that side's Assault model.
+       Heavy             200hp and noticeably slower, with the red laser MG42
+                         (the M60 where it is not in play), one frag grenade,
+                         and recovers 10hp every 15 seconds on his own.
+                         The MG42 is steady only mounted: lie down (dive and
+                         land in the slide) or stand at a crate or ledge and
+                         right click to set the bipod down. Unmounted it fires,
+                         but wildly. Mounted, he cannot move and turns only 45
+                         degrees each way; moving, jumping, getting up or
+                         losing the cover folds it again.
+
+                         THAT RECOVERY STOPS THE MOMENT HE IS HIT and does not
+                         start again until 15 seconds after the last hit --
+                         enemy fire, a fall, a grenade, all of it. It is what
+                         lets a Heavy who breaks contact come back, not
+                         something that keeps one alive in a firefight. It stops
+                         at his own 200 and never climbs past it.
+
+     Each perk does one thing. A Breacher cannot heal or resupply, a Medic cannot
+     breach, and so on.
+```
+
+.ready
+
+```text
+     Mark yourself ready. Requires a side and requires being spawned in.
+     Refused with a reason if either is missing.
+```
+
+.unready
+
+```text
+     Withdraw your ready state.
+```
+
+```text
+ .stim    (or bind a key to:  stim)
+     Use your stimpack: 25 to 50 health to yourself, ONCE A ROUND, whatever class
+     you are. How much is rolled when you use it, so spending it early may buy little.
+
+     Capped at your own class health, so a Heavy stops at 200 and a Marksman at 85.
+
+     Using it at full health is refused AND KEEPS IT -- you are told so and can still
+     use it later in the round.
+
+     You glow red while it lands, as a medic's heal does (an engineer's resupply glows
+     yellow), and it makes the medic's healing noise from your own body so the
+     people around you know you have spent it.
+
+     It comes back at the start of the next round. It does NOT come back if you
+     respawn in the middle of one. In Wave Survival every new wave is a new round
+     for it, as for .ammo, the class abilities and the Mech's rockets.
+```
+
+```text
+ .cloak    /    .uncloak
+     Recon only, in a live round: shimmer near-invisible and back. The model stays
+     drawn, very faint -- not a true vanish, a close or careful look still finds
+     you. You cannot see it on yourself: your own client draws you at its own
+     opacity, whatever the server sends. One of two sounds plays either way (picked
+     at random), heard up close and not across the map, plus a blue flash anyone
+     nearby can see.
+
+     Bots neither see nor target you while it is up. It is not damage immunity:
+     shots and blasts still hurt you.
+
+     TAKING OR DEALING ANY DAMAGE BREAKS IT, with the uncloak sound and flash. It is
+     for moving unseen, not for fighting from inside it.
+
+     CARRYING AN OBJECTIVE BREAKS IT TOO. A cloaked Recon who takes the flag in
+     Capture the Flag, or the uplink in Capture the Uplink, is uncloaked on the
+     spot, with the same sound and flash, and .cloak is refused ("You cannot cloak
+     while you carry the objective.") for as long as he carries it: until it is
+     dropped, returned or captured, or he dies or leaves. The carrier is marked to
+     both sides anyway, so a cloak would hide nothing.
+
+     Expires on its own after 30 seconds (tsm_cloak_duration) if nothing else ends it
+     first -- same sound and flash as typing .uncloak. .uncloak any time before that.
+     After any end, .cloak waits 30 seconds (tsm_cloak_cooldown) before it works again.
+     If the match takes you out of the round some other way (eliminated, benched, the
+     warmup hold) it ends on its own, silently.
+```
+
+```text
+ .scan    (or bind a key to:  say .scan)
+     Officer only, in a live round: pulse the scanner and every cloaked ENEMY within
+     1024 units (tsm_scan_radius) of you is exposed to your WHOLE SIDE for 10 seconds
+     (tsm_scan_time) -- not just to you, to everyone wearing your colour. You are
+     told how many were caught, and your side is told with you.
+
+     The mark is a bright blue glow shell around each caught man, and for those ten
+     seconds his body is also drawn solid to your side, so the cloak is no use to
+     him until it fades. It is the medic's glow shell, which TS draws the same on
+     both engines, in line of sight. During sudden death on H9XASH the x-ray's
+     through-wall shell takes its place, over a body still drawn solid. Your side's
+     bots see him too and may open fire.
+     His own side sees none of that.
+
+     The mark is TIME, not state: set when the scan fires, out on its own ten
+     seconds later. Uncloak inside the window and the blue stops mattering; recloak
+     and it is still live and finds you again.
+
+     Once per 30 seconds (tsm_scan_cooldown, measured from use, like the cloak's
+     cooldown), and it re-arms at the start of every round. The scan plays
+     scan.wav (tsm_scan_sound; empty makes it silent), heard by whoever is near
+     the Officer -- BOTH sides -- and flashes the same blue point light the
+     Recon's cloak uses, so an enemy who saw a blue pulse knows either a Recon
+     just slipped away or an Officer just read the area.
+
+     Bots cannot use it: no bot types chat commands.
+```
+
+.reinforce  (or bind a key to:  say .reinforce)
+
+```text
+     Officer only, while alive: call the team's waiting dead back now. Every
+     teammate waiting for a wave comes back at once, whatever the wave timer
+     says -- bots included, exactly like a natural wave. Once per
+     tsm_reinforce_cooldown seconds (120); a call with nobody waiting costs
+     nothing. Needs tsm_respawns 1. While anyone is waiting, your screen also
+     lists them on the right.
+```
+
+.forfeit
+
+```text
+     Vote to concede the match for your side. EVERY human on that side has to type
+     it -- one person saying it is an opinion, all of them saying it is a decision.
+
+     Each vote is announced with how many have agreed and who is still holding out,
+     so the side knows it is being asked.
+
+     BOTS DO NOT COUNT. A side of one human and five bots could otherwise never
+     concede, because five of its six members can never type anything.
+
+     The other side takes the match, scored and announced exactly as it is when a
+     side is left empty. Votes are cleared at the start of every round.
+```
+
+.status
+
+```text
+     Print the current match state to chat (to your console with tsm_verbosity
+     0).
+```
+
+```text
+ .advertise  /  .ad          (ts_advertise -- a separate plugin)
+     Post to Discord that a match is being organised. The bot posts an embed with
+     the map, the mode as the server browser names it, how many are on, how many of those are bots, what the match is doing
+     and a connect line.
+
+     ONE EVERY THIRTY MINUTES FOR THE WHOLE SERVER, not per player, and it survives
+     a map change -- the next map does not hand anybody a fresh one. Anyone refused
+     is told how long is left.
+
+     It pings a Discord role, so it is deliberately hard to do often.
+
+     The clock only starts once Discord has ACCEPTED the post. A failed advert does
+     not cost anyone the next half hour.
+
+     Needs tsm_ad_token and tsm_ad_channel set in ts_advertise.cfg and the
+     AmxxEasyHttp module installed; without them it says so in chat and posts
+     nothing.
+
+     THE DISCORD BOT DOES NOT HAVE TO BE RUNNING for this. A bot token is a
+     credential rather than a connection, so the game server posts by itself.
+     Running discord-bot\ts_bot.py adds what has to come back the other way:
+     the bot showing online, the /who /status /advertise slash commands, and the
+     RSVP buttons on an advert.
+
+     Setup, layout and what the failures mean: discord-bot\README.md
+```
+
+.roam
+
+```text
+     Toggle free movement. Lifts every hold -- warmup, freeze, spectator -- and
+     gives you normal movement so you can walk the map.
+
+     This is how you place spawn points. The warmup hold clamps maxspeed to 1, so
+     without it you cannot leave the spot you spawned on; doing it during a live
+     round instead means doing it under fire.
+
+         .roam
+         walk to a position, amx_tsm_spawn_add 1   (or 2)
+         repeat
+         amx_tsm_spawn_save
+         .roam                                     (back to normal)
+
+     You get your WEAPONS while roaming, and lose them again when you switch it
+     off. Whatever hold you were under before will have disarmed you, which left a
+     roamer with nothing to shoot and nothing to open a door with -- and trying a
+     doorway is half of what walking a map is for. They are handed back on the way in
+     and taken on the way out, so you never carry them into the match.
+
+     Attack, +use and the impulse keys all work while roaming. They used to be wiped
+     along with everything else by the warmup and freeze holds, which is why .roam
+     gave you movement and nothing else.
+
+     The hold itself is not saved and restored: it is recomputed from the match state
+     every frame, so switching roaming off simply lets that take over again.
+```
+
+```text
+ .follow   /   .squad          (Officer class only, during a round)
+     Take every free bot on your side under command -- the nearest first, no
+     cap. They hold on you until you dismiss them or the round ends.
+
+     A bot already commanded by another Officer is left alone and you are told
+     so. It is never taken off him: two Officers steering one bot would drag it
+     between them every frame.
+
+     They are held as a LOOP, and it stays a loop for the whole round: beyond
+     tsm_squad_dist (160 units) the plugin pulls a bot towards you, a bot that
+     STAYS out there for 3 seconds is LEASHED back to a clear spot beside you
+     (never onto you, never into a body), and one that wanders beyond
+     tsm_squad_warp (1200) is warped to you at once. tsm_squad_leash (50) is how
+     far out counts as gone: it sits inside tsm_squad_dist, so the 3-second
+     clock starts the moment a bot leaves the formation. Inside tsm_squad_dist
+     the bot is rcbot's own to fight, path and roam with.
+
+     An Officer is told about both commands in chat when the round starts, so
+     the perk is not invisible.
+```
+
+```text
+ .unfollow /   .dismiss        (Officer class only)
+     Stand the whole squad down. Releases only YOUR bots.
+```
+
+```text
+ .unstick                      (any live player)
+     Pushes bots IN YOUR SQUAD within ~56 units off you, and lifts you +24
+     units if you are genuinely embedded in solid. Bots are moved to a clear
+     ring spot (8 directions tried) and zeroed. 3-second cooldown. Bots only
+     -- never affects humans. Only affects bots currently following YOU.
+```
+
+```text
+ .turret                       (Combat Engineer only, live round, alive)
+     Stand a sentry turret on the floor 64 units in front of you, facing the
+     way you face: blue for MSR, red for the Insurgents. It deploys for a
+     second, then shoots the OTHER side's players in its sight -- never your
+     side, never a spectator, never a cloaked Recon. ONE A ROUND per engineer
+     (one a wave in Wave Survival), even once it is destroyed, and two standing
+     per side (tsm_turret_per_team). +USE on your
+     side's turret puts 100 health back, once every 30 seconds per turret.
+     Enemy fire destroys it; every turret goes at the start of each round and
+     when its engineer leaves. Refused, with the reason, on a wall, a ledge or
+     a player. Also the console command turret.
+```
+
+```text
+ .pickup                       (Combat Engineer only, live round, alive)
+     Pack up YOUR turret -- the one you are looking at, within +USE reach
+     (tsm_eng_range) -- and carry it. Your next .turret sets it down again
+     with the health it had and its repair wait still running, even though
+     the round's one turret is already used. A carried turret is lost at the
+     next round (wave in Wave Survival). Also the console command pickup.
+     With no turret in view it packs up the transporter pad of yours that
+     stands nearest, within reach, and gives its place back.
+```
+
+```text
+ .transporter                  (Combat Engineer only, live round, alive)
+     Set a transporter pad on the floor where you stand, in your side's
+     light: tsm_transporter_per_engineer of them a round (two). Two pads of
+     one engineer are a pair; once they are, an arrow on each pad points at
+     the other, and anyone of your side who steps on one is carried to the
+     other (then waits tsm_transporter_cooldown seconds). A lone pad does
+     nothing. The pads, their effects and arrows go with the round. A pad
+     can be shot to pieces by the other side (tsm_transporter_hp), and blows
+     up when its engineer dies, as a turret does. .pickup packs one up. Also
+     the console command transporter.
+```
+
+```text
+ .rocket                       (Mech class only, while alive)
+     Fire a rocket at whatever your crosshair is on, up to 2000 units away: a
+     white trail to the spot and a blast there with splash damage, 65 at the
+     centre. Four a life, 30 seconds apart; every spawn hands all four back, and
+     so does every new wave in Wave Survival.
+     Where the game library has the Mech's rocket launcher (weapon 41,
+     h9_mechrocket, with h9_customweapons on) the Mech carries that as a weapon
+     instead: select it and fire, and .rocket only says so. On a library
+     without it, .rocket works exactly as above.
+```
+
+.light
+
+```text
+     Toggle your flashlight on or off, whatever weapon you are holding. Only
+     while playing in a live round.
+```
+
+.ammo
+
+```text
+     +25 spare rounds for every gun you carry, ONCE A ROUND (once a wave in Wave
+     Survival), while playing in a live round. Guns that share a calibre share the 25. If everything is
+     already at TS's own cap nothing lands, you are told your guns are full,
+     and it is not spent. A Mech whose reserve is at the cap puts the 25 in its
+     ammo bay (tsm_mech_ammo_mult) instead, while the bay has room. Same yellow
+     glow and ammo sound as an engineer's resupply.
+```
+
+```text
+ .mechtest    (or in the console:  tsm_mechtest)
+     The mech sound bench. Prints to your console whether the server takes you
+     for a Mech -- your model path, your resolved class, whether the mech kit
+     recognises the body -- then plays mechwalk, mechloop and one clang on
+     your own client, so "not detected" can be told apart from "not audible".
+```
+
+```text
+ tsm_music 0|1                 (console)
+     Ambient music on or off, for you alone; on by default, and with no number
+     it flips. Remembered through setinfo, so it survives a reconnect. Off also
+     silences the round-start anthems. The queue plays every track once before
+     any plays again, never one twice in a row, and keeps its place from map to
+     map; an admin's tsm_music_skip moves it on for everyone. A roleplay
+     map plays the queue too (tsm_music_rp), and tsm_music 0 mutes it there as
+     anywhere else.
+```
+
+.rtv
+
+```text
+     Rock the vote: you want a new map. Once 60% of the people on the server
+     have said it, everyone gets a menu of maps to vote on (ts_rtv.amxx; ROCK
+     THE VOTE, below). Not while a match is in progress, unless the server
+     sets tsm_rtv_in_match 1, and not on a roleplay map, unless it sets
+     tsm_rtv_roleplay 1. While a vote runs, .rtv brings its menu back.
+```
+
+.nominate [part of a map's name]
+
+```text
+     Puts a map on the next vote. One map that matches is nominated at once,
+     several are offered in a menu, and .nominate alone lists every map that
+     can be nominated here. One nomination each: a second replaces the first.
+```
+
+.unnominate
+
+```text
+     Takes your nomination back.
+```
+
+.unrtv
+
+```text
+     Takes your .rtv back, while the vote has not started.
+```
+
+```text
+ tsm_model                     (console)
+     Which player model the gamemode picked for you: class, side, the model
+     chosen, whether it is on disk, the droid hand set that model gives you (or
+     none), and the list it was drawn from with "pick n of m". An m smaller than
+     the names in the config means the list is being cut short somewhere.
+```
+
+.link
+
+```text
+     Links your game to your havoc9.org account from in game (h9_link.amxx):
+     your game shows a code, you approve it on havoc9.org/link while signed
+     in, and from then on the game plays as your account. H9XASH only; the
+     web client is signed in already. Link your Account in the game's main
+     menu does the same. docs\CUSTOM_XASH_USERID.txt section 2a.
+```
+
+```text
+ .rank [name]   (also /rank, !rank, /elo, !elo)
+     Your havoc9.org rank (h9_rank.amxx), to you alone: your level, your
+     rating and place on the H9 ladder and on this server's table, and this
+     season's matches, wins and losses, kills, deaths, assists (where a
+     server counted them) and K/D; one chat line, and the whole readout in
+     your console. With a name: that player's here (part of the name will
+     do), else the havoc9.org account of that name. A bot, or a player not
+     signed in to a havoc9.org account here, has no rank; no switch on an
+     account hides a rank. docs\H9_COMPETITIVE.txt.
+```
+
+```text
+ .radio [on | off | list | ambient | <station> | url <address>]   (also /radio)
+     The server's music channel (h9_radio.amxx, needs h9_radio 1): .radio list
+     shows the stations of configs\h9_radio_stations.ini, .radio <station> tunes
+     one, .radio url <address> plays an http or https mp3 stream for you alone,
+     .radio ambient returns to the server's own music, .radio off stops it, and
+     .radio alone prints the help. It is the dotted form that works on Apollo
+     RP maps, where a line starting with a slash belongs to the roleplay chat.
+```
+
+.relay &lt;text&gt;
+
+```text
+     Says <text> to the whole community this server is in: every one of its
+     servers and its page on havoc9.org show "[Tag] YourUsername: text", and
+     lines written on the site come as "[Web] Name: text". Needs a havoc9.org
+     account linked to your game (docs\H9_PRESENCE.txt) and proven, which takes
+     a second or two after you join; an older H9XASH, a Steam client and a
+     server with h9_presence_challenge 0 cannot prove it, and are told why,
+     unless the community's owner switched CHAT NEEDS PROVEN PLAYERS off. One
+     line every 2 seconds. The server sets the prefix (h9_community_prefix).
+```
+
+/find &lt;name&gt;, /where &lt;name&gt;
+
+```text
+     Where a havoc9.org player is, as far as they show it: the server and the
+     address to type after connect, or on havoc9.org, in the H9 web client, or
+     offline. This community's players come first. .find and .where too. A
+     private community's server shows only to its members; to anyone else
+     its players are just "in game". A player is found only where their game
+     proved who they are.
+```
+
+Members-only servers
+
+```text
+     A community can keep its servers for its members. Anyone else is kicked
+     with "This server is for members of <name>. Join at
+     havoc9.org/community/?c=<short name>", and a Steam client always is: join
+     there, with the havoc9.org account your game uses, and come back.
+```
+
+Portals
+
+```text
+     A ring on some maps leads to another server of the community; its name
+     and players show as you come near. Press E (or walk in, where it says
+     so) and pick 1. Go. H9XASH and the web client then ask you themselves:
+     "Travel to <name>?" with YES (Y) and NO (N); only your YES connects
+     (cl_h9_travel 0 turns these offers off). Elsewhere the server cannot
+     move you, so it gives you the address: open the console and type
+     connect <address>.
+```
+
+=============================================================================== MATCH CONTROL  (admin, ADMIN_CFG) ===============================================================================
+
+WHO IS AN ADMIN. The admin commands here and below need AMX Mod X access flags -- ADMIN\_CFG is the "h" flag -- which AMX Mod X gives by authid, IP or name in addons\amxmodx\configs\users.ini. On H9XASH a player has no SteamID: his authid is ID\_ followed by a hash his own game supplies (ID\_LAN on a LAN server), which cannot be trusted with flags, and a havoc9.org account is no authid AMX Mod X can match. Never give 127.0.0.1 flags either: web client players reach a game server on the same PC through h9web's relay and arrive from 127.0.0.1, so that line would make every one of them an admin. Run admin commands in the server's own console, or over rcon with an rcon\_password set on the server. Server cvars such as amx\_tsm\_forcedoor are set there too: typed in a player's own console they never reach a dedicated server.
+
+amx_match_start
+
+```text
+     Force the match live without waiting for ready-up. Warns if a side is
+     empty -- rounds will not resolve while one is.
+```
+
+amx_match_cancel
+
+```text
+     FULL reset to warmup. Round counter to 0, score to 0-0, ready flags
+     cleared, classes cleared, late-join lockouts cleared, everyone restored.
+     If a match or its ready-up was under way, everyone then goes to the
+     spectator team and the humans get the side menu again -- exactly as at
+     the end of a match -- so sides are picked fresh.
+     This is the "put everything back" command.
+```
+
+amx_match_restart
+
+```text
+     Score and round counter to 0, then start round 1 immediately. Skips
+     warmup and ready-up.
+```
+
+amx_match_score
+
+```text
+     Print the current score.
+```
+
+amx_match_continue
+
+```text
+     Override a halt and play the match out with the sides as they are.
+     Keeps the round counter and the score; amx_match_start would zero both,
+     because that one begins a new match.
+
+     A round HALTS when somebody leaves and the sides end up uneven by more
+     than tsm_balance_gap. Everyone goes back to ready-up, that round is
+     replayed from the start, and the rounds already won are kept. Play
+     resumes when the sides are even again and everyone has typed .ready --
+     or immediately, with this command.
+
+     Only does anything while a match is halted; it says so otherwise, and
+     amx_tsm_debug prints the halt state on its own line. The override holds
+     for the REST OF THAT MATCH, so the next person to leave cannot stop a
+     match an admin has already said to play out, and it is cleared when the
+     match ends.
+
+     Three cvars govern the halt, all documented in ts_matchmode.cfg:
+     tsm_halt_on_leave (1 = on), tsm_halt_delay (grace period before the
+     sides are counted, so rcbot can refill one first) and tsm_halt_bypass
+     (1 = never halt at all).
+```
+
+```text
+ tsm_deathsounds 0|1           (console)
+     The death voices and the machines' hit sounds of a roleplay map
+     (tsm_rp_sounds) on or off, for you alone, as tsm_music does for the music;
+     on by default, and with no number it flips. Remembered through setinfo, so
+     it survives a reconnect when the game's userinfo has room (it is 256 bytes
+     for every key, docs\CUSTOM_XASH_USERID.txt, the budget note; this key is 18
+     bytes and is sent only once you have typed the command; with no room it
+     holds for the visit). On a roleplay map each of those sounds is played to
+     every player separately, quieter the farther the body is and gone past
+     tsm_rp_sound_range, which is what lets one player leave them out; where the
+     match mode runs they are emitted into the world as ever and this does
+     nothing.
+```
+
+tsm_music_skip
+
+```text
+     The ambient music's next track, now, for everyone listening. The queue
+     is one for the whole server -- every listener is sent the same track at
+     the same moment, and the next one is armed from the length of the one
+     playing -- so moving it on is an admin's, from the console or rcon. A
+     skip for one player alone would be cut off as soon as the shared queue
+     moved on; a player who does not want the music has tsm_music 0.
+```
+
+=============================================================================== SPAWN POINTS  (admin, ADMIN_CFG) ===============================================================================
+
+Custom spawns are per map, saved to:
+
+```text
+     addons/amxmodx/configs/tsm_spawns_<mapname>.cfg
+```
+
+and reloaded automatically every time that map loads.
+
+The full picture, with the file format and how to move spawns onto tiers, is in [docs/CUSTOM_SPAWNPOINTS.txt](CUSTOM_SPAWNPOINTS).
+
+Once a map has ANY custom spawn, the map's own spawn entities are no longer used at all. They are only a fallback for maps with no custom set.
+
+amx_tsm_spawn_add &lt;1|2&gt; [tier]
+
+```text
+     Add a spawn for that team where you are standing, facing where you look.
+     Custom spawns store facing; map entities cannot.
+     [tier] makes it a FORWARD spawn. Left off, or 0, it is the team's normal
+     spawn. A forward tier is used once that many siege objectives have fallen:
+     the team's respawns then land only on its forward points, and the defaults
+     are off until the round ends. Living players are never moved to a forward
+     point. Nobody respawns on a tier whose objective has not fallen yet.
+     On an Assault map the tier (1 to 32) is the respawn set of the capture
+     point of that number: a side's waves land there while it holds the point
+     (docs/CUSTOM_SPAWNPOINTS.txt, part 5).
+
+     It refuses while you stand on one of the map's own spawn points: that
+     position would become a custom spawn, and done for both teams the two
+     would share it. Step off it first; tsm_spawn_prune 0 lets it through.
+```
+
+amx_tsm_spawn_list
+
+```text
+     Each point shows its tier. The numbers are the ones amx_tsm_spawn_del takes.
+     List every configured spawn with its position and facing.
+```
+
+amx_tsm_spawn_tp &lt;1|2&gt; &lt;n&gt;
+
+```text
+     Teleport to spawn n of that team, to check placement.
+```
+
+amx_tsm_spawn_del &lt;1|2&gt; &lt;n&gt;
+
+```text
+     Remove one spawn. Use this to drop a bad entry without clearing the set.
+```
+
+amx_tsm_spawn_clear &lt;1|2|0&gt; [tier]
+
+```text
+     With a tier, only that tier's points are removed. Use amx_tsm_spawn_del
+     to remove one point by its number, forward points included.
+     Clear that team's spawns. 0 clears both.
+
+     It clears MEMORY ONLY and says so. To wipe a map's spawns for good:
+
+         amx_tsm_spawn_clear 0
+         amx_tsm_spawn_save
+
+     save deletes the old cfg before writing, so what is left is a file with
+     nothing in it but its two header lines -- a real wipe, not a stale set
+     that comes back on the next map load. Do not leave it that way: with no
+     custom spawns the map falls back to its own spawn entities, which carry
+     no facing and may not be where a match wants people to start.
+```
+
+amx_tsm_spawn_save
+
+```text
+     Write the current set to the per-map cfg. Nothing is persisted until you
+     run this.
+```
+
+```text
+ tsm_spawn <team> <x> <y> <z> [pitch] [yaw] [tier]   (server command)
+     Defines one spawn. This is what the saved cfg is made of. Hand edits are
+     fine: docs/CUSTOM_SPAWNPOINTS.txt, Part 3, shows how.
+```
+
+=============================================================================== DIAGNOSTICS  (admin, ADMIN_CFG) ===============================================================================
+
+amx_tsm_debug
+
+```text
+     The first thing to run when nothing is happening. Build stamp, the
+     engine, match state, round and score, team mode and names, live
+     mp_teamlist, spawn source, balance state, class count, weapon mode, bot
+     settings, whether PlayerPreThink fires, and every player's resolved team
+     and ready state.
+
+     engine= is GoldSrc or Xash3D FWGS (H9XASH), which the plugin works out by
+     itself at map load. On Xash it makes two adjustments: a player leaving is
+     picked up from Metamod's ClientDisconnect (AMXX cannot hook Xash's own
+     disconnect), and an sv_visiblemaxplayers stand-in is registered, because
+     AMXX's adminslots plugin asks for one on every connect.
+```
+
+amx_tsm_teaminfo
+
+```text
+     Everything about teams from the mod's side: mp_teamlist, mp_teammodels,
+     mp_teamplay, mp_teamoverride, the spectator team's resolved slot, how
+     many TeamInfo messages the mod has sent, and each player's team as TS
+     reports it versus as the plugin resolves it.
+
+     TeamInfo msgs = 0 means the server is NOT running teamplay gamerules, and
+     no team join can possibly work. mp_teamplay must be 1 BEFORE the map
+     loads -- that is what ts/game.cfg is for.
+```
+
+amx_tsm_whystuck [target]
+
+```text
+     Dumps everything that can stop a player moving: our hold flag, FL_FROZEN,
+     movetype, solid, maxspeed, velocity, origin, effects, and how often
+     maxspeed had to be restored.
+
+     A healthy live player reads movetype=3 and solid=3. solid=2 cannot slide
+     along the floor and looks exactly like being frozen.
+```
+
+amx_tsm_unstick [target]
+
+```text
+     Last resort. Clears every hold, forces normal movement, and lifts the
+     player clear of the floor in case they were made solid inside geometry.
+```
+
+tsm_commands
+
+```text
+     Every command this plugin has registered, in two groups: server-side
+     (console and admin commands, run from the server console or an admin's
+     own client) first, then client commands (what an ordinary player's own
+     client sends). Read live from AMXX's own command tables.
+```
+
+tsm_cvars [prefix]
+
+```text
+     Every cvar a loaded plugin has registered whose name starts with the
+     prefix (tsm_ when none), with its value: tsm_cvars tsm_live shows the
+     live-gate settings. A cvar missing from this list is not registered on
+     this server: the plugin it belongs to is not loaded, or the server was
+     started before that plugin was built (cvars register at server start,
+     not on a map change or amx plugins reload).
+```
+
+WHERE A SETTING COMES FROM (the order it is applied in, the last one wins)
+
+```text
+     the plugin's own default, then ts_matchmode.cfg and its preset (run on
+     every map load, so a value line there is applied again each time), then
+     the map's ts\mapconfigs\<map>.cfg, then rcon or the console. The newer
+     opt-in settings (tsm_live_*, tsm_competitive, tsm_show_reinforce,
+     tsm_spawnprotect*, tsm_transporter*, tsm_bot_powerups) have their cfg
+     lines commented out,
+     so a value set in server.cfg or on the launch line stays: remove the // in
+     ts_matchmode.cfg to force one on every map load. The server's name
+     (hostname) is no longer set by server.cfg: +hostname on the launch line
+     stays, and a server with no name is called HAVOC 9 TEAM ELIMINATION.
+```
+
+tsm_fogtest
+
+```text
+     Toggles the sudden-death fog on or off, for looking at it without
+     waiting for a real sudden death. Needs tsm_logging 1. Refuses outright
+     while a real sudden death is already live this round, and a new round
+     clears it the same as the real fog -- it can never affect or outlast
+     the real thing.
+```
+
+amx_tsm_unfreeze
+
+```text
+     Force-release everyone. Diagnostic.
+```
+
+amx_tsm_fix &lt;target&gt;
+
+```text
+     Force-restore one player to normal: visible, solid, armed, able to move.
+```
+
+amx_tsm_cloak &lt;target&gt;
+
+```text
+     Toggle a Recon cloak on anyone, bots included, in a live round. The cloaker
+     never sees his own cloak -- his client draws him at its own opacity -- so
+     this is how the effect is looked at: cloak a bot and watch it.
+```
+
+amx_tsm_loadout [target]
+
+```text
+     The loadout rework (tsm_loadoutrework), for one player: the rework's
+     switches (tsm_lr_kitfallback, tsm_lr_lock, tsm_lr_slotcap), the match state
+     and whether a covered player on no side may buy in it, his class, side and
+     whether the rework covers the class, his cash and slot cap, whether his buy
+     window is open (and how long a respawn wave's has left) and whether his
+     loadout is final, whether his game reads the window message (H9Buy) and was
+     told it is open, the loadout kept for him with the cost and what he holds at
+     the arm (the set, his fists or the class kit), the apply the menu is sending
+     now and why the last one was refused, and for a Mech what the guard watches.
+     Without a target it is you; from the server console a target is required.
+```
+
+amx_tsm_menu &lt;side|class&gt;
+
+```text
+     Force a menu up and report why it might not have shown (built or not,
+     class count, current assignment). Tells "never sent" apart from "sent and
+     swallowed" -- the latter happens when a TS VGUI panel holds keyboard
+     focus, because it eats every digit before the client can send menuselect.
+```
+
+amx_tsm_ents
+
+```text
+     Every entity classname in the world right now, with a count of each.
+
+     Run it with a body on the floor to see the corpse for what it is: TS's
+     own deadcorpse entity, not the player.
+```
+
+=============================================================================== TESTING  (admin, ADMIN_CFG) ===============================================================================
+
+amx_tsm_simwin &lt;1|2&gt;
+
+```text
+     Award the current round to a team. With tsm_test_solo 1 this is how you
+     walk a whole best-of-X on your own.
+```
+
+amx_tsm_simelim [target]
+
+```text
+     Eliminate a player as though they had been killed. Exercises the
+     elimination, spectate-follow and kill-report paths without needing a
+     second player to shoot.
+```
+
+amx_tsm_wave [1|2]
+
+```text
+     Force a respawn wave now, for one team, or for both without a number.
+     Waiting players come back at once whatever their wait. Live round only.
+```
+
+amx_tsm_shuffle
+
+```text
+     Attempt to even the sides out.
+```
+
+amx_tsm_siege
+
+```text
+     The siege's whole state in one print: how many objectives stand and
+     what has fallen, the planted satchel (whose, whose fuse is running and
+     the cvar's seconds), any holds in progress, the alarm (side, siren
+     loop, volume), the class gate, and every measured sound length.
+```
+
+amx_tsm_siege_spawn [n]
+
+```text
+     Create a SYNTHETIC objective right where you look -- a small glowing
+     box named tsm_obj_<n>. No tsm_obj entity needs to exist in the map at
+     all; this is how you play the whole plant-fuse-removal flow anywhere.
+     It takes the next free number by itself, or the number you give it (a
+     slot that already stands is refused). After its fall it is gone for
+     good: synthetic bodies are not cached for the per-round rebuild.
+```
+
+amx_tsm_siege_plant [n]
+
+```text
+     Force-complete a plant instantly through the same code a finished
+     hold calls: the success plant.wav, the "[MATCH] ... planted" line,
+     the planted state and tsm_obj_fuse's fuse. Without a number it takes
+     the objective under your crosshair. It refuses outside a live round;
+     with tsm_linear_obj 1 (the default) planting a non-next objective
+     prints a warning -- the fuse will reconcile and fall nothing until the
+     chain walks there (amx_tsm_obj <n>); in any order none is "next".
+```
+
+amx_tsm_siege_fuse
+
+```text
+     Set the planted charge off this instant by calling the real fuse
+     tick: the explosion sprite, the boom, the fall, the boom stack and the
+     ground shake. On the chain's last objective, also the round end. On an
+     earlier one, also the lives and the clock that fall gives back
+     (tsm_siege_rewardlives, tsm_siege_extratime).
+```
+
+amx_tsm_siege_alarm
+
+```text
+     Force the raid siren on, live round or not, with the defenders' text
+     like a real first attack. A round boundary still cuts it.
+```
+
+amx_tsm_siege_reset
+
+```text
+     The clean slate: fuse killed, alarm cut, synthetic objectives taken
+     back out of the world, every cached objective body rebuilt, and the
+     chain (how many have fallen) at zero.
+```
+
+amx_tsm_obj [reset|&lt;n&gt;]
+
+```text
+     The map's siege objectives in one line: how many there are, how many
+     have fallen, the attacking side, the planter class, the hold time and
+     tsm_obj_slay. "reset" puts every objective back first, as a round start
+     does; a number sets how many count as fallen (objectives 1 up to that
+     number), so the chain can be walked forward to a later objective.
+
+     RUN ORDER: amx_match_start to go live, then spawn or aim at an
+     objective, then plant. The fuse only detonates live and, with
+     tsm_linear_obj 1, in order (amx_tsm_obj <n> walks the chain forward),
+     which is the real round's own rule -- the suite tests the rules rather
+     than suspending them.
+```
+
+tsm_opendoor
+
+```text
+     Work the door you are aiming at (func_door or func_door_rotating), both
+     ways: a shut door is forced open, locked or not (a master, the "Use Only"
+     flag or the engineer-only lock makes no difference) and the door's own
+     timer closes it again, as it would any other time; a door that stands
+     open is shut at once by the door's own code. A door still moving is
+     refused with a line saying when to run it again. Off unless
+     amx_tsm_forcedoor is 1 (default 0) -- it is there for debugging.
+     On roleplay and adventure maps arp_opendoor takes its place
+     (arp_h9_opendoor 1).
+```
+
+```text
+ amx_tsm_loc   /   tsm_loc
+     Find your exact XYZ coordinates to pass to agents using module JS & SMAK.
+     Both spellings do the same: your feet (the .map coordinate) to chat (the
+     console alone with tsm_verbosity 0) and console, and to the console your
+     eyes and view angles, the floor below
+     you, and the point and entity under your crosshair -- classname,
+     targetname and target.
+```
+
+msscript_ammo [status|test|drop &lt;player|all&gt; &lt;class&gt; [n]|fight &lt;x&gt; &lt;y&gt; &lt;z&gt;]
+
+```text
+     Server console, msscript's ammo economy on an adventure (adv_) map
+     (msscript\src\plugin\ammo.cpp; its numbers are the table at the top
+     of that file). status, the default: the ammo pickups lying and how long
+     each has left, and each player's guns with their class (primary,
+     special, heavy), clip, reserve and cap. test: the drop odds and the
+     refill maths checked, PASS or FAIL a line (it needs no map). drop: n
+     pickups of a class (primary, special or heavy) in front of a player.
+     fight: a boss phase's pickups around the players near a point.
+```
+
+msscript_strike [status|start [name]|fire &lt;name&gt;|clear|kill|reset|test]
+
+```text
+     Server console, msscript's strike on an adventure (adv_) map
+     (msscript\src\plugin\strike.cpp: arenas, waves, bosses, the end chest,
+     and the encounters info_ms_spawn, info_ms_monster, info_ms_objective,
+     info_ms_hold and info_ms_cache). status, the default: each one's state,
+     its monsters and kills, the doors, and how many named entities the
+     strike watches for the map's fires. start: a waiting arena or boss (all
+     of them without a name) as if a player came in. fire: a name fired as a
+     map's trigger fires it, the game's entities of that name and the
+     strike's own (and a "when fired" checkpoint). clear: the monsters the
+     strike spawned or placed die; kill: the bosses die. reset: the whole
+     strike back to its start (the map's own doors, lamps and triggers stay
+     as they are). test: the encounters' rules checked, PASS or
+     FAIL a line (it needs no map). status also shows the objective line
+     (below) and how many times it was sent, the empty-server reset's
+     state, and the strike's music: the track playing and why (exploring,
+     an arena, a boss, a hold, the quiet after a fight, the strike
+     complete), the map's exploring track, and the track each player was
+     last sent (test checks the track's choice by the strike's state). The
+     music is the map's (worldspawn ms_music, and a music key on an arena,
+     a boss or a hold): an mp3 of sound/music looped with the client's mp3
+     command for every human in the strike; a player whose userinfo has
+     tsm_music 0 (the tsm_music command) gets none. The empty-server
+     reset (no player in the strike for 15 seconds)
+     reloads the map (changelevel to itself) when the strike or the map's
+     buttons fired the map's entities, a player was in the strike since the
+     map started, and no human is connected at all; a server of bots never
+     reloads.
+```
+
+```text
+ objective   (also ms_objective; /objective or !objective in chat)
+     Player command on an adventure (adv_) map, msscript
+     (msscript\src\plugin\strike.cpp): the running objectives, the same
+     words as the objective line, to your console and the centre of your
+     screen, and the line on your HUD again. The line itself is HUD text at
+     the top left (channels 5 and 6, in turn): the running info_ms_objective
+     entities' messages, a count ("1 of 2 done") for one that needs more than
+     one fire, sent when it changes, a second after a join or a spawn (a
+     respawn at a checkpoint too), and every 30 seconds; gone when no
+     objective runs. H9's client.dll draws a panel and popups in its place
+     (cl_ms_objectives).
+```
+
+ms_ability grenade|class|super
+
+```text
+     Player command on an adventure (adv_) map, msscript
+     (msscript\src\plugin\abilities.cpp): uses the character's grenade, its
+     class's ability or its super, once its meter is ready; a refusal says
+     why. Default keys J, L and N: the first time an adventure map shows the
+     ability meters, H9's client.dll binds each of those keys that no
+     config.cfg, userconfig.cfg or autoexec.cfg uses, and never changes a key
+     the player bound (cl_ms_abilitybinds). In the Controls menu, under
+     ADVENTURE.
+```
+
+```text
+ ts_character   (also ms_character; /character or !character in chat)
+     Player command on an adventure (adv_) map, msscript
+     (msscript\src\plugin\charwindow.cpp): opens or closes the character
+     screen (choose one of your characters, make or delete one). It opens on
+     its own after a join while the player has no character. With a number
+     it presses that key of the screen, which is how a game without H9 VGUI
+     chooses. No default key; in the Controls menu, under ADVENTURE.
+```
+
+```text
+ ts_stats   (also ms_stats; /stats or !stats in chat)
+     Player command on an adventure (adv_) map, msscript
+     (msscript\src\plugin\statsheet.cpp): opens or closes the character
+     sheet (name, title, gold, stats and skills; keys 1 to 9 show a skill's
+     sub-skills, 0 the next skills, ESC closes it). A game without H9 VGUI
+     gets it as text. No default key (bind p ts_stats, Classic's key, which
+     the stock config leaves free); in the Controls menu, under ADVENTURE.
+```
+
+ms_charsel load|new|class|delete|close ...
+
+```text
+     Sent by H9's client.dll, not typed: the character screen's answers
+     (reTS\cl_dll\ms\ms_charsel.cpp to msscript\src\plugin\charwindow.cpp).
+     The server checks each one against its own state.
+```
+
+msscript_shield [status|test|break &lt;player|all&gt;|fill &lt;player|all&gt;]
+
+```text
+     Server console, msscript's player shield on an adventure (adv_) map
+     (msscript\src\plugin\shield.cpp; its numbers are the table at the top
+     of msscript\src\character\shieldcore.cpp). status, the default: each
+     player's shield, its most, whether it is broken or coming back, its
+     delay and rate, and their health. test: the shield's rules checked on
+     a clock of their own, PASS or FAIL a line (it needs no map). break:
+     empties a player's shield (the health untouched), as a blow would.
+     fill: fills it.
+```
+
+msscript_element [status|test|hit &lt;player&gt; &lt;monster&gt; &lt;how&gt; [&lt;damage&gt;]]
+
+```text
+     Server console, msscript's damage elements on an adventure (adv_) map
+     (msscript\src\plugin\elements.cpp). A weapon's element is its item
+     script's GUN_ELEMENT (a melee item's: msscript\src\plugin\itemmodels.cpp)
+     and every hit, ability blast and perk burst it deals is of that kind
+     (Classic's names: pierce Ballistic, lightning Shock, fire Thermal, cold
+     Cryo), which each monster's takedmg weighs. status, the default: each
+     weapon's element and description, and each living monster's takedmg.
+     test: the owner's tables checked, PASS or FAIL a line (the weapons need
+     no map; the monsters are those alive on it). hit: a test, TS's hit of
+     that kind (bullet, blast, slash or club; 100 damage by default) from
+     a player's index on a monster's entity index, dealt as the weapon the
+     player holds deals it; the log's "hit by" line shows its type.
+```
+
+msscript_crit [status|test|on|off]
+
+```text
+     Server console, msscript's critical hits on an adventure (adv_) map
+     (msscript\src\plugin\equip.cpp; the numbers are the table at the top of
+     msscript\src\plugin\hitmath.h, msr-web's design). A player's own gun
+     bullet, melee blow or kung fu blow on a monster can crit: 2% plus 0.1%
+     a level of the skill the hit trains, plus 0.25% for each roll that did
+     not crit (cleared by a crit), for 1.5 times the damage before the
+     monster's takedmg weighs the element. A melee or kung fu roll covers
+     that skill's blows for 0.25 s, a bullet's one shot (a shotgun's pellets
+     crit together). The hit log says how many hits were critical, and the
+     attacker alone hears sound\msscript\crit.wav. status, the default: on
+     or off, and each player's chance with the weapon in hand and the
+     build-up. test: the numbers checked with no map, PASS or FAIL a line
+     (the guns' and melee's skill factors, the level's penalty, the chance
+     by skill, the build-up, the window, the multiplier and the hit log's
+     sentences; node msscript\test\hitmath.mjs runs the same checks in the
+     harness). off: no hit crits until on (to measure the rest).
+```
+
+msscript_probe
+
+```text
+     Server console, a test tool (msscript\src\plugin\monprobe.cpp): each
+     live monster's place, state, enemy, sequence and body (its submodels),
+     then each player's place and health.
+```
+
+msscript_tp &lt;player index&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt;
+
+```text
+     Server console, a test tool (msscript\src\plugin\monprobe.cpp): moves a
+     player (a bot in a dedicated test) to a point and stops them.
+```
+
+```text
+ msscript_probe_bots <0|1>   (cvar, default 0)
+     Server cvar, a test tool (msscript\src\plugin\monprobe.cpp): at 1 bots
+     count as the strike's players, so a dedicated test with bots wakes the
+     placed monsters and the strike is not reset as empty. Leave it at 0 in
+     play.
+```
+
+```text
+ msscript_travel 0|1                 (cvar, default 1)
+     The exits of adventure maps (docs\MSSCRIPT.txt, 7). 0: none does anything or shows
+ msscript_travel_vote <seconds>      (cvar, default 20)
+     How long the players can vote
+ msscript_travel_share <percent>     (cvar, default 60)
+     How many of the votes have to be yes
+ msscript_travel_wait <seconds>      (cvar, default 30)
+     How long an exit does not ask again after a no
+ msscript_travel_notice <seconds>    (cvar, default 5)
+     How long between the yes and the change of the map
+ msscript_travel_glow 0|1            (cvar, default 1)
+     0: exits have no light and no hum
+```
+
+msscript_exits
+
+```text
+     Server console: the exits of this map, the vote and who travelled
+```
+
+ms_travel yes|no
+
+```text
+     A player's answer to an exit's vote. /yes and /no in chat do the same
+```
+
+```text
+ msscript_difficulty <multiplier>   (cvar, default 1.0)
+     Server cvar, how hard msscript's adventure (adv_ maps only) is
+     (msscript\src\plugin\difficulty.cpp; its numbers are the table at the
+     top of that file). It multiplies the table's enemy numbers: at 1.0 a
+     monster's blow on a player does 2.5 times its script's damage (armour,
+     class and barrier cuts still apply after it), a monster takes 1.5 times
+     the hits to bring down, and a strike wave brings 1.5 times the
+     monsters. Each player past the first adds 0.4 to the health multiplier
+     (not for a boss that scales itself for the players) and 0.25 to the
+     count's. 2.0 doubles each multiplier; it is held between 0.1 and 5.0.
+     Takes effect at once (a wave's count when the wave starts).
+```
+
+msscript_difficulty_show [&lt;players&gt;]
+
+```text
+     Server console: the multipliers msscript_difficulty gives now, for that
+     many players (default: the players with a character loaded), and the
+     health item each kind of monster drops (fodder, tough, boss) and how
+     often.
+```
+
+```text
+ msscript_slowmonsters <0|1>   (cvar, default 1)
+     Server cvar: a player's slow motion or slow pause also slows the
+     monsters he sees and what they throw, to the rate it slows other players
+     to (msscript\src\host\slowmo.cpp). 0: monsters keep their own speed.
+```
+
+```text
+ msscript_classes <0|1>   (cvar, default 0)
+     Server cvar: 1, a character of the adventure has a class (Heavy, Recon or
+     Engineer), chosen when it is made; one made without a class is asked for
+     it. 0: plain characters only. A class that was chosen stays in the
+     character's save. Takes effect at once
+     (msscript\src\plugin\charwindow.cpp).
+```
+
+```text
+ msscript_leavetime <seconds>   (cvar, default 30)
+     Server cvar: how long a player stands still in the world before his
+     character is saved and left, when he leaves it or picks another one in
+     the character screen. A move keeps him in play, and so does /characters.
+     0: at once (msscript\src\plugin\charwindow.cpp).
+```
+
+```text
+ msscript_bodytime <seconds>   (cvar, default 150)
+     Server cvar: how long the body of a dead monster or NPC lies there while
+     something is left on it to take, at least 20. An empty body goes after
+     20 seconds. At most 32 bodies are kept this way; then the oldest goes
+     (msscript\src\plugin\chests.cpp).
+```
+
+```text
+ msscript_boss_loot 0|1   (cvar, default 1)
+     Server cvar: a strike boss's gear on an adventure map. 1 instanced: the
+     final boss's pieces, one for each player rated for that player, lie in its
+     body each its player's alone, and the mini-boss's piece is its killer's;
+     the search window shows another player's piece as an empty cell and
+     refuses it, and on the ground (a body that went before its time) nobody
+     else picks it up. A piece whose player left the server is anyone's.
+     0 shared: anyone takes any piece. A kill's occasional rolled piece off an
+     adventure map is anyone's either way (msscript\src\plugin\pickups.cpp,
+     chests.cpp).
+```
+
+```text
+ msscript_fuel <percent>   (cvar, default 100)
+ msscript_grenades <percent>   (cvar, default 100)
+     Server cvars: how often a monster that a player killed has ship fuel, or
+     M61 Grenades, on its body, in percent of the usual chance. At 100 fuel is
+     on 4 of 100 small monsters, 10 of 100 tough ones and 60 of 100 bosses,
+     and grenades on 3, 10 and 50. 0: never. They are items of Apollo RP: where
+     it does not run there are none (msscript\src\plugin\pickups.cpp).
+```
+
+```text
+ msscript_food <percent>   (cvar, default 100)
+     Server cvar: how often food or water is found on an adventure map, in
+     percent of the usual chance. At 100 it is on 6 of 100 monsters that a
+     player killed, and in 25 of 100 chests (one or two). Half of it is a Water
+     Bottle (while arp_h9_water is 1), the rest Soda, Fries, a Hotdog or a
+     Hamburger. 0: never. They are items of Apollo RP and come along to the
+     roleplay maps; where it does not run there are none
+     (msscript\src\plugin\pickups.cpp).
+```
+
+```text
+ msscript_gear <0|1>   (cvar, default 1)
+     Server cvar: 1, msscript shares one inventory and one wallet with Apollo
+     RP where arp_h9_gear is 1 too. 0: the adventure keeps its own items and
+     gold, whatever arp_h9_gear says (msscript\src\plugin\gearshare.cpp,
+     docs\ARP_INVENTORY.txt).
+```
+
+```text
+ msscript_wear <clips>   (cvar, default 100)
+     Server cvar: how many full clips a gun fires from new to broken. A blade
+     lasts 6 hits on monsters for each of those clips, armour 3 blows. Down to
+     50% a thing is as good as new; below that it does less, half when it is
+     broken. A Repair Kit mends it (arp_h9_gear_repair). Only gear in the
+     inventory shared with Apollo RP wears (arp_h9_gear 1). 0: nothing wears
+     (msscript\src\plugin\equip.cpp).
+```
+
+```text
+ msscript_found_wear "<from> <to>"   (cvar, default "3 12")
+     Server cvar: how worn a gun is that a player picks up on a roleplay map,
+     by chance between the two numbers: 0 as new, 15 broken. "3 12" is a
+     condition of 80% to 20%. Only with the shared inventory (arp_h9_gear 1).
+```
+
+```text
+ msscript_knockaway <percent>   (cvar, default 2)
+     Server cvar: the chance that a mutant's blow knocks the weapon out of a
+     player's hands. Only a blow of its own body that does harm counts, not
+     what it throws or spits, and not one that his combat shielding took
+     (docs\ARP_SHIELDING.txt). The bare hands and the briefcase stay, and so
+     does a weapon that is an item of the inventory on a roleplay map. On an
+     adventure map a slot's weapon comes back by itself after 8 seconds. 0:
+     never (msscript\src\plugin\knockaway.cpp).
+```
+
+```text
+ msscript_knockaway_gap <seconds>   (cvar, default 60)
+     Server cvar: a player loses a weapon that way at most once in this time.
+```
+
+```text
+ msscript_martial <0|1>   (cvar, default 1)
+     Server cvar, adventure and roleplay maps: 1, a character's Martial Arts level unlocks
+     the moves of the bare hands. From the start there are the punches, the
+     plain kick and the duck kick; at 5 come the uppercut and the spin kick, at
+     10 the back kick, at 15 the air kicks, at 25 the flying side kick. 0:
+     every move from the start, as on every other map (a match mode)
+     (msscript\src\plugin\martial.cpp).
+```
+
+msscript_martial_show
+
+```text
+     Server console: each player's Martial Arts level and the moves that are
+     still locked.
+```
+
+msscript_skill &lt;player index&gt; &lt;skill|all&gt; &lt;0-100&gt;
+
+```text
+     Server console: sets a skill of the character in play and saves it; it
+     gives no career XP. The start of a skill's name is enough (martial).
+     Without a level it shows the skills. On HAVOC 9's central servers an
+     admin in the game has arp_central_skill (msscript\src\plugin\skillset.cpp).
+```
+
+msscript_monster_place &lt;monster&gt; [&lt;player index&gt;]
+
+```text
+     Server console: puts a monster on the spot that player looks at (without
+     an index, the first player). <monster> is its script's name or words of it
+     (toxic crawler); mutant is the adventure's Mutant. Without a monster, or
+     with list: the monsters this map has loaded. Only those can be placed. An
+     admin of Apollo RP types the same in his own console, without an index
+     (msscript\src\plugin\place.cpp).
+```
+
+```text
+ msscript_noclip_hide <0|1>   (cvar, default 1)
+     Server cvar: 1, nobody sees a living player who is in noclip, no shot hits
+     him, and monsters and bots leave him alone. On the maps msscript plays
+     (adventure, roleplay, survival). 0: he is seen as ever.
+```
+
+```text
+ msscript_botfight <0|1>   (cvar, default 1)
+     Server cvar: RCBot's bots fight the monsters that fight players, on
+     roleplay and adventure maps: citizens, the factions' bots and any other
+     bot, with what they have in hand (msscript\src\plugin\botfoes.cpp and
+     rcbot-patch, CHANGE 16). 0: the bots leave them alone; the monsters still
+     attack the bots. msscript_hostiles is the plugin's own count of those
+     monsters, not a setting.
+```
+
+```text
+ msscript_soundreach <number>   (cvar, default 1)
+     Server cvar: how far monsters are heard, times the plugin's own distances
+     (an idle noise 450 units, a step 400, a cry 800). 0: as far as their
+     scripts say.
+```
+
+```text
+ msscript_soundwalls <0 to 1>   (cvar, default 0.35)
+     Server cvar: the part of that way a monster's sound goes through a wall, a
+     floor or a shut door, for each player by himself. Round a corner it is 0.7.
+     0: nothing is heard through walls. 1: walls stop nothing.
+```
+
+```text
+ msscript_mutants <0 to 16>   (cvar, default 3)
+     Server cvar: how many mutants may be alive at once: in the dark corners
+     of a roleplay map, and in every other game mode but the adventure, where
+     they attack both teams and both teams attack them (msscript\src\plugin\lurkers.cpp). Now and then one
+     turns up at a spot 600 to 2400 units from a living player, where no
+     living player sees it come; it goes again after two minutes with nobody
+     near. 0: none come, and those there go. A roleplay map needs a list of dark
+     spots, ts\addons\msscript\mutants\<map>.txt, which
+     node export-map\darkspots.mjs <map> deploy writes from the light on the
+     map's floors (h9_tsrp_hive has one). Any other map without one learns its
+     spots from where players and bots walk, away from where players start.
+     In a match a death by a mutant costs a life like any other and gives
+     nobody a point; a new round starts without them. Killing one gives no
+     experience outside adventure and roleplay. Apollo RP's arp_h9 0 holds
+     msscript_mutants at 0.
+```
+
+```text
+ msscript_mutants_all <0|1>   (cvar, default 1)
+     Server cvar: 1, mutants in every game mode; 0, on roleplay maps only. It
+     is read as a map starts, with msscript_mutants: where either is 0, a
+     match's map does not load their models and sounds. Set it in server.cfg.
+```
+
+```text
+ msscript_mutants_not <beginnings of map names>   (cvar, default "ts_")
+     Server cvar: no mutants on a map whose name begins with one of these words,
+     divided by spaces: "ts_" is every TS map, "ts_ dm_" those and the dm_ maps,
+     "" none. Roleplay maps have theirs all the same. It is read as a map
+     starts. Set it in server.cfg.
+```
+
+```text
+ msscript_mutants_match <0 to 32>   (cvar, default 12)
+     Server cvar: how many mutants may be alive at once in a match, instead of
+     msscript_mutants. 0: none come in a match. Wave Survival keeps to
+     msscript_mutants.
+```
+
+```text
+ msscript_mutants_match_every <seconds>   (cvar, default 5)
+     Server cvar: the time between two of them in a match, on average.
+```
+
+```text
+ msscript_mutants_every <seconds>   (cvar, default 240)
+     Server cvar: the time between two of them, on average (from half of it to
+     one and a half times it).
+```
+
+```text
+ msscript_mutants_spot <n>   (cvar, default 1)
+     Server cvar: how many of the mutants alive may have come at one and the
+     same spot. One that dies or goes makes room there. 0: no limit.
+```
+
+msscript_mutants_show
+
+```text
+     Server console: the map's dark spots, the mutants alive and when the next
+     one is due.
+```
+
+msscript_mutants_now
+
+```text
+     Server console: the next mutant is due at once (a test). It still waits
+     for a spot near a player and out of sight.
+```
+
+msscript_mutants_clear
+
+```text
+     Server console: the mutants alive go. ts_matchmode runs it as a round
+     starts.
+```
+
+```text
+ msscript_stories <0|1>   (cvar, default 1)
+     Server cvar: the NPCs and quests of the stories in
+     ts\msscript\stories.txt, made with tools\dialog_maker
+     (docs\MSSCRIPT.txt, 8). 0 takes them out of the running map, 1 brings
+     them back; what a character has begun and done is kept either way.
+```
+
+msscript_story
+
+```text
+     Server console: the stories the server plays, their quests, and the
+     NPCs of this map.
+```
+
+msscript_story here &lt;player index&gt;
+
+```text
+     The map and where the player stands, for an NPC's or a place's "at".
+```
+
+msscript_story talk &lt;player index&gt;
+
+```text
+     What the NPC has said to the player, and the answers on offer.
+```
+
+msscript_story quests &lt;player index&gt;
+
+```text
+     Each quest, its state for the player's character, the running step, and
+     how often it was finished.
+```
+
+msscript_story &lt;start|finish|fail|forget&gt; &lt;player index&gt; &lt;story.quest&gt;
+
+```text
+     Changes a quest of the player's character. finish gives the reward;
+     forget takes every trace of the quest from the character. (msscript_story
+     use and type are test tools and need msscript_probe_bots.)
+```
+
+msscript_salesmen
+
+```text
+     Server console: Apollo RP's living salesmen (arp_h9_salesmen): each one,
+     what he does, how far from his place he is, his model, and when a dead one
+     is back.
+```
+
+```text
+ ms_quests   (also /quests or !quests in chat)
+     Your character's running quests, in words.
+```
+
+ms_answer &lt;1 to 9|bye&gt;
+
+```text
+     Answers the NPC you talk to, or ends the conversation, for a game that
+     does not draw the window. With the window, the keys 1 to 9 and ESC do it.
+```
+
+```text
+ msscript_mode <auto|adventure|rp|survival|off>   (cvar, default auto)
+     Server cvar, which of msscript's modes a map plays
+     (msscript\src\host\world.cpp). auto, the default: by the map's name,
+     adv_ maps the adventure, Apollo RP's roleplay maps (rp_, tsrp_, or _rp_
+     or _tsrp_ in the name) rp, any other map none. A mode's name plays that
+     mode on every map; off turns msscript off on every map. It is read once
+     as a map starts, before the map's precache: set it in server.cfg, on
+     the launch line or in a game mode's config, not in the map's own
+     config (mapconfigs\<map>.cfg runs too late for that map).
+```
+
+```text
+ ms_dynamicnpc <scripts>   (cvar, default empty)
+     Server cvar, Classic's: the monster scripts precached as a map msscript
+     plays starts, separated by ";" (monsters/skeleton;monsters/bat). Only a
+     monster precached then can be spawned later. Empty, the default: the
+     five the adventure uses (monsters/skeleton, giantrat, spider, bat,
+     zombie) and the twelve mutants (stealth_mutant, crawler_mutant,
+     leaper_mutant, shambler_mutant, burner_mutant, revenant_mutant,
+     brute_mutant, ravager_mutant_acid, ravager_mutant_alpha, and
+     stealth_, crawler_ and brute_mutant_toxic):
+     msscript\src\host\world.cpp. Nothing is precached on a map
+     msscript does not play.
+```
+
+```text
+ ms_fake_hp <health>   (cvar, default 0)
+ ms_fake_players <count>   (cvar, default 0)
+     Server cvars, Classic's test tools (msscript\src\host\util_classic.cpp):
+     above 0, the players' total health and their count that Classic's
+     scripts scale monsters and chests by (and game.players) are these
+     numbers in place of the real ones. Only while ms_central_enabled is 0.
+     Leave both at 0 in play.
+```
+
+```text
+ ms_debug_mem <seconds>   (cvar, default 0)
+     Server cvar, a test tool: above 0, msscript's memory manager prints its
+     count of allocations to the console every that many seconds
+     (msscript\src\core\global.cpp).
+```
+
+ms_version, ms_central_enabled, ms_dev_mode, ms_pklevel, ms_fxlimit,
+
+```text
+ ms_serverchar, ms_hp_limit, ms_devlog, ms_allowdev   (cvars)
+     Classic's server cvars, registered with Classic's values so that its
+     scripts and code find them (msscript\src\host\host.cpp). ms_version
+     (NOV2015a) is the version the scripts check themselves against
+     (game.revision): do not change it. ms_central_enabled (0) is Classic's
+     central server, which msscript has none of: leave it at 0. msscript's
+     code reads none of the others (a player-killing rule is the scripts'
+     own, setpvp); a script may still read any of them.
+```
+
+=============================================================================== COMMANDS THIS PLUGIN INTERCEPTS ===============================================================================
+
+These are not for you to type -- they are TS's own commands that the plugin watches or blocks. Listed so the behaviour is not a mystery.
+
+tkw / tka / tki / rst_cfg / cashala
+
+```text
+     TS's buy-menu commands. Refused when tsm_block_buy is 1, in every state,
+     warmup included.
+
+     This is only HALF of the block, and not the half that matters. Refusing
+     these stops the menu saving a NEW loadout; it does nothing about one
+     already saved in a player's config, because TS re-applies that from the
+     config at every spawn and sends no command for this to catch. That is
+     what tsm_nocash is for -- see NO ECONOMY below. Leave both switched on.
+
+     The plugin's OWN loadout writes use these same commands and are allowed
+     through by a bypass flag.
+
+     With tsm_loadoutrework 1 a player whose class the rework covers is not
+     refused: while his buy window is open the plugin reads rst_cfg, tkw and tki
+     itself (tka is ignored: the weapon's ammunition is part of its price),
+     prices them, and keeps the loadout for the match (it is handed over at his
+     arm). Outside the window, or once his loadout is final, they are still
+     refused, with a line telling him why. See LOADOUT REWORK.
+```
+
+changeteam
+
+```text
+     Refused while tsm_block_teamvgui is 1. It is the only thing that opens
+     TS's team panel, and that panel is modal: it swallows every digit, so an
+     AMXX menu shown while it is up renders and never receives a keypress.
+     The plugin's own side menu replaces it.
+```
+
+jointeam
+
+```text
+     Watched, not blocked. Logged to tsm_debug.log so a failed join can be
+     told apart from one that never arrived.
+```
+
+h9vgui &lt;id&gt; &lt;control&gt; &lt;value&gt;
+
+```text
+     The reply of an H9 game's panel (include\h9_vgui.inc), taken for the
+     plugin's own panels only, tsm.*. Its side and class panels answer with
+     menuselect, as the text menus do, so today it acts on none.
+```
+
+usepowerup / powerup
+
+```text
+     TS's powerup key, and the cheat that grants one. With tsm_no_powerups 1
+     they are refused in match mode ("Powerups are off in match mode."), with
+     two exceptions while a round is live: an Officer's goes through to TS --
+     his kung fu IS a powerup -- and any other class with a perk gets the
+     perk's own action instead, silently.
+```
+
+drop / drop_&lt;number&gt;
+
+```text
+     The T key, and the weapon bar's right-click, drop a weapon. Refused in
+     match mode in warmup, ready-up, the freeze before a round and the seconds
+     of a match's end ("You cannot drop a weapon until the round is live."),
+     so nobody litters the map before a round; allowed again once the round is
+     live. With tsm_enabled 0 (the game's own rules) they go through always.
+```
+
+say / say_team
+
+```text
+     Parsed for the player commands at the top of this file.
+```
+
+=============================================================================== CHAT AND CENTRE TEXTS  (tsm_verbosity) ===============================================================================
+
+Every line the match mode says in chat starts "[MATCH]", and all of them go through one switch, tsm_verbosity (0). At 0 none of them is printed: round starts and ends, picks, refusals, kill reports, all of it. Players then go by what they see -- the HUD, the scoreboard, and the centre texts below. .status and tsm_loc answer in the console at 0. The class abilities' own "[TSM]" replies are not "[MATCH]" lines and stay.
+
+THE CENTRE TEXTS. Whatever tsm_verbosity says, an action of a player's own that shows nothing by itself is answered in the middle of his screen, in the centre style the siege refusals already used ("That is yours to defend."); the same text twice within 1.5 seconds shows once. They answer:
+
+- doors: an engineer door used by the wrong class ("Only a Combat Engineer opens this door.") or by the other side's engineer; a breach door that stays shut for anyone but the Breacher ("Only a Breacher can force this door.") -- a func_door or func_door_rotating in tsm_breach_entities, locked Use Only or named in tsm_breachdoor_1..8, looked at again a moment after the +USE, so one that opens for him says nothing -- and a Breacher at an engineer door ("This door has no lock to break.")
+- an engineer's +USE on the other side's turret
+- the side menu, .team and jointeam: a match in progress, a full side, the enemy wave's side, joining, spectating, waiting for the map vote, and a late joiner's wait for his side's next respawn
+- the class menu and .class: a full class, one not played on the map, already picked or locked, classes off, the pick itself, a pick held for the next respawn and the class that goes on, and the class given to anyone who picked none
+- .ready, .unready, .forfeit (with the vote's count), joining or being benched mid-match, the team lock, a short side filled with you
+- friendly fire on a teammate, a refused powerup, a refused weapon drop, .music
+- the medic's heal and the engineer's resupply, to both players
+- the Officer's .follow, .unfollow, .scan (to him) and .reinforce
+- .stim, .rocket, .cloak, .uncloak and the cloak running out, .light's refusals, .ammo, .turret, .pickup, .unstick and .roam
+What already had one keeps it: siege's refusals and the satchel, the medkit, resupply, scanner and reinforcement timers, a turret repair, "Breached.". Announcements -- a round won, a player eliminated, a tier raised -- are no player's action and have none.
+
+=============================================================================== CLASS IDENTIFICATION  (models and icons) ===============================================================================
+
+MODELS are barely usable for this, and the limits are in the mod, not here: a team gets at most 3 entries in mp_teammodels, each capped at 15 usable characters (a longer name overruns the next slot), and TS picks among them at RANDOM on every userinfo change via CTSGameRules::GetPlayerModel().
+
+Worse, the handler that does it is reached unconditionally, and writing the "model" key is what triggers that handler -- so a write from a pre hook is always overwritten. tsm_model_post 1 answers that by writing the class model from a POST hook, after TS has had its say, and superceding the re-entry our own write causes so the mod cannot answer twice.
+
+ICONS carry the same information without any of those limits:
+
+```text
+     tsm_class_icons 1     a sprite above each head showing their class,
+                           visible ONLY to that player's own side
+     tsm_icon_height 52.0  units above the player's origin
+     tsm_icon_scale  0.25  sprite scale; the sheet is 64x64 per frame
+```
+
+Per-viewer visibility is done in AddToFullPack, which the engine asks once per (viewer, entity) pair -- the only place a thing can be shown to one player and withheld from another on the same frame. The hide is written into the entity STATE, never into pev_effects, so the real entity is untouched.
+
+sprites/tsm_class.spr is NOT part of TS. It is built by tools/make-class-icons.py and shipped in the package. CLIENTS NEED THE FILE -- with sv_allowdownload on they fetch it on connect, or serve it from fastdl. A client without it draws nothing where the icon should be.
+
+One frame per class, in class order, so adding a class to the table means adding a frame to the sheet and nothing else.
+
+=============================================================================== SUDDEN DEATH  (the last minute) ===============================================================================
+
+```text
+ tsm_sudden_death 60    the last N seconds of a round go "sudden"; 0 is off
+```
+
+Three things turn on at once, together, and go off at the round boundary -- whichever way that round ends:
+
+```text
+     1. THE MARKERS. Every player's class icon is shown to the OTHER side,
+        in his own side's colour (MSR blue, Insurgents red, as in the X-ray's
+        silhouette): the same sprite through the same AddToFullPack hook.
+        Cloaked Recons are deliberately missed by this, because the marker is
+        exactly the thing that would point at the man the cloak is hiding.
+
+     2. THE X-RAY (H9XASH only). Every living enemy, cloaked or not, is sent
+        to the other side carrying renderfx 64 -- a value GoldSrc ignores and
+        the patched renderer (engine-h9-xray.patch) draws as a glow shell with
+        the depth test off. He is sent wherever he is on the map, not only
+        when he is in your view, so even a solid wall cannot hide him. The
+        silhouette is in his own side's colour: Insurgents red, MSR blue.
+        Teammates are never marked. It lasts the whole last minute;
+        tsm_sudden_xray 0 turns it off. On a stock engine there is no X-ray
+        and nothing is wrong: the icons carry the round on every engine.
+
+     3. THE TOXIC BOG (H9XASH only). The engine's world fog is driven from
+        four server cvars (h9_fog_r / h9_fog_g / h9_fog_b / h9_fog_density,
+        see ts_matchmode.cfg), and the plugin holds them at swamp green for
+        exactly as long as sudden death runs, zeroing them at every round
+        boundary and every end of match. The whole map fogs: skybox included,
+        every client, both sides. On a stock engine those cvars are unknown
+        and do nothing.
+```
+
+While sudden death runs every living player also loses 2 health every second -- nobody out-lasts the clock on a full bar. That has no cvar: the clock was already the thing meant to end the round.
+
+A SIEGE OBJECTIVE CAN LIFT IT. With tsm_siege_extratime 1, an objective that falls short of the last puts time back on the clock (up to tsm_addtime, never past tsm_roundtime). If that takes the clock back above the tsm_sudden_death mark, sudden death lifts for everyone: the markers, the X-ray, the bog and the health drain all stop, and waves run again. When the clock comes back down to the mark it starts over, announced as ever.
+
+=============================================================================== SERVER LISTS AND PRESENCE  (the server list is set outside the game) ===============================================================================
+
+tsm_pres_siege
+
+```text
+     Set by the plugin once a second, not by hand: the siege progress, such as
+     "2/5", and empty on a map with no siege objectives. The game reads it for
+     the Discord card. See docs\RICH_PRESENCE.txt.
+```
+
+tsm_pres_attack
+
+```text
+     Set by the plugin once a second, not by hand: the side that attacks the siege
+     objectives, 1 or 2, and empty on a map with no siege objectives. The game reads it
+     for the Discord card. See docs\RICH_PRESENCE.txt.
+```
+
+tsm_pres_side1, tsm_pres_side2
+
+```text
+     Set by the plugin once a second, not by hand: how many players are on each side,
+     bots included. The game reads them for the Discord card.
+```
+
+tsm_pres_alive1, tsm_pres_alive2
+
+```text
+     Set by the plugin once a second, not by hand: how many players on each side are
+     alive, counted the way the round logic counts them. The game reads them for the
+     Discord card.
+```
+
+tsm_pres_mode, tsm_pres_prog
+
+```text
+     Set by the plugin once a second, not by hand: the mode ("match", "siege", or a
+     claimed mode's key: "uplink", "survival", "mechwarrior") and the mode's
+     progress (the uplink's zones, the survival wave). The card names the mode by
+     them, or by the map's name where they are empty; every tsm_pres_* is empty
+     where the match mode is off.
+```
+
+ts_richpresence 1
+
+```text
+     Shows your game on Discord as Rich Presence. On by default. Set 0 to turn it off,
+     in config.cfg or userconfig.cfg. The Discord desktop app has to be running. See
+     docs\RICH_PRESENCE.txt.
+```
+
+```text
+ h9_presence_status                (server console)
+     What the havoc9.org presence plugin is doing: its self-test, whether it
+     reports, its enrollment and server id, the challenge and names switches,
+     and the players in its last accepted report. Its cvars are under CVAR
+     REFERENCE; the whole guide is docs\H9_PRESENCE.txt.
+```
+
+Your name on H9 maps
+
+```text
+     With h9_presence_names 1 on the server, a player whose H9XASH proves
+     their havoc9.org player id plays under their account's username on H9
+     maps, and anyone else using an account's name plays as "Player NNNN" for
+     the map. Roleplay maps and stock ts_ maps keep names free. A username is
+     changed on havoc9.org, in the account's settings.
+```
+
+Which servers the Internet tab lists is set in networking.ini, next to h9xash.bat, not in the game. See [docs\\NETWORKING.txt](NETWORKING).
+
+=============================================================================== P2P JOIN  (h9_p2p.amxx: friends join your game without a forwarded port) ===============================================================================
+
+A friend who cannot reach your game (no port forwarded, a router you do not control) joins it through a relay, with an invite from you. The relay is a small service anybody can run from the repository (p2p\), or the one havoc9.org runs. This plugin is the panel; a helper program (Node.js 20 or newer, h9_p2p_host.bat beside the game) does the network work. All of it is off until h9_p2p is 1. [docs\\P2P_JOIN.txt](P2P_JOIN) is the guide. The commands below are for the server console, rcon, the player of a listen game and an admin with ADMIN_RCON.
+
+h9_p2p_invite &lt;label&gt; [direct] [account]
+
+```text
+     Needs h9_p2p 1 and the helper running. Makes an invite for one friend and
+     prints it in the server console (and to the admin who asked):
+         [P2P] invite for Mike: H9-7KQMX-2PDRT (10 min, 1 use). The friend
+         runs: h9_p2p_join.bat H9-7KQMX-2PDRT
+     The label (one word) is for you: it is what h9_p2p_list shows for him. The
+     code works for h9_p2p_ttl seconds and h9_p2p_uses times, then it is dead.
+     "direct" lets this friend's game and yours find each other without the
+     relay: each learns the other's network address (needs h9_p2p_direct 1).
+     Without it neither ever does. "account" makes the friend sign in to
+     havoc9.org first, so you see which account joined (the same as
+     h9_p2p_require_account 1, for this invite). Over rcon the code is not in the
+     answer to this command: it arrives a moment later, and h9_p2p_list shows it.
+```
+
+h9_p2p_list
+
+```text
+     The friends in your game over the path (a number, the label, the account if
+     there is one, relay or direct, when they joined; "(public list)" marks a
+     guest from the public list) and the invites not used yet with their codes.
+     The table survives a map change.
+```
+
+h9_p2p_kick &lt;n&gt;
+
+```text
+     Removes friend number n now.
+```
+
+h9_p2p_revoke &lt;invite&gt;
+
+```text
+     Kills an invite that was not used yet: its code (any case) or its id.
+```
+
+h9_p2p_close
+
+```text
+     Closes the path: every friend is removed and every invite killed. The path
+     stays closed until the next h9_p2p_invite (or h9_p2p 0 and then 1).
+```
+
+h9_p2p_status
+
+```text
+     The cvars as they are, the files, whether the helper is running (no word
+     from it for 75 seconds means it is not), the friends and the invites. With
+     h9_p2p 0 it says nothing runs, and writes nothing. After typing h9_p2p 1,
+     run it once: the plugin looks at h9_p2p when a map starts, 5 seconds later,
+     and when one of these commands runs.
+```
+
+The friend's side is not a console command: h9_p2p_join.bat &lt;code&gt; (h9_p2p_join.sh on Linux) beside the game redeems the code, starts the game and connects it.
+
+=============================================================================== COMMUNITIES  (h9_community.amxx: chat across servers, find, portals) ===============================================================================
+
+```text
+ h9_community_status               (server console)
+     Whether havoc9.org answers the server, which community it is in and as
+     which tag, whether its chat is on here, its portals, and the calls other
+     plugins have in flight.
+```
+
+```text
+ h9_community_claim [new]          (server console, or rcon)
+     A one-time code, good for 15 minutes, that links this server to a
+     community: its owner or an admin enters it with a tag on
+     havoc9.org/community/. Over rcon the code shows on the server's own
+     console; run the command again to see it. new asks for a fresh one.
+```
+
+```text
+ amx_h9_claim [new]                (admin, ADMIN_RCON)
+     The same, in game: the code goes to your console.
+```
+
+h9_portal &lt;tag|server id&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [yaw] [radius] [walk]
+
+```text
+                                   (server console: a map's mapconfig)
+     A portal to another server of the community, as a line in
+     ts\mapconfigs\<map>.cfg: a ring, the server's name and players, E (or
+     walking in, with walk 1) and a confirm. radius 16 to 256 (48), yaw the
+     way it faces (0); at most 16 a map. Hidden while the tag or server id is
+     not one of the community's other servers.
+```
+
+```text
+ amx_h9_portal_add <tag|server id> [radius] [walk]   (admin, ADMIN_CFG)
+     A portal where you stand, facing where you look. Prints its h9_portal
+     line to paste into the mapconfig; its ring shows from the next map whose
+     mapconfig has an h9_portal line.
+```
+
+```text
+ amx_h9_portal_list                (admin, ADMIN_CFG)
+     This map's portals, as h9_portal lines.
+```
+
+```text
+ h9_travel <a.b.c.d:port> [name]   (sent by the server; H9XASH, web client)
+     A server's offer to send you to another server: a portal's Go sends it
+     to a game whose userinfo has _h9travel "1". It never connects by
+     itself. The game shows its own prompt for 15 seconds ("Travel to
+     <name>?", the address, the server that offered it), and only your Y,
+     Enter or click on YES connects; N, Esc or NO stay. Refused, with an
+     "H9 TRAVEL:" console line: anything but a public IPv4 address and port
+     (a LAN address only from a LAN server), a second offer while one is
+     up, one within 10 seconds of the last, or a fifth from one server in 2
+     minutes. docs\H9_COMMUNITIES.txt section 9.
+```
+
+```text
+ cl_h9_travel 0|1                  (your own console; kept in config.cfg)
+     1, the default: a server's h9_travel offer shows the prompt. 0: offers
+     are ignored, with a line in the console, and servers give you the
+     address to type instead. A server cannot change it.
+```
+
+The players' side (.relay, /find, /where, portals) is under PLAYER COMMANDS, the cvars under CVAR REFERENCE. [docs\\H9_COMMUNITIES.txt](H9_COMMUNITIES) is the guide.
+
+=============================================================================== RATED PLAY  (h9_compete.amxx: compts's Elo and scoreboard, on havoc9.org) ===============================================================================
+
+```text
+ say /rank   (also /elo, !rank, !elo; say or say_team)
+     The same as .rank (h9_rank.amxx, under PLAYER COMMANDS): your rank, to
+     you alone. Only a player whose game proves their havoc9.org player id
+     here is rated. On a rated server each player's rating is also told to
+     everyone 15 seconds after they join, as compts did (h9_compete.amxx).
+```
+
+```text
+ h9_compete_status                 (server console)
+     The ladder this map plays (match, dm or off), whether h9_presence has a
+     live key, and the match under way: its number at havoc9.org, its
+     rounds, the batches of kills taken and the kills still waiting.
+```
+
+The rule (compts's): everyone starts at 1000; a kill +1 and -1, a headshot +1 more, +1 for each 100 points the victim is above the killer (who takes half of that from them too); a rated match +100 to each winner, -70 to each loser, a leaver or a side that forfeits included; 30 idle days cost 10 a day. The boards are on havoc9.org/ladder/. [docs\\H9_COMPETITIVE.txt](H9_COMPETITIVE) is the guide.
+
+=============================================================================== SPLASH MOTD  (h9_motd.amxx: a server's picture or web page) ===============================================================================
+
+```text
+ motd                              (console)
+     Shows the server's MOTD again: its splash where it has one, even after a
+     once-a-connection splash was seen; otherwise TS's text MOTD.
+```
+
+```text
+ cl_h9_motd 0|1                    (your own console; kept in config.cfg)
+     1 shows a server's splash in place of its text MOTD, the default. 0
+     always shows the text MOTD. A server cannot change it.
+```
+
+```text
+ cl_h9_motd_wine 0|1|2             (your own console; kept in config.cfg)
+     Only under Wine or Proton (Linux). 0, the default: a server's web page
+     is not shown in the game; its picture or the text MOTD and OPEN PAGE
+     instead. 1: shown with Edge WebView2, without Chromium's sandbox
+     (needs the WebView2 runtime in the prefix). 2: the same with the GPU
+     off, for a page that shows blank or black. Does nothing on Windows. A
+     server cannot change it. docs\H9_MOTD.txt section 5.
+```
+
+A web page is shown live inside the panel (Microsoft Edge WebView2). ESC or CLOSE close the splash; ESC works inside the page too. When a page cannot be shown in the game, the panel says so and shows OPEN PAGE, which shows the page's whole address first; only a click on OPEN IN BROWSER opens it.
+
+Hosts turn it on with h9_motd image or page, and h9_motd_url "https://...", in configs\h9_motd.cfg or in a map's ts\mapconfigs\&lt;map&gt;.cfg. It is off by default. The cvars are under CVAR REFERENCE. [docs\\H9_MOTD.txt](H9_MOTD) explains it; [docs\\HTTP_SERVER_MOTD.txt](HTTP_SERVER_MOTD) is the host's guide.
+
+=============================================================================== RESPAWN WAVES AND LIVES  (every class has lives; Assault has two) ===============================================================================
+
+Each class has tsm_class_lives lives per round, in class order: Assault 2, every other class 1 (ts_matchmode.cfg). A death is still an elimination: the voice, the kill report and the ghost are the usual ones. With lives left the player waits for their team's next wave, and the wave brings them back with the full loadout at one of their team's spawns. Running out of lives is the ordinary elimination.
+
+What the chat and the wave timer count is the lives a player still has to come back with. A death says "N lives left -- back in the next wave" (N includes the life he is about to play); the line at a revive, "RESPAWNED -- N lives left", and the NEXT WAVE notice a living player sees (tsm_show_reinforce) leave out the life he is playing, so a player on his last life reads 0 lives left. The scoreboard's LIVES column, below, counts it.
+
+A mode that keeps ONE pool of lives for a side (Assault, below, which calls it REINFORCEMENTS) replaces all of this: a death draws its class's cost (tsm_class_cost) from the side's reinforcements, and tsm_class_lives is not used.
+
+A wave comes every tsm_respawn_wave seconds (60) and takes the players who have been dead at least tsm_respawn_seconds (5), so a death just before a wave waits for the next one. Waiting players see their wave timer. An Officer sees their team's wave and the .reinforce cooldown. While anyone is waiting they also see a list of them on the right of the screen. Someone out of lives sees no timer, because they are fully out.
+
+tsm_respawns 0 turns it all off: no wave is attempted and every elimination is final. tsm_respawn_sudden 0 (the default) means nobody waiting comes back in the last minute of a round.
+
+BIGGER MATCHES. tsm_scale_players lists player counts, each the start of a tier ("24,40,56" in ts_matchmode.cfg): a round that starts with 24 or more players on the two sides, bots included, is tier 1, with 40 or more tier 2, and with 56 or more tier 3. Each tier adds tsm_scale_limits (1) to every class's limit a side, a class without a limit staying without one.
+
+EXTRA LIVES. With tsm_respawns 1 a bigger match gives lives too: a class's extra lives at a tier are its tsm_scale_lives number -- one number for every class, or a list in class order -- times the tier's tsm_scale_lives_tiers number: the first for tier 1, the second for tier 2, the last for any tier past the list. A 0 in tsm_scale_lives leaves that class out; with tsm_scale_lives_tiers empty, a tier's number is the tier itself, so each tier adds tsm_scale_lives once more. The Siege setup (ts_matchmode.cfg and the Siege preset) gives every class but the Mech one more life at tiers 1 and 2 and two at tier 3:
+
+```text
+     tsm_scale_lives "1,1,1,1,1,1,1,1,0"
+     tsm_scale_lives_tiers "1,1,2"
+```
+
+Team Elimination's preset plays one life and sets tsm_scale_lives 0.
+
+PER MAP. tsm_class_limits and tsm_class_lives, as the configs and the map's own mapconfig leave them, are the baseline: read again at every round start, the tiers on top, so nothing is raised twice and a mapconfig's values are what get raised. Every one of these cvars can be set in a map's ts\mapconfigs\&lt;map&gt;.cfg for that map alone; the next map's configs set them back. A small siege map that should scale sooner, count the Mech too and give no extra life before tier 2 would say:
+
+```text
+     tsm_scale_players "16,28,40"
+     tsm_scale_lives "1"
+     tsm_scale_lives_tiers "0,1,2"
+```
+
+Chat says when the tier changes (tsm_verbosity 1); tsm_scale_tier shows it. A mode's own class rules (Mech Warrior, Wave Survival) are not raised.
+
+THE SCOREBOARD. While a match is under way the H9 client's scoreboard (reTS) has a LIVES column: each player's lives left, the one being played included, out of his class's lives ("1/2"), "-" on a side that never runs out (Wave Survival's mutants), and each team's header row the sum of its players' ("9/14"). ts_matchmode sends it in the H9Lives message as values change.
+
+SCORE. With tsm_score 1 (the default) a player's points for the match are his frags: the number every scoreboard already shows in its kill column and sorts by -- Steam's TS client and the GoldSrc package's as much as H9XASH's -- and the server's player list reads too. Each side's points are the total in its header row (TS's own TeamScore), and keep what its players earned after they leave. TS's own frag for a kill is not added: the points are all there is. They are cleared as each match begins and stay up through the warmup after it. Every point is a cvar, so a map's ts\mapconfigs\&lt;map&gt;.cfg can set its own:
+
+```text
+     tsm_score_kill 2         an enemy eliminated
+     tsm_score_teamkill -3    a teammate eliminated
+     tsm_score_assist 1       an assist (the scoreboard's A)
+     tsm_score_heal 1         a medic's heal
+     tsm_score_resupply 1     an engineer's resupply that gave rounds
+     tsm_score_plant 2        the siege satchel set
+     tsm_score_objective 5    a siege objective destroyed
+     tsm_score_zone 5         an uplink zone taken (Capture the Uplink)
+     tsm_score_carry 1        every tsm_score_carry_secs (15) seconds carrying
+                              the uplink
+     tsm_score_wave 3         a survival wave cleared while still in play
+     tsm_score_capture 10     a flag carried home and captured (Capture the Flag)
+     tsm_score_return 3       a dropped flag taken back to its pad
+```
+
+Points are given in a round under way only. tsm\_score 0 leaves TS's own frags, its kills, alone. Other plugins read them with tsm\_points(id) and tsm\_points\_side(side), and a mode gives its own with tsm\_points\_award(id, TSM\_POINTS\_ZONE, \_CARRY, \_WAVE, \_CAPTURE or \_RETURN) (include\tsm\_api.inc). With tsm\_logging 1 every award is a line in the debug log ("points: 3 +2 for an elimination").
+
+THE H9 SCOREBOARD with points on. The H9 client (reTS) heads the frags column SCORE and puts the real kills in a K column beside it: every enemy each player eliminated on this map, as A and D count this map too, with each team's sum in its header (ts_matchmode sends them in H9Kills, byte slot and short kills; slot 0 only says the frags are points). A teamkill is no kill there. Other clients show the points under their own kill heading. With tsm_score 0 no H9Kills is sent, and the board is the one it always was. Plugins read a player's assists with tsm_assists(id), and with tsm_assists_ranked(id) those on kills no bot had a part in (ranked play).
+
+SIEGE: A FALL GIVES THE ROUND BACK. Every objective but the last leaves the round going, and gives both sides back what a new round would, in the same round:
+
+```text
+     tsm_siege_rewardlives 1   everyone's lives SET to their class's count
+                               again -- never added to, so a full count stays
+                               as it is -- and everyone eliminated, out of
+                               lives or already waiting, comes back with their
+                               side's next wave. Needs tsm_respawns 1; does
+                               nothing in sudden death unless
+                               tsm_respawn_sudden is 1 or the time below
+                               lifts it first.
+     tsm_siege_extratime 1     the clock runs back toward a full
+                               tsm_roundtime, by at most tsm_addtime seconds
+                               (150, 2:30) a fall, never past the round time.
+                               See SUDDEN DEATH for what it does to the last
+                               minute.
+```
+
+The last objective ends the round as it always has and gives nothing back.
+
+SIEGE: THE ORDER THE OBJECTIVES FALL IN. The attackers take tsm_obj_1, then tsm_obj_2 and on, the next one only, unless the map says otherwise:
+
+```text
+     tsm_linear_obj 1          numbered order, the default: a charge or a
+                               gunshot counts on an objective only when every
+                               lower number has fallen ("Objective 2 has to
+                               fall first.")
+     tsm_linear_obj 0          any order: every objective still standing is a
+                               target, whatever its number, and the round is
+                               the attackers' when none is left standing
+```
+
+The cvar is read as the siege uses it, so a map's own ts\mapconfigs\&lt;map&gt;.cfg sets it for that map alone, and the next map is back on ts_matchmode.cfg's value:
+
+```text
+     // ts\mapconfigs\h9_siege_<map>.cfg
+     tsm_linear_obj 0
+```
+
+In any order a fall that leaves objectives standing gives the round back as above, and the last objective to fall, whichever number that is, ends the round: it is announced as "the last one standing". The markers and the glow already show every objective standing, blue to the side that defends it, red to the side that attacks it, white to anyone on no side. One satchel burns at a time on either setting, and a forward spawn tier N (amx_tsm_spawn_add) is used once N objectives have fallen, whichever they were: with objective 3 down first, tier 1 is in use, and tier 2 once a second one falls.
+
+=============================================================================== NO ECONOMY  (why weapons cannot be bought) ===============================================================================
+
+TS's equipment menu is SLOT-limited, not cash-limited, and it is client-side VGUI -- there is no server-side "buy" command to refuse. usecash 0 does not close it either: with the economy off, CashBased() is false, nothing is ever charged, and the menu becomes FREE.
+
+So the economy is left ON and the wallet is kept empty, and TS does the refusing itself with its own message. tsm_nocash 1 sets:
+
+```text
+     usecash 1          economy on, so a purchase is refusable at all
+     initial_cash 0     no cash at spawn
+     cashforwin 0       no cash for the winning side at round end
+     cashforlose 0      no cash for the losing side either
+```
+
+and then holds every player's cash at 0 every frame, which is the part that actually guarantees it: a MAP can hand out cash directly through the victorycash and defeatcash keyvalues on a ts_wingiver entity, and those are baked into the .bsp where no cvar reaches them.
+
+The class loadout is applied down that same purchase path, so it would be refused too. The money is lent for the few frames that takes and taken straight back, keyed on the same bypass flag the buy block uses.
+
+The four cvars above are also set in ts/game.cfg, which TS execs at the top of every map load -- before any plugin runs, so the first map of a session is covered too.
+
+On a map that is not H9's (WHICH GAME A MAP PLAYS) the plugin puts TS's own values back instead -- usecash 0, initial_cash 1200, cashforwin 10000, cashforlose 1200, nopowerup 0 -- and holds nobody's wallet: that map plays as the game ships. A roleplay map, or any map while Apollo RP runs, gets nopowerup 1 all the same (no powerups in a town); its mapconfig can still set it back.
+
+=============================================================================== LOADOUT REWORK  (buying with TS's default equipment menu) ===============================================================================
+
+tsm_loadoutrework 0 (default) is the plugin as it has always been: every class is handed its kit and the buy menu is refused (NO ECONOMY, above). With 1:
+
+WHO. Every class except the Mech and the Heavy: a class with the Mech perk, the regeneration perk (the Heavy) or the M60 or the MG42 in its kit is left as it is and keeps its fixed kit. Bots are left as they are too: they take the class kit.
+
+NO CLASS KIT. A player the rework covers is never handed the class kit: he holds what he bought. A player who bought nothing holds TS's own default, his fists, and is told so (tsm_lr_kitfallback 1 hands him the class kit instead).
+
+WHEN. The equipment menu works in warmup and ready-up (on a side or on none: what is bought is kept, nothing is handed over yet) and in the freeze before every round (the whole of tsm_freezetime; the freeze that opens a match, where the class is picked, lasts at least tsm_lr_freeze). What a player holds when the round first goes live for him is his loadout for the ENTIRE match (tsm_lr_lock 1, the default): the arm and every respawn wave hand it over again, and later freezes and waves sell him nothing. A player who gets a side after the match has begun (through a halted match) and has no loadout can still buy until his own first go-live. With tsm_lr_lock 0 a player can re-buy in every freeze and, for ONE change, for tsm_lr_buy_seconds after a respawn wave puts him back on his feet. A weapon cannot be dropped while a live window is open, which keeps buy-then-drop shut as before.
+
+THE MENU. A player on no side is a spectator, and TS's own client opens the equipment menu for him (the first open of a map comes up on a random loadout: 4 = Reset Config first). On a side the player is alive, which TS's client does not allow. An H9 client (the reTS client of this build; it says so with \_h9vgui 4) is told by the server when his window opens and when it ends: the buy key (B by default, the command "buy") opens and closes the menu whenever a window is open, and the menu comes up by itself when a freeze begins -- except for a player who has bought a loadout already, and in the first freeze of a match until he has picked his class (the pick brings it up). When the window ends the menu goes down by itself. cl\_h9\_buyauto 0 stops the menu coming up by itself. Any other client is sent nothing: it buys before it joins a side, and not afterwards, and its chat lines say so.
+
+WHAT. The menu is TS's own: Buy, Remove Item, Reset Config, Random. What it sends is priced by the plugin with the menu's own prices (weapon, attachments, kevlar 1900; the stealth shoes are never sold) against the class's cash: tsm_lr_cash, or tsm_lr_cash_&lt;n&gt; for class n (the default class's until he has picked one). A loadout that costs more than that, holds a weapon on tsm_lr_deny that his class does not carry, weighs more than tsm_lr_slotcap slots or has more than 8 entries is refused AS A WHOLE and the player keeps what he had. Ammunition is part of the weapon: tsm_lr_clips spare magazines each (tsm_clip_bonus and tsm_clip_max apply as for a class kit). The menu's own money bar is 30000, not the plugin's: the menu will let a player build a loadout the plugin then turns down for its price, and says so in chat. A weapon on tsm_lr_deny is a class weapon: only a class whose own kit carries it may buy it (the Marksman's Barrett), and that class's cash is raised by its price, so the Barrett does not eat what he has for the rest. The laser rifle and the katana are on sale to every class.
+
+THE SLOTS. A covered class carries at most tsm_lr_slotcap slots (81, which is TS's own limit; 0 is no limit), and handing its loadout over does not raise the room TS allows a player. The Heavy, the Mech, bots and a class kit are given room past 81 as they always were. (If more than 81 is what you want for the covered classes, tsm_lr_slotcap 0 is exactly that.)
+
+KEPT. The loadout is the player's for the match and follows the player, not a class or a side. Picking a class fits it to that class's cash (what does not fit is left out, he is told which); the Heavy and the Mech ignore it. What he really holds when his first round goes live is what is kept (a weapon the game would not give is left out of it, and he is told). The record is cleared when a match ends or is cancelled, when the player leaves, and when he reconnects; one bought in warmup or ready-up survives the match's start.
+
+CASH. The figure in the player's TS wallet is what is left of the class's cash while his window is open, and 0 otherwise (tsm_nocash 1 holds the wallet). The cash is the plugin's own account: the game DLL charges nothing for a weapon, so it is not TS that refuses an unaffordable one.
+
+THE MECH. With tsm_loadoutrework 1 the Mech cannot drop its weapon, cannot take a weapon off the floor (the use key does nothing while one is within reach, and touching one does nothing), and a disarm is refused by the game library of this build and undone by the plugin if it happens: the weapon the game threw is removed and the Mech is handed it again at once, with the spare rounds it had.
+
+amx_tsm_loadout [target] prints all of it for one player.
+
+=============================================================================== REQUIRED MODULES ===============================================================================
+
+What each plugin needs:
+
+```text
+     ts_matchmode     fakemeta, fun, hamsandwich, tsfun
+     ts_uplink        fakemeta
+     ts_survival      fakemeta, fun
+     ts_mechwarrior   nothing beyond AMXX itself
+     ts_advertise     nvault, and AmxxEasyHttp (a third-party module)
+     Apollo RP        engine, fakemeta, fun, hamsandwich, tsfun, tsx, and
+                      sqlite, which ARP_Core loads itself (#pragma loadlib)
+```
+
+AMXX loads its own modules by itself when a plugin needs one. AmxxEasyHttp has to be installed and listed in addons/amxmodx/configs/modules.ini.
+
+ts_matchmode will not load without hamsandwich. Ham_TakeDamage is the only friendly-fire block that works on bots -- register_event("Damage") is driven by the network message sent to the damaged client, and a fake client is sent none, so bot-on-bot friendly fire was never blocked at all.
+
+tsfun provides ts_getusercash / ts_setusercash, which is how the wallet is held at zero. Both are in the auto-detect list in a stock modules.ini.
+
+=============================================================================== RCBOT  (separate Metamod plugin, not part of this one) ===============================================================================
+
+Full reference: half-life/rcbot/rcbot_commands.txt
+
+```text
+ rcbot addbot                         add one bot
+ rcbot config min_bots 0              live value; player can always join (kicks a bot if quota > 0)
+ rcbot config max_bots 20             live value; 10v10 bots total, +maxplayers 64 leaves 44 human slots
+ rcbot config balance_teams 1         rcbot evens its own bots across sides
+ rcbot autowaypoint <0|1|2>           drop waypoints as you walk
+ rcbot waypoint on|off|add|delete     manual waypointing
+ rcbot pathwaypoint ...               path editing
+ rcbot debug mech 1|0                 log a Mech bot's weapon choices and pulls, with the reason (server console)
+```
+
+Waypoints live in  half-life/rcbot/waypoints/ts/&lt;mapname&gt;.rcw  and are REQUIRED -- bots will not navigate a map without them. 45 TS maps ship with rcbot's own; the H9 maps carry theirs (h9_te_neuropolis, h9_te_meridian, h9_tsrp_hive and the three drainage maps). h9_tsrp_newbyzantium carries roam waypoints, laid in its public spaces only for the roaming citizens (ROAMING CITIZENS, below).
+
+ROAM MODE (rcbot-patch CHANGE 8, rcbot-ts-roam.patch). While tsrp_roambots.amxx runs citizens it holds tsrp_roambots_active at 1, and then every bot roams: random waypoints for goals, at a walk (tsrp_roambots_speed), a pause now and then (tsrp_roambots_pause), never a jump or a crouch, no pickups, nothing bought, and weapons only with tsrp_roambots_weapons 1. Its only enemy is whoever hurt it (tsrp_roambots_defend), fought with its hands until he dies or leaves or has not hurt it for tsrp_roambots_defend_time seconds, and, in an insurgency (tsrp_roambots_insurgency), the players tsrp_roambots_insurgent_team names, fought with the weapon in its hands. It is judged by how far it gets, not how fast it moves: about 5 seconds without getting anywhere and it picks another goal, about 12 and it asks the plugin to move it (tsrp_roambots_unstick); RCBot's own stuck check never kills it. While the plugin holds it (FL_FROZEN, two citizens talking) it stands and leaves its view alone. RCBot reads those cvars once a second; there is no rcbot command or config setting for it. The same patch lets waypoints reach +/-16384 across the map (stock RCBot drops any past +4096), for H9's big-world maps.
+
+ROAM TEAMS (rcbot-patch CHANGE 14, rcbot-ts-roam-teams.patch). With the teams in use an insurgent roamer's enemies are every player and every bot that is not on its own team, and never one that is: RoamIsEnemy compares the team field (pev-&gt;team) of the roamer with the other's. The teams are in use when the server gives the roamer a team: tsrp_roambots puts every citizen on team 2 while an insurgency lasts (team 3 otherwise) and ARP_TS puts a player on the team of his job (2 for an insurgent's). So the insurgents set on the Proletarians and the Middle Sea Republic's players, and on a bot of the Republic's team (FACTION ROAMERS, below), and leave the Insurrection's players and the other insurgents alone; a client no team is set on yet (a player ARP has not placed) is nobody's enemy until it is. With none in use the roamer's team reads 0 and nothing changes: only players are its enemies, as in ROAM MODE. tsrp_roambots_insurgent_team narrows the hunt to one team's players and bots (0: no narrowing). Its attacker stays an enemy whatever team he is on, so a citizen that a Proletarian player hurts (friendly fire is on in team play) still fights back. RoamIsEnemy is the one test of an enemy a roamer makes; a faction roamer's own rule comes in it ahead of the insurgents'.
+
+FACTION ROAMERS (rcbot-patch CHANGE 15, rcbot-ts-roam-factions.patch). tsrp_roambots.amxx runs, beside its citizens, bots of the Middle Sea Republic and of the Insurrection, and tells RCBot about each in the cvar tsrp_roambots_factions: "&lt;slot&gt;:&lt;hostile&gt;:&lt;towns&gt;", a space between, where hostile is the teams it is hostile to (1 the Republic, 2 the Insurrection, 4 the Proletarians, added up) and towns the towns it keeps to, bits of the boxes of tsrp_roambots_town_boxes ("x1 y1 z1 x2 y2 z2", ";" between). The plugin sets both; RCBot reads them once a second. A faction roamer's enemies are the players and bots of those teams, whatever the insurgency is, and its attacker unless he is on its own team: it never fights its own team. It fights with its weapons, never its hands, and reloads. Its goals are waypoints inside its towns (anywhere when they have none it may use), so one that stands outside walks back; RCBot cannot hold it inside, a path or a portal may take it out, and its next goal brings it back. A bot that is not listed is a citizen, and ROAM MODE and ROAM TEAMS are its rules.
+
+SIDES OF A SIEGE (rcbot-patch CHANGE 22, rcbot-ts-roam-sides.patch). All player-made factions of Apollo RP are on team 4. So that a faction roamer can tell them apart, tsrp_roambots.amxx gives the side of everybody on that team in the cvar tsrp_roambots_sides: "&lt;slot&gt;:&lt;side&gt;", a space between, 5 to 30 for a faction, 31 for one that is nobody's enemy. The hostile number of tsrp_roambots_factions then means sides: 16 is side 5, 32 side 6, and so on. While the citizens fight for the sides of a siege the plugin lists them in tsrp_roambots_factions too, with no towns. Somebody on team 4 who is not listed yet is nobody's enemy.
+
+POWERUPS (rcbot-patch CHANGE 10, rcbot-ts-powerups.patch). A bot walks to a powerup it can see, and sets off the one it carries when it sights an enemy. While the match mode is on, tsm\_bot\_powerups 0 stops both, whatever nopowerup says: RCBot reads it once a second, as a bot's own "usepowerup" never reaches a plugin, and ts\_matchmode refuses a bot's touch of a powerup too. The plugin's default is 0: the bots are off powerups unless a server sets 1, which leaves them to nopowerup and tsm\_no\_powerups like everyone else. ts\_matchmode.cfg and its presets keep the line commented out, so a value set in server.cfg or on the launch line stays (and a 1 in a map's mapconfig is not set back by the next map). A powerup the plugin would grant a bot is held back as well: an Officer bot gets no kung fu, and tsm\_give\_powerup gives a bot nothing (Wave Survival's mutants get their late-wave kung fu only with 1). nopowerup 1 (game.cfg) already keeps everyone off the pickups; this is for a server that gives its players powerups but not its bots. A powerup a bot already carries when this goes to 0 stays until it ends or the bot spawns again. TS's own kill awards come from the game library (mp.dll, TSBotKeptOffPowerups) and are kept from a bot too while the match mode is on and tsm\_bot\_powerups is 0: slowmatch's held slow motion, the Specialist's kung fu, super jump and held slow motion (it keeps the 150 health), and the slow-motion bubble and the killer's ghost-trail blur that a spectacular kill leaves, so a bot's kill shows no slow motion. A human's kill still slows what it can see, bots included. The One mode (mp\_theonemode, 0 in the shipped cfgs) is not covered. Off the match mode (ts\_ maps, roleplay, h9\_dm\_, h9\_tdm\_, ctb\_ and ctf\_) bots take powerups as the game ships. Needs rcbot\_mm.dll built from all eight patches and an mp.dll with change 16.
+
+TS'S CAPTURE GAME (rcbot-patch CHANGE 12, rcbot-ts-briefcase.patch). TS has a capture game of its own, the briefcase, on a map named ctb\_ or ctf\_ (ctb\_deadheat): a base for each of two teams, and a flag to take from the other's base to one's own. No plugin runs there (tsm\_enabled 0), so rcbot reads what the game itself gives out: the TSFlag and ScoreInfo messages, the ts\_briefcase bases and the loose ts\_flag. With tsm\_bot\_stockobjectives 1 (the default; ts\_matchmode registers it, rcbot reads it once a second) the bots of both teams fetch the other team's briefcase, the one that has it carries it to the middle of its own base, two escort him, two guard their own briefcase at its base, the nearest returns it when it is dropped, three hunt the carrier of theirs, with the restraint of the other modes (a quarter of a side is left to fight, a bot with an enemy keeps what it has). A bot too heavy to carry (TS asks for 20 free inventory slots) is never sent for one. A bot cannot drop what it carries: it lets go by dying. It takes a map of exactly two bases, ownerteam 1 and 2, and rcbot's waypoints for it; it plays only while no match mode runs the map (tsm\_enabled 0), and the bots must be put on the map: tsm\_briefcase\_bots N, or a tsm\_bots line in the map's own mapconfig. tsm\_bot\_stockobjectives 0 puts the bots back as rcbot's stock game has them, which on these maps means every player an enemy.
+
+MECH WEAPONS (rcbot-patch CHANGE 13, rcbot-ts-mech.patch). A bot that carries the M60 and the Mech rocket launcher (weapon 41 of the game library) alternates between them in a fight; every bot of Mech Warrior is one. The M60 is the default. The launcher comes out for a target that is far (1.35 times tsm\_bot\_mech\_near, 400 units) and in clear sight of a rocket, nearer for a group of enemies within a blast of each other. It fires its salvo: one press of the trigger, aimed at the target's feet and led, never at a wall in front of the bot or with a teammate in the line (nor with one near the blast when friendly fire is on). The button is pressed once, never held: the rest of the salvo leaves by itself, the bot changes no weapon while it does, and it pulls again only when the launcher's own delay (h9\_mechrocket\_rate, from the last rocket) and its reload are over; h9\_mechrocket\_salvo, \_stagger, \_rate and \_reload are read for those waits. Then the M60 takes over, and has the near targets, the targets a rocket is no use against (a door), and the fight while the launcher is empty, spent or refused. The game reloads a launcher only while it is in hand, so an emptied one is reloaded in a quiet moment (no target for two seconds) and put away loaded; it stays in hand for a target too far for the M60 (1500 units). A bot keeps a weapon for tsm\_bot\_mech\_dwell seconds (3, and up to half again). RCBot reads the cvars once a second and learns what its bot carries from the game's own messages (WStatus, WeaponInfo, ResetHUD), so no plugin is needed for the play itself. The plugin side is three register\_cvar lines beside tsm\_bot\_stockobjectives (rcbot-patch README, CHANGE 13); until they are in, the defaults apply and the console cannot set the cvars. tsm\_bot\_mech\_rocket 0 puts the bots back to stock play (a launcher that is out goes back to the M60). "rcbot debug mech 1" logs every switch and pull to the server log. The same patch gives weapons 37 to 63 a place in rcbot's weapon tables: stock rcbot writes a bot's weapon 39, 40 or 41 past the end of them. Needs rcbot\_mm.dll built from all eleven patches and a game library with weapon 41.
+
+tsm_bots IS A COUNT: the plugin keeps that many bots on the server, adding one every two seconds through rcbot (rcbot's own fill is switched off, max_bots -1) and taking one away the same way when there are too many. It also sets balance_teams 1, because only rcbot can move its own bots in a way TS agrees with -- moving them plugin-side made bots shoot their own teammates and use the wrong spawn points.
+
+THE BOT FLOW. A bot is put on its side, renamed and given its class one at a time, through a queue: tsm_bot_flow_step bots (1) every tsm_bot_flow_interval seconds (0: 0.35 up to 32 player slots, 0.6 above, so 63 bots on a 64-slot server are placed in about 38 seconds). The first human to pick a side used to move every waiting bot in the same second -- with 63 bots that burst of team changes, name changes and respawns froze a 64-slot server and threw its clients off. A bot that already has its side, its name and its class is never queued, a bot that leaves is taken out, and a round does not go live while bots are still queued, for as long as their pace needs and at most 45 seconds ("Waiting for N bot(s) to take their places").
+
+tsm\_bots 0 zeroes rcbot's quota and kicks every bot, a quarter second apart. A change in the console lasts for the map: ts\_matchmode.cfg runs again as every map loads and puts its value back. To keep bots off, set tsm\_bots 0 in ts\_matchmode.cfg, or in a map's mapconfig for that map. On a map that is not H9's the plugin sets 0 for that map by itself, except on a map for TS's capture game (ctb\_ or ctf\_), which gets tsm\_briefcase\_bots (0 unless a server sets it).
+
+With bots on, the bots sit in SPECTATOR until a human picks a side. Filling starts from that point, so the first person to join is not dropped into a server whose teams were already settled without them. If nothing is happening and the server is all bots, that is why -- join a side.
+
+WHAT THE PLUGIN CAN AND CANNOT MAKE BOTS DO
+
+Can:  put them on the right side, name them, give them a class loadout, keep them
+
+```text
+       supplied with ammunition, stop them damaging their own team, and order them
+       to follow an Officer.
+```
+
+Can:  tell them what is going on at the objectives. The mode plugins publish the capture
+
+```text
+       points, zones, uplink and flags on their entities (docs\BOT_OBJECTIVES.txt), and
+       rcbot_mm.dll sends the bots to them while tsm_bot_objectives is 1. Cannot make a
+       bot drop what it carries: a fake client sends no client commands.
+```
+
+Can:  nothing at TS's own capture game, which no plugin runs: rcbot_mm.dll reads
+
+```text
+       that game itself (docs\BOT_OBJECTIVES.txt, section 5), and tsm_briefcase_bots
+       only puts the bots on the map.
+```
+
+Can:  stop them TARGETING a teammate, indirectly. rcbot picks its own targets and
+
+```text
+       its team support for TS is broken upstream, so there is no way to tell it a
+       player is a teammate -- but the line it traces to ask whether it can SEE one
+       goes through the engine, and that is reachable. tsm_bot_blind_ff makes those
+       traces come back empty, so a teammate is never a candidate.
+
+       The trade: bots shoot through teammates at enemies behind them. Harmless,
+       since friendly damage is refused anyway. Set tsm_bot_blind_ff 0 to undo it.
+```
+
+Cannot:  make them reload or switch weapons sensibly. rcbot never saw the weapons
+
+```text
+       we gave them, because the loadout is written through TS buy commands rather
+       than picked up off the floor. tsm_bot_resupply works around it by keeping
+       them from ever running dry.
+```
+
+Bots are renamed after the side they land on: Enforcer 1, Insurgent 1 and so on (tsm_bot_names, tsm_bot_name1, tsm_bot_name2). Set tsm_bot_names 0 to keep rcbot's own profile names.
+
+=============================================================================== ROAMING CITIZENS  (tsrp_roambots.amxx, configs\tsrp_roambots.cfg) ===============================================================================
+
+RCBots that walk a roleplay city's public streets, plazas, halls, galleries and stairs at the pace of a player's walk key, stop now and then to look about or to talk, and never pick anything up or buy, so the city looks lived in. They keep out of homes, shops and MSR space because the map's roam waypoints do: they are laid in its public spaces only. Players can hurt and kill them (tsrp_roambots_god 1 stops that); a citizen someone hurts fights that one back with its hands until he dies or leaves, or has not hurt it for tsrp_roambots_defend_time seconds (tsrp_roambots_defend); a killed citizen is back at once in another district with another face, and its body stays where it fell.
+
+WHICH MAPS. Roleplay maps only -- rp\_ or tsrp\_ at the start of the name, or \_rp\_ or \_tsrp\_ in it, the same test that turns the match mode off -- and only those whose mapconfig asks for them. On every other map the plugin does nothing at all. It also stands down where a mapconfig turns the match mode back on (tsm\_enabled 1).
+
+TURNING THEM ON, in the map's ts\mapconfigs\&lt;map&gt;.cfg, as h9_tsrp_newbyzantium.cfg does (h9_tsrp_hive.cfg too, with the first two):
+
+```text
+  tsrp_roambots 1
+  tsrp_roambots_count 32
+  tsrp_roambots_weapons 0
+  tsrp_roambots_models "proletarian_healthy:m;proletarian:m;prole_fem:f;prole_bfem:f"
+```
+
+NAMES MATCH FACES. Each model carries its gender after a colon, ":f" or ":m"; one without is neither. A citizen's name comes from the list for its face's gender -- tsrp_roambots_names_f, tsrp_roambots_names_m, or tsrp_roambots_names for a face with none; empty, the plugin's own 40, 40 and 16 -- one no other citizen has had on the map while the list lasts, and the new face it gets after a death is one of the same gender, so the name still fits. Citizens are named as they join, one every two seconds.
+
+The map needs its roam waypoints too, rcbot/waypoints/ts/&lt;map&gt;.rcw, and the places its citizens appear, configs\tsrp_roamspots_&lt;map&gt;.cfg (a district and a place on each line). New Byzantium's build lays both, from its plan's public spaces (export-map\h9_tsrp_newbyzantium\roamwaypoints.mjs). The plugin reads the mapconfig's tsrp_roambots lines itself as well, so they hold on a server that does not run mapconfigs; configs\tsrp_roambots.cfg holds the server's defaults, and every value goes back to them as each roleplay map loads.
+
+SLOTS. tsrp_roambots_reserve slots are always left free for real players. When people join, a citizen leaves (a dead one, or the one farthest from everyone); they come back one every two seconds as people leave. rcbot's own fill is switched off (min_bots -1, max_bots -1) while they run.
+
+GETTING STUCK. A citizen that gets nowhere for about 5 seconds picks another goal; after about 12 it is moved, quietly, as after a death but without one: to another district, with a new face -- once no real player near it can see it go. RCBot asks for that (the server command tsrp_roambots_unstick); it judges by distance, so a citizen walking into a wall counts as stuck.
+
+TALKING. Two citizens who meet -- within tsrp_roambots_talk_range, level, in sight of each other, on the ground and unhurt -- stop with the chance tsrp_roambots_talk, face each other and murmur in turns for 3 to 6 seconds, then walk on. A pair is asked once as they pass. The murmurs are sound\h9\murmur\murmur1.wav to murmur6.wav; each is precached only when it is installed, so without them the citizens still stop, silently. A hurt talker, or an insurgency, ends a talk at once.
+
+A WORD TO A PLAYER. Press +use (E) on a citizen within reach and it murmurs to you, from where it stands, and turns to face you for a moment (tsrp_roambots_use). Then that citizen, and you, wait tsrp_roambots_use_cooldown seconds before the next. A citizen that is talking, hurt in this life, or an insurgent has nothing to say.
+
+HOSTILITY ENDS WITH THE LIFE. A citizen fights back the player who hurt it (tsrp_roambots_defend). RCBot holds him for its attacker and lets him go when he dies, leaves, or has not hurt it for tsrp_roambots_defend_time seconds (tsrp_rb_forgive_seconds above 0 sets that time). This is in RCBot, and needs an rcbot_mm.dll built from the rcbot-patch source of 2026-11-03 10:04 or later (rcbot-patch\README.txt, REBUILDING). A build before that, such as the one shipped until then (it has no tsrp_roambots_defend_time string), holds the attacker for the rest of the citizen's life: the citizens go for him again at his next life, and nothing but that citizen's own death or kick makes it forget him. The plugin keeps a record of the same thing (amx_roamhostile below), inferred from a citizen's health and the inflictor of its last damage, and ends a row when the player is back on his feet after a death, leaves, or changes team or class (only where something writes the entity's team or playerclass: the roleplay maps as shipped do not). tsrp_rb_forget_cmd then acts on the row: 0, the default, does nothing more; 1 sends "rcbot roamforget &lt;player&gt;" (a build of RCBot that has the command: any other prints that it does not exist); 2 sends away each citizen that was hostile to him as soon as no player has it in sight, and the plugin brings in another -- the way to make a citizen of an older RCBot build forget.
+
+INSURGENCY. .insurgency (below) turns every citizen into an insurgent: the insurgent version of its face (tsrp_roambots_insurgent_models, "civilian:insurgent" pairs), the weapons of tsrp_roambots_insurgent_weapons ("id:magazines" as the class lines), and RCBot sets them on the players -- every player who is not a bot, or, with tsrp_roambots_insurgent_team set, only that team's (1 is the Middle Sea Republic's: its players and bots, never the Proletarians); with Apollo RP's team play running (TEAM PLAY, below), every player and every bot that is not on the Insurrection team, and never one that is. They take up arms one at a time, tsrp_roambots_pace seconds apart (1 by default), as the match mode arms its players: the first weapon listed is given last, so it is the one in their hands and the one they fight with. A killed insurgent comes back an insurgent; of everything TS throws down as it dies, only the gun in its hands is left (tsrp_roambots_insurgent_drop 0: nothing). .civilians puts them down the same way, one at a time, leaving nothing on the ground, and they come back as citizens. A mapconfig can start its map in an insurgency (tsrp_roambots_insurgency 1) or switch both commands off (tsrp_roambots_commands 0).
+
+SIEGES. A siege of Apollo RP (arp_h9_siege_bots 1) raises the citizens for its two sides in place of the Insurrection (tsrp_roambots_insurgency 2): half for the side that attacks the town, half for the one that holds it. Each is on its side's team, wears a face of its side and fights the other side only, and who hurts it. [docs\\ARP_SIEGE.txt](ARP_SIEGE), section 14, has the rules. Without team play, or with no town in siege, 2 is the same as 1. With arp_h9_siege_places 1 the bots of both sides are in the town in siege (section 16 there).
+
+TEAM PLAY AND FACTIONS. With Apollo RP's team play running (arp_teamplay 1 and TS running its team list: arp_teamplay_on 1) a citizen is on the Proletarians' team (team 3) and, while an insurgency lasts, on the Insurrection team (2), in its team field (what RCBot compares) and in TS. A bot joins onto the team with the fewest players (mp_defaultteam 0), so the plugin moves each citizen to its team before it has spawned, a step (tsrp_roambots_join_pace, 0.5 seconds) after its face and name, one new citizen a step; TS keeps it there through every respawn. The plaque of Apollo RP reads Civilian and Insurgency from that field. .insurgency sets every citizen's team field to 2 at once and moves each citizen to team 2 in TS as it takes up arms, tsrp_roambots_pace seconds apart; .civilians moves them back to team 3. TS takes a bot that changes team out of play for its respawn time (5 seconds in server.cfg) and RCBot respawns it, so each comes back as after a death: in another district, with the new team's face and weapons, and with nothing of its old arms on the ground. Without team play none of this runs. Every bot the plugin runs has a faction (g_faction[]): a citizen, a bot of the Middle Sea Republic (team 1) or a bot of the Insurrection (team 2); .insurgency and .civilians act on the citizens only. new_faction() decides what a new bot is, and rb_team_of() says each kind's team.
+
+THE FACTIONS' BOTS. While team play runs, tsrp_roambots_msr_count bots of the Middle Sea Republic and tsrp_roambots_ins_count of the Insurrection are always out besides the citizens (the plugin's default 0 and 0: none; configs\tsrp_roambots.cfg ships 3 and 3). They take slots from the same room the citizens use (the server's slots less real players and tsrp_roambots_reserve): the factions first, a slot each in turn, then the citizens in what is left, so when people join the citizens leave first. Who holds the towns decides whether they are out (tsrp_roambots_by_towns 1, the default): when the Republic holds a town and the Insurrection none, no bots of the Insurrection are out, and the other way round; when each holds at least one, both are out and fight; towns held by the Proletarians or a player-made faction count for neither, and while any town is in siege both are out. A faction's hunters come for their player all the same. Its bots walk off unseen when it loses its last town and come back when it takes one. Each wears a face of its faction's list (tsrp_roambots_msr_models, tsrp_roambots_ins_models; with Apollo RP's arp_h9_forcemodel 1, one of arp_h9_models_msr or arp_h9_models_ins), the name of its side with a number (tsrp_roambots_msr_name, tsrp_roambots_ins_name; left empty, a name from the citizens' lists for that face's gender), and at every life its faction's weapons, the first in hand: tsrp_roambots_msr_weapons for the Republic's (the M4A1 and the Glock 20), tsrp_roambots_insurgent_weapons for the Insurrection's. They pick up weapons and ammunition, can always be hurt (tsrp_roambots_god is for citizens), do not talk or answer +use, and of what one throws down as it dies only the gun in its hands stays (tsrp_roambots_insurgent_drop 0: nothing). Without team play there are none; those out leave one a second. They need the RCBot of rcbot-patch CHANGE 15 (FACTION ROAMERS, above); an older rcbot_mm.dll takes them for plain citizens.
+
+WHOM THEY FIGHT. A bot of the Middle Sea Republic is always hostile to the Insurrection (team 2: its players, its bots and the citizens raised as insurgents) and friendly to the Proletarians, players and citizens, unless one of them hurts it: that one is its enemy for that life, as a citizen's attacker is. A bot of the Insurrection is always hostile to the Republic (team 1) and, the same way, friendly to the Proletarians unless attacked. While a town is in siege (Apollo RP's ARP_Siege) the two sides of that siege are hostile to each other as well, unless they are friends; a side that is in no siege is drawn into none. Neither ever fights one of its own team, not even one who hurt it. The citizens keep their own rules (INSURGENCY and SIEGES, above).
+
+PATROL. A faction's bot keeps to the towns its faction holds (ARP_Siege: the Republic holds every town until a siege is won; the Insurrection holds none until it takes one, and its bots roam the whole city until then). The towns are the [town] sections of the map's siege.ini, each the box of its zone in zones.ini (configs\arp\maps\&lt;map&gt;\). Each time it is back on its feet, and when it is stuck, it is put in the held town with the fewest of its faction (any town while its faction holds none), at one of RCBot's own waypoints there (rcbot\waypoints\ts\&lt;map&gt;.rcw), out of every real player's sight where it can; RCBot then sends it only to waypoints inside its faction's towns. RCBot cannot hold it in: a path or a portal may take it out for a while, and its next goal brings it back. tsrp_roambots_patrol 0: they go anywhere and are placed as citizens are. No siege.ini: no towns, they go anywhere; no ARP_Siege: the Republic holds every town and no siege is ever on.
+
+```text
+ .insurgency  /  .civilians        (chat, roleplay maps; an admin with the
+                                   flags of tsrp_roambots_admin_flag, "h" by
+                                   default; empty: anyone)
+     Start the insurgency, or end it. Everyone is told in chat.
+```
+
+tsrp_roambots_insurgency_set &lt;2|1|0&gt; [who]  (server command: the server console,
+
+```text
+                                   rcon, or a plugin's server_cmd)
+     The insurgency on (a number above 0) or off, the same switch as
+     .insurgency and .civilians, with the same lines in the log and in chat,
+     but no admin flag and no tsrp_roambots_commands; who is the name the log
+     gives ("the server" when none). 2 raises the citizens for the sides of the
+     towns in siege (SIEGES, above). Apollo RP's siege (ARP_SiegeAlarm) sends
+     2 and 0 with "siege". "already" and "no citizens run on this map" are one
+     line in the server console.
+```
+
+```text
+ amx_roambots                      (server console, or an admin)
+     What the citizens are doing: the cvars, how many models, names, spots and
+     murmurs the plugin has, every counter (ticks, postthink calls, joins
+     asked, citizens adopted and sent away, spawns, placements, pickups
+     refused, weapons dropped, thrown weapons taken off the ground or left
+     because TS had slowed them, stuck citizens asked about, waited for and
+     moved, talks, murmurs, insurgents armed and put down, murmurs to
+     players on +use), whether the insurgency's pace is running, team play
+     (on or off, the moves between teams and those that did not take), and
+     each citizen: name, model, alive, district, where and how fast, its
+     faction, its team field and TS's team, and whether it is an insurgent,
+     talking or facing a player; then the factions' bots (how many of each
+     there are and are wanted, the citizens', those not taken on yet), the
+     patrol switch, whether a town is in siege and whether ARP_Siege is
+     loaded, faction bots armed, placed in a town and not placed, each town
+     (its key, zone, box, holder and how many waypoints it has for a
+     placement), what tsrp_roambots_factions and tsrp_roambots_sides hold, and
+     the two sides of each siege with the number of their citizens. On a map that is not
+     a roleplay map it says it does nothing there.
+```
+
+```text
+ amx_roamhostile                   (server console, or an admin)
+     Which citizen is hostile to which player, as the plugin records it
+     (inferred, not read from RCBot): the settings that govern it (defend,
+     defend_time, forgive seconds, insurgency, tsrp_rb_forget_cmd), and one
+     line for each pair -- citizen, player, how long since the last blow,
+     whether he is alive, and when it ends (his next life, or the seconds
+     left of tsrp_roambots_defend_time). amx_roambots counts the marks, ends,
+     roamforget commands sent and citizens replaced.
+```
+
+=============================================================================== APOLLO RP  (ARP_*.amxx; apollo-rp\ in TSM, ORIGIN.txt says from where) ===============================================================================
+
+Apollo RP, github.com/DouglasSherk/Apollo-RP, copied whole with H9's changes (apollo-rp\H9.patch): jobs, money and a bank, items, property and door keys, jail, robbing, NPCs, zones and roleplay chat. Its own help is in the game: arp_help in the console, /menu in chat.
+
+WHICH MAPS. Roleplay maps only -- rp\_ or tsrp\_ at the start of the name, or \_rp\_ or \_tsrp\_ in it, the match mode's own test. On any other map ARP\_Core pauses every ARP plugin before they do anything: they stay loaded (amx\_plugins lists them as paused) and touch nothing, not the map, the database or a player.
+
+ITS DATA. One SQLite database, addons\amxmodx\data\sqlite3\arp.sq3 (arp.ini: arp_sql_type, arp_sql_db), opened only on a roleplay map. Players' money, jobs and items are shared by every roleplay map; a map's properties, doors and keys are its own, in tables named after it: arp_property_&lt;map&gt;, arp_doors_&lt;map&gt;, arp_keys_&lt;map&gt;. Its NPCs, jail, rob spots and zones are files in configs\arp\maps\&lt;map&gt;\ -- without that folder the map runs ARP with none of them, and the core logs "Configuration directory missing".
+
+FILES. build.bat builds ARP_Core, ARP_Commands, ARP_Config, ARP_HUD, ARP_HungerMod, ARP_Items, ARP_JailMod, ARP_NPCs, ARP_RobMod, ARP_TalkArea, ARP_Zones, ARP_TS, ARP_H9Menu, ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_PropClip, ARP_H9Ctx, ARP_Siege, ARP_SiegeClaim, ARP_SiegeDoors and ARP_SiegeAlarm, lists them in plugins.ini with ARP_Core first, and installs configs\arp\ (arp.ini, arp.cfg, the maps' folders), models\arp and sound\arp. Edit them in apollo-rp\ in TSM: build.bat copies them over the game's. "build.bat apollo" builds Apollo RP alone.
+
+ITS MENUS. A player whose game draws H9 VGUI (h9_vgui 1, cl_h9_vgui 1) sees each of ARP's menus -- /menu, /items, the shops, the doctor, the gunshop, the bank and ATM, the phone, the jail, the lock pick, the fine and job offers, the gun attachments, arp_config -- as a panel on H9's purple art, with the same number keys, pages (8 Back, 9 More, 0 Exit) and handlers; any other player gets the TS text menu as before. include\ApolloRP_VGui.inc, [docs\\H9_VGUI.txt](H9_VGUI) 1e lists them. h9_vgui is the server's switch for every H9 panel, arp_h9_vgui (default 1) its switch for Apollo RP's menus alone, and cl_h9_arpvgui 0 the player's.
+
+ITS HUD. The HUD at the left of the screen -- the title with the city's name, the wallet, the bank, the payday, the salary, the job, and the lines other plugins add (jail status, the zone) -- is an AMX Mod X text HUD for every player but one whose game draws H9 VGUI: that player is sent it as panels on H9's purple art, in the game's fonts, in a user message, H9ArpHud (docs\APOLLO\_RP.txt, 2). The second and third HUDs (arp\_hud2: the needs, below; arp\_hud3: the out-of-character chat) and the short notice (arp\_hud4: what you look at, ammo loaded up; what you look at is the plaque, below) are panels too, each where arp\_hudN\_x and \_y put the text HUD, to the nearest corner or side; the top panel of the left column stands under TS's weapon select bar. arp\_hud\_panel is the server's switch: 1 (the default) sends the panels to the games that draw them, 0 sends everyone the text HUD. The player's cl\_h9\_arphud 0 (or cl\_h9\_vgui 0) gives that player the text HUD whatever the server says; the server's 0 gives it to everyone whatever the player says. arp\_hud\_refresh (10, 5 to 60) is the seconds before a HUD that has not changed is sent again; a changed one goes at once. arp\_hudstate (a console command: the server's, or an ARP admin's, whose job has arp\_admin\_access) lists each player, which HUD he is sent and why (his \_h9arphud key, the server's switches), how many messages he has had and the last lines sent to him, so a server can be checked with nobody at the screen. The log has a line when a player's HUD changes between the two and one when the first panel update goes to him. A plugin gives a HUD line a kind with ARP\_AddHudItemKind (include\ApolloRP\_HUD.inc: HUDK\_TITLE, \_WALLET, \_BANK, \_PAYDAY, \_SALARY, \_JOB, \_STATUS; ARP\_HUD does; ARP\_AddHudItem is HUDK\_EXTRA), which is what a player's cl\_h9\_arphud\_&lt;kind&gt; switches act on. THE NEEDS. A need is a line of kind HUDK\_NEED, the text "&lt;label&gt;: &lt;0 to 100&gt;%", in the second HUD: a plugin that owns one adds it from its HUD\_Render handler with ARP\_AddNeedItem(id, "Hunger", value). A player with panels sees a panel headed Needs, at the top right in the stock arp.cfg, with a row for each: the label, a bar (green at 0, yellow, red from 75, marks at 75 and 90) and the number; every other player has the line as text, "Hunger: 42%", in the second HUD's place, and "Starving" (a HUDK\_STATUS line) under it from 90. ARP\_HungerMod adds hunger while arp\_hunger\_enabled is 1 and thirst while arp\_thirst\_enabled is 1 (the plugin's defaults, which the shipped arp.cfg keeps), a row each, for a living player whose character has loaded. Thirst rises about twice as fast as hunger (a point about every 45 seconds), is kept in the database as hunger is (a table of its own, arp\_h9\_thirst; arp\_h9\_thirst\_keep), so a player who joins again has the thirst he left with, and one who dies starts again at 0, as with hunger, and only a drink quenches it: Soda by 35 and Milk by 30, which still heal their hunger (a thirsty player may drink with no hunger to heal), a Water Bottle by 40 (arp\_h9\_water) and a drinking fountain by 20 (arp\_h9\_fountains). With arp\_h9\_starve 1 hunger and thirst are heard above 90, and both at 100 kill. By itself thirst slows nobody and costs no salary; from 90 a status line "Dehydrated" shows under the bars, and hunger's effects at 75 and 90 are hunger's alone.
+
+ITS PLAYERS. A character (wallet, bank, job, items, keys, the property it owns) is kept under a key, the player's authid. On H9XASH the authid is made per server (ID\_ and an MD5 of the player's id and the server's IPv4 address), so it changes with the server's address, and with it the character a player finds. A player whose game is linked to a havoc9.org account and proves it (h9\_presence 1.9, h9\_presence\_challenge 1) keeps his: the table arp\_ids lists each authid with the account it was seen with, the first authid of an account is its character's key, and a join under another authid finds it. No row of the other tables is changed: the table is made beside them at the first start, and going back is dropping it (apollo-rp\ARP\_IDS.txt). The proof comes a second or two after a player is in game and up to 20 seconds after a map starts, so a player no row knows waits for it (the HUD says his account is loading) for up to arp\_account\_wait seconds (30; 0 leaves the account out, the authid alone as before) before he is made a character of his own. A game that cannot prove an account (a Steam client, an unlinked or older H9XASH, a bot) uses its authid.
+
+ITS JOBS, BY MAP. The jobs are shared by every roleplay map unless a map names a table of its own: configs\arp\maps\&lt;map&gt;\ arp.ini with the line  arp_table_jobs "arp_jobs_&lt;map&gt;"  (read after the server's configs\arp\arp.ini; H9's two maps do this, so the Ministry of Defense ranks are theirs alone). Jobs go into it with arp_addjob &lt;name&gt; &lt;salary&gt; &lt;access&gt; on that map or with the map's own SQL file (run by ARP itself at map start, below). arp_joblist [first] (a player's console; 30 jobs to a page, then it says which number to type next) lists the map's jobs: number, JOBID, name, salary, access letters; /menu has it as Jobs on this map. A character whose job a map does not have is Unemployed there and keeps his saved job for the map that has it. [docs\\APOLLO_RP.txt](APOLLO_RP), section 8.
+
+ITS MAP SQL. configs\arp\maps\&lt;map&gt;\&lt;map&gt;.sql is run by ARP_Core at every start of that map, after the tables are made and before the jobs, properties and doors are read: the rows are there in the same map load, with no admin step and no reload. arp_mapsql_autoload  (cvar, default 1; configs\arp\arp.cfg)
+
+```text
+       1: run the file at map start. 0: leave it to arp_config (below). The core reads arp.cfg's line itself, because the server
+       executes that file after the core has started, so the first map of a server run obeys it as well.
+   Only SQLite, and only a file in which every statement is  INSERT OR IGNORE INTO arp_jobs | arp_property | arp_doors VALUES
+   (...);  is run: the default table names in lower case, which become the map's own (arp_jobs_<map> where the map's arp.ini names
+   one); one statement to a line of at most 1000 characters, at most 4000 of them; nothing after the closing ; (which may be left
+   off); no other ; outside a text, no comment, no quoted name; the table's name once. A file with any other line is not run at
+   all and the log says which line and why (the upstream maps' files, plain INSERTs, are such files). The rows already there keep
+   their place and a start adds only the rows a table lacks, so it never duplicates and never overwrites. The log has one line
+   for each start, [ARP] map SQL: N statements, E errors, jobs now J, properties now P, doors now D  (or why the file was not
+   run: none, arp_mapsql_autoload is 0, not SQLite, line L ... is not an INSERT OR IGNORE INTO statement), and a line for each
+   statement SQLite refuses (line L failed: ...). Players are told nothing. docs\ARP_CONTENT.txt, section 2 has the rule in full.
+   arp_config  (a console command of a player who is an ARP admin, or an AMX Mod X admin with the ban flag)
+       Opens the config menu. Entry 3, Load Map SQL Data, runs the map's .sql by hand whatever it holds (every line as it stands,
+       the default table names swapped for the map's own); what it adds is read at the next map start. Entry 1 makes the admin an
+       ARP admin, entry 2 changes the database connection.
+```
+
+ITS COMMANDS. docs\ARP\_COMMANDS.txt lists every Apollo RP command and what it does: chat (/items, /buy, /me, /shout, /cuff, /fine, /sell, /lock and the rest), police, property, the admin commands of the console (arp\_createmoney, arp\_createitems, arp\_setjob ...) and the database commands (arp\_backup, arp\_restore, arp\_delete, which DROPS TABLES), and the switches of arp.cfg. docs\ARP\_ADMINS.txt says how to become an ARP admin and, in section 8, how to give yourself money, items and a job to test with. The colour of every H9 panel, ARP's included, is the player's own: cl\_h9\_vgui\_color (and \_r, \_g, \_b), under H9XASH CLIENT below.
+
+ITS H9 SWITCHES. Every addition H9 made to stock Apollo RP has a server cvar named arp\_h9\_\* (or one of the older ones: arp\_hud\_panel, arp\_hover\_message, arp\_hunger\_enabled, arp\_thirst\_enabled, arp\_mapsql\_autoload), set in configs\arp\arp.cfg; with all of them off the server plays stock ARP. docs\APOLLO\_RP.txt has the table of every addition and what its switch off gives. arp\_h9  (cvar, default 1; configs\arp\arp.cfg)
+
+```text
+       The one switch for everything HAVOC 9 added to Apollo RP (ARP_H9Switch). 0: original Apollo RP. Every addition is held at its stock value, whatever arp.cfg, a
+       mapconfig or the console says. What mends a fault of stock Apollo RP or lets it run on this game stays, and so do the maps' jobs, NPCs and properties. Set it in
+       arp.cfg and change the map: team play, the Cuffs, Tape and Rope items and two sprites are decided as a map loads. Typed while a map runs, 0 counts within a
+       second for the rest; 1 counts from the next map.
+   arp_h9_apply  (the server's console)
+       Not typed: ARP_H9Switch runs it straight after arp.cfg, so that arp_h9 0 counts before anything else of the map.
+   arp_h9_state  (console command: the server's console or rcon, or an admin with the cvar right)
+       Says what arp_h9 is and lists every H9 switch that is not at its stock value.
+   arp_h9_vgui  (cvar, default 1; configs\arp\arp.cfg)
+       1: Apollo RP's menus are H9 VGUI panels for the games that draw them (ITS MENUS, above), and the inventory and exchange
+       windows are available. 0: every Apollo RP menu is the classic AMX Mod X text menu, whatever the player's game and his
+       cl_h9_arpvgui. Read by include\ApolloRP_VGui.inc (arpvgui_wanted), so every plugin that shows a menu obeys it.
+   arp_h9_itemhover  (cvar, default 1; configs\arp\arp.cfg)
+       1: a dropped item (classname arp_item) that a player looks toward from within 120 units is named on the notice HUD, "Soda x3",
+       and "Press use (default e) to pick up" from within 50 units; a game of _h9vgui 7 with the HUD as panels is sent the item's
+       picture too (a HUDK_ICON line, include\ApolloRP_HUD.inc), which its panel draws above the notice (cl_h9_arphud_icon).
+       The adventure's items on the ground (classname msscript_item) count as dropped items here, for arp_h9_itemicon and for
+       arp_h9_itemglow; "Press use" shows from within 100 units of one.
+       0: stock ARP, which says nothing of it (the adventure's items then say "USE to pick up" when they are touched).
+   arp_h9_itemicon  (cvar, default 1; configs\arp\arp.cfg; read from the file when the sheet is precached, so a change to 1 needs a map change)
+       1: the picture of a dropped item (the frame sprites\h9_arpicons.txt names for it in sprites\h9_arpicons.spr) floats over its pack, for everybody who sees the pack, and goes with
+       the pack when it is picked up. An item that list has no picture for has none. 0: none, as stock ARP (the icons that stand are taken down within five seconds).
+   arp_h9_itemicon_max  (cvar, default 64, 0 to 128; configs\arp\arp.cfg)
+       The most icons that stand at a time, each one entity beside its pack's. A pack dropped with that many up takes the oldest icon's place: the packs dropped last keep theirs.
+       0: none stand. No icon is made either while the server has fewer than 100 free entity slots (the engine stops the server when it has none).
+   arp_h9_itemicon_scale  (cvar, default 0.6; configs\arp\arp.cfg)
+       How large an icon is when it is made: 1.0 is 32 units across. Its middle stands a backpack's height and half its own height over the pack.
+   arp_h9_itemglow  (cvar, default 1; configs\arp\arp.cfg)
+       1: a pack that has just been dropped (or that fell from a full inventory) glows purple: a point light over it that pulses every second and a half, for the players who can see the pack,
+       so that it shows in a dark corner and is easy to find and pick up. It is a message and no entity. A pack a map places never glows. 0: no light, as stock ARP.
+   arp_h9_itemglow_time  (cvar, default 12, 0 to 600; configs\arp\arp.cfg)
+       The seconds a pack glows after it is made; the light shrinks over the last three. 0: none glows. A pack that is glowing finishes the time it was given.
+   arp_h9_itemglow_radius  (cvar, default 200, 40 to 600; configs\arp\arp.cfg)
+       How far the light reaches, in units.
+   arp_h9_itemglow_color  (cvar, default "180 60 255"; configs\arp\arp.cfg)
+       The colour of the light as three numbers, red green blue, each 0 to 255. A colour that is all 0 or not three numbers is read as the purple.
+   arp_h9_itemmodels  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a dropped item has the model configs\arp\itemmodels.ini gives it (a ship deed, a smuggler's transponder); an item without a line there is the backpack. 0: every one is the
+       backpack, as stock ARP. A change to 1 needs a map change.
+   arp_h9_plaque  (cvar, default 1; configs\arp\arp.cfg)
+       1: what a player looks at says what it is. A property door: the establishment, OWNER (the owner and his job, STATE PROPERTY, or FOR SALE with the price), AFFILIATION (from
+       the property's access letters: a or g Ministry of Defense, b Medical Division, i Insurgency, none Civilian, or Proletarian while arp_teamplay runs), STATUS (sealed or open) and, for a locked property the player may not use,
+       RESTRICTED and who may. An NPC: its name and ROLE. A player: his name, job and affiliation (Middle Sea Republic for a job with the police letter, the medical letter or g, Insurgency for a letter of
+       arp_h9_insurgent_access, Administration for the admin letter alone, else Civilian, or Proletarian while arp_teamplay runs). A game that draws the HUD as panels with arp_hud4_type 2 gets a PLAQUE (a plate in
+       the notice's place; include\ApolloRP_HUD.inc, HUDK_PLAQUE to HUDK_PLAQUE_HINT, 10 to 16); every other game gets the text it always had with an "Affiliation:" line.
+       0: stock ARP's text, no affiliation line and no plaque. The properties of H9's maps are in docs\ARP_CONTENT.txt, 9; the plaque is docs\APOLLO_RP.txt, 2.
+   arp_h9_plaque_level  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the plaque of a player has a LEVEL line, the level and the title of the adventure character in play ("12 Gunslinger"), on roleplay and on adventure maps. A disguise does not
+       hide it. Bots have none. It needs arp_h9_plaque 1 and the adventure plugin (msscript), which says them to the server with arp_h9_level. 0: no such line.
+   arp_h9_level <player> <level> "<title>"  (the server's console; the adventure plugin gives it)
+       What the player's character has reached, for the plaque. -1: no character in play. With the player alone it prints what is known.
+   arp_h9_zonefix  (cvar, default 1; configs\arp\arp.cfg; the zones are read from the file's line when the map loads, so a change needs a map change)
+       1: ARP_Zones reads every zone of the map's zones.ini, and a player's touch of a trigger_multiple reaches the game. The stock plugin does neither: it stops with a memory access error at the end of the first
+       zone (the trie wrapper it calls writes the end of a string one cell past a 4-cell buffer), so a file of several zones gives its first, and its touch handler returns FMRES_IGNORED, which is 1 and blocks the
+       touch, so no trigger_multiple fires for a player and the doors one opens (the hive's Tartec front doors and the bank's glass doors) stay shut. 0: the stock plugin. The zones are read from the file's line
+       when the map loads (before the server has executed it), so for them a change takes a map change; the touch follows the cvar and is read at every touch, so a value typed at the console moves it at once
+       and holds until the next map load.
+   arp_teamplay  (cvar, plugin default 0, shipped 1; configs\arp\arp.cfg, or a line in the map's own mapconfig, which has the last word)
+       1: a roleplay map plays on TS's team rules with three teams, in the order of the map's mp_teamlist, so that these are TS's own team numbers: 1 Middle Sea Republic, 2 Insurrection, 3 Proletarians. The client colours a
+       team by its number: 1 blue, 2 red, 3 yellow (4 green, 5 and up grey). Friendly fire is on (mp_friendlyfire 1) and every player is put on the team of his job: a job with the police letter (arp_police_access), the
+       medical letter (arp_medical_access) or g is the Middle Sea Republic's, a job with a letter of arp_h9_insurgent_access the Insurrection's, any other job, Unemployed and an admin with z alone the Proletarians'. TS gives every
+       joiner the team with the fewest players (mp_defaultteam stays 0, TS's own: any other value puts a player back on the first team at every spawn, so no other team would hold) and ARP_TS moves him by his job
+       once it is loaded and whenever it changes (arp_setjob, arp_employ accepted, arp_fire, a deleted job). A move costs what a team change always costs in TS: the player is out of play for its respawn time (5 seconds
+       in server.cfg) and presses fire to come back, with the hands TS gives at a spawn, unless arp_h9_team_inplay is 1 (below); a join costs nothing. A player cannot move himself: jointeam and changeteam are refused, and TS's own join line ("* assigned to team
+       X", which names the team it gave him by the count) is left out. TS writes no player model
+       (mp_teammodels_force 0): each keeps the one he chose. The citizens of tsrp_roambots are Proletarians, and Insurrection while an insurgency lasts. ARP_H9_TeamOf(id), ARP_H9_TeamName(team,name,len) and the forward
+       ARP_H9_TeamChanged(id,oldteam,newteam) (include\ApolloRP_H9Teams.inc) give a plugin a player's team and tell it when ARP has placed him.
+       TS makes its rules once, as a map loads, so ARP reads this switch from those two files as the map loads (the precache; ARP_Core then sets mp_teamplay 1 for the map) and a change needs a map change, not a
+       restart. Only those two files count: arp_teamplay 1 typed at the console, or put in server.cfg, autoexec.cfg or listenserver.cfg, does nothing to the map that is running (ARP says so once in the server's
+       console and the log); a value typed at the console is gone at the next map load, which executes arp.cfg again. To turn team play on, put the line arp_teamplay "1" in configs\arp\arp.cfg (every roleplay map) or in the map's own mapconfig,
+       mapconfigs\<map>.cfg (that map only; its line wins), and change the map. On a map that does not run team rules,
+       on a game that is not The Specialists, or with mp_teamplay 0 in the map's mapconfig, it does nothing and the log says so once. A TS that keeps only 15 characters of a team name (TS 3.0 on Steam, the GoldSrc package's
+       reTS) cuts Middle Sea Republic and reports a list that is not ARP's: the teams stay off and the log says which list TS reported; H9XASH's reTS keeps 31. 0: stock ARP, which never touches a team. docs\APOLLO_RP.txt, 2 and 10.
+   arp_h9_team_inplay  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: a living player whose job moves him to another team stays in play: ARP_TS sets the game library's mp_teamchange_spectate to 0 for that one jointeam and puts it back at once,
+       so only his team changes and he keeps his life, his place and his weapons. A game library without mp_teamchange_spectate keeps TS's rule. 0: TS's own rule. Read at each move.
+   mp_teamchange_spectate  (server cvar of H9's reTS mp.dll, default 1)
+       1: a team change without a kill (a jointeam) puts the player in spectate behind a 5-second respawn gate, as TS 3.0 does. 0: he stays in play; his team, the team key, the
+       scoreboard and the team messages change as before. Read at each team change, so a plugin sets it around one jointeam (ARP_TS does, under arp_h9_team_inplay). reTS\reference\DEVIATIONS.md.
+   arp_teamplay_on  (cvar, set by ARP_TS, never by hand)
+       1 while arp_teamplay is 1 and TS has reported ARP's team list on this map (its TeamNames message with the three names in order: a team's name alone cannot say it, the Middle Sea Republic is the first team of the
+       match mode's list too); 0 until then, and on every map afresh. ARP_Core (ARP_H9_TeamOf, the plaque), ARP_TS and tsrp_roambots read it. A map that is not on team rules, or whose team list is not ARP's, leaves it 0
+       and the log says why.
+   h9_arp_teams  (server command, run by ts\game.cfg; ARP_Core registers it on every map)
+       The line game.cfg runs after its match-mode team lines. On a map that asked for team play it writes mp_teamlist "Middle Sea Republic;Insurrection;Proletarians", mp_friendlyfire 1 and mp_teammodels_force 0 before TS reads
+       them (TS reads its team list as it makes its rules, straight after game.cfg: no later write changes it) and the log says so; anywhere else it does nothing.
+   arp_teams  (console command: the server's, or an ARP admin's)
+       Whether TS reports ARP's team list, what TS's team settings are now, and for every player his team by his job, by TS and by his entity, and the team ARP last put him on. It also says when arp_teamplay is 1
+       at the console on a map that did not ask for team play as it loaded.
+   arp_h9_insurgent_access  (cvar, default i; configs\arp\arp.cfg)
+       The access letters of the Insurgency's jobs and properties, for the Affiliation line of the look-at plaque (arp_h9_plaque). A player whose job holds one shows as Insurgency,
+       and so does a door whose property lists one. A job with the police letter (arp_police_access), the medical letter (arp_medical_access) or g shows as Middle Sea Republic, a
+       job with the admin letter alone as Administration, any other job as Civilian (Proletarian while arp_teamplay runs). The Insurrection jobs of H9's two maps hold i (docs\ARP_CONTENT.txt, 3); with arp_teamplay 1 a job with i puts its player on the Insurrection team.
+```
+
+ITS INVENTORY. ARP\_Inventory (docs\ARP\_INVENTORY.txt) arranges each player's items in cells: a number of cells, each empty or holding one kind of item up to a stack limit. A player whose game has the window (H9's client, \_h9vgui 6) is given it by /items and /inventory (and the key he binds to cl\_h9\_inventory) in place of the text menu: tiles to click and drag, stacks to combine and split, and a right-click menu (Use, Drop one, Drop all, Show to, Info; goods change hands by an exchange, E on the player), all through ARP's own item paths, so a plugin that hooks Item\_Use, Item\_Give, Item\_Drop or Item\_Show keeps working. Every other player keeps the text menu, and the cell rules are the server's: they apply to all. What is stored is what ARP always stored (the table arp\_items); the arrangement lives while the player is in the game. When the inventory is full a pick-up takes what fits and leaves the rest in the pack, a shop refuses before it takes the money, a give is refused when the other player has no room for all of it, and an add that nothing asked about (a reward, an admin command) falls at the player's feet. Dropping makes the pack first and takes the items after, so none is ever destroyed. THE EXCHANGE OF GOODS. A player who presses the use key on another offers him an exchange (the event Player\_Use); when he accepts, both see a window with an offer each, up to 12 entries (a cell and a count) and an amount of money (the wallet, never the bank). The cells offered are held, any change by either side breaks both seals and the seal button is dead for 3 seconds, and when both have sealed the server checks it all again and swaps atomically and logs it. Never with a bot, a player who is cuffed or in jail, or a game without the window. docs\ARP\_INVENTORY.txt, 6. THE SEARCH OF A HANDCUFFED PLAYER. The use key on a player who is handcuffed or in jail (ARP\_JailMod's H9\_Restrained) opens a window on the searcher's screen, a game that says \_h9vgui 8, with the other player's cells beside his own; what he takes (h9inv s take &lt;cell&gt; &lt;n&gt;) goes from the one's inventory to the other's at once, as much as fits, with nothing made or lost and one log line for each take. The other player is told in chat. It ends when he is freed, dies or leaves, when the searcher goes more than 150 units away, dies, is handcuffed or closes his window, or when the switch goes off. One searcher at a time for a player, never while either is in an exchange. A game that says less than 8 gets "That player cannot make an exchange now.". The event Player\_Search (searcher, target) can be vetoed by a plugin. docs\ARP\_INVENTORY.txt, 9. arp\_h9\_inv\_window  (cvar, default 1; configs\arp\arp.cfg)
+
+```text
+       1: the window for the games that have it (it needs arp_h9_vgui 1). 0: /items is the text menu for everybody.
+   arp_h9_inv_slots  (cvar, default 32; configs\arp\arp.cfg)
+       The cells a player has, 8 to 96, in a grid of 8 columns. 0 is no limit, as stock ARP: nothing is refused and the grid grows to what is needed.
+       Lowering it takes nothing from a player: he keeps his cells, and the window says he is over capacity, until he is back under it. Read once a
+       second.
+   arp_h9_inv_stack  (cvar, default 20; configs\arp\arp.cfg)
+       The count of one kind of item in one cell, 1 to 999. configs\arp\inventory.ini names a limit for an item, one line "item name|limit" (1: it
+       does not stack); the file is read when a map starts, and a map's own folder may hold its own. Read once a second.
+   arp_h9_inv_persist  (cvar, default 1; configs\arp\arp.cfg)
+       1: where a player put his items is kept in the database, in a table of its own, arp_h9_cells (made with CREATE TABLE IF NOT EXISTS the first time it is needed; one row for each
+       character, under the key arp_items uses: the cells as text, "<cell>:<count>:<item name>|...", and a time; going back is dropping the table). It is written three seconds after
+       the cells last changed (never one write for each click) and with ARP's own save of the character (arp_save_interval, at disconnect, at a map change), and read when the
+       character loads: the saved cells are laid over what he owns (a count that is lower is clipped, an item he no longer has is left out, arp_h9_inv_slots and arp_h9_inv_stack
+       are obeyed, whatever he owns that no saved cell took is added to his cells). A missing or unreadable row, a database that is down and any error leave the packed cells. 0: the
+       cells are packed at every join and nothing is read or written. The counts are ARP's: nothing of arp_items changes. docs\ARP_INVENTORY.txt, 8.
+   arp_h9_thirst_keep  (cvar, default 1; configs\arp\arp.cfg)
+       1: a character's thirst is kept in the database, as his hunger is, in a table of its own, arp_h9_thirst (made with CREATE TABLE IF NOT EXISTS the first time it is needed; one row for each
+       character, under the key ARP keeps his rows under: authid and thirst; a map whose own users table is not arp_users has arp_h9_thirst_ and that table's name; going back is dropping the table).
+       It is written with ARP's own save of the character (arp_save_interval, when he leaves, at a map change and when the server stops: the moments his hunger is written) and read when the
+       character loads, so he joins again with the thirst he left with (a character with no row starts at 0, and a death sets it to 0, as it does hunger). Nothing is written for a player whose row was
+       not read, so a thirst that was never read does not write over the database's; a database that cannot be used, a failed read and any error leave thirst in memory alone for that player, and the
+       log says so once ("[ARP] thirst: the database failed"). 0: thirst is in memory alone, a player who joins starts at 0, and no table is made or read. It needs arp_thirst_enabled 1. Read at each
+       load and each save: a player who is in the game when it is changed keeps what he has until he joins again.
+   arp_h9_credits  (cvar, default 1; configs\arp\arp.cfg)
+       What the money is called in the inventory and exchange windows and in the messages ARP_Inventory prints: 1 credits ("1,250 credits"), 0 cash
+       ("$1,250"); the HUD's money line reads "Credits:" with 1 and "Wallet:" with 0. With 1 it also sets the SIGN: a player whose game says _h9vgui 7 or more (the client with its inventory window wanted) is shown the cent sign (U+00A2)
+       in place of the "$" of every amount that any Apollo RP plugin prints for him: chat, console and centre text (client_print, show_activity) as UTF-8, the HUD panel,
+       the H9 menus and the result lines of an exchange as the single byte A2 (include\ApolloRP_Credits.inc). A player whose game says less, a bot, every log, the classic
+       text menus and the hudmessages (HUD font) keep "$"; with 0 every plugin sends what stock ARP sends. The wallet and the bank are ARP's: only the words and the sign
+       change. docs\ARP_INVENTORY.txt, 7.
+   arp_h9_trade_range  (cvar, default 250; configs\arp\arp.cfg)
+       The distance, in units, at which an open exchange of goods is cancelled; looked at every second. Offering one needs the use key's own range, 100.
+   arp_h9_trade_timeout  (cvar, default 120; configs\arp\arp.cfg)
+       The seconds without a change to an offer after which an open exchange of goods is cancelled.
+   arp_h9_search  (cvar, default 1; configs\arp\arp.cfg)
+       1: the use key on a handcuffed or jailed player is a search (THE SEARCH, above; needs arp_h9_vgui 1 and arp_h9_inv_window 1, and a searcher whose game says _h9vgui 8).
+       0: stock behaviour: the use key on a handcuffed player says "That player cannot make an exchange now."; a window that is open is closed within a second.
+   arp_h9_search_range  (cvar, default 150; configs\arp\arp.cfg)
+       The distance, in units, beyond which an open search is closed; looked at every second. Starting one needs the use key's own range, 100.
+   arp_h9_search_money  (cvar, default 1; configs\arp\arp.cfg)
+       1: the search window shows the wallet of the player searched and buttons that take 10, 100 or all of it (a searcher whose game says _h9vgui 9; a game that says 8 searches
+       items only). The money moves from his wallet to the searcher's at once, as much as he holds (the bank is never touched), with one log line and a chat line to him.
+       0: items only.
+   arp_h9_restraints  (cvar, default 1; configs\arp\arp.cfg; read from the file when the items are registered, so a change needs a map change)
+       1: Cuffs, Tape and Rope are items. Police cuff with the chat command /cuff and need no item; anyone else cuffs with one Cuffs (using the item, or /cuff), which the
+       cuffing uses up and which goes back to whoever frees him unless police took them off. Tape (/removetape) gags a mouth: chat, team chat and, with arp_voice 1, voice;
+       one roll is used up when it gags somebody. Rope ties the person looked at to the user (the rope stays an item); /untie, or the rope used on him again, frees him; it ends
+       with the death or leaving of either. 0: stock ARP: none of them exists.
+   arp_h9_rope_length  (cvar, default 150; configs\arp\arp.cfg)
+       The slack of a rope in units: a tied player is pulled toward the one who holds it when he is further than this; it snaps at four times as far.
+   arp_h9_cuffsprite  (cvar, default 1; configs\arp\arp.cfg; read from the file when the sprite is precached, so a change to 1 needs a map change)
+       1: a handcuff symbol (sprites\h9_cuffed.spr) floats over the head of a handcuffed player, for everybody who sees him, until the cuffs come off or he dies or leaves.
+       0: none, as stock ARP; the sprite is not precached either, so a client needs no such file.
+   arp_h9_toast  (cvar, default 1; configs\arp\arp.cfg)
+       What Apollo RP prints in chat (the lines that start with [ARP]) as a popup over the crosshair that holds and then fades, to a game that draws H9 panels (needs arp_h9_vgui 1;
+       the three latest show, the newest lowest; a refusal in a warm colour). 0: chat as stock ARP. 1: the popup in place of the chat line. 2: both.
+```
+
+ITS CONTEXT MENU. ARP\_H9Ctx (docs\ARP\_INVENTORY.txt, 10) answers the use key (E) on a living player with a menu you click, in place of the exchange of goods, for a game that draws it: H9's client with its inventory window and cl\_h9\_ctxmenu 1, which says \_h9vgui 10. It lists Trade, Search, Cuff (Free when he is cuffed), Tie (Untie when he is tied), Tape mouth (Remove tape when his mouth is taped), Fine, Give money, Show license or card and the entries other plugins add (include\ApolloRP\_H9Ctx.inc). An entry that does not apply now is listed greyed with the reason ("Bots cannot trade", "Cuff him first", "Police only", "You have no Cuffs"); an entry whose feature is switched off (arp\_h9\_inv\_window for Trade and Show, arp\_h9\_search for Search, arp\_h9\_restraints for the three items, and the three switches below) is not listed. The server decides what is enabled, from the rules the actions already have, and decides it again when a choice arrives: what the client sends is never trusted. The press that accepts an exchange offered to you is never the menu's. Every other game, a bot, and a server with arp\_h9\_ctxmenu 0 have the use key as it was. Every switch below is read when it is used: none needs a map change. arp\_h9\_ctxmenu  (cvar, default 0 in the plugin, 1 in configs\arp\arp.cfg)
+
+```text
+       1: the menu. 0: the use key on a player is what it was (the exchange of goods; the search of a handcuffed player); a menu that is up is closed within half a second.
+   arp_h9_ctx_range  (cvar, default 150; configs\arp\arp.cfg)
+       The distance, in units, beyond which a menu that is up closes by itself; looked at every half second. 0: no limit but each action's own reach (cuffs and money 200, rope and tape 100, a show 150).
+   arp_h9_ctx_cuff  (cvar, default 1; configs\arp\arp.cfg)
+       1: the Cuff entry (Free when he is cuffed). 0: not listed. /cuff and the Cuffs item are not touched by it.
+   arp_h9_ctx_fine  (cvar, default 1; configs\arp\arp.cfg)
+       1: the Fine entry, for police. 0: not listed. /fine is not touched by it.
+   arp_h9_ctx_give  (cvar, default 1; configs\arp\arp.cfg)
+       1: the Give money entry. 0: not listed. /givemoney is not touched by it.
+   arp_h9_ctx_fine_amounts  (cvar, default "50 100 250 500 1000"; configs\arp\arp.cfg)
+       The amounts of the page of a fine: up to 8 numbers of 1 or more, in the order written; the page greys the ones the player cannot pay.
+   arp_h9_ctx_give_amounts  (cvar, default "10 50 100 500 1000"; configs\arp\arp.cfg)
+       The amounts of the page of money, as above; the page greys the ones the giver's wallet cannot cover.
+   arp_h9_ctx_dump <user> [<target>]  (console command: the server's, or an ARP admin's, whose job has arp_admin_access)
+       Lists the menu <user> has up now (its page, the player it is about, and each row's key, flags, label and note), or, with <target>, the first page the use key on <target> would give him.
+       Nothing is sent. <user> and <target> are a number from 1 to the slots or a part of a name.
+```
+
+ITS PROP COLLISION. ARP_PropClip ([docs\\APOLLO_RP.txt](APOLLO_RP), section 12) puts an invisible solid box on each prop of a roleplay map that has no collision of its own. A ts_model, the studio-model prop of a Specialists map (a bookshelf, a couch), is spawned with a box of size 0, and the engine leaves a solid with no size out of a player's movement, so players and bots walk through it. The boxes are the lines of configs\arp\maps\&lt;map&gt;\propclip.ini, one prop to a line; they stop players and bots, and most bullets, and are not drawn. h9_tsrp_hive has five, the two bookshelves of the Lord Minister's throne room, two bookcases and the ATM machine of Alexandria's lower level; a map with no propclip.ini of its own has none. tools\propclip_tool.py makes the lines from the map and the props' models; the file's own header says how to add a prop. arp_h9_central  (cvar, default 1; configs\arp\arp.cfg)
+
+```text
+       1: on a server havoc9.org authenticates, characters are kept in HAVOC 9's central database and Apollo RP's admins are the central ones (ARP_H9Central). 0: the
+       server's own database and its own admins. To turn it off: write arp_h9_central "0" in configs\arp\arp.cfg and change the map. Typed in the console it does not
+       count. Central characters and ships are kept as they were last saved. docs\ARP_CENTRAL.txt, Turning it off.
+       Only on the maps of havoc9.org's two lists, roleplay and adventure: on another map the server uses its own database (docs\ARP_CENTRAL.txt, The central maps).
+       H9's site admins can bar an account from the Republic or the Insurrection on every such server (docs\ARP_CENTRAL.txt, Faction bars). There is no command for it in the game.
+   arp_h9_central_debug  (cvar, default 0)
+       1: says in the server's console what the plugin asks the central database and what comes back.
+   arp_h9_central_status  (the server's console)
+       Whether the central database is in use, and how many characters are loaded. It also says when the map isn't on the central list, and the checksum of the map's file.
+   arp_h9_charname
+       Not typed: the character screen opens the chat line with it for a new character's name.
+   arp_central_model <player> <model or off>  (console; a central admin in the game)
+       Gives a player a model (a folder of models\player) over his uniform and his faction's models, whatever he wears; "off" takes it back. Kept with the character. Only
+       for an account the central table names, with its game linked and its character loaded; a server's local admins cannot use it. Central servers only.
+   arp_opendoor  (console, or bound to a key; a central admin in the game)
+       Opens the door he looks at, locked or not, or shuts it when it is open; a double door or a gate in two parts moves as one. It keeps its lock and shuts by itself as always.
+       Roleplay and adventure maps. For the same admins as arp_central_model; on a server that doesn't use the central database, for its own admins (the letter h). Every use is
+       in the log.
+   arp_h9_opendoor  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: arp_opendoor works, and tsm_opendoor says so and does nothing on these maps. 0: only tsm_opendoor, as in the match modes.
+   arp_central_skill <player> <skill or all> <0-100>  (console; a central admin in the game)
+       Sets a skill of a player's adventure character: sidearms, primaries, specials, heavy, energy, swordsmanship, smallarms, bluntarms, axehandling, othermelee or
+       martialarts; the start of a name is enough. Saved with the character, no career XP, and written to the log. For the same admins as arp_central_model. Central servers
+       only; any other has the server console's msscript_skill.
+   arp_h9_propclip_auto  (cvar, plugin default ""; configs\arp\arp.cfg ships "bench;atm;station_art;tablechair;cafe_bar")
+       Words, split by ";": every ts_model prop whose model name holds one gets a solid box the size of its model, on any map, without a line in propclip.ini. Needs
+       arp_h9_propclip 1.
+   arp_h9_propclip  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the plugin reads the map's propclip.ini and makes a box for each good line. A box is not solid until no player's hull is in it, so nobody is trapped. A line that is not a box line, has a
+       bad number or names a model that no prop of the map uses is left out, and the log says which. 0: stock Apollo RP: the file is not read, no entity is made, and boxes that exist are removed.
+       Looked at every second, so a change needs no restart: 1 reads the file again, which is how an edit of it takes effect. The boxes are removed at the end of the map and when the plugin is paused.
+```
+
+ITS SHIPS ([docs\\ARP_SHIPS.txt](ARP_SHIPS)). arp_h9_ships  (cvar, default 1; configs\arp\arp.cfg)
+
+```text
+       Ships that players own (ARP_H9Ships, docs/ARP_SHIPS.txt): 1: on. 0: no ships, no port NPCs, no tables in the database. Read when a map starts. The plugin's own default
+       is 1.
+   arp_h9_ships_recall_fee  (cvar, default 5000; configs\arp\arp.cfg)
+   arp_h9_ships_recall_wait  (cvar, default 180; configs\arp\arp.cfg)
+       What it costs to have a ship brought back from wherever it is docked, in dollars, and how long that takes, in seconds. It is stashed then.
+   arp_h9_ships_autostash  (cvar, default 30; configs\arp\arp.cfg)
+       A docked ship is stashed by itself when its owner has been away and nobody aboard for this many minutes. 0: never.
+   arp_h9_ships_room_wait  (cvar, default 300; configs\arp\arp.cfg)
+       Every bay is taken and another ship wants to land: the docked ship that has been empty longest is stashed to make room, this many seconds after a warning to its owner
+       and crew. Somebody who comes aboard keeps it there, and the next longest empty ship is warned. 0: no ship is ever stashed to make room.
+   arp_h9_ships_deed_fee  (cvar, default 5000; configs\arp\arp.cfg)
+       What a new deed costs the owner who has lost his. The old one is void.
+   arp_h9_ships_scuttle  (cvar, default 1; configs\arp\arp.cfg)
+   arp_h9_ships_scuttle_pct  (cvar, default 10; configs\arp\arp.cfg)
+   arp_h9_ships_scuttle_scrap  (cvar, default 20; configs\arp\arp.cfg)
+       What is left of a scuttled ship: 0: nothing. 1: money for its owner, scuttle_pct percent of what the ship cost. 2: scuttle_scrap pieces of Ship Scrap, in the bay.
+   arp_h9_ships_clear  (cvar, default 10; configs\arp\arp.cfg)
+       How long people have to leave a pad or a ship before they are moved, in seconds
+   arp_h9_ships_flight  (cvar, default 12; configs\arp\arp.cfg)
+       How long a landing and a take-off last, in seconds
+   arp_h9_ships_announce  (cvar, default 1; configs\arp\arp.cfg)
+   arp_h9_ships_near  (cvar, default 3000; configs\arp\arp.cfg)
+       Who is told that a ship lands, leaves or is scuttled: 0: nobody. 1: everybody. 2: who is within arp_h9_ships_near units of a port NPC or a bay.
+   arp_h9_ships_fuel_price  (cvar, default 250; configs\arp\arp.cfg)
+   arp_h9_ships_fuel_unit  (cvar, default 10; configs\arp\arp.cfg)
+       What a canister of ship fuel costs, in dollars, and how much it puts into a tank
+   arp_h9_ships_travel  (cvar, default 1; configs\arp\arp.cfg)
+       The terminal in a ship's cockpit flies it to ports, open space and adventure maps, and the whole game changes its map for that. 0: no ship flies. 1: in a player's own
+       game (not on a dedicated server). 2: on a dedicated server too.
+   arp_h9_ships_trip_fuel  (cvar, default 20; configs\arp\arp.cfg)
+   arp_h9_ships_trip_wait  (cvar, default 10; configs\arp\arp.cfg)
+       Fuel for a trip, and the seconds from "Leave" to the departure.
+   arp_h9_ships_cruise  (cvar, plugin default 0; configs\arp\arp.cfg ships "30")
+       A flight through open space: for so many seconds the engines burn, the ship shakes a little and the stars rush past, and no map
+       changes. At its end the thrusters cut out with a jolt, and the ship lands (the one map change, or the other server), goes into an
+       orbit, or waits over an adventure (of this game, or the server Join random found); there "Transporter: beam down" at the terminal
+       takes everybody down. A ship at a port of this game takes off into open space first and flies on from there. "Stop" during the
+       cruise drops out of it. 0: trips go at once, as before.
+   arp_h9_ships_ambience  (cvar, plugin default 0; configs\arp\arp.cfg ships "25")
+       The quiet air of open space aboard (sound\h9\space_ambience.wav), everywhere on the open-space map: its volume in percent. 0: none.
+   arp_h9_ships_return  (cvar, default 30; configs\arp\arp.cfg)
+       "Return to ship" in /menu, and /ship: the seconds somebody stands still before the transporter takes him up to his ship, or that of his crew. The ship has to be in
+       orbit of this server; from an adventure map it can be anywhere in space. Whoever moves starts again. At a spacedock it is 5 seconds. 0: only at a spacedock.
+   arp_h9_beamfx_spawn  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Whoever comes into the world, by picking a character or after a death, arrives in the transporter's light, with its sound, and his own view clears from it. Bots too.
+       Needs arp_h9_beamfx 1. 0: he is just there.
+   arp_h9_beamfx  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       The transporter's light and sounds (ARP_H9Beam), on whoever waits to be taken: up to a ship, down from one, or out of the world to change the character. 0: none.
+   arp_h9_gate  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a map with a configs\arp\maps\<map>\gates.ini has the gate of a city into the adventure matches (ARP_H9Gate): E at it, pick an adventure map, and the player's own game
+       goes there, with his character. 0: no gate. docs\ARP_GATE.txt.
+       In his own game on an adventure map that he came to by the gate, /menu has "Return to the hive": he picks one of the open roleplay servers (the one he left first), stands
+       still for arp_h9_ships_return seconds as for "Return to ship", and his game goes there. He comes out at the gate's [arrive] spot if he returns to the server that sent him.
+   arp_h9_gate_wait  (cvar, plugin default 10; configs\arp\arp.cfg ships "10")
+       The seconds he stands still in the transporter's light before his game leaves. Whoever moves stays.
+       The gate's window: "Join random" (an open adventure server listed on havoc9.org, dedicated servers first, never a test map; none open or no answer: a random
+       adventure map in his own game) and "Adventure" (the maps, to pick one). The ship terminal has "Join random adventure" too (ARP_H9Ships).
+   arp_h9_tags  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: tags (ARP_H9Tags, docs\ARP_TAGS.txt). The use key on a player has "Tag to go with you"; with his yes he goes with you through the gate, by a ship's
+       transporter and through the exits of an adventure, and the others of the group see a small purple arrow over him. Either side untags with the use key,
+       with no question. The Republic and the Insurrection never go together, nor two sides at war. 0: no tags.
+   arp_h9_tags_max  (cvar, plugin default 7; configs\arp\arp.cfg ships "7")
+       Players tagged to one leader: 7, eight with him.
+   arp_h9_tags_ask  (cvar, plugin default 30; configs\arp\arp.cfg ships "30")
+       The seconds the question "go with them?" waits for an answer.
+   arp_h9_logoff_spot  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a character that logs off alive keeps the place it stood at (data\arp_h9_spot.txt, 7 days), and the next time it comes into play on that map it is put back
+       there, a few seconds after the game has placed it. Not when it died, went through the gate, or comes with a ship (aboard, or the transporter), which have their
+       own places, and not into a wall. 0: everybody comes into the world where the map puts him.
+   arp_h9_beam <player's slot> <seconds|0|go [x y z]>  (the server's console)
+       The same light by hand: for that many seconds, let go, or taken. msscript uses it when a character leaves the world.
+   arp_h9_ships_smuggle  (cvar, default 1; configs\arp\arp.cfg)
+       Smugglers and the police. 1: the Dock Master of a spaceport installs a Smuggler's Transponder (sold by the Black Market for $200000) in a docked ship. While it is
+       switched on, at the ship's terminal, only the crew and the people aboard are told of its landings and departures. The police inspect docked ships at the same counter:
+       they see the transponder and the contraband in the hold and the crates, take both, and can impound the ship. 0: none of this.
+   arp_h9_ships_impound  (cvar, default 25000; configs\arp\arp.cfg)
+       What the release of an impounded ship costs, at any spaceport. Until then it stays stashed. 0: the police cannot impound ships.
+   arp_h9_ships_list  (the server's console)
+       The kinds of ships, the bays of the map, and every ship: its name, owner, place, fuel and cargo.
+```
+
+ITS FACTIONS ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)). arp_h9_factions  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       Factions that players make (ARP_H9Factions, docs/ARP_FACTIONS.txt): 1: /faction founds and runs one; they share the fourth team, take towns and use ships together. 0:
+       only the built-in sides. Read when a map starts. The plugin's own default is 0.
+   arp_h9_factions_fee  (cvar, default 100000; configs\arp\arp.cfg)
+       What founding one costs, in dollars
+   arp_h9_factions_relations  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: factions that players made can be at war or friends with each other, with the Republic and with the Insurgency. At war, harming each other is no crime and the red mark is always over an
+       enemy; friends cannot harm each other. 0: no Relations tab and no effect; what was set is kept.
+   arp_h9_faction_models  (cvar, plugin default ""; configs\arp\arp.cfg ships a list of citizens' and insurgents' faces)
+       The player models a faction's leader can choose from for its people: names of folders in models\player split by ";", at most 24. Members who would be dressed as citizens wear the chosen one
+       (arp_h9_forcemodel 1). All of them are loaded with every map. "": no such setting; what was chosen is kept. Read when a map starts.
+   arp_h9_relation [<1 Republic | 2 Insurgency> <faction> <war | friends | peace | end | accept | refuse>]  (the server's console, or an ARP admin's)
+       What the Republic or the Insurgency is to a faction, on a server with its own factions. Alone it lists them and who waits for an answer. With the central books a site admin decides it
+       (central_debug, Factions).
+   arp_h9_factions_pay  (cvar, plugin default 0; configs\arp\arp.cfg ships "30000")
+       The most a faction's leader can give a rank as its pay. On each payday it goes from the faction's bank to the bank account of every member who plays. 0: no rank is paid.
+   arp_h9_faction_window  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: /faction opens the faction window (members, ranks and what each may do). A player whose game has no such window gets the menus. 0: the menus for everybody.
+   arp_h9_bank_window  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a bank, a bank terminal and an ATM open as a window (wallet, bank account, an amount to deposit or withdraw, the cards; a faction's member has its bank there too). A player whose
+       game has no such window gets the menus. 0: the menus for everybody. Read at each use.
+   /faction  (chat)
+       Your faction: its people, ranks and bank, or founding one (docs\ARP_FACTIONS.txt).
+   arp_h9_faction <list | rename | end> [number] ["name"]  (the server's console)
+       Lists the player-made factions, renames one or ends one. With the central books, renaming and ending are done by a site admin.
+```
+
+ITS BOUNTIES ([docs\\ARP_WANTED.txt](ARP_WANTED)). arp_h9_wanted  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       Bounties (ARP_H9Wanted, docs\ARP_WANTED.txt). 1: the Middle Sea Republic, the Insurrection and each player-made faction put a bounty on who hurts, kills, cuffs, ties,
+       gags or robs its people, or robs a shop or picks a lock in its towns. /wanted shows it, /paybounty pays it. Needs arp_teamplay 1. 0: stock ARP. The plugin's own default
+       is 0.
+   arp_h9_wanted_hit  (cvar, plugin default 25; configs\arp\arp.cfg ships "40")
+   arp_h9_wanted_kill  (cvar, plugin default 500; configs\arp\arp.cfg ships "750")
+   arp_h9_wanted_crime  (cvar, plugin default 100; configs\arp\arp.cfg ships "200")
+       What hurting (at most once a second), killing and each of the other crimes put on him. The other crimes count once a minute for the same victim; 0: they are none.
+   arp_h9_wanted_civil  (cvar, plugin default 0; configs\arp\arp.cfg ships "750")
+       What killing a Proletarian bot or one of msscript's citizens in a town puts on him, with the faction that holds the town, whoever he is (his own side as
+       arp_h9_wanted_own says, as for a blow on one of its own); nobody is
+       wanted for it outside the towns, in a town the Proletarians hold or during a siege. 0: it is no crime.
+   arp_h9_wanted_max  (cvar, default 10000; configs\arp\arp.cfg)
+   arp_h9_wanted_sink  (cvar, default 100; configs\arp\arp.cfg)
+       The highest bounty of one faction, and how much each bounty sinks in a minute of play (0: never).
+   arp_h9_wanted_attack  (cvar, default 1000; configs\arp\arp.cfg)
+       From this bounty on the bots of the Republic or the Insurrection attack him on sight. 0: never.
+   arp_h9_wanted_pay  (cvar, default 100; configs\arp\arp.cfg)
+   arp_h9_wanted_payee  (cvar, default 1; configs\arp\arp.cfg)
+       What paying costs, in percent of the bounty. 1: the player who is paid gets the money; 0: nobody does.
+   arp_h9_wanted_payoff  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")  arp_h9_wanted_payoff_pct  (cvar, default 20)
+       1: a Black Market dealer (arp_h9_law_dealers) has the last row "Pay off your bounties" in his shop: every bounty on you, of every faction, is gone for their sum and
+       arp_h9_wanted_payoff_pct percent more, from the wallet, then the bank. 0: no such row. Live.
+   arp_h9_wanted_reward  (cvar, plugin default 0; configs\arp\arp.cfg ships "100")
+       Who kills a wanted player gets this percentage of all the bounties on him into his wallet, and they are gone; a bot that kills him gets nothing. On adventure maps too.
+       0: nobody is paid. The plugin's own default is 0.
+   arp_h9_wanted_again  (cvar, default 7; configs\arp\arp.cfg)
+       The same player is paid for killing the same player once in this many days; until then the bounty waits for somebody else. 0: every time.
+   arp_h9_wanted_own  (cvar, default 1; configs\arp\arp.cfg)
+       1: a crime against his own faction counts as well; 0: it does not.
+   /wanted  (chat)
+       Which factions have a bounty on you, and how much.
+   arp_wanted <player> [faction number] [bounty]  (console; an ARP admin)
+       Shows a player's bounties, or sets one, up to arp_h9_wanted_max; 0 takes it away. The numbers: 1 the Republic, 2 the Insurrection, 100 and the number of a player-made
+       faction (101 is the faction 1 of arp_h9_faction list).
+```
+
+ITS PATROLS' LAW ([docs\\ARP_WANTED.txt](ARP_WANTED)). arp_h9_law_fine  (cvar, default 500; configs\arp\arp.cfg)
+
+```text
+       The law of the Republic's patrols (ARP_H9Wanted; tsrp_roambots_halt and tsrp_roambots_seize have them stop people): the fine for each weapon without a licence and each
+       piece of contraband, from the wallet, then from the bank, which may go below zero. 0: no fine. The plugin's own default is 500.
+   arp_h9_law_take  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a patrol's search takes what it fines for, out of the inventory and out of his hands; licensed weapons stay. 0: the search only fines, and a seizure takes the weapon
+       in his hands. The plugin's own default is 0.
+   arp_h9_law_dealers  (cvar, default Black Market; configs\arp\arp.cfg)
+       The dealers whose goods are contraband when no other shop sells them: a piece of their names.
+   arp_h9_law_contraband  (cvar, default Smuggler;M61 Grenade; configs\arp\arp.cfg)
+       More contraband: pieces of the names of items, ; between them.
+   arp_h9_law_maps  (cvar, plugin default ""; configs\arp\arp.cfg ships "h9_tsrp_hive")
+       The maps whose shops and black market dealers count on every map, ; between them, so that what only the hive's black market sells is contraband on a map without shops as
+       well. "": only the shops of the map that is played. The plugin's own default is "".
+```
+
+ITS SOLDIERS: HUNTERS AND .follow ([docs\\ARP_WANTED.txt](ARP_WANTED); tsrp_roambots). arp_h9_hunters  (cvar, plugin default 0; configs\arp\arp.cfg ships "3")
+
+```text
+       How many bots of the Republic or the Insurrection at once hunt a player who has five stars with it, until he is dead, held, disguised or has fewer stars. 0: none. The
+       plugin's own default is 0.
+   arp_h9_hunters_all  (cvar, default 6; configs\arp\arp.cfg)
+       The most hunters on the whole server; they use the citizens' slots, never those kept free for players.
+   arp_h9_hunters_near  (cvar, default 800; configs\arp\arp.cfg)
+       The least way, in units, from where a hunter appears to the player he hunts. It is always out of every player's sight.
+   arp_h9_hunters_far  (cvar, default 2000; configs\arp\arp.cfg)
+       The most way from where a hunter appears to him.
+   arp_h9_hunters_wait  (cvar, default 60; configs\arp\arp.cfg)
+       Seconds before a hunt begins when he has five stars again or is back on his feet.
+   arp_h9_hunters_again  (cvar, default 300; configs\arp\arp.cfg)
+       The hunters come in waves of arp_h9_hunters. When he has killed a whole wave its bots leave, and the next wave comes so many seconds
+       later, while he still has five stars.
+   arp_h9_follow  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: .follow, .unfollow and .unstick command the soldiers of one's own faction, and the bots of an adventure map. 0: they are ordinary words. The plugin's own default is 0.
+   .follow, .squad  (chat)
+       The living soldiers (bots) of your faction, the Republic or the Insurrection, go with you as an Officer's squad does in the match modes, with the same cvars:
+       tsm_squad_dist, tsm_squad_leash, tsm_squad_warp, tsm_squad_speed and tsm_squad_steer. Beyond tsm_squad_warp (1200 units) they are put beside you at once, seen or not, also
+       when you went through a portal or boarded a ship; one that is out of formation for 5 seconds, or stuck, is put beside you too. In a siege the armed citizens of your side
+       come as well. They do not come into a jail cell, a ship you have no right to, a ship or landing bay that is being cleared, or a locked property you may not open: they
+       wait, and come when you are out. On adventure maps (adv_) the bots that are in the game follow whoever says it.
+   .unfollow, .dismiss  (chat)
+       They go back to what they did.
+   .unstick  (chat)
+       Moves the bots that follow you and stand within 56 units of you to a free place beside you, once in 3 seconds.
+```
+
+ITS TOWN LAW ([docs\\ARP_WANTED.txt](ARP_WANTED)). arp_h9_town_law  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       1: the faction that holds a town is the law there. Its members cuff without a pair of Cuffs, send to jail and fine as police do, and it is no crime; a place that asks
+       for police before it can be robbed counts the faction's members in the game, its soldiers too, in place of the police. It ends at the town's border. The police keep what
+       they may do, everywhere. Outside the towns and in a town the Proletarians hold the police are the law. Needs ARP_H9Wanted, ARP_Siege and ARP_Zones, and arp_teamplay 1.
+       The plugin's own default is 0.
+       The members of that faction cannot rob the shops and banks of their own town.
+```
+
+ITS PRICES ([docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS)). arp_h9_market  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       Moving prices. 1: every item has its own price level at every salesman, a percent of what npcs.ini says, the same for what he asks and what he pays. It drifts by itself,
+       rises with each one bought from him and falls with each one sold to him, so there is something to buy cheap in one place and sell in another. A menu marks a price 10
+       percent or more off the normal one (high) or (low). The levels are kept in data/h9_market_<map>.txt, and the time the map was not running is made up for. 0: npcs.ini's
+       prices. The plugin's own default is 0. Live.
+   arp_h9_market_min  (cvar, default 70; configs\arp\arp.cfg)
+   arp_h9_market_max  (cvar, default 140; configs\arp\arp.cfg)
+       The lowest and the highest level, in percent of the normal price.
+   arp_h9_market_every  (cvar, default 600; configs\arp\arp.cfg)
+       Seconds between two steps of the drift. A price takes about half an hour to get most of the way to where it is going, and about every hour it goes somewhere else.
+   arp_h9_market_trade  (cvar, default 1; configs\arp\arp.cfg)
+       Percent points one item bought or sold moves its level. 0: trade moves nothing.
+   arp_h9_market_fixed  (cvar, default Uniform,Deed,Fuel,Transponder,License,Card,Subscription,Writ; configs\arp\arp.cfg)
+       An item whose name holds one of these words keeps npcs.ini's price. A gun shop's licences always do.
+   arp_h9_market_show [salesman]  (the server's console)
+       The price levels of the salesmen whose name holds the word, or of all.
+   arp_h9_market_step [steps]  (the server's console)
+       Lets the prices drift now, as if that many steps had passed.
+   arp_h9_npcmove  (cvar, plugin default 0; configs\arp\arp.cfg ships "900")
+       A salesman whose block of npcs.ini has  spot "x y z"  lines (the hive's Black Market) does not stay in one place: the seconds he stays, 30 percent more or less each
+       time. He goes while nobody sees him go or come, and never from somebody who stands before him. 0: he stands at his block's origin. The plugin's own default is 0. Live.
+   arp_h9_npcmove_show  (the server's console)
+       The salesmen who move, and where they are.
+   arp_h9_npcmove_now  (the server's console)
+       Moves them now.
+   arp_h9_salesmen  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Living salesmen, with msscript: every NPC of npcs.ini that wears a player model, but the banks, ATMs, recruiters and terminals, is a body that walks. He keeps
+       to his shop: he stands at his place and now and then takes a few steps about it, looks at a player who comes near, runs from blows, monsters and gunfire, and walks
+       back when it is quiet; too far away or stuck, he is put back while nobody sees it. His menu, plaque and voice are the NPC's as before. He can be killed: the shop is
+       closed and he says nothing until he is back. Who kills one in a town is wanted by the faction that holds it with five stars (arp_h9_wanted). 0: they stand as
+       Apollo RP made them. Live.
+   arp_h9_salesmen_respawn  (cvar, default 600)
+       Seconds before a killed salesman is back, a fifth more or less each time.
+   arp_h9_salesmen_models  (cvar, default the five Proletarian models of the hive's shopkeepers)
+       Models a salesman may come back in, separated by ; . Only a salesman whose own model is in the list changes, one time in two. A model the map did not load at its
+       start (msscript loads the list's models as the map starts, the value it had then) is not used.
+   arp_h9_civilian_killed <x> <y> <z> <killer>  (the server's console)
+       msscript's word that a player killed one of its citizens on foot there (arp_h9_civilians): ARP_H9Wanted takes it as a Proletarian
+       bot's death (arp_h9_wanted_civil, and an innocent for ARP_H9Ranks). Not for people.
+   arp_h9_salesman_killed <npc entity> <killer>  (the server's console)
+       msscript's word that a salesman was killed; ARP_H9Wanted gives the five stars. Not for admins.
+   arp_h9_shopbuy  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       What the salesmen buy (shops, gun shops, doctors). 1: a salesman buys the items his block of npcs.ini lists with  buy "Item_Name price" , written as a sell line, and his
+       menu starts with Buy and Sell. Sell lists what the player carries and this salesman buys; its last row shows what else he buys. He never pays more than nine tenths of what he asks for the same item himself. A line  buy "* 5"  has him buy anything else for 5 percent of the
+       lowest price it has on the map (5 credits when nobody on the map trades it, 1 for a uniform), moved by the market as every price, but no quest item and no ship's deed: the
+       hive's Scrap Dealer. 0: they only sell. The plugin's own default is 0. Live.
+```
+
+ITS ADVENTURE ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY)). arp_h9_adventure  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       Apollo RP on adventure maps (adv_...), 1: the character has his wallet, bank, items, trading and ships there too. No pay, property, hunger, jail or siege, and a death
+       takes nothing. 0: Apollo RP stands down there, as on every map that is not a roleplay map. Read when a map starts. The plugin's own default is 0.
+   arp_h9_adventure_teams  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: the teams of roleplay maps play on adventure maps too: the Republic, the Insurrection, the Proletarians and the player-made factions, friendly fire included, with
+       their bounties. 0: no teams there. Needs arp_teamplay 1. Read when a map starts. The plugin's own default is 0.
+   arp_h9_gear_repair  (cvar, default 5; configs\arp\arp.cfg)
+       How much a Repair Kit mends, 1 to 15 steps: a new weapon or armour has 15, a broken one none, so 5 is a third. It mends the weapon in hand, or the most worn of what is
+       equipped. Needs arp_h9_gear 1.
+   arp_h9_adventure_guns  (cvar, default 0; configs\arp\arp.cfg)
+       For arp_h9_gear 0. 1: Apollo RP's weapons and ammunition can be used on adventure maps too. 0: only the adventure's own. With arp_h9_gear 1 they always can.
+```
+
+ITS CENTRAL ([docs\\ARP_CENTRAL.txt](ARP_CENTRAL)). arp_h9_central_notice  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       A banner at the top centre of the screen when a character comes into play: whether it is in HAVOC 9's central database or kept on this server only. It comes again when
+       that changes. 0 (the plugin's own default): no banner.
+   arp_h9_webnote  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       A player of the web client is told once, with a banner and a chat line, that roleplay and adventure are made for the full game (havoc9.org/downloads). 0: nothing.
+   arp_h9_ck_notice  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       With permanent death on: everybody in the server reads for 6 seconds, in red at the top of the screen, whose character is dead for good and who or what killed it (a player
+       and the weapon, a monster, a fall, drowning, a door, a lift, a laser, an explosion), and hears a short sound. 0: nobody is told. The sound needs a map change after a 0.
+   arp_h9_combatlog  (cvar, plugin default 0; configs\arp\arp.cfg ships "30")
+       Leaving in a fight (ARP_H9CombatLog). Who leaves the server, or changes to another character, within this many seconds of fighting another player is punished when the character is next in
+       play on any central server. Damage between two real players counts, for both; a death ends it. 0: no penalty. Live.
+   arp_h9_combatlog_bank  (cvar, default 10; configs\arp\arp.cfg)
+       What it costs: this many percent of the credits in the bank.
+   arp_h9_combatlog_skills  (cvar, default 3; configs\arp\arp.cfg)
+       And one level of so many skills, picked by chance, the next time the character is on an adventure map. The event log there says which. 0: none.
+   msscript_skill_lose <player index> <levels>  (the server's console; the adventure plugin)
+       Takes a level from so many of a character's trained skills. ARP_H9CombatLog gives it. The answer is in msscript_skill_got.
+   arp_h9_central_grace  (cvar, default 300; configs\arp\arp.cfg)
+       How long havoc9.org may refuse this server while central characters are in play, in seconds. After that those in play get their characters of this server. The same time passes when the map they play is taken off the central list.
+   arp_h9_central_pick <player> <slot>  (not typed)
+       The character screen: plays the character of that slot.
+   arp_h9_central_new <player> <slot> <gender> <name>  (not typed)
+       The character screen: a new central character.
+   arp_h9_central_del <player> <slot>  (not typed)
+       The character screen: deletes the character of that slot.
+   arp_h9_central_leavetime  (cvar, default 30; configs\arp\arp.cfg)
+       How many seconds somebody stands still before he leaves his character for another by the menu of /characters, on a server without the adventure plugin; with it the
+       character screen counts msscript_leavetime seconds. Whoever moves stays. 0: at once.
+   arp_h9_central_leave <player>  (not typed)
+       The character screen: saves the character and leaves the world.
+```
+
+ITS CHARACTERS ([docs\\ARP_CENTRAL.txt](ARP_CENTRAL)). arp_h9_chars  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       A record for each character (ARP_H9Chars). A player can have several characters on a server (the character screen, /characters). 1: each has its own wallet, bank, job,
+       items, properties, ship and faction; the first one loaded keeps what the player had. 0: they share one record, as stock ARP has it. Central characters always have their
+       own. The plugin's own default is 0.
+   /characters  (chat)
+       Leaves the world and opens the character screen.
+   arp_h9_char <player> <character>  (not typed)
+       msscript says which local character is in play; the answer is in arp_h9_char_got.
+   arp_h9_char_out <player>  (not typed)
+       The same, when the player leaves the world.
+   arp_h9_char_del <player> <character>  (not typed)
+       Whether a local character may be deleted; the reason against it is in arp_h9_char_why.
+```
+
+ITS BODIES ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY)). arp_h9_botloot  (cvar, plugin default 0; configs\arp\arp.cfg ships "1") arp_h9_botloot_min  (cvar, default 10; configs\arp\arp.cfg) arp_h9_botloot_max  (cvar, default 60; configs\arp\arp.cfg) arp_h9_botloot_chance  (cvar, default 25; configs\arp\arp.cfg) arp_h9_botloot_items  (cvar, default Cigarette;Lighter;Soda;Beer;Hotdog;Hamburger;Flashlight;Phone Prepaid Card; configs\arp\arp.cfg)
+
+```text
+       1: a killed bot leaves a body that can be searched, as a player's: some credits (from _min to _max), and in _chance of a hundred one thing of _items (split by ;). Needs
+       arp_h9_deathloot 1. 0: a bot's body has nothing. The plugin's own default is 0.
+   arp_h9_deathloot  (cvar, default 1; configs\arp\arp.cfg)
+       The bodies of the dead: 1 leaves everything a player carried, and the wallet that arp_wallet_death empties, in his body, where anyone can take it with the use key. Quest
+       items (inventory.ini) stay with him. 0: a dead player keeps his items, as stock ARP.
+   arp_h9_deathloot_time  (cvar, default 150; configs\arp\arp.cfg)
+       The seconds a body can be searched (10 to 3600). After that it is gone, with what nobody took.
+```
+
+ITS CONTAINERS ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY)). arp_h9_boxglow  (cvar, default 1; configs\arp\arp.cfg)
+
+```text
+       1: containers that stay (a home's storage, a ship's crates) have a soft light in the colour above, drawn by an up-to-date HAVOC 9 game. 0: none.
+```
+
+ITS PART OF THE STORIES ([docs\\MSSCRIPT.txt](MSSCRIPT), 8). arp_h9_stories  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       1: the stories of msscript (NPCs and quests) may ask for a player's job, team and faction, and count, take and give items of Apollo RP (ARP_H9Stories). 0: every such
+       question is answered with no, and no item is taken or given. msscript_stories turns the stories themselves on and off.
+   arp_h9_story_ask <player> <job|team|faction|count|take|give> <count> <name>  (not typed)
+       msscript asks with it; the answer is in arp_h9_story_got.
+```
+
+MORE OF ITS CONTAINERS ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY)). arp_h9_homes  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       Home storage (ARP_H9Homes). 1: a storage container stands in every property that has an owner. The owner and everybody with a key open it with the use key and put things
+       in or take them out. What is in it stays there until somebody takes it out, also when the property is sold or taken back. Needs ARP's SQLite database and a storage.ini
+       of the map (export-map\homespots.mjs writes it). 0: stock ARP. The plugin's own default is 0. Read when a map starts.
+   arp_h9_homes_slots  (cvar, default 48; configs\arp\arp.cfg)
+       The cells of one container.
+   arp_h9_homes_list  (the server's console)
+       The storage containers of the map's properties, their owners and how many stacks each holds.
+   arp_h9_vault  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Bank storage (ARP_H9Vault). 1: "Your storage" at every bank and ATM. Each character has one, the same at every terminal, and on every central server for a central character.
+       Nobody else can open, search, seize or loot it, and a death leaves it alone. 0: stock ARP; what is in it stays saved. Live.
+   arp_h9_vault_slots  (cvar, default 32; configs\arp\arp.cfg)
+       The cells of one storage, 1 to 96.
+   arp_h9_vault_list  (the server's console)
+       The players who are here and what is in the storage of each.
+   arp_h9_trash  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Trash cans and dumpsters (ARP_H9Trash). 1: the use key searches them. They hold scrap and small things (configs\arp\trash.ini says what and how often); a scrap dealer
+       buys the scrap. Cans are found by their model's name on every map, dumpsters by the map's trash.ini (export-map\trashspots.mjs writes it). 0: stock ARP. The plugin's own
+       default is 0. Read when a map starts.
+   arp_h9_trash_refill  (cvar, default 900; configs\arp\arp.cfg)
+       The seconds until a can that was searched is filled again.
+   arp_h9_trash_empty  (cvar, default 45; configs\arp\arp.cfg)
+       How many of 100 cans have nothing in them when they are filled.
+   arp_h9_trash_list  (the server's console)
+       The trash cans and dumpsters of the map and what is in them.
+   arp_h9_fountains  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Drinking fountains (ARP_H9Fountains). 1: fountains hang on walls in public places, and the use key drinks from one, for nothing; people nearby hear it. Where they hang is
+       in the map's fountains.ini (export-map\fountainspots.mjs writes it); a map without the file has none. 0: stock ARP. The plugin's own default is 0. Read when a map starts;
+       0 also takes them away at once.
+   arp_h9_fountain_drink  (cvar, default 20; configs\arp\arp.cfg)
+       How much thirst one drink takes away, of 100.
+   arp_h9_fountain_pause  (cvar, default 3; configs\arp\arp.cfg)
+       The seconds a player waits between two drinks.
+   arp_h9_fountains_list  (the server's console)
+       The fountains of the map and where they hang.
+   arp_h9_starve  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Hunger and thirst that matter (ARP_HungerMod). 1: above 90 of a need the player's stomach (hunger) or dry mouth (thirst) is heard now and then, by him and faintly by who
+       stands right beside him, and with both at 100 he takes damage until he eats or drinks, or dies. Neither armour nor combat shielding stops it, as with drowning. Never in
+       god mode, under the protection after a spawn, in cuffs or in jail. Nobody has a kill or a bounty of it; the log's cause is "starvation". With one of the two needs switched
+       off the other counts alone. On roleplay maps only: on an adventure map the needs do not grow, and it does nothing there. 0: stock ARP: the needs hurt nobody. Live; the
+       sounds are there when arp.cfg has 1 as the map starts.
+   arp_h9_starve_damage  (cvar, default 2; configs\arp\arp.cfg)
+       The damage each time. Under 1: none, only the noises.
+   arp_h9_starve_every  (cvar, default 5; configs\arp\arp.cfg)
+       The seconds between two damages.
+   arp_h9_starve_noise_min  (cvar, default 25; configs\arp\arp.cfg)
+   arp_h9_starve_noise_max  (cvar, default 45; configs\arp\arp.cfg)
+       The seconds between two noises: a random time from the first to the second.
+   arp_h9_water  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       The Water Bottle, an item that stills 40 thirst and no hunger. 1: the shops that sell Soda sell it (npcs.ini), trash cans have one now and then (trash.ini), and so do
+       bodies and chests of an adventure (msscript_food). 0: stock ARP, there is no such item; bottles that characters have are not shown until it is back. Read when a map starts.
+```
+
+ITS COMBAT SHIELDING ([docs\\ARP_SHIELDING.txt](ARP_SHIELDING)). /shield  (chat), arp_shield  (your console)
+
+```text
+       Switches your combat shielding on or off: off, or on with the strongest you carry.
+   arp_h9_shielding  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Combat shielding (ARP_H9Shielding). 1: the items Combat Shielding (Yellow), (Green) and (Blue) make a field around the player that takes damage before armour and health.
+       At nothing left the item is used up. 0: stock ARP. The items are registered when a map starts.
+   arp_h9_shielding_yellow, arp_h9_shielding_green, arp_h9_shielding_blue  (cvars, default 100, 200, 350; configs\arp\arp.cfg)
+       The points of damage a full one takes.
+   arp_h9_shielding_recharge  (cvar, default 5; configs\arp\arp.cfg)
+       The points a second that blue gains while it is on. 0: never. The other two never do.
+   arp_h9_shielding_delay  (cvar, default 12; configs\arp\arp.cfg)
+       The seconds without a hit before blue gains any.
+   arp_h9_shielding_fall  (cvar, default 0; configs\arp\arp.cfg)
+       1: the damage of a fall is taken too.
+   arp_h9_shielding_price  (cvar, default 20000; configs\arp\arp.cfg)
+       The price of the green one at the recruiters.
+   arp_h9_shield_list  (the server's console)
+       Every kind of shielding the map knows, and who has one on.
+   arp_h9_shield_ev  (the server's console)
+       The game library tells the plugin of hits with it. Not for people.
+```
+
+ITS FACTION TURRETS. arp_h9_turrets  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       Faction turrets (ARP_H9Turrets). 1: the recruiters of the Republic and the Insurrection sell their members the item Faction Turret. Using it sets down a sentry turret
+       (ts_matchmode's, blue or red) that fires at the other side, a side at war with its own, a player its side wants on sight (whatever his team) and the monsters; its own side
+       does not hurt it. .pickup packs it up while you look at it, health kept; the use key (E) on it opens a menu: pack it up, or switch it off and on. Setting it down uses the item and packing it up gives it
+       back; one stands at a time. When he leaves, at a map change or when the turrets are cleared, it goes back into his inventory; destroyed, it is gone. 0: stock ARP. The item is registered when a map starts.
+   arp_h9_turret_price  (cvar, default 10000; configs\arp\arp.cfg)
+       The price of a faction turret at the recruiters.
+```
+
+ITS FACTION GUARDS AND HUNTERS (ARP_H9Guards and msscript's soldiers; [docs\\ARP_GUARDS.txt](ARP_GUARDS)). arp_h9_guards  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       1: msscript's faction soldiers guard the recruiting offices and the posts of the map's guards.ini, for the side that holds the place (a siege flip changes it),
+       and may hunt the wanted (arp_h9_hunters_kind). They shoot the side's enemies, whoever it wants on sight, whoever hurt one of them, and the monsters, and go back
+       to their post after a chase. 0: none, and every soldier there is goes.
+   arp_h9_guards_auto  (cvar, default 1; configs\arp\arp.cfg)
+       Guards beside each recruiting office (1 to 4). 0: only the posts of guards.ini.
+   arp_h9_guard_range  (cvar, default 1200; configs\arp\arp.cfg)
+       How far a guard sees and shoots.
+   arp_h9_guard_chase  (cvar, default 900; configs\arp\arp.cfg)
+       How far from his post a guard follows a foe before he gives up and goes back.
+   arp_h9_guard_respawn  (cvar, default 300; configs\arp\arp.cfg)
+       The seconds before a killed guard is back, when nobody sees his post.
+   arp_h9_guard_damage  (cvar, default 14; configs\arp\arp.cfg)
+       The damage of one of a guard's bullets.
+   arp_h9_guard_damage_mode  (cvar, default 0; configs\arp\arp.cfg)
+       0: a guard's bullet hurts as a player's shot does (TS's own damage; combat shielding still takes it). 1: as a monster's blow, which the adventure's difficulty,
+       armour, class and shield lessen.
+   arp_h9_guard_gunmodel  (cvar, default 1; configs\arp\arp.cfg)
+       1: a guard carries a gun model in his hand. 0: none.
+   arp_h9_guard_gun  (cvar, default "models/p_ak47.mdl"; configs\arp\arp.cfg)
+       The gun model the guards carry. Read when a map starts.
+   arp_h9_hunters_kind  (cvar, default 1; configs\arp\arp.cfg ships "3")
+       Who hunts a player at five stars: 1 the faction's bots alone, 2 msscript's soldiers alone, 3 both, arp_h9_hunters_ms_share percent of each wave msscript's. On a
+       map without RCBot waypoints (most adventure maps) the whole wave is msscript's unless it is 1. msscript's soldiers need arp_h9_guards 1.
+   arp_h9_hunters_ms_share  (cvar, default 50; configs\arp\arp.cfg)
+       With arp_h9_hunters_kind 3: the percent of a wave that is msscript's soldiers.
+   arp_h9_marks_npcs  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: msscript's soldiers carry the red mark too (ARP_FactionMarks), seen by whoever they shoot at. Read when a map starts. Needs arp_h9_marks 1.
+   arp_h9_factionai  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Faction AI, the base under the guards: the foe list is kept, msscript's free faction soldiers (placed by a map, a story or msscript_soldier)
+       fight for their side wherever they are, and whoever hurts a member of a side is its foe a while. 0: none.
+   arp_h9_factionai_help  (cvar, default 20; configs\arp\arp.cfg)
+       The seconds whoever hurt a member of a side stays its soldiers' foe.
+   arp_h9_patrols  (cvar, plugin default 0; configs\arp\arp.cfg ships "2")
+       Free soldiers of the holder's side for each town, walking its streets; those that fall are made up at a clear roam spot of the town. Needs
+       arp_h9_factionai. 0: none.
+   arp_h9_patrols_every  (cvar, default 60; configs\arp\arp.cfg)
+       The seconds between two looks for the patrol soldiers that fell.
+   arp_h9_doors_autoclose  (cvar, plugin default 0; configs\arp\arp.cfg ships "5")
+       The doors of the towns' faction buildings (every cop property of ARP_SiegeDoors, the Lord Minister's rooms too) shut this many seconds
+       after they came to rest open, unless a living player stands in one. A door that shuts by itself sooner does. 0: the map's own behaviour.
+   arp_h9_npc_reach  (cvar, plugin default 0; configs\arp\arp.cfg ships "180")
+       How far the use key reaches a salesman or any other NPC of Apollo RP over his counter, in units, or as far as the NPC's own plugin
+       says (a port's), whichever is more. 0: stock ARP (100).
+   arp_h9_civilians  (cvar, plugin default 0; configs\arp\arp.cfg ships "12")
+       Citizens on foot (msscript's civilians.cpp, scripts\h9\civilian.script): this many walk the map's roam spots (the Proletarian
+       roambots' configs\tsrp_roamspots_<map>.cfg) in the Proletarians' models, stop now and then, stop to talk when two meet, and run
+       from a blow, a hostile monster or a shot near them, as the salesmen do. They come where nobody sees them; one that falls is made up
+       later elsewhere. Killing one: the town's holder puts arp_h9_wanted_civil on the killer, whoever he is (his own side as
+       arp_h9_wanted_own says, as for a blow on one of its own), and a member of the faction that holds the town in peace has killed an innocent
+       (ARP_H9Ranks: reputation, and a demotion after enough); not outside the towns, in a siege or an insurgency. Hurting one makes the
+       Proletarians' soldiers angry with him a while. They drop nothing. A map with no roam spots has none. msscript_civilians (the
+       server's console) lists them. 0: none.
+   arp_h9_factionai_follow_far  (cvar, default 800; configs\arp\arp.cfg)
+       The use key (E) on a free soldier of your own side opens its orders: follow me, stay here, walk about, hold fire, engage. One that follows
+       and falls this many units behind is put behind its leader. Guards and hunters take no orders.
+   arp_h9_soldier_used  (the server's console)
+       msscript tells Apollo RP that a player pressed the use key on a free soldier. Not for people.
+   arp_h9_guards_show  (the server's console)
+       The guard posts of the map: where, their side and town, how many guards. msscript_guards lists the soldiers themselves.
+   arp_h9_guard_hurt, arp_h9_guard_killed, arp_h9_guard_gone  (the server's console)
+       msscript tells Apollo RP that a player hurt or killed a soldier, or that a hunter gave up. Not for people.
+   msscript_soldier_weapons_msr, _ins, _pro  (msscript cvars, defaults "", "", "22")
+       The weapons of the soldiers of the Republic, the Insurrection and any other side, as TS's weapon numbers ("5,22", or the bots'
+       "5:3,22:2"), at most 4, the first in their hands. "": the bots' own (tsrp_roambots_msr_weapons, tsrp_roambots_insurgent_weapons). Read
+       when a map starts. A soldier fires each with its own sound, burst and stance, one-handed or two-handed.
+   msscript_soldier_melee  (msscript cvar, default 25)
+       The melee weapon a soldier takes after its guns, as TS's number (25 the combat knife, 34 the katana, 35 the seal knife), when its
+       loadout has none. 0: its fists. Each gun carries its magazine (TS's) times one plus the loadout's spare magazines ("5:3": the M4A1
+       with 3 spare); a soldier out of rounds puts it away and takes the next: the rifle, then the pistol, then the blade, then its fists.
+   msscript_soldier_disarm  (msscript cvar, default 35)
+       The percent of the blows of a player's bare hands or blade, from near, that knock a soldier's weapon out of its hands: it lies on the
+       ground for anybody to take (two minutes), and the soldier takes its next one; with none left it fights with its fists. 0: never.
+```
+
+WHAT ITS NPCs SAY ([docs\\TEXT_TO_SPEECH.txt](TEXT_TO_SPEECH), 3f). arp_h9_npcvoice  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       The spoken lines of salesmen, bankers, doctors and recruiters (ARP_H9NpcVoices). 1: they greet, thank and remark with the lines of configs\arp\npc_lines.txt; the players near read them
+       in the event log and hear them, as a recording if the line has one, else with text to speech (h9_tts_npcs). 0: they say nothing.
+   arp_h9_npcvoice_idle  (cvar, default 150; configs\arp\arp.cfg)
+       About every how many seconds one of them remarks on something while somebody is near. 0: never.
+   arp_h9_npcvoice_reload  (the server's console)
+       Reads npc_lines.txt again.
+   arp_h9_npcvoice_show  (the server's console)
+       The NPCs, their trades and voices, and how many lines each has.
+   arp_h9_npcvoice_say <npc entity> <word>  (the server's console)
+       One of them says one of its lines: greet, sale, poor, buy, heal, join, leave, full, bye, rob or idle.
+```
+
+ITS WAYS BETWEEN ADVENTURE MAPS ([docs\\MSSCRIPT.txt](MSSCRIPT)). arp_h9_travel go &lt;map&gt; | ask | off  (the server's console)
+
+```text
+       The adventure plugin's word to ARP_H9Travel before an exit changes the map: the characters are saved and their ships put into orbit first. The answer is in the cvar arp_h9_travel_got.
+       Not for people.
+```
+
+ITS CLOAKING DEVICE ([docs\\ARP_CLOAK.txt](ARP_CLOAK)). /cloak  (chat), arp_cloak  (your console)
+
+```text
+       Switches your cloaking device on or off.
+   arp_h9_cloak  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       The Cloaking Device (ARP_H9Cloak). 1: an item that makes its wearer a faint shimmer whom no bot attacks, until he deals or takes damage. 0: stock ARP. The item is
+       registered when a map starts.
+   arp_h9_cloak_time  (cvar, default 30; configs\arp\arp.cfg)
+       The seconds it lasts. 0: until it is switched off.
+   arp_h9_cloak_wait  (cvar, default 30; configs\arp\arp.cfg)
+       The seconds before it can be switched on again.
+   arp_h9_cloak_opacity  (cvar, default 12; configs\arp\arp.cfg)
+       How much of the wearer is seen, 1 to 255.
+   arp_h9_cloak_list  (the server's console)
+       Who has it on, and the players no bot attacks.
+   arp_h9_cloak_end <slot>  (the server's console)
+       Ends a player's cloak, as an attack does.
+```
+
+ITS UNIFORMS ([docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS)). arp_h9_uniforms_only  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       1: the Middle Sea Republic's and the Insurrection's models come with a worn uniform only. A faction's recruiter gives its members their uniform, free, one each. Without
+       it they are dressed as citizens, except on a roleplay map that has no recruiter of their faction. 0: every member wears a model of his faction's list. The plugin's own
+       default is 0.
+   arp_h9_uniforms_hide  (cvar, default 1; configs\arp\arp.cfg)
+       1: a disguise also hides who wears it: people see the uniform's cover name and faction, and no job, until he hurts somebody, is searched or dies. 0: the model only.
+```
+
+ITS PAY ([docs\\APOLLO_RP.txt](APOLLO_RP)). arp_h9_payday  (cvar, plugin default 0; configs\arp\arp.cfg ships "60")
+
+```text
+       Minutes from one payday to the next, 1 to 1440, real minutes: the HUD's "Payday: 60m" counts them. A job's salary is what a minute of work earns, so a salary of 10 is
+       600 an hour, and the HUD, /menu and the employment offer say that. The minutes are added up and go to the bank together at the payday. Who leaves or takes another
+       character before it gets what was earned until then. A minute in jail, in cuffs or starving earns nothing. What an hour pays is the same with every number here. 0 (the
+       plugin's own default) is stock Apollo RP: a payday every 60 seconds that the HUD counts as "60m", and "/hr" for what one of them pays.
+   /paybounty  (chat)
+       Pays the bounty that the faction of the person you look at has on you.
+```
+
+STORING A WEAPON ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY)). /store  (chat; arp_storegun does the same, on the key O)
+
+```text
+       Puts the weapon in your hands into your inventory, with its rounds and attachments.
+```
+
+ITS PLAYERS ([docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS)). arp_h9_wrist  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       1: while a window or menu of Apollo RP is open for a player (the inventory, a search, a trade, a shop, a terminal, any item's menu) his left wrist comes up as if to look
+       at a watch, the fist closed and a purple light on it; he sees it on his weapon view and everyone else on his model, with a quiet sound as it comes up and goes down. Not
+       for a Mech, nor for a player who is dead, handcuffed or tied. The menu itself opens at once, as before. 0: nothing moves, as stock ARP. (docs\CONTEXT_ANIMATIONS.txt; the
+       plugin ARP_H9Anim)
+   arp_h9_panels  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a key panel (a func_door of a hand's size that shuts by itself, as the MSR Gate's) moves its gate once a press.
+       0: the game's way, a second time when the panel comes back, so that the gate does not stay as it was set.
+   arp_h9_doorlock  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a property's locked door that the map lets be used by hand opens with the use key only for who may open it (the owner, a key, the property's letters). 0: the map
+       opens it for everybody, as stock ARP.
+   arp_h9_spawnprotect  (cvar, plugin default 0; configs\arp\arp.cfg ships "15")
+       The seconds nobody can hurt a player after he has come into the world: a death, a join, a map change. He is a little translucent with a white light about him, as in the match
+       modes (tsm_spawnprotect), and it ends when he attacks. Roleplay and adventure maps; no bots. 0: none. Live.
+   arp_h9_heal  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Heal in that menu: 1 lets a player offer to treat the one he looks at, who accepts or declines. Somebody with a medical job (arp_medical_access: the doctors and the
+       enforcers of the Medical Division) needs no item. Everybody else uses up a First Aid Kit, which gives 15 percent and is of no use to somebody below half of his health;
+       without one the entry is grey. 0: the entry is not listed. The plugin's own default is 0.
+   arp_h9_heal_medic  (cvar, default 100; configs\arp\arp.cfg)
+       How much of the full health a medic gives back at a time, in percent.
+   arp_h9_guns  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Weapons keep what is in them (ARP_H9Guns). 1: arp_storegun (key O) or /store puts the weapon in a player's hands into the inventory, and its item gives it back with the
+       same rounds, spare rounds and attachments; and a player who leaves alive has the same weapons at the next join. 0: stock ARP. The plugin's own default is 0.
+   /ship  (chat)
+       Back aboard your ship, as "Return to ship" in /menu.
+   arp_h9_guns_list  (the server's console)
+       For each player: how many weapons are stored and how many are still to be handed back.
+   arp_h9_additem <player> <count> <item>  (not typed)
+       msscript gives a player an item with it; the answer is in arp_h9_additem_got.
+```
+
+ITS PROPERTY TAX. ARP_PropertyTax ([docs\\APOLLO_RP.txt](APOLLO_RP), section 11) makes a property that has an owner cost its owner money every arp_h9_tax_minutes minutes: arp_h9_tax_flat plus arp_h9_tax_percent per cent of what the property cost him, rounded up to a whole number. With arp_h9_tax_manual 0 (the plugin's own default) it is taken from his bank (never the wallet) at once: an owner in the game is told in one [ARP] line (a popup on a game that draws H9 panels, chat on any other), an owner who is away is charged in the database too and is shown one popup of what was taken in all, over how many tolls and for how many properties, when he is back; the bank never goes below 0: what could not be taken is told to him and forgotten (no debt, no eviction). With arp_h9_tax_manual 1 (what configs\arp\arp.cfg ships) the tax is PAID BY HAND: a toll takes nothing from a bank by itself, it adds the property's amount to what the property OWES, and the owner pays with the chat command /renew (also /paytax) while he looks at a door of the property: a menu with what it costs, what it owes and how long it has, 1. pay what it owes (the bank first, the rest from the wallet), 2. automatic payment for that property on or off (an opt-in for each property: its owner's bank is then charged at each toll, in the game or away, what the property owes plus the toll's amount, all or nothing for his automatic properties together), 0. close; a property with many doors owes one tax and has one menu. With arp_h9_tax_evict 1 the SERVER takes back a property that has owed for arp_h9_tax_evict_tolls tolls in a row, or whose debt has reached arp_h9_tax_evict_debt, even while its owner is away: its owner, key and keyholders are cleared, its price goes back to what the owner paid, its lock to what it was before he bought it, and he is told at once, or in his next login popup; an owner in the game is warned when a property passes half and three quarters of its allowance. The clock starts with the map, so a restart starts it again and nobody is charged for the downtime. Apollo RP sets a property's price to 0 when it is bought, so the plugin keeps the price of each sale in a table of its own (arp_h9_taxbase); a property it has no price for pays the flat sum alone. A property that has no owner is never charged. say /tax tells an owner what each of his properties costs at a toll, what it owes, who pays it and how long it has, and the minutes to the next toll. With arp_h9_tax_treasury 1 the profit of a property that the server takes back (what its shops have earned for it: a quarter of each sale at an NPC whose npcs.ini block names the property, arp_profit_fraction) goes to the treasury of its town, the hive's three cities by the prefix of the property's name and every other map one town, and the property's profit becomes 0; arp_h9_tax_towns lists the towns. The hive's nine linked shop NPCs earn for seven properties ([docs\\ARP_CONTENT.txt](ARP_CONTENT), 6). arp_h9_tax  (cvar, default 1; configs\arp\arp.cfg)
+
+```text
+       1: the tax. 0: stock Apollo RP: the plugin reads nothing, writes nothing and answers no command. Read at every toll.
+   arp_h9_tax_minutes  (cvar, default 15; configs\arp\arp.cfg)
+       The minutes between two tolls, 1 to 10080. Read at every toll: made shorter than the time since the last one it tolls at the next second; a map changed more often than this never tolls.
+   arp_h9_tax_percent  (cvar, plugin default 1.0, shipped 0.10; configs\arp\arp.cfg)
+       Per cent of what a property cost, 0 to 100, to the hundredth. 1.0 every 15 minutes is 4 per cent of the price in an hour and 96 per cent of it in a day; the shipped 0.10 is 0.4 per cent
+       in an hour and 9.6 per cent in a day.
+   arp_h9_tax_flat  (cvar, default 0; configs\arp\arp.cfg)
+       Money added for each property whatever it cost, 0 to 10000000, to the hundredth.
+   arp_h9_tax_manual  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the tax is paid by hand (above): a toll adds to what each property owes and /renew pays it. A property with automatic payment on is charged from its owner's bank instead, at each toll: what
+       it owes plus the toll's amount, all or nothing for each owner, in the game (his bank in memory) or away (one statement, UPDATE <users table> SET bankmoney=bankmoney-N WHERE <his key> AND
+       bankmoney>=N, whose rows affected say whether it went through); what could not be taken is owed. 0: every owner is charged from his bank, the rest is forgiven, and /renew is
+       chat like any other line. Read at every toll.
+   arp_h9_tax_evict  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the server takes back a property that has owed too long or too much (arp_h9_tax_evict_tolls, arp_h9_tax_evict_debt), at a toll, whether or not its owner is in the game, and never in the first
+       toll after a map began. It needs arp_h9_tax_manual 1: with 0 nothing can owe, so nothing is taken back. 0: a property is never taken back. Read at every toll.
+   arp_h9_tax_evict_tolls  (cvar, plugin default 96, shipped 288; configs\arp\arp.cfg)
+       The tolls a property may owe in a row before it is taken back, counted from the first toll it was not paid at: 96 tolls of 15 minutes are 24 hours of the server's own time, and the shipped 288 are 72 hours. 0: no such limit.
+       An owner in the game is warned at half and three quarters of it. Lowering it takes back, at the next toll after the first of a map and while the database can be used, every property that already owes for more tolls than the new limit, with no warning. Read at every toll.
+   arp_h9_tax_evict_debt  (cvar, default 0; configs\arp\arp.cfg)
+       The money a property may owe before it is taken back, 0 to 100000000; 0: no such limit. A property is taken back when it reaches either limit. Lowering it does the same for a debt that is already over it. Read at every toll.
+   arp_h9_tax_treasury  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the profit of a property that the server takes back (the share of each sale that the shops of npcs.ini naming it have added to it, arp_profit_fraction of it) is added to the treasury of the town the property is in,
+       and the property's profit becomes 0; the log says how much went where. The towns of h9_tsrp_hive are its three cities (by the prefix of the property's internal name: h9_al_ Alexandria, h9_pc_ Paradise City,
+       h9_xe_ Xenon City; the jail's h9_jail is Alexandria's), every other map is one town (all). A database that cannot be written, a treasury that cannot hold the sum (it never passes 2000000000) and a property in no town
+       leave the profit with the property. It needs arp_h9_tax_manual 1 and arp_h9_tax_evict 1: nothing is taken back without them. Nothing spends a treasury yet. 0: the profit stays with the property, as at any sale, and the
+       table is never made. Read at every eviction.
+   /tax  (chat)
+       A line (a popup) with the total each toll costs the player, how often, and when the next toll is; with arp_h9_tax_manual 1 a second line says what his properties owe and how long each has
+       (the nearest to being taken back first), and the console lists each of his properties: what it costs a toll, what it owes, whether it pays automatically, and how long it has.
+   /renew, /paytax  (chat; with arp_h9_tax_manual 0 they are chat like any other line)
+       Facing a door of one of his properties (within 200 units; any door of a building gives its property): the menu of that property, 1. pay what it owes, from the bank and, when the bank holds
+       less, from the wallet (nothing is taken when both together hold less), 2. automatic payment for it on or off, 0. close. Facing another door, or nothing: says so and lists what he owes in all.
+   arp_h9_tax_value <internal name> <price>, arp_h9_tax_dump  (console commands: the server's, or an ARP admin's, whose job has arp_admin_access)
+       The first gives a property the price the percent is taken of (0 forgets it): for a property the plugin never saw sold (one that was owned before it, one an admin gave away). The second
+       prints the switches, the clock, the last toll (owners, in the game and away, what was taken, what was asked of the database) and the database (the tables, the prices it knows, failures).
+       With arp_h9_tax_manual 1 arp_h9_tax_dump also prints what the properties owe (the lines HAND, HANDLAST and HANDDB: rows, how many owe and how much, automatic payments, the last toll by hand).
+       The tables arp_h9_tax (one row for each character charged while away and not told yet: taken, unpaid, tolls, props, updated) and arp_h9_taxbase (the price of each sale) are made when first needed;
+       with arp_h9_tax_manual 1 two more are: arp_h9_taxdue (what each property owes: its owner, the due, the tolls, whether it pays automatically, the lock it had before it was first bought) and
+       arp_h9_taxnote (a notice for each property taken back from a character who was away, deleted when he is shown it). Going back is dropping them.
+   arp_h9_tax_towns  (console command: the server's, or an ARP admin's, whose job has arp_admin_access)
+       Prints the towns of the map you are on: a line TREASURY (the switches, the map, what has gone to a treasury since the map began) and a line  TOWN <key> faction=<msr|ins> balance=<n> (<name>)  for each town:
+       al, pc and xe on h9_tsrp_hive, all on every other map; a town that has no row yet is run by msr and holds 0 ("no row yet"); a row of this map whose key is none of its towns is listed after them as
+       "(not a town of this map)", and at most 16 rows are read. With arp_h9_tax_treasury 0 it says so and makes no table. A town's row is made by the first sum credited to it. The faction is changed by SQL on a
+       row that exists, and the balance stays with the town: INSERT OR IGNORE INTO arp_h9_treasury (tbl,town,faction,balance) VALUES ('arp_property_h9_tsrp_hive','xe','msr',0); (MySQL: INSERT IGNORE) and then
+       UPDATE arp_h9_treasury SET faction='ins' WHERE tbl='arp_property_h9_tsrp_hive' AND town='xe'; (an UPDATE of a town that has no row changes nothing). The table arp_h9_treasury (tbl: the map's property
+       table, town, faction, balance) is made when first needed while arp_h9_tax_treasury is 1; going back is dropping it.
+```
+
+ITS PAY. ARP_PayScale ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8) pays every job's salary at a percent, and a map's pay.ini gives the jobs it lists a salary of their own. A salary is paid into the BANK at each payday: ARP_Core's loop pays on every 60th pass and a pass takes 2 - arp_performance / 100 seconds, so every 60 seconds at the shipped arp_performance 100 (the "$/hr" and "$/h" of the HUD, /menu and the employment offer are upstream's wording for the same thing). A job is paid its pay.ini line, else its row, at arp_h9_pay_percent per cent, in whole numbers rounded half up. The map's file, configs\arp\maps\&lt;map&gt;\pay.ini (else configs\arp\pay.ini), is read when the map loads: one job to a line,  "&lt;job name&gt;" &lt;salary&gt;  (the name as arp_joblist lists it, compared whole and without regard to case; a whole number from 0 to 100000000), a line that starts with ; is a comment, lines are read 127 characters at a time and 128 job lines are kept. A line wins over the row, in a database that has the row already too: a change of pay needs no UPDATE. A name that is no job of the map, and a line that is no job line, is said once in the AMX Mod X log and does nothing else. The plugin gives ARP_Core the salary to pay (the native ARP_H9SetJobSalary, in memory: no row of the database is ever changed), so the HUD, /menu, the employment offer and arp_joblist say the number that is paid; with a core that has no such native it pays by the ARP_Salary forward alone and those four say the row. ARP_HungerMod's and ARP_JailMod's stop of a payday is as it was. H9's two maps ship a pay.ini that says "Unemployed" 0 (and lists every other job as a comment), and their .sql files make that row 0 as well. arp_h9_recruit  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+
+```text
+       1: the recruiting offices of a map (NPCs of type recruiter in its npcs.ini, each with a line  hirejob "<job>") work: the menu offers Join (the office's entry post, to a player whose job has
+       no faction letter) and Leave the faction (back to Unemployed, for a member of that office's faction); an admin's arp_setjob and arp_fire, and losing
+       the job, still take anyone out. The faction is the one the job's access letters give (the police, medical or g letter: the Middle Sea
+       Republic; a letter of arp_h9_insurgent_access: the Insurrection), and a player's team follows his job. 0: an office says "This office is not hiring." and does nothing. Read at every use.
+       The hive has seven offices: one for each faction in each city, inside its building (the MSR's behind the locked Ministry gates, the Insurrection's
+       inside the hideouts, which are properties for sale), and a second Insurrection office in the Paradise vents; none for the Proletarians
+       (docs\ARP_CONTENT.txt, 6).
+   arp_h9_recruit_wait  (cvar, plugin default 0; configs\arp\arp.cfg ships 300)
+       Seconds a player must wait after joining or leaving at an office before he may do either again. 0: no pause. Read at every use.
+   arp_h9_enlist  (cvar, plugin default 0; configs\arp\arp.cfg ships 30)
+       Minutes between two issues of the recruiting offices' equipment to one character. A member of the office's faction picks "Enlistment equipment (free)"; until the time is up the
+       entry is grey and says how many minutes are left. The time is kept with the character: in the central database on a central server, else in the server's own. 0: no such entry. Live.
+   arp_h9_enlist_kit  (cvar; configs\arp\arp.cfg)
+       What that equipment is: item names, ";" between them, ":" and a number for more than one. Default: a GLOCK-20C (the pistol with the Glock 22 model), a Light Plate Carrier
+       (armor_leather#0), 3 of 10mm Auto Ammo and 3 First Aid Kits. An item the server does not have is left out and logged. Live.
+   arp_h9_ranks  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: members of the Republic and the Insurrection gain reputation by killing who their side wants and its enemies, and the recruiting offices' entry "Ranks and promotion" offers the
+       jobs of configs\arp\ranks.ini it opens. Killing innocents in a town of one's own side costs reputation, then the rank, then the place. 0: no such entry. docs\ARP_FACTIONS.txt, 1b.
+   arp_h9_ranks_wanted  (cvar, default 5)  arp_h9_ranks_enemy  (cvar, default 5)  arp_h9_ranks_soldier  (cvar, default 1)
+       The reputation for killing a player the side wants, a player of a faction it is at war with, and a soldier (bot) of one. 0: none.
+   arp_h9_ranks_again  (cvar, default 1440)
+       The minutes in which the death of the same player counts once.
+   arp_h9_ranks_window  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: "Ranks and promotion" opens as a window: rank, reputation, a bar to the next rank, and each ladder with its pay and what it needs. A player whose game has no such window gets the menu.
+       0: the menu for everybody. Read at each use.
+   arp_h9_ranks_remove  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")  arp_h9_ranks_removed  (cvar, default 7)
+       1: the menu of the use key has "Remove from MSR" or "Remove from Insurgency" on a member of one's own side with a lower rank. It asks once. The removed one is unemployed, keeps his
+       reputation, and is not taken back by a recruiter of that side for arp_h9_ranks_removed days (0: at once). Needs arp_h9_ranks 1 and arp_h9_ctxmenu 1. 0: no such entry. Live.
+   arp_h9_ranks_innocent  (cvar, default 5)  arp_h9_ranks_strikes  (cvar, default 3)  arp_h9_ranks_days  (cvar, default 3)
+       The reputation an innocent costs; how many innocents cost a rank, from the lowest one the place (0: none is lost); the days a dismissed member is not taken back, and the days
+       without another innocent after which the count begins again.
+   arp_h9_ranks_fine  (cvar, plugin default 0; configs\arp\arp.cfg ships "5")
+       The percent of his bank that a demotion or a dismissal costs him (the innocents above; a faction of players' manager who demotes a member). It is paid into the treasury of a
+       town his side holds (the one he stands in, else the first), or into the faction's bank; with no treasury it is gone. 0: no fine. Live.
+   /rank  (chat)
+       Your rank, your reputation with your side and what the next rank needs.
+   arp_h9_pay_percent  (cvar, plugin default 100; configs\arp\arp.cfg ships 100)
+       The percent every salary is paid at, 0 to 1000 (a salary of a pay.ini line too): 100 pays it as it is, 50 half, 200 double, 0 nothing; a salary of 0 stays 0. Whole numbers, rounded half up, never a float and
+       never past 32 bits (a salary counts up to 100000000). Read all the time: the HUD, /menu and arp_joblist follow it within a few seconds, and a payday that comes before they do is paid at the new percent.
+       100 with no pay.ini is stock Apollo RP: the plugin gives the core no salary, stops no payday, logs nothing and writes no table.
+   arp_h9_pay_dump  (console command: the server's, or an ARP admin's, whose job has arp_admin_access)
+       Prints a line  PAY percent=<n> way=<core|forward> file=<0|1> lines=<n> refused=<n> over=<n> jobs=<n> given=<n> paid_by_forward=<n>  (the percent, how the plugin pays, whether pay.ini was found, its job lines,
+       the lines that were no job line and the ones past 128, the jobs of the map, the salaries given to the core and the paydays the plugin paid itself since the map began) and a line
+       JOB <id> "<name>" row=<n> ini=<n|-> paid=<n> core=<n>  for each job: its row when the plugin first saw it, its pay.ini line, what it is paid now and what the core holds (they agree when the way is core).
+   h9inv <op> <args>  (a client command the window sends; not for typing)
+       open, close, tidy, move <from> <to>, split <cell> <n> [<to>], use <cell>, drop <cell> <n>, give <cell> <n> <player>, show <cell> <player>,
+       info <item>, for the exchange of goods x accept, x decline, x cancel, x seal, x unseal, x offer <cell> <n> [<entry>], x take <entry> and x money <amount>, and for
+       the search of a handcuffed player s take <cell> <n>, s money <n> and s close.
+       At most ten a second from a player; every argument is checked and a refusal is answered in the window. docs\ARP_INVENTORY.txt, 5, 6 and 9.
+   arp_h9_inv_dump <player>, arp_h9_inv_check <player>  (console commands: the server's, or an ARP admin's, whose job has arp_admin_access)
+       The arrangement of a player (his number or a part of his name): "DUMP" and "C <cell>:<item>:<count>" lines, then a "DB" line (persist, whether he has a key, whether the
+       database holds what his cells are, whether a read is on its way, and the writes, reads and laid-over arrangements since the map began), a "SEARCH" line (the player he
+       is searching and the player searching him, or 0); and whether his cells agree with his items ("CHECK id=N OK", or what is wrong). The tests use them.
+```
+
+ITS SIEGES. ARP_Siege ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10) keeps the sieges of a roleplay map's towns: which town is in siege, which faction holds it (1 the Middle Sea Republic, 2 the Insurrection, 3 the Proletarians) and who claimed it. The towns are the [town &lt;key&gt;] sections of the map's configs\arp\maps\&lt;map&gt;\siege.ini (else configs\arp\siege.ini; h9_tsrp_hive: al Alexandria, pc Paradise City, xe Xenon City). A map with no siege.ini has no sieges, and there are none while team play is off (arp_teamplay 0). A siege is opened by an administrator (arp_h9_siege, arp_h9_siege_start) or by a player with a Writ of Cassus Belli (arp_h9_siege_writ), and ends when the town is claimed (the claim console of ARP_SiegeClaim), by arp_h9_siege_end, by its timer, when arp_h9_siege no longer names it, by a hand-over (arp_h9_siege_hand) or at the map change; a claim, an end, a timer and a hand-over take the town out of arp_h9_siege. The holder and the claimant are kept in the database: the faction column of arp_h9_treasury (one row for each map and town; its balance is ARP_PropertyTax's and is never touched here) and the append-only log arp_h9_holderlog (one row for each change: how 'claim', 'admin' or 'event', the claimant's character key and name). Both are made with CREATE TABLE IF NOT EXISTS, and only while arp_h9_siege, arp_h9_claim, arp_h9_town_hand, arp_h9_holder_doors, arp_h9_holder_names or arp_h9_holder_hud is on. A change is written to the database first and takes effect when the database says so. Nothing of a siege itself is saved. arp_h9_siege "&lt;towns&gt;"  (cvar, plugin default "0"; configs\arp\arp.cfg ships "0")
+
+```text
+       The towns in siege, by key, split at spaces, commas and semicolons, in any case: "0", "none" or nothing names no town, "1", "all" and "*" every town of siege.ini; a word that is no town is
+       said once in the AMX Mod X log and ignored. Read once a second: a town named enters siege within a second, a town no longer named is called off. When a siege ends by a claim, an
+       administrator, a timer or a hand-over, the plugin writes the cvar again without that town ("0" for none), unless an administrator typed a new text in the same second (his word wins).
+       arp.cfg's line, run at every map start, is what ends every siege at a map change. Not announced to players (no FCVAR_SERVER).
+   arp_h9_siege_cmd  (cvar, plugin default 0; configs\arp\arp.cfg ships 0)
+       1: an ARP admin in the game (arp_admin_access) may run arp_h9_siege_start, arp_h9_siege_end and arp_h9_siege_hand. 0: only the server's console and rcon may (they always may).
+       arp_h9_siege_status needs only the ARP admin's letter.
+   arp_h9_town_hand  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: arp_h9_siege_hand and the native ARP_H9_TownHand (an event of another plugin) may give a town to a faction. 0: both answer "hand-over is off" and no holder changes. Not stopped by
+       arp_h9_siege "0": a hand-over is an administrator's own act.
+   arp_h9_siege_writ  (cvar, plugin default 0; configs\arp\arp.cfg ships 1; the item exists when it is 1 as the map starts)
+       1: the Writ of Cassus Belli. The recruiters of the Republic and the Insurrection sell it to their own members, the Black Market to the members of a player-made faction. Who uses it in a town
+       that an enemy of his faction holds puts the town in siege, and the writ is used up. 0: none is sold or works, and only administrators start sieges. docs\ARP_SIEGE.txt, 15.
+   arp_h9_siege_writ_cost  (cvar, default 100000; configs\arp\arp.cfg)
+       What a writ costs at a recruiter, from the wallet, then from the bank. The Black Market's price is its line in the map's npcs.ini.
+   arp_h9_siege_writ_minutes  (cvar, default 30, 1 to 1440; configs\arp\arp.cfg)
+       The minutes the siege of a writ lasts when nobody claims the town.
+   arp_h9_siege_writ_wait  (cvar, default 180; configs\arp\arp.cfg)
+       The minutes from the use of a writ on a town until the next one can be used on the same town, also over a restart of the server. 0: no wait.
+   arp_h9_siege_writ_war  (cvar, default 1; configs\arp\arp.cfg)
+       1: a writ works on a faction's town only when that faction and the player's are at war (the Republic and the Insurrection always are), and on a town the Proletarians hold.
+       0: on every town but the own one and an ally's.
+   arp_h9_siege_writ_holders  (cvar, default 2; configs\arp\arp.cfg)
+       How many living players of the side that holds the town must be in it when the writ is used. Bots do not count. 0: none.
+   arp_h9_siege_start <town|all> [minutes]  (console command: the server's, or an ARP admin's with arp_h9_siege_cmd 1)
+       Puts the town (or every town) into arp_h9_siege and in siege at once. With minutes (1 to 1440) the siege ends by itself after that many minutes; without, it lasts until a claim, an end or
+       the map change. A town already in siege only gets the new timer. A key that is no town prints the usage line with the map's keys.
+   arp_h9_siege_end <town|all>  (console command: the server's, or an ARP admin's with arp_h9_siege_cmd 1)
+       Ends the siege of the town (or of every town) and takes it out of arp_h9_siege. A town not in siege: "<Town> is not in siege.".
+   arp_h9_siege_status  (console command: the server's, or an ARP admin's)
+       One line for each town (key, name, holder msr, ins or pro, the claimant's name and key or "-", "IN SIEGE for N s" with the minutes left of a timer, or "closed"), then the text of
+       arp_h9_siege, whether team play runs, whether the database can be written and how many log rows the map has.
+   arp_h9_siege_hand <town> <msr|ins|pro> [player]  (console command: the server's, or an ARP admin's with arp_h9_siege_cmd 1; needs arp_h9_town_hand 1)
+       Gives the town to the faction, with the player (a part of his name or #userid) as its claimant when one is named, and ends the town's siege if it is in one; works with arp_h9_siege "0".
+       The same faction with no player is refused ("<Town> is held by <msr|ins|pro> already"); the same faction with a player changes only the claimant. Each change is one row of
+       arp_h9_holderlog (how 'admin').
+```
+
+ITS CLAIM CONSOLES. ARP_SiegeClaim ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10) stands the claim console of each town at the claim line of the town's [town] section of the map's siege.ini (h9_tsrp_hive: the three Ministry detention halls): an invisible ARP NPC that the use key (E) reaches from 100 units, the Uplink mode's device (models\tsm_uplink.mdl) on the floor under a glow shell, and an orange ring on the floor (sprites\h9_claim_ring.spr). While the town is in siege (ARP_Siege) the shell is orange and the ring shows; else the shell is grey and the ring is hidden. A player whose faction does not hold the town holds E on it for arp_h9_claim_secs seconds under an orange bar ("CLAIMING &lt;TOWN&gt;"); at 25, 50 and 75 per cent the players of the town's holder and everyone within 600 units of the console read "The console of &lt;Town&gt; is being claimed (50 per cent)."; letting go of E, death, a step away, a wall between, cuffs or jail, a job of another team or the end of the siege interrupt it ("Claim interrupted."), and the next press starts again from nothing. When the bar is full ARP_Siege takes the claim. Without ARP_Siege it says so once in the AMX Mod X log and makes nothing. arp_h9_claim  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+
+```text
+       1: the consoles stand (made within a second). 0: every console, prop and ring is removed and every hold ends within a second; the plugin wrote nothing anywhere.
+   arp_h9_claim_secs  (cvar, plugin default 30; configs\arp\arp.cfg ships 30)
+       The seconds E is held on a console to claim its town, 5 to 600 (a value outside counts as the nearer end); read when a hold begins.
+```
+
+ITS SIEGE DOORS. ARP_SiegeDoors ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10) answers the two questions ARP_Core and ARP_Commands ask (include\ApolloRP_H9Siege.inc): may this player pass this door of a property, and may this player offer or take back this job. A COP PROPERTY is a state property (price 0, no owner) that is locked and sealed to a cop letter (arp_police_access, arp_h9_insurgent_access, arp_h9_cops_pro) or to a head letter (siege.ini's head of a faction: g, n); h9_tsrp_hive has 19 (al 6, pc 4, xe 9), with 47 doors: 35 that a siege opens (Paradise 7, with the MSR gate's two key panels; Xenon 19; Alexandria 9), 9 that it keeps shut (the cells and the Paradise lift screen, siege.ini's [doors] shut lines) and the throne room's 3 (the leadership room, which a siege never opens); h9_jail's four wall panels are never governed (a [doors] never line). Its town, holder, claimant and siege come from ARP_Siege; without ARP_Siege it says so once in the AMX Mod X log and answers nothing (stock ARP). It writes nothing to a character or the database and never fires a map entity but a door in the close-up pass. Each switch below is read once a second. arp_h9_siege_doors  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+
+```text
+       1: while a town is in siege, the doors of its cop properties that a siege opens stand open to everyone who presses E, and their plaques say "Status: Unlocked" with no
+       Restricted line. The cells, the lift screen and the throne room keep the holder's rule. 0: a siege opens no door (the console, the alarm and the bots still run).
+   arp_h9_siege_doors_scope  (cvar, plugin default 0; configs\arp\arp.cfg ships 0)
+       0: a siege opens the doors of its own town. 1: a siege of any town opens those doors in every town, for as long as any siege runs.
+   arp_h9_siege_doors_close  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: when a siege ends, the doors of that town that the siege opened and that still stand open are used once to shut them (at once, then 3 s and 6 s later; a door still moving, or
+       with a living player within 32 units of it, waits for the next run; a turning door is left as it is); the claimant uses them when he is in the game, else any player; with nobody in the
+       game they stay open. With arp_h9_siege_doors_scope 1 this runs for every town when the last siege ends. 0: the doors stay as the siege left them until somebody uses them.
+   arp_h9_holder_doors  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the doors of a town's cop properties follow the faction that holds the town. Under the Insurrection or the Proletarians the holder's cop letters (arp_h9_insurgent_access,
+       arp_h9_cops_pro) open them, the holder's head letters (siege.ini's head: n for the Insurrection, none for the Proletarians) open the throne room, and the Ministry's letters (a, g) open
+       nothing there. The town's claimant opens the cop doors while he is on the holder's team (a Proletarian claimant the throne room too); nothing is written to his character. Under the
+       Ministry ARP's own test decides, as before, and a claimant on the Ministry's team opens the cop doors. An owner or a keyholder passes whatever the holder. 0: the doors follow the .sql
+       (the Ministry's letters) whoever holds the town.
+   arp_h9_holder_names  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: under a holder other than the Ministry the plaque of a cop property shows the holder's words (siege.ini): the heading of the properties of [names], "Affiliation: <affiliation>" and
+       "Restricted: <who> only" (<headwho> at the throne room), and the two Xenon clerks of the [names] npc rows carry the holder's names. Under the Ministry the .sql's words stand.
+       0: the .sql's words; the clerks get their own names back within a second.
+   arp_h9_holder_recruit  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: a town's recruiting offices (the [names] npc rows of siege.ini marked by a recruiter line: the three MSR Recruiting Officers of h9_tsrp_hive) recruit for the faction that
+       holds the town: the holder's name, the model and the job of its [faction] recruit line (the Insurrection: Recruit). Under the Proletarians the office says the town's claimant
+       hires; under a player-made faction, ask its leaders. The Insurrection's own hidden offices are not listed and always recruit for it. 0: every office recruits for its own faction.
+   arp_h9_holder_hud  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: a player in a town reads "Held by: <the holder's name>" under the Location line of the HUD ("Ministry of Defense", "Insurgent Headquarters", "Labor Protection"), with " (sieged)"
+       while the town is in siege. 0: no line.
+   arp_h9_holder_hire  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the claimant of a town the Proletarians hold may offer (arp_employ) and take back (arp_fire) every job that holds a letter of arp_h9_cops_pro (the eight Labor Protection jobs of
+       h9_tsrp_hive) while he is on team 3, without a job right; asked only after ARP's own test said no. 0: only administrators and job rights (p, pq, pqr) hire them.
+   arp_h9_cops_pro "<letters>"  (cvar, plugin default "o"; configs\arp\arp.cfg ships "o")
+       The Proletarians' cop letters: they open the cop doors of a town the Proletarians hold (arp_h9_holder_doors) and name the jobs its claimant may hire (arp_h9_holder_hire). Never put
+       one of them into arp_police_access, arp_medical_access or arp_h9_insurgent_access (the holders of those jobs would change team).
+```
+
+ITS SIEGE ALARM. ARP_SiegeAlarm ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10) plays the siege mode's own siren (sound\bloblarm.wav, as ts_matchmode's siege alarm plays it: each human's game plays it as its own sound, client_cmd playvol) for as long as any town is in siege (ARP_Siege), one loop for the whole server whatever the number of towns, its beat the wav's own length less 0.05 s (6.7266 s), measured from the file's header when the map starts (a wav that cannot be measured: no siren, a text-only beat every 2.0 s). Its banner: the rows of arp_h9_siege_alarm_msg in arp_h9_siege_alarm_rgb and one row for each town in siege, its name in capitals, in arp_h9_siege_alarm_town_rgb, with " - m:ss" after a town whose siege was started with minutes (its own time left). An H9 game that draws a status gets it as the status siege.alarm, which stays on the screen while any town is in siege, is sent again when its text changes (once a second while a timed siege runs) and is cleared when the last town leaves siege; an older H9 game gets it as a notice that pops at the first beat and then every arp_h9_siege_alarm_every seconds, any other game as a centre print at the same times. When the last town leaves siege (or arp_h9_siege_alarm is 0) the siren stops within a second, and each player who heard it gets one stopsound. While arp_h9_siege_bots is 1 the roam citizens fight for the two sides of the siege for the same time (tsrp_roambots_insurgency_set 2 siege) and are put down after (... 0 siege); an insurgency typed by an admin before the siege is left on, and an admin's .civilians during a siege wins until the next siege. Without ARP_Siege it says so once in the AMX Mod X log and does nothing. arp_h9_siege_alarm  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+
+```text
+       1: the siren and the banner while a town is in siege. 0: none; a running alarm stops within a second (one stopsound to each who heard it).
+   arp_h9_siege_alarm_vol  (cvar, plugin default 0.3; configs\arp\arp.cfg ships 0.3)
+       The siren's volume, 0.0 to 1.0, read at each beat.
+   arp_h9_siege_alarm_every  (cvar, plugin default 20; configs\arp\arp.cfg ships 20)
+       Seconds between two pops of the banner on a game that draws no status (it stays 5 s and fades over 1.5 s); 0: it pops at every beat and stays the beat plus 0.4 s. A game that
+       draws a status keeps the banner on the screen instead. Read at each beat.
+   arp_h9_siege_alarm_msg  (cvar, plugin default "SIEGE ENABLED|{town}"; configs\arp\arp.cfg ships the same)
+       The banner: a row at each "|"; a row holding {town} is given once for each town in siege, with the town's name in capitals in place of {town}. Every "%" is taken out.
+       Empty: no banner (the siren runs on). Read at each pop.
+   arp_h9_siege_alarm_scope  (cvar, plugin default 0; configs\arp\arp.cfg ships 0)
+       0: every human hears the siren wherever he stands. 1: only the players whose zone (the HUD's Location, zones.ini) is a town in siege. The banner goes to everyone. Read
+       at each beat.
+   arp_h9_siege_alarm_rgb  (cvar, plugin default "0 170 255"; configs\arp\arp.cfg ships the same)
+       "r g b": the colour of the banner's rows of the message (blue), and of every row on a game that reads no row colours. Read at each pop.
+   arp_h9_siege_alarm_town_rgb  (cvar, plugin default "255 255 255"; configs\arp\arp.cfg ships the same)
+       "r g b": the colour of the banner's {town} rows (white). Read at each pop.
+   arp_h9_siege_bots  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the roam citizens take up arms for the attacker and the holder of a town in siege, half each, and are put down when none is (only what the siege raised). Needs team play (arp_teamplay_on 1) and
+       citizens out (tsrp_roambots_active 1), else one log line and nothing. 0: never; an insurgency the siege raised is put down within a second.
+   arp_h9_siege_places  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the bots of both sides of a siege are in the town in siege, at the places of configs\arp\maps\<map>\siege_spots.ini (node export-map\siegespots.mjs <map> deploy writes it),
+       attackers at its entrances, defenders at the console; they are moved only where no player sees it, and attackers open the police gates on their way while arp_h9_siege_doors is 1.
+       With every town in siege they are all over the map. 0: they fight wherever they are. docs\ARP_SIEGE.txt, section 16. Read live.
+   arp_h9_marks  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: ARP_FactionMarks puts a red reticle (sprites\tsm_obj_mark.spr, the siege objective's attack mark) over the head of a player of a hostile faction, sent only to
+       his enemies and drawn with the depth test (a wall hides it). A faction is the player's team field while Apollo RP's team play runs (ARP_TS writes the team of his job,
+       tsrp_roambots each citizen's): the Middle Sea Republic and the Insurrection are hostile always, and while any town is in siege every faction is hostile to the other
+       two. 0: no marks. Read live.
+   arp_h9_marks_stars  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: the members of a faction that has a bounty on a player see 1 to 5 stars over his head: how wanted he is with their own faction, as his WANTED panel shows it. They stand above
+       the red mark, the handcuff symbol and the typing bubble. None over a disguised player. 0: no stars. A change from 0 to 1 needs a map change.
+   arp_h9_marks_wanted  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: a player whose own faction wants him on sight (four stars or more with it, as his WANTED panel counts) shows the members of that faction the red mark too, a teammate
+       included, as an enemy would. Needs arp_h9_marks_stars 1. None over a disguised player. 0: the mark is for hostile factions only. Read live.
+   arp_h9_marks_height  (cvar, plugin default 52; configs\arp\arp.cfg ships 52)
+       The mark's height over a player's origin (his hull's centre), in units: 52 is about 88 over his feet. Read live.
+   arp_h9_marks_scale  (cvar, plugin default 0.25; configs\arp\arp.cfg ships 0.25)
+       The mark's size, 0.05 to 2.0. Read live.
+   arp_h9_forcemodel  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: ARP_ForceModel keeps each faction's players (their team field while Apollo RP's team play runs) in a model of that faction's list: a model in the list is
+       kept, any other is replaced by the player's own model when the list has it, else by one of the list at random, and the model he had is remembered as his own. When he
+       changes faction or the force ends, a model it wrote goes back to his own; a model he sets himself becomes his own. Checked at a userinfo change, at ARP_TS's move
+       and once a second. Bots are left to tsrp_roambots, which follows the same switch and lists: an insurgent citizen wears one of the Insurrection's list (a woman's
+       face a model whose name holds fem), a Proletarian its own pick when the list holds it, each back on its own pick when the force ends. 0: everyone's own model. Read live.
+   arp_h9_models_msr, arp_h9_models_ins, arp_h9_models_pro  (cvars; configs\arp\arp.cfg ships the plugin's defaults)
+       Each faction's models, folder names of models\player split by ";". Defaults: every side model of ts_matchmode.cfg's classes 1 to 8 with all their variants
+       (_dust, _soot, _mud and the rest; the Mech and the droids left out) for the Middle Sea Republic and the Insurrection, the Insurrection's with its other installed
+       ins_ and XCCPsgts models; proletarian, proletarian_healthy, proletarian_dirty, prole_fem, prole_bfem for the Proletarians. Any model in a player's faction's list is
+       his to wear; only one outside it is replaced. A name that is not installed is left out (the log says so once). Read live.
+       The MSR list holds every reputengu variant installed: RepuTengu and its _dust, _soot, _mud, _blooded, _soot_blood, _smashed and _stripped skins in either
+       letter case (a name that differs from an earlier one only by case counts once), and RepuTenguCH, G, MR, O, P, R, W, W2 and Y.
+   arp_h9_pro_anymodel  (cvar, plugin default 0; configs\arp\arp.cfg ships 0)
+       1: a Proletarian is not held to arp_h9_models_pro: any model he picks stays, custom models included, and a model ARP_ForceModel wrote for him goes back to his
+       own. The roaming citizens still draw from the list, and the other two factions are held to theirs. 0: the list holds the Proletarians too. Read live.
+   arp_h9_uniforms  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: ARP_Uniforms' items (configs\arp\uniforms.ini: MSR Uniform, Insurgent Uniform, Smuggler's MSR Uniform, Smuggler's Insurgent Uniform) can be worn. Using one
+       opens a picker of its models by base and variant; the model is put on through ARP_ForceModel, which keeps it while worn, and the model the player had comes back
+       when he takes it off (the item again, arp_uniform_off, say /takeoff) or the item leaves him. Only while arp_h9_forcemodel is 1, team play runs and
+       arp_h9_pro_anymodel is 0, and only for the uniform's faction (his team field). Kept with the character (table arp_h9_uniforms; ARP_H9Central's data) and put on
+       again after a reconnect or a map change. 0: the items say so and do nothing; a worn one comes off within a second. Read live. docs\ARP_UNIFORMS.txt.
+   arp_h9_uniforms_disguise  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: a uniform with anyone=1 in uniforms.ini (the smugglers' copies, sold by the Black Market for 200000) may be worn by a member of any faction. 0: it is its own
+       faction's alone, like the others. Read live.
+   arp_h9_uniforms_custom  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: custom clothing ([Custom Clothing] in uniforms.ini, sold by the hive's general stores for 2500) can be worn: using it asks for a model's name and puts that
+       model on, for a member of any faction, as a uniform that comes off like the others. It is no disguise. A model that is not installed, or that is in arp_h9_models_msr,
+       _ins or _pro or in arp_h9_uniforms_custom_block, is refused. Needs arp_h9_uniforms 1 and the force's rule. 0: the item says so and does nothing; a worn one comes off
+       within a second. Read live. docs\ARP_UNIFORMS.txt.
+   arp_h9_uniforms_custom_block  (cvar, plugin default ""; configs\arp\arp.cfg ships "")
+       More models custom clothing may not put on: names (folders of models\player) split by ";". Empty: only the factions' lists are refused. Read live.
+   arp_h9_clothes  (console command, used by the chat line the item opens; a player)
+       The model's name, as typed after using Custom Clothing. Not for typing by hand: it does nothing unless the item asked for it.
+   arp_uniform, say /uniform  (console and chat; a player)
+       The menu of the uniform he wears: Take it off, Pick another model. Wearing none: the uniforms he has.
+   arp_uniform_off, say /takeoff  (console and chat; a player)
+       Takes off the uniform he wears; his model from before comes back.
+   arp_h9_uniforms_list  (console command: the server's console or rcon)
+       The switches, whether the force's rule holds, each uniform (item number, faction, anyone, its models by base and variant as parsed) and who wears or keeps what.
+   arp_h9_bot_jobs  (cvar, plugin default ""; configs\arp\arp.cfg ships "Soldier;Insurgent;Laborer")
+       Bots have no job of their own, so their plaque says Unemployed. While Apollo RP's team play runs, a bot's plaque names the job this gives its team: three
+       names split by ";" for the Middle Sea Republic, the Insurrection and the Proletarians. Display only: no job, access letter, pay or team changes. "" (or an
+       empty name): Unemployed. Read at each plaque.
+   arp_h9_claimant_job  (cvar, plugin default ""; configs\arp\arp.cfg ships "Chief of Protection")
+       ARP_ClaimantRank: the job the claimant of a town the Proletarians hold is given as soon as he is in the game after his claim (or an administrator's hand-over naming
+       him), once a claim, with the letters of arp_h9_claimant_right added to his job right. When the Proletarians lose the town (another side's claim, a hand-over) or it
+       gets another claimant, and he is the claimant of no other Proletarian town, a job that is still this one becomes Unemployed and those letters are taken away: on his
+       character when he is in the game, else in the users table (jobname, jobright), which he finds at his next join. "": nobody is given a job. Read when used.
+   arp_h9_claimant_right  (cvar, plugin default ""; configs\arp\arp.cfg ships "pqr")
+       The hiring letters the claimant holds with that job: pqr hires and promotes all eight Labor Protection jobs. "": none.
+```
+
+=============================================================================== SHIPS AND LANDING BAYS  (reTS, dlls\h9_subbsp.cpp; server console) ===============================================================================
+
+For maps with landing bays (info_h9_dock) and a list of ships (maps\&lt;map&gt;_subbsp.txt). Sizes: [docs\\SPACEDOCK_MEASUREMENTS.txt](SPACEDOCK_MEASUREMENTS).
+
+h9_ship_land [bay] [seconds] [ship]
+
+```text
+     A ship comes down into the bay (default 1) in that many seconds (default
+     12; 0: it is there at once). Without a ship, the first of the map's
+     list. Refused when the bay is taken, somebody stands where the ship
+     would be, or the ship is larger than the bay's size key.
+```
+
+h9_ship_launch [bay] [seconds]
+
+```text
+     The ship in the bay takes off and is gone; 0 seconds removes it at once.
+     Refused while anybody is aboard or beside it.
+```
+
+h9_ship_list
+
+```text
+     The ships this map has loaded, with their sizes, and what each bay holds.
+```
+
+h9_ship_size &lt;ship&gt;
+
+```text
+     How long, wide and high a kind of ship is (maps/ships/<name>.bsp, one of
+     the map's list).
+```
+
+h9_ship_clear &lt;bay&gt;
+
+```text
+     Moves everybody aboard the ship in that bay out onto the pad. Refused
+     while the ship moves, and in open space.
+```
+
+h9_ship_engines &lt;bay&gt; &lt;0-100&gt; [clamps]
+
+```text
+     One moment of the engines of a ship that stands, as strong as the number:
+     their sound and a shake. 0 stops the sound. With 1 for clamps the pad lets
+     the ship go. ARP_H9Ships repeats it in the last seconds before a ship
+     leaves.
+```
+
+h9_dock_show [bay] [seconds]
+
+```text
+     Draws a bay's size for everybody on the server for a short time (default
+     15 seconds, at most 25): its volume in amber and a grid of 256 units on
+     its floor in cyan. Without a bay, or 0: every bay. The console gives the
+     numbers.
+```
+
+THE LOCAL SHIP TRIP (a development tool, reTS dlls\h9_shiptrip.cpp) A whole trip on one PC: from a port to open space and back, a map change in the place of a change of server. Nothing is saved. Never on a dedicated server; only the host and the server console can use it.
+
+```text
+ h9_ship_devtrip <0|1>   (cvar, default 0, not saved)
+     1: the commands below work, and so does the use key at the ship's cockpit
+     terminal (press it twice: undock in a bay, dock in space). 0 ends a trip
+     under way.
+```
+
+```text
+ h9_ship_devport <map>   (cvar, default h9_tsrp_hive)
+     The port h9_ship_dock goes to when the ship did not come from one.
+```
+
+h9_ship_undock
+
+```text
+     From the bay to open space (h9_tsrp_space), with everyone aboard.
+```
+
+h9_ship_dock [map] [bay]
+
+```text
+     From open space to a port: the map named, else the one the ship came from,
+     else h9_ship_devport.
+```
+
+h9_ship_board [bay]
+
+```text
+     The host steps aboard a docked ship.
+```
+
+h9_ship_leave
+
+```text
+     The host is put back outside it.
+```
+
+=============================================================================== ROCK THE VOTE  (ts_rtv.amxx, configs\ts_rtv.cfg) ===============================================================================
+
+Built on "Rock The Vote" 1.0 by Destroyer7 (AlliedModders, thread 351317), whose plugin it is; the original file states no licence.
+
+```text
+ .rtv, .unrtv, .nominate [name], .unnominate     (chat; PLAYER COMMANDS, above)
+```
+
+THE ROCK. Each person says .rtv once. When 60% of the people on the server have, rounded up, the map is put to a vote. Bots never count and never vote; spectators do, because between matches the match mode parks everyone without a side on the spectator team, and a ts\_ map plays TS deathmatch, which has no teams to tell apart. The 60% is of whoever is here now, worked out again as people come and go, and a player who leaves takes his .rtv, his nomination and his vote with him. Alone on a server, your .rtv is all it takes.
+
+NOT DURING A MATCH. With tsm_rtv_in_match 0 (the default), .rtv is refused while a match is in progress: a round frozen, live or just ended, or a match halted for uneven sides with its score kept. Warmup, the ready-up before a match and the seconds after one are open.
+
+NOT ON A ROLEPLAY MAP. With tsm\_rtv\_roleplay 0 (the default), a roleplay map -- rp\_ or tsrp\_ at the start of its name, \_rp\_ or \_tsrp\_ inside it, the match mode's own rule, so h9\_tsrp\_hive is one -- has no map vote at all: .rtv, .unrtv, .nominate and .unnominate are answered "Rock the vote is off on roleplay maps.", and no vote starts there, the one after a match included. An adventure map (adv\_ at the start of its name, and only that) is never one: .rtv, .unrtv, .nominate and the vote work there whatever tsm\_rtv\_roleplay says, as the way out when the players find no transition.
+
+THE VOTE. Everyone gets a menu of tsm_rtv_maps maps (6) for 20 seconds; the number keys vote, 0 passes, and .rtv brings the menu back if a TS panel took it. Nominations go on first, up to tsm_rtv_nominations (4); the rest are drawn at random. Most votes win, a tie is drawn, and the map changes 5 seconds later. A vote nobody answers keeps the map -- unless tsm_rtv_auto is 1, when it picks one of the vote's maps at random.
+
+AFTER A MATCH. With tsm_rtv_auto 1 (the default), a vote starts by itself ten seconds after a match is played to its end -- a side reaching the win total, or a Wave Survival run ending -- with the map just played kept as the last choice, "Keep &lt;map&gt;", for a rematch. A match cancelled, forfeited or left with an empty side starts none.
+
+THE SIDE MENU WAITS. The match mode's side menu comes after the vote: it is not offered in the ten seconds before tsm_rtv_auto's vote, nor, while a vote runs, to a player who has not answered it with a map or 0, nor to anyone while the map changes to the winner. "The map vote comes first; the side menu follows it." says so, and the menu comes up once he has answered or the vote is over (ts_rtv's rtv_vote_running and rtv_player_voted; without ts_rtv the menu never waits).
+
+WHICH MAPS. Read from the maps folder of the install, every time:
+
+- the match mode on for this map (tsm\_enabled 1): H9's game-mode maps only, every h9\_ map that is not a roleplay one -- not h9\_tsrp\_, not one with rp\_ or tsrp\_ in its name -- so the te, siege, mw, up, ws and the like.
+- the match mode off (a ts\_ map, a roleplay map, any map TS plays as it ships): any other map installed on the server, H9's included.
+Never the map being played, and only what the current one allows can be nominated.
+
+NOMINATIONS. .nominate takes part of a name: "neuro" matches every map with neuro in its name, h9_te_neuropolis and h9_siege_neuropolis among them, and offers them in a menu; a whole name is taken at once. One each, a new one replacing the old; a map someone else has nominated is refused, and once the vote has tsm_rtv_nominations of them no more are taken. They last until their player leaves or the map changes; tsm_rtv_nominations 0 turns .nominate off.
+
+=============================================================================== DATAGRAM OVERFLOW  (h9_msgstats.amxx, h9_staticprops.amxx) ===============================================================================
+
+"Datagram overflowed for &lt;name&gt;" (the server console, and logs\h9_overflow.log with the H9XASH engine): one client's update for one frame passed its buffer, 49152 bytes (3 x the 16384 of MAX_DATAGRAM: engine-h9-framesize.patch; an engine without it has 16384). The engine throws that update away whole and sends the client nothing, so its world freezes, and the client has no delta base to work from: the next update is a full one again, and while the client's view stays as it is the same thing happens again, every frame. "Ignoring unreliable datagram ... would overflow" is the same frame with no room left for the unreliable messages after the entities. The queues the game and the plugins write unreliable messages into keep their 16384 bytes.
+
+What fills an update is the entities the client can see. A client is sent an entity it did not hold for about 10 bytes, a player for about 30, so a view of 1,500 map entities, as in the open parts of New Byzantium, is 15 KB before one message has been counted, which a frame of 48 KB holds (the most the engine sends is about 31 KB: 2,048 entities and a player in every slot). Plugin messages are some hundred bytes an update at most. Rates (rate, cl_updaterate) change how fast updates go, not how big one can be.
+
+```text
+ h9_msgstats [seconds]                (server console, or an admin: ADMIN_CFG)
+     Counts for a while, then prints the report to the console that asked and
+     to the AMX Mod X log: the 15 messages that cost the most, by name (a temp
+     entity by its TE_ type), with their rate, size, estimated bytes to all
+     their recipients, the share that is unreliable, and the busiest second;
+     the entities each client was sent per update (the average, the most, how
+     many were brush models and players), priced as new to the client against
+     the 16384 a frame holds, and how many updates passed it; and the edicts
+     with a model, by class. 60 seconds by default, 5 to 600. h9_msgstats 0
+     prints what has been counted since the map began, at once. Run it on the
+     live map while a client has the overflow.
+     The message counting is always on (a few forwards, each a counter); the
+     entity counting runs only inside a window.
+```
+
+h9_staticprops.amxx (configs\h9_staticprops.cfg)
+
+```text
+     Hands the map's ts_model props and env_sprite sprites that nothing can
+     reach (no targetname, no target, no parent, no owner; a sprite only if it
+     is one frame) to the clients once, in the map's sign-on data, through
+     EngFunc_MakeStatic. The client draws them and the server stops sending
+     them: about half of what a New Byzantium view holds. They are no longer
+     entities of the game, which a ts_model, whose box is a point, never was
+     in any way that mattered. It runs while the map loads, before the map's
+     own config, so the switch is h9_staticprops in its own cfg, not a
+     mapconfig's. A client already on the map when it changes sees no props
+     until the next map.
+```
+
+The H9XASH engine's two limits (engine-h9-entbudget.patch; a proposal until xash.dll is built with it, and then a server console answers them):
+
+```text
+     sv_h9_entbudget <bytes>   default 10000. The entities new to a client in
+                               one update are held to this many bytes (about
+                               12 each, 40 a player); the farthest are left
+                               out and come in on the next updates. Players
+                               and what the client holds are never left out.
+                               0: no limit.
+     sv_h9_entdist <units>     default 0 (off). A map entity that never moves
+                               by itself is not sent to a client farther away
+                               than this; the eye is taken to a 128 unit grid.
+```
+
+=============================================================================== DIAGNOSTIC PROBE  (ts_probe.amxx: built, not loaded -- ;ts_probe.amxx) ===============================================================================
+
+A throwaway diagnostic: it measures what TS does with teams, observer mode, models and weapon gives, on the live server. Put it back in plugins.ini (remove the ;) to use it. All ADMIN_CFG, from the console.
+
+```text
+ ts_probe_help                        lists the probe commands
+ ts_probe_info                        modules, cvars, the AMX Mod X version
+ ts_probe_teams                       every player's team number and name
+ ts_probe_obs <target>                do observer vars stick on him?
+ ts_probe_model <target> <model>      does a forced model stick?
+ ts_probe_dead <target>               the full dead treatment: observer,
+                                      hidden, not solid, unhurt
+ ts_probe_undead <target>             undoes ts_probe_dead and ts_probe_obs
+ ts_probe_team <target> <team>        tries every way of setting a team, and
+                                      says which works
+```
+
+ts_probe_give &lt;target&gt; &lt;id&gt; [clips]  does ts_giveweapon get past
+
+```text
+                                      weaponrestriction?
+```
+
+ts_probe_ammo &lt;target&gt; [id] [clips]  what ts_giveweapon's clips mean, by
+
+```text
+                                      draining reloads
+ ts_probe_m60 <target>                every way of giving the M60 (id 32),
+                                      each result logged
+```
+
+=============================================================================== ORDER OF OPERATIONS FOR A NEW MAP ===============================================================================
+
+- Name it for its mode (WHICH GAME A MAP PLAYS; [docs\\GAME_MODES.txt](GAME_MODES) has the whole setup for each mode).
+- Load the map.
+
+```text
+ 2. amx_tsm_spawn_add 1   at several positions on one side
+    amx_tsm_spawn_add 2   at several positions on the other
+    -- it refuses on the map's own spawn points; step off them
+ 3. amx_tsm_spawn_list    confirm no position appears under both teams
+```
+
+4\. amx_tsm_spawn_save
+
+- rcbot autowaypoint 1, walk the map, save per rcbot's docs
+- Restart, then amx_tsm_debug to confirm the spawn cfg loaded
+=============================================================================== WHICH GAME A MAP PLAYS ===============================================================================
+
+The map's name decides, as it loads: h9\_te\_ Team Elimination, h9\_siege\_ Siege, h9\_up\_ Capture the Uplink, h9\_ws\_ Wave Survival, h9\_mw\_ Mech Warrior, h9\_as\_ Assault, h9\_ctf\_ Capture the Flag; any other h9\_ or tsm\_ name plays the match mode too. A stock ts\_ map, a roleplay map and TS's own modes under H9 names (h9\_dm\_, h9\_tdm\_, h9\_ctb\_), and a map named for TS's capture game (ctb\_ or ctf\_ at the start, \_ctb\_ or \_ctf\_ anywhere: ctb\_deadheat) play as the game ships: tsm\_enabled 0, tsm\_bots 0 (a ctb\_ or ctf\_ map: tsm\_briefcase\_bots), TS's own cash, powerups and weapon rules (weaponrestriction 0: the buy menu works), and the plugin picks deathmatch or teamplay rules for them before the world spawns. A tsm\_enabled or mp\_teamplay line in the map's own ts\mapconfigs\&lt;map&gt;.cfg decides in place of the name. The full list, and how to set up a map for each mode, is docs\GAME\_MODES.txt.
+
+The server log says what each map got:
+
+```text
+     [TSM] h9_te_neuropolis: an H9 map, the match mode plays, on teamplay rules.
+     [TSM] ts_bikini: not an H9 map, the game as it ships, on deathmatch rules.
+```
+
+A roleplay map -- rp\_ or tsrp\_ at the start of its name, or \_rp\_ or \_tsrp\_ inside it, h9\_tsrp\_ among them -- is reported as "Roleplay": the server's game description, which havoc9.org's server list, the in-game browser and the other lists show in place of TS's "The Specialists (DM)", and the H9 client's scoreboard heading for its list of players (H9Board), where any other map without teams reads "Free for all". The match mode stays off there all the same.
+
+Four things of the match mode reach a roleplay map nonetheless, each with a cvar of its own and each on by default:
+
+- the ambient music queue (tsm_music_rp), which the match mode alone plays elsewhere;
+- the death sounds (tsm_rp_sounds): a player or bot taken out of play sounds the voice its model calls for (death/male1..6.wav, death/fem1..6.wav; a name with robo, droid or bot in it, the Mechs among them, detonates with the frag grenade's boom, the droid power-down and an explosion sprite), and a machine that is hit clangs on every damaging hit, to its wearer on his own client too. No count, no report and no Officer's announcement: those are the match's;
+- with h9\_customhands 2, the hands by the model a player wears (tsm\_rp\_hands): a name with repu or rh\_ in it (tsm\_rp\_hands\_msr) gets the msr hands, one with xccp or ins\_ in it (tsm\_rp\_hands\_ins) the insurgent hands, a droid the metal arms of its type (the insurgent droid, insdroid\_bot, the tan ones, any other droid the msr droid's light white-blue ones; tsm\_rp\_hands\_droid 0 gives every droid the msr droid's), and a Mech (mech\_msr\_bot, mech\_ins\_bot) the hands of the side its name gives and, for its M60, the minigun built into the arm. A proletarian model has hands and sleeves of its own, and shoes in the kung fu kicks: proletarian (and proletarian\_dirty, tsm\_rp\_hands\_prole) a bare mottled brown hand, proletarian\_healthy (tsm\_rp\_hands\_prolehealthy) a pale one, prole\_fem and prole\_bfem (tsm\_rp\_hands\_prolefem) a dark glove, each in the model's navy sleeve with its cuff. A proletarian whose set is not there (a list left empty and nothing else naming him, or a file missing) wears the default hands, and any other model keeps them. The model is read again every half second, so a job that changes it changes the hands with it.
+h9_customhands 0 takes all of the hands away again.
+
+=============================================================================== CAPTURE THE UPLINK  (ts_uplink.amxx) ===============================================================================
+
+```text
+ dropuplink                      (console; bind a key to it)
+ .drop                           (chat)
+     Let the uplink go, if you carry it. It lies where it falls and goes home
+     after tsm_uplink_return seconds untouched. Anyone else's .drop goes out as
+     ordinary chat.
+```
+
+```text
+ amx_tsm_cap_add [n] [radius]    (admin, ADMIN_CFG)
+     A control zone where you stand: the next free number, or zone n, with a
+     radius of tsm_cap_radius (128) unless one is given. Nothing is kept until
+     amx_tsm_uplink_save.
+```
+
+```text
+ amx_tsm_cap_del <n>             (admin)
+     Remove zone n.
+```
+
+```text
+ amx_tsm_cap_list                (admin)
+     Every zone: its number, where it is, its radius, and who holds it.
+```
+
+```text
+ amx_tsm_cap_give <n> <0|1|2>    (admin)
+     Hand zone n to a side (0 neutral) as though it had been taken: to test the
+     rings, the flags, the lives reward and the win.
+```
+
+```text
+ amx_tsm_uplink_set              (admin)
+     The uplink's point, where you stand.
+```
+
+```text
+ amx_tsm_uplink_save             (admin)
+     Write this map's zones and uplink point to configs\tsm_uplink_<map>.cfg,
+     which is read as the map loads.
+```
+
+```text
+ amx_tsm_uplink                  (admin)
+     The mode's whole state: its build, whether it claimed the map, the zones
+     and who holds them, the uplink and its carrier, the wave interval.
+```
+
+```text
+ tsm_cap <n> <x> <y> <z> [radius]    (server command)
+ tsm_uplink_at <x> <y> <z>           (server command)
+     What configs\tsm_uplink_<map>.cfg is made of. Hand edits are fine.
+```
+
+Taking a zone sets the taking side's lives back to their class counts and brings its fallen back at once (tsm_uplink_rewardlives). On an uplink map tsm_uplink_wave, not tsm_respawn_wave, sets both sides' respawn waves, and .reinforce resets to it too. The mode is described in [docs\\GAME_MODES.txt](GAME_MODES).
+
+Score: whoever takes a zone gets tsm_score_zone, and the carrier gets tsm_score_carry for every tsm_score_carry_secs seconds he carries it in a live round (ts_matchmode's SCORE).
+
+=============================================================================== WAVE SURVIVAL  (ts_survival.amxx) ===============================================================================
+
+```text
+ amx_tsm_ws                      (admin, ADMIN_CFG)
+     The mode's whole state: its build, the wave and the best on this map, the
+     gun odds, the mutants up, the breather and the stall clock.
+```
+
+```text
+ amx_tsm_ws_wave <n>             (admin)
+     Set the wave count, to see how the waves grow without playing up to them.
+```
+
+```text
+ amx_tsm_ws_mechs                (admin)
+     How many of the mutants play the Mech class right now, how many of those are
+     on their feet, and this wave's Mech chance (tsm_ws_mech_after, tsm_ws_mech_per_wave).
+```
+
+Each new wave brings the fallen survivors back, sets every survivor's lives to their class's count, and is a new round for the once-a-round abilities: .stim, .ammo, the class abilities and the Mech's rockets are all ready again.
+
+The match bar names the wave and counts no rounds: no "ROUND 1" and no tally of rounds won, in the bar or in chat.
+
+A survivor who goes down is told plainly in chat how many lives he has left and when he is back: at his side's next respawn (the countdown on his screen) or when the wave of mutants is cleared; with none left, when his side clears the wave. The mode says it through ts_matchmode's tsm_life_lost forward.
+
+A person who arrives while a run is going takes the survivors' side from the side menu and comes in with the side's next respawn wave, the one that comes when the wave of mutants is cleared included; until then he watches, and the mode tells him so through ts_matchmode's tsm_late_wait forward. A player may ask for another class with .class at any time and has it from his next respawn. Both are on in a survival run with no setting, as in every mode: tsm_latejoin and tsm_classchange (cvar table, beside tsm_autofill) at their default 1 mean every mode, at 2 the modes that ask, and Wave Survival asks.
+
+Score: every survivor still in play when a wave is cleared gets tsm_score_wave (ts_matchmode's SCORE).
+
+=============================================================================== MECH WARRIOR  (ts_mechwarrior.amxx) ===============================================================================
+
+```text
+ amx_tsm_mw                      (admin, ADMIN_CFG)
+     The mode's whole state: its build, whether it claimed the map, the
+     Officer's, the Mech's and the Combat Engineer's classes with their limits
+     and lives, and who is still in the round on each side.
+```
+
+One Officer a side on two lives, any number of Mechs on three, and the Combat Engineer at his class's own limit and lives (tsm\_mw\_engineer); every other class is off the class menu, and every bot plays a Mech. The tsm\_mw\_\* cvars below set the counts. The Engineer's .turret, .transporter and resupply work as in any match, and his resupply is what fills a Mech's ammo bay again.
+
+A Mech that does a TS stunt -- a dive, a cartwheel, a wall jump or climb, a roll -- sounds a hydraulic surge as it leaps and a heavy stomp as it lands, in any mode.
+
+A Mech's spare rounds are tsm_mech_ammo_mult times what it is armed with, in any mode. TS holds only 120 spare rounds of the M60's caliber (at the default ammocount), so a Mech is armed with those and the rest of the multiple waits in its ammo bay, loaded into the reserve as the Mech uses it up ("Ammo bay: +100 rounds" on its screen). The laser rifle and the red laser MG42 do tsm_mech_laser_mult times their damage to a Mech, before the Mech's armour.
+
+A Mech's second weapon is the rocket launcher (weapon 41 of the game library, behind h9\_mechrocket and h9\_customweapons): one pull of the trigger launches a salvo of four rockets, 0.12 seconds apart, out of a clip of four ("Missile" in the ammo box), and each rocket's blast does 200 at the middle and falls to nothing 260 units out. The h9\_mechrocket\_\* cvars in the cvar reference set it.
+
+=============================================================================== ASSAULT  (ts_assault.amxx) ===============================================================================
+
+```text
+ amx_tsm_as_add [n] [radius]     (admin, ADMIN_CFG)
+     A capture point where you stand (at your feet): the next free number, or
+     point n, with a radius of tsm_as_radius (384) unless one is given. Two
+     points make the map an assault map. Nothing is kept until
+     amx_tsm_as_save. Its respawn set is tier n of the spawn file: stand where
+     the side should come back and amx_tsm_spawn_add <team> n.
+```
+
+```text
+ amx_tsm_as_del <n>              (admin)
+     Remove point n.
+```
+
+```text
+ amx_tsm_as_list                 (admin)
+     Every point: its number and letter, where it is, its radius, who holds it,
+     and whether the map or the config placed it.
+```
+
+```text
+ amx_tsm_as_give <n> <0|1|2>     (admin)
+     Hand point n to a side (0 neutral) as though it had been taken: to test the
+     rings, the marks, the reinforcements, the spawn sets and the win.
+```
+
+amx_tsm_as_radius &lt;n&gt; &lt;radius&gt;  (admin)
+
+```text
+     How far point n reaches, 32 units or more.
+```
+
+```text
+ amx_tsm_as_save                 (admin)
+     Write this map's points to configs\tsm_assault_<map>.cfg, which is read as
+     the map loads. Only the points the config or the editor placed are written:
+     a point that came with the map is the map's.
+```
+
+```text
+ amx_tsm_assault                 (admin)
+     The mode's whole state: its build, whether it claimed the map, the points
+     and who holds them, both sides' reinforcements, the taking rules, which games
+     are shown the marks and which are given TS's own objective markers.
+```
+
+```text
+ tsm_as_zone <n> <x> <y> <z> [radius]    (server command)
+     What configs\tsm_assault_<map>.cfg is made of. Hand edits are fine.
+```
+
+Any player of a side standing in a point with no living enemy in it takes it, faster with each more of them. A taken point adds tsm_as_capture_reinforcements to the taker's reinforcements, opens the respawn set of its number to the taker (and closes it for the other side), and sends the taker's fallen back in a wave at once. In the wave a side's dead come back at the point it holds nearest the enemy's base. On an assault map tsm_as_wave, not tsm_respawn_wave, sets both sides' respawn waves. There are no rounds in Assault unless h9_assault_rounds is 1: the first round that ends is the whole match, the match bar says MATCH, and the side that won it is the match's winner. Every point is drawn on every player's screen through the walls: H9 games show badges (cl_h9_marks), any other game gets TS's own objective markers. The mode is described in [docs\\GAME_MODES.txt](GAME_MODES).
+
+Score: whoever stands in a point as it is taken gets tsm_score_zone (ts_matchmode's SCORE).
+
+=============================================================================== CAPTURE THE FLAG  (ts_ctf.amxx) ===============================================================================
+
+```text
+ dropflag                        (console command, bindable)
+     The carrier lets the flag go where he stands; .drop in chat does the
+     same. Anyone who carries nothing is told so.
+```
+
+```text
+ amx_tsm_cf_pad <1|2>            (admin, ADMIN_CFG)
+     That side's flag pad where you stand (at your feet). Both pads make the
+     map a flag map. Nothing is kept until amx_tsm_cf_save.
+```
+
+```text
+ amx_tsm_cf_list                 (admin)
+     The two pads, and where each flag is: at its pad, carried or dropped.
+```
+
+```text
+ amx_tsm_cf_save                 (admin)
+     Write this map's pads to configs\tsm_ctf_<map>.cfg, which is read as the
+     map loads.
+```
+
+```text
+ amx_tsm_ctf                     (admin)
+     The mode's whole state: its build, whether it claimed the map, the
+     captures, the rules in force, which flag model and rings it found, and
+     the pads.
+```
+
+```text
+ amx_tsm_cf_give <flag side 1|2> <0|1|2>   (admin)
+     To test, in a live round: hand side <flag>'s flag to the first player of
+     the side given (a person before a bot), or put it back at its pad (0).
+```
+
+amx_tsm_cf_tp &lt;side&gt; &lt;pad 1|2&gt;  (admin)
+
+```text
+     To test: <side>'s carrier (else its first person in play) walks onto that
+     pad: the carrier at his own pad, to see a capture.
+```
+
+```text
+ tsm_cf_pad <side> <x> <y> <z>   (server command)
+     What configs\tsm_ctf_<map>.cfg is made of. Hand edits are fine.
+```
+
+A side takes the enemy's flag by walking over it and scores by bringing it to its own pad, while its own flag is at its pad (tsm_cf_needhome). A flag keeps its own side's colour at its pad and while it is carried, and is grey where it lies. A dropped flag is taken back at once by its own side, or flies home after tsm_cf_return seconds. Every flag and pad is drawn on every player's screen through the walls: H9 games show badges (cl_h9_marks), any other game gets TS's own objective markers. The first round that ends is the whole match unless h9_ctf_rounds is 1. The mode is described in [docs\\GAME_MODES.txt](GAME_MODES).
+
+Score: a capture gives tsm_score_capture, a return tsm_score_return and a second carried tsm_score_carry (ts_matchmode's SCORE).
+
+=============================================================================== H9XASH CLIENT  (the H9XASH engine's own; typed in the game's console) ===============================================================================
+
+```text
+ spray                           list the pictures on the ts\logos shelf
+ spray <name>                    equip one of them as your spray
+ spray off                       take the pick off, so an uploaded
+                                 tempdecal.wad sprays as it is
+ ts_richpresence 0|1             the Discord card (docs\RICH_PRESENCE.txt)
+ cl_h9_cloakfix 0|1              show a server-side cloak on your own model (1)
+ cl_h9_ownweapons 0|1            your own weapon models: with a server's custom
+                                 hands on (h9_customhands), a models\v_*.mdl of
+                                 your own that is not the stock file is drawn
+                                 in place of the server's hands copy (1, saved);
+                                 0: the server's copies
+ cl_h9_body 0|1                  your own legs and lower body when you look
+                                 down in first person (1); 0: none, as in TS
+                                 3.0. Needs the server's h9_customhands. Saved
+                                 (docs\FIRST_PERSON.txt)
+ cl_h9_body_back <units>         how far behind your eyes your first-person
+                                 body stands (16)
+ cl_h9_body_cut <units>          how far under your eyes your first-person body
+                                 begins (14)
+ cl_h9_body_front 0|1            kicking legs are drawn in front of walls and
+                                 players (1); 0: in the world
+ cl_h9_nearmiss 0|1              rounds that pass close to you whizz on their
+                                 path (1); 0: TS's own sound
+ cl_h9_muzzlecrack 0|1           the crack of a weapon fired towards you (1)
+```
+
+cl_h9_muzzlecrack_dist &lt;units&gt;  the distance at which the crack of a weapon
+
+```text
+                                 fired towards you is gone (768)
+ cl_h9_watersounds 0|1           splashes, blasts in water, and the whizz under
+                                 water (1)
+ cl_h9_watertrails 0|1           bubbles behind rounds and grenades under water
+                                 (1)
+ cl_h9_userid                    this install's regenerable client id, read
+                                 from user_id.ini, where the engine keeps it
+                                 protected; read-only, never in config.cfg
+                                 (docs\CUSTOM_XASH_USERID.txt)
+ h9_link                         link this game to your havoc9.org account:
+                                 a code to approve on havoc9.org/link (Link
+                                 your Account in the main menu does it too);
+                                 a server's .link sends it. Again while a
+                                 code is up, it shows the code again
+ h9_link open                    open havoc9.org/link with the code in your
+                                 web browser; only you, never a server
+ h9_link cancel                  drop the code
+ h9_unlink                       unlink this game (Unlink your Account in the
+                                 main menu); it gets a new id, and
+                                 havoc9.org drops it from your account. Only
+                                 you, never a server
+ _h9lnk                          1 while this game is linked, 0 while not:
+                                 set by the engine, sent to servers
+```
+
+\_h9link\_account, \_h9link\_flow, \_h9link\_code, \_h9link\_text, \_h9link\_site
+
+```text
+                                 the link's state for the main menu, and the
+                                 site it talks to: set by the engine,
+                                 read-only
+ cl_h9_updatecheck 0|1           the main menu's Update Game (1): in a game
+                                 linked to a havoc9.org account, H9XASH asks
+                                 havoc9.org which build it publishes when the
+                                 menu opens, then every 10 minutes at most
+                                 (a minute after a failure): Up to Date
+                                 (grey) when it is this game's build, Update
+                                 Game with a waving hand when it is another,
+                                 Unreachable (grey) when havoc9.org did not
+                                 answer. Not linked: Link to Update (grey),
+                                 nothing asked. 0 asks nothing: Updates Off.
+                                 Saved. cl_h9_site applies
+ h9_update_check [open]          the command behind it; the menu runs it
+                                 (open when it opens: after a failure it
+                                 asks again at once)
+ h9_update game|hd|both          close the game and update it with
+                                 H9XASH-Updater from the game folder: the
+                                 game alone, the HD textures alone, or both;
+                                 the updater starts the game again. Without
+                                 H9XASH-Updater.exe in the game folder it
+                                 starts nothing and the menu says so in red
+                                 for a few seconds
+```
+
+\_h9upd, \_h9upd\_build, \_h9upd\_have, \_h9upd\_msg, \_h9upd\_msgn
+
+```text
+                                 the update check for the main menu: empty
+                                 not asked, 0 up to date, 1 an update is out,
+                                 2 havoc9.org not reached, 3 the check is
+                                 off; the published build, this game's build
+                                 (in the menu's bottom right corner), why the
+                                 last h9_update did not start and how many
+                                 times: set by the engine, read-only
+ listmasters                     the server lists the Internet tab asks
+                                 (docs\NETWORKING.txt)
+ h9_autoconfig 0|1               on a server running H9XASH: run the map's
+                                 ts\mapconfigs\<map>.cfg once it is up (1)
+ cl_h9_joinscreen 0|1            the menu's join screen while a server is being
+                                 joined (1, saved); 0: the console, as
+                                 upstream Xash3D does
+ _h9_drop                        why the last join or game ended: set by the
+                                 engine, read-only; the join screen shows it
+ _h9idv                          1 while this game can answer the presence ID
+                                 proof: set by the engine, sent to servers
+ _h9idl                          1 in a game that answers its own listen
+                                 server's h9_idlisten: set by the engine, sent
+                                 to servers
+ _h9rel                          the release of this game (h9_release.txt),
+                                 sent to every server: set by the engine,
+                                 read-only
+ _h9srv, _h9srv_gen              the servers havoc9.org names, each with its
+                                 verdict, and a count of that list's changes
+                                 (0 until it was read): set by the engine,
+                                 read-only; the server browser's chain
+ h9_avatar_page                  the web client's page runs it after it has
+                                 written a player's havoc9.org picture, to show
+                                 the picture in its slot; restricted, never
+                                 typed
+ cl_h9_motd 0|1                  a server's splash MOTD in place of its
+                                 text MOTD (1) (docs\H9_MOTD.txt)
+ cl_h9_motd_wine 0|1|2           under Wine or Proton: show a server's web
+                                 page in the game (1), with the GPU off (2);
+                                 0, the picture or text and OPEN PAGE (0)
+ h9_motd_result                  the web client's page answers a splash
+                                 with it; nothing to type
+ cl_h9_travel 0|1                a server's offer to send you to another
+                                 server (a portal's Go) asks you first (1);
+                                 0 ignores offers (docs\H9_COMMUNITIES.txt)
+```
+
+h9_travel &lt;a.b.c.d:port&gt; [name] that offer; servers send it, and only your
+
+```text
+                                 YES (Y) connects
+ cl_h9_shiptravel 0|1            your game goes along when the ship you are
+                                 aboard flies to another server or to open
+                                 space (1), to servers havoc9.org
+                                 authenticates only; 0: it stays on this
+                                 server. H9's client.dll; saved
+                                 (docs\ARP_SHIPS.txt)
+ cl_h9_gatetravel 0|1           your game goes through the gate of a city
+                                 into an adventure match of its own (1);
+                                 0: it stays on this server. H9's client.dll;
+                                 saved (docs\ARP_GATE.txt)
+ cl_h9_avatars 0|1               players' havoc9.org pictures on the
+                                 scoreboard (1); 0, the silhouette for all
+ h9_profile <slot>               open the havoc9.org profile of the player in
+                                 that slot in your web browser; a double-click
+                                 on a linked player's picture (a green chain)
+                                 on the scoreboard runs it. Only you, never a
+                                 server. On a server whose h9_presence is
+                                 older than 1.7, a player with the site's
+                                 default picture has no account number in the
+                                 game, so no profile opens for them
+ cl_h9_scoreboard_scroll 0|1     a scoreboard column too long for the board
+                                 even at its shortest rows scrolls (1): the
+                                 mouse wheel, or PgUp/PgDn, while the board
+                                 is held open -- the column under the pointer,
+                                 both without one -- eased, its team header
+                                 pinned, a thin bar at its edge; the wheel
+                                 changes weapons as ever the rest of the time.
+                                 0: the column ends in "... N more". H9's
+                                 client.dll, on Steam too
+ cl_h9_linkicons 0|1             the scoreboard's link icons (1): a green
+                                 chain on a proven havoc9.org account, a red
+                                 broken one on anyone else, H9's grey helmet
+                                 on a bot; 0 leaves them out. H9's client.dll,
+                                 on Steam too (docs\H9_PRESENCE.txt 4b)
+ cl_h9_vgui 0|1                  a server's panels (1): the side and class
+                                 menus and Apollo RP's menus on H9's purple
+                                 art, in the game's fonts, their number keys
+                                 as ever; ESC closes one. 0: text menus, and
+                                 the game tells servers so. H9's client.dll
+                                 (docs\H9_VGUI.txt)
+ cl_h9_vgui_scale <0.5-2>        the panels' size (1; the panels are a quarter
+                                 smaller than they were before 2026-11-05, and
+                                 1.33 is that size again)
+ cl_h9_vgui_r <0-255>            the colour of H9's panels in place of the
+ cl_h9_vgui_g <0-255>            purple (138 66 196, the highlight band's):
+ cl_h9_vgui_b <0-255>            the art, the headings, the rails and the text
+                                 of the menus, the notices, Apollo RP's HUD,
+                                 the chat bubbles and the inventory window all
+                                 take its hue; a grey makes them grey. A
+                                 warning's red, a need's bar, a team's colour
+                                 and the pictures of items keep theirs, and TS's
+                                 own menus (the text scheme files) are not
+                                 changed. A new colour is taken after a moment,
+                                 so three commands are one change, and the art
+                                 is made again no more than twelve times in a
+                                 game. Saved. H9's client.dll (docs\H9_VGUI.txt 4k)
+ cl_h9_vgui_color r g b          sets the three at once: cl_h9_vgui_color 40 160
+                                 255, cl_h9_vgui_color #28a0ff, cl_h9_vgui_color
+                                 default (the purple again); with no argument it
+                                 prints the colour
+ h9_customvgui 0|1               H9's purple (1), or The Specialists 3.0's own
+                                 colours (0): TS's own menus and scoreboard in
+                                 Half-Life's orange and in Arial, as TS 3.0
+                                 has them; H9's panels, the HUD and its
+                                 crosshair in TS's grey-blue, 125 150 165 (the
+                                 panels with white text), and the console in
+                                 Xash's own colour, where they are H9's purple
+                                 (a colour a player set stays). The menus and
+                                 the scoreboard change at the next start of
+                                 the game, the rest at once. Saved.
+                                 H9XASH's client.dll (docs\H9_VGUI.txt 4l)
+ cl_h9_marks 0|1                 the marks a server shows through the walls (1):
+                                 Assault's capture points, Capture the
+                                 Uplink's zones and uplink, Capture the
+                                 Flag's flags and pads, drawn on the screen
+                                 wherever they are, pinned to its edge while
+                                 out of view. 0 draws none
+ cl_h9_marks_strip 0|1           the row of those marks under the top notices
+                                 (1)
+ cl_h9_gestures 0|1              the arm moves players' models show with the
+                                 red laser MG42 (1): on a reload the left hand
+                                 goes down to the drum and back, then up to
+                                 the cover and back; when the bipod unfolds or
+                                 folds it goes forward under the barrel and
+                                 back. Seen on other players, and on yourself
+                                 in third person, over any pose, the lying
+                                 mount included. 0: the model's own pose only.
+                                 Saved. H9's client.dll
+ cl_h9_wrist 0|1                 your left wrist comes up with its light, and
+                                 you hear it, while a window or menu of Apollo
+                                 RP is open (1); 0: your own view stays as it
+                                 is, the others still see it on you. H9's
+                                 client.dll; saved (docs\CONTEXT_ANIMATIONS.txt)
+ cl_h9_show_reinforce 0|1        the line that counts down this side's next
+                                 respawn wave (1); 0 hides it, whatever the
+                                 server's tsm_show_reinforce says
+ cl_h9_arpvgui 0|1               Apollo RP's menus as panels (1); 0: its text
+                                 menus, the other panels as they are. The game
+                                 tells servers in _h9arpvgui. H9's client.dll
+                                 (docs\H9_VGUI.txt 1e)
+ cl_h9_arphud 0|1                Apollo RP's HUD as panels (1); 0: the server's
+                                 text HUD instead, all of it, and the panels'
+                                 other switches do nothing. The game tells the
+                                 server in _h9arphud (1 only while cl_h9_vgui is
+                                 1 too). H9's client.dll; saved
+ cl_h9_arphud_left 0|1           the panel of ARP's first HUD, the main one at
+                                 the top left: the title, wallet, bank, payday,
+                                 salary, job and the lines other plugins add
+                                 (1); 0 draws none of them, not as text either.
+                                 It starts under TS's weapon select bar (the
+                                 weapons carried, cl_showequipment 1 to 3, or
+                                 the select open): 8 pixels below its lowest
+                                 weapon over the columns the panel covers
+ cl_h9_arphud_top 0|1            the panel of the second HUD (1), the top right
+                                 in the stock arp.cfg: the needs -- hunger, and
+                                 thirst where a server has it -- as rows with a
+                                 bar; the HUD names are the stock places,
+                                 arp_hud2_x and _y move it
+ cl_h9_arphud_side 0|1           the panel of the third HUD (1), the right side
+                                 in the stock arp.cfg: the out-of-character chat
+ cl_h9_arphud_notice 0|1         the short notice (1), the fourth HUD: what you
+                                 look at, ammo loaded up; it stays 3 seconds
+ cl_h9_arphud_title 0|1          the kinds of line of the main panel, each on
+ cl_h9_arphud_wallet 0|1         its own (all 1): the title and the city, the
+ cl_h9_arphud_bank 0|1           wallet, the bank, the payday countdown, the
+ cl_h9_arphud_payday 0|1         salary, the job, the dead / account loading /
+ cl_h9_arphud_salary 0|1         server malfunction lines (_status), and what
+ cl_h9_arphud_job 0|1            other plugins add -- jail status, the zone,
+ cl_h9_arphud_status 0|1         any other (_extra). A panel with no line left
+ cl_h9_arphud_extra 0|1          is not shown. Saved
+ cl_h9_arphud_needs 0|1          the needs (1): the second panel, with hunger as
+                                 a bar, and the line under it when starving; 0
+                                 hides the panel, not as text either. Hidden
+                                 for the dead and spectating whatever it is.
+                                 H9's client.dll; saved
+ cl_h9_arphud_icon 0|1           the picture of an item lying on the floor,
+                                 above the notice that names it (1); 0 leaves
+                                 the notice as it was, text alone. A game that
+                                 says _h9vgui 7 and has the HUD as panels is
+                                 sent it (arp_h9_itemhover 1). H9's client.dll;
+                                 saved (docs\ARP_INVENTORY_WINDOW.txt, 4)
+ cl_h9_arphud_plaque 0|1         what you look at -- a property door, an NPC, a
+                                 player -- as a plaque (1): a plate of one width
+                                 in the notice's place, its heading and fields
+                                 in upper case, the affiliation and the status
+                                 as badges, a restriction in red; it stays 2.5
+                                 seconds and is hidden while dead or spectating.
+                                 0 draws the same lines as the plain notice they
+                                 read as (arp_h9_plaque 1 on the server sends
+                                 them). H9's client.dll; saved (docs\APOLLO_RP.txt, 2)
+ cl_h9_arphud_shrink 0|1         the first panel in a smaller size while TS's
+                                 weapon select (the five columns at the top
+                                 left) is open (1), its own size again when the
+                                 select shuts; 0 leaves it as it is all the
+                                 while. H9's client.dll; saved
+ cl_h9_arphud_list               prints every one of these with its value, the
+                                 key the game sends the server, how many H9ArpHud
+                                 messages came and the last time, and for each of
+                                 the four HUDs what it holds and why it is shown
+                                 or not
+ _h9arphud                       1 while this game draws Apollo RP's HUD as
+                                 panels (cl_h9_arphud 1 and cl_h9_vgui 1), else
+                                 0. A game without the key, or whose userinfo has
+                                 no room for it (256 bytes in all), is sent the
+                                 text HUD
+ cl_h9_arpfeed 0|1               what Apollo RP tells you (its [ARP] lines) in
+                                 the event log at the bottom left (1); 0: in
+                                 the chat. H9's client.dll; saved
+ cl_h9_log_keys 0|1              PgUp and PgDn look back through the event log at
+                                 the bottom left (1): PgUp shows older lines a page
+                                 at a time (the first press brings back the newest
+                                 if they had faded), PgDn newer ones, and PgDn at the
+                                 newest ends it; untouched for 20 seconds it ends by
+                                 itself. 100 lines are kept. 0: the keys keep their
+                                 binds (+lookup, +lookdown). H9's client.dll; saved
+ cl_h9_charnames 0|1|2           the scoreboard on roleplay and adventure maps:
+                                 the name of the character (1), the player's
+                                 name behind it as well (2), the player's name
+                                 only (0). H9's client.dll; saved
+ cl_h9_windows                   where you put H9's windows and panels; the
+                                 game writes it ("": each in its own place).
+                                 While the mouse cursor is up (the inventory,
+                                 the faction, the bank, the use key's menu)
+                                 drag a panel with the left button; a window by
+                                 its title bar. The faction's, the bank's and
+                                 the ranks' places are in their own cvars below.
+                                 H9's client.dll; saved (docs\H9_VGUI.txt 4m)
+ h9_windows_reset                puts every window and panel back in its own
+                                 place, those three windows too. Also in the main
+                                 menu: Options, Reset windows
+ cl_h9_factionwin 0|1            /faction as a window (1), where the server has
+                                 it (arp_h9_faction_window); 0: its text menus.
+                                 H9's client.dll; saved (docs\ARP_FACTIONS.txt)
+ cl_h9_faction                   opens the faction window, or closes it
+ cl_h9_faction_place             where you put that window and how large; the
+                                 game writes it. Empty: in the middle, as large
+                                 as at first. Saved
+ cl_h9_bankwin 0|1               a bank and an ATM as a window (1), where the
+                                 server has it (arp_h9_bank_window); 0: their
+                                 text menus. H9's client.dll; saved
+ cl_h9_bank_place                where you put that window; the game writes it.
+                                 Empty: in the middle. Saved
+ cl_h9_rankwin 0|1               a recruiter's "Ranks and promotion" as a window
+                                 (1), where the server has it
+                                 (arp_h9_ranks_window); 0: its menu, as with
+                                 h9_customvgui 0. H9's client.dll; saved
+ cl_h9_rank_place                where you put that window; the game writes it.
+                                 Empty: in the middle. Saved
+ cl_h9_arpinv 0|1               Apollo RP's inventory, the exchange of goods
+                                 and the search of a handcuffed player as
+                                 windows you click and drag (1); 0 keeps the
+                                 text inventory, and the game tells servers so
+                                 (_h9vgui 5 instead of 8). Needs cl_h9_arpvgui 1
+                                 as well. H9's client.dll; saved
+                                 (docs\ARP_INVENTORY_WINDOW.txt)
+ cl_h9_inventory                 opens the inventory window, or closes it
+                                 (bind i cl_h9_inventory; the stock client
+                                 config binds i). The cursor is the player's
+                                 until the window is closed: its X, ESC, or
+                                 this key again
+ cl_ms_abilitybinds 0|1          1 once H9's client.dll has given the ability
+                                 keys their defaults (J, L, N for ms_ability
+                                 grenade, class, super) where no config uses
+                                 them; set 0 to have it done again at the next
+                                 adventure map. A key the player bound is never
+                                 changed. Saved
+ cl_ms_objectives 0|1|2          an adventure map's objectives in H9's
+                                 client.dll. 1 (default): a panel at the right
+                                 with a bar for a count, and a popup at the top
+                                 for a new objective, a count that goes up and
+                                 a finished one. 2: the same, but the panel
+                                 shows only for 12 seconds after a change or
+                                 the command objective. 0: the server's plain
+                                 text (also with cl_h9_vgui 0). Saved
+ h9_keys                         shows the keys of the mode you play (adventure
+                                 or roleplay) at the left for 12 seconds, as
+                                 you have them bound; again takes them away
+ cl_h9_keyhelp 0|1               1 (default): that list comes up by itself the
+                                 first time you play an adventure map, and the
+                                 first time you play a roleplay map, after the
+                                 game was started. 0: only with h9_keys. Saved
+ cl_h9_trade_accept              answer an exchange offered to you (E at the
+ cl_h9_trade_decline             one who offered accepts as well); bind them
+                                 if the mouse is not at hand
+```
+
+cl_h9_arpinv_state [item name]  what this game has read of the inventory, the
+
+```text
+                                 exchange and the search (messages, cells,
+                                 wallet), for
+                                 finding out why a window did not come up;
+                                 and of the item pictures: whether the sheet
+                                 and its list were loaded (the sprite, its
+                                 frames, the names kept), the room a tile has
+                                 for a picture, which items the server has
+                                 named have none, the first tiles' frames, and,
+                                 for a name you give (one word or quoted),
+                                 the frame it comes out as or why it has none
+ cl_h9_arpinv_test [seconds]     draws, for 12 seconds (2 to 60), a window of
+                                 16 tiles by the very drawing the inventory
+                                 uses: 15 items that have a picture and one
+                                 that has none (a monogram). It needs no
+                                 server and no item: if the pictures are
+                                 there, they show. Not while the inventory
+                                 is open
+ cl_h9_ctxmenu 0|1               the menu of the use key (E) on a player (1): a list of what you can do
+                                 to him, with a cursor, in place of the exchange offer; greyed rows say why
+                                 they cannot be chosen. 0 keeps the use key as it was, and the game tells
+                                 servers so (_h9vgui 9 instead of 10). It comes with the inventory window
+                                 (cl_h9_arpinv 1, cl_h9_arpvgui 1). The look stops while it is up; a click or
+                                 a number key chooses, ESC, a right click or a click outside closes it. The
+                                 colour is cl_h9_vgui_color's, the margins cl_h9_vgui_scale's. H9's
+                                 client.dll; saved (docs\ARP_INVENTORY.txt, 10)
+ cl_h9_ctxmenu_state             what this game has read of the menu (the messages, the rows it holds, the
+                                 reason of the last close), for finding out why a menu did not come up
+ cl_h9_ctxmenu_test [seconds]    draws, for 20 seconds (2 to 120), a menu of 8 rows by the very drawing
+                                 the menu uses, with the cursor up; nothing is sent and no server is needed.
+                                 Not while a server's menu is up
+ cl_h9_aimplaque 0|1             the teammate under the crosshair as a plaque
+                                 (his name, class, health and armour over a
+                                 bar), with TS's own green name left out, on a
+                                 server that sends it (tsm_hover_plaque; 1); 0
+                                 keeps TS's green name and shows no plaque; the
+                                 red and green names on a roleplay map as well
+                                 (arp_h9_hidenames). H9's client.dll; saved
+ ts_intro 0|1                    the intro video (the original Specialists
+                                 intro, 21 s) before the main menu shows (1);
+                                 0 goes straight to the menu. Any key or mouse
+                                 button skips it. Saved with the player's
+                                 config. The engine's (engine-h9-intro.patch,
+                                 docs\INTRO_VIDEO.txt)
+ ts_intro_vol 0 to 1             how loud the intro video is (1): 1 is the video
+                                 as recorded, 0.5 half, 0 silent; a whole number
+                                 or a decimal. Saved with the player's config.
+                                 The engine's (engine-h9-intro.patch)
+ h9_cursor 0|1                   HAVOC 9's mouse cursor in the menus and
+                                 windows (1): an arrow, a hand over what can
+                                 be clicked in the main menu, a beam over
+                                 text. 0 is the system's own. The pictures are
+                                 ts\gfx\h9\cursor_*.png; one that is missing
+                                 is replaced by the system's. Live; saved with
+                                 the player's config. The engine's
+                                 (engine-h9-cursor.patch)
+ h9_newrenderer 0|1              HAVOC 9's own renderer: light for each pixel,
+                                 shadows, reflections and water (0, TS 3.0's
+                                 picture). Live; saved. Its settings, h9_nr_*,
+                                 are in docs\NEW_RENDERER.txt
+ h9_nr_ships 0 to 1              with h9_newrenderer 1: how far a ship's
+                                 outside takes the light of the map it is in,
+                                 changing as it moves, with its shade on the
+                                 ground (1); 0 draws ships with their own
+                                 baked light. Nothing with h9_newrenderer 0.
+                                 Live; saved. The renderer's
+                                 (engine-h9-shiplight.patch)
+ h9_nr_ground 0|1                with h9_newrenderer 1: the weather's snow,
+                                 water and sand lie on the ground and on glass
+                                 under the open sky, with puddles and
+                                 footprints (1); 0 leaves both as they are. Nothing without weather or
+                                 with h9_newrenderer 0. Live; saved. The
+                                 renderer's (engine-h9-weather.patch)
+ h9_nr_wetmodels 0|1             with h9_newrenderer 1: the weather's snow and
+                                 water gather on people and creatures who are
+                                 out in it, and come off when they move, are hit
+                                 or go under a roof (1); 0: on nobody. None on a
+                                 translucent or cloaked one, nor on a player's
+                                 corpse. Live; saved. The renderer's
+                                 (engine-h9-weather.patch)
+ h9_upscale 0|1                  the 3D scene drawn to the window by AMD's
+                                 FSR 1 (an edge adaptive upsampling, then a
+                                 sharpening) in place of the plain blit (0).
+                                 On by default (an opengl.cfg that holds a
+                                 saved 0 keeps it).
+                                 For a weak PC or laptop: r_scene_scale 0.67
+                                 to 0.77 and h9_upscale 1: the scene costs
+                                 about half the pixels and comes out sharper
+                                 than with r_scene_scale alone. The HUD stays
+                                 at the window's resolution. At r_scene_scale
+                                 1 it only sharpens; above 1 it does nothing.
+                                 Live; saved in opengl.cfg with r_scene_scale.
+                                 Needs OpenGL shader objects: where they or a
+                                 target fail it says so once and the plain
+                                 blit stays (h9_upscale 0 and then 1 tries
+                                 again). In the browser build it does nothing.
+                                 The engine's (engine-h9-upscale.patch,
+                                 docs\H9_UPSCALE.txt)
+ h9_upscale_sharp 0 to 1         how strongly h9_upscale sharpens (0.84): 0
+                                 none, 1 the strongest; 0.84 is AMD's own
+                                 recommended value. Live; saved in opengl.cfg
+ h9_chatraise <pixels>           how far the chat line (the say: line, opened
+                                 with the chat key) is raised, clear of the
+                                 team box and the health box in the lower
+                                 left: 16 by default; 0 puts it where the
+                                 chat lines end. Live; saved with the config.
+                                 The engine's (engine-h9-chatraise.patch)
+ tsm_show_zones 0|1              the marks drawn on the world, through the
+                                 walls, where the point is (1); 0 draws none
+                                 there, and the row of marks under the top
+                                 notices stays (cl_h9_marks_strip). A badge is
+                                 as wide as its label, so UPLINK has its own
+                                 frame. H9's client.dll
+ cl_h9_vgui_top <pixels>         how far down panels may start, from the top
+                                 of the screen: 0 for 1.5% of the height (16
+                                 px at 1080); TS's own notices stand beneath
+                                 the panels at the top (0)
+ cl_h9_gore 0|1|2                what you see of a server's gore (2): 0 nothing, 1
+                                 blood alone, 2 limbs too. Saved. H9's client.dll
+ cl_h9_gore_log 0|1              each of its messages in the console (0)
+ cl_h9_gore_dm <percent>         how long the blood lasts on a map of TS's own
+                                 deathmatch (its name begins ts_), in percent of
+                                 its time elsewhere (50: marks and pools 22
+                                 seconds, lumps 15). 5 to 100. Saved. H9's
+                                 client.dll
+ cl_h9_gore_headgibs <count>    the gibs a burst head throws besides its own
+                                 pieces (8): a skull, bones and meat. 0 none, at
+                                 most 16. Saved. H9's client.dll
+ cl_h9_ragdoll 0|1               the bodies of dead players, bots and monsters
+                                 of human shape fall, slump and come to rest as
+                                 bodies do (ragdolls), seen by your game alone;
+                                 the server's body stays where it lies, within
+                                 28 units. On by default (1), off by default in
+                                 the browser client. A server with h9_ragdoll 0
+                                 shows none. Saved. H9's client.dll;
+                                 docs\RAGDOLLS.txt
+ cl_h9_ragdoll_max <count>       how many fall at once (8); the others wait
+                                 where they are. Saved. H9's client.dll
+ cl_h9_npc_gait 0|1              a soldier or other creature in a TS player
+                                 model that walks or runs with a weapon in its
+                                 hand: its legs walk and its upper body holds
+                                 the weapon as a player's does (TS's aim pose of
+                                 the weapon's grip; a knife or a katana held
+                                 ready), instead of walking with its arms at its
+                                 sides (1, the default). 0: as the server plays
+                                 it. Saved. H9's client.dll
+ cl_h9_weather 0|1|2             how much falls (2): 0 no rain or snow, 1 a third
+                                 of it, 2 all. So for the sand of a sandstorm.
+                                 Fog and clouds are the server's and
+                                 stay. Saved. H9's client.dll
+ cl_h9_weather_volume <0-1>      how loud rain, wind, sand and thunder are (0.8).
+                                 Saved
+ cl_h9_breath 0|1                breath in the cold (1). Saved
+ cl_h9_weather_notice 0|1|2      as the weather turns, a line in the event log
+                                 ("A storm is brewing.") and a short blue flash
+                                 of the screen when rain or snow begins, sand
+                                 coloured for a sandstorm (1); 2: the line
+                                 alone; 0: neither. Roleplay and adventure maps
+                                 with a sky, not the match modes. Saved
+ cl_h9_tts 0|1                   spoken chat (1): when a server has
+                                 h9_texttospeech 1, what players near you say
+                                 is read out by your own voices (Windows SAPI;
+                                 the browser's in the web client). 0: silence
+                                 for you at once (what plays fades out, what
+                                 waits goes), and the game tells servers in
+                                 _h9tts so none is sent. H9's client.dll
+                                 (docs\TEXT_TO_SPEECH.txt)
+ cl_h9_tts_volume <0-2>          how loud those voices are (1)
+ cl_h9_tts_voice_man N           the voice (a number from cl_h9_tts_voices) for
+ cl_h9_tts_voice_woman N         a man, a woman, a Mech and a bot (0 each: the
+ cl_h9_tts_voice_mech N          game chooses; a Mech and a bot with no pick use
+ cl_h9_tts_voice_bot N           the man's). Saved
+ cl_h9_tts_voices                lists the voices on this machine, numbered
+```
+
+cl_h9_tts_test &lt;kind&gt; [muffled] &lt;words&gt;
+
+```text
+                                 speaks the words as a man, woman, mech, bot or
+                                 droid, with your picks and as you sound to others
+                                 (cl_h9_tts_myvoice and _mydepth); muffled puts
+                                 a gas mask on it
+ cl_h9_tts_robot 0|1             a Mech's and a bot's voice through a robot
+                                 filter (1); Windows only, the browser has no
+                                 audio to filter. Saved
+                                 exec ttsactors.cfg lists the voices and says how
+                                 to pick and try them
+ cl_h9_tts_muffle <0-2>          how strongly a gas mask muffles the voices you
+                                 hear (1); 0 not at all, 2 heavy. Saved
+ cl_h9_tts_pan 0|1               1 puts each voice in the ear it comes from (1;
+                                 Windows, in stereo), 0 plays them all in the
+                                 middle. Saved
+ cl_h9_tts_maxvoices <1-8>       voices that speak at once (4). A line that
+                                 comes when that many are playing waits for a
+                                 voice (4 lines, 8 s at most) and no line that
+                                 is playing is cut off. Windows only: the
+                                 browser speaks one voice at a time whatever
+                                 this says. Saved (a saved value stays as it
+                                 was)
+ cl_h9_tts_individual 0|1        1 gives a speaker who asked for no voice of his
+                                 own one from his slot: another voice of his
+                                 kind and a small step off its pitch (1), so a
+                                 room of players does not sound alike. Saved
+ cl_h9_tts_myvoice <0-99>        the voice others hear from you: the n-th voice
+                                 of your kind on THEIR machine, wrapping round
+                                 (0: each listener's game chooses; a new player
+                                 is given one at random, once). Sent to the
+                                 server as it asks and when it changes. Saved
+ cl_h9_tts_mydepth <-10..10>     how deep (below 0) or high (above 0) others
+                                 hear you (0). Saved
+ cl_h9_tts_voice_set             1 once this player has a voice of his own. The
+                                 game sets it the first time it runs with this
+                                 client, after giving a player who never chose
+                                 one a cl_h9_tts_myvoice (1 to 99) and, when he
+                                 set none, a cl_h9_tts_mydepth (-2 to 2) at
+                                 random; 0 makes it do that again at its next
+                                 start. Saved
+```
+
+cl_h9_tts_engine system|auto|kokoro
+
+```text
+                                 which voices speak chat (system in the game;
+                                 the stock config a new install starts from
+                                 sets auto). system: the
+                                 machine's own (Windows SAPI; the browser's in
+                                 the web client). auto: the Kokoro voices, neural
+                                 ones made by a helper program the game starts
+                                 (ts\h9tts\bin\h9kokoro64.exe, Windows only),
+                                 with the system voice, once no Kokoro voice is
+                                 sounding, for a line the helper cannot start
+                                 within 3 s of its arrival (4.5 s for a slow
+                                 helper; or while it is not ready); a line the game has
+                                 made ahead of time (the bots' fixed chat) is
+                                 heard at once. kokoro: those only, a line they
+                                 cannot start in time is dropped. Saved
+                                 (docs\TEXT_TO_SPEECH.txt, 3e)
+```
+
+cl_h9_tts_npc_engine system|auto|kokoro
+
+```text
+                                 the same choice for what NPCs say (auto), so
+                                 they can have the Kokoro voices while players'
+                                 chat keeps the system voice. Saved
+ cl_h9_tts_threads <0-16>        the threads the Kokoro helper makes a line with
+                                 (the stock config sets 8. 0: the game chooses,
+                                 the machine's logical processors up to 8, and
+                                 no helper under auto on a machine with fewer
+                                 than 4 of them; it lowers the number by one,
+                                 never below 2, when the game's frames get
+                                 longer while a line is made). The helper
+                                 starts again when it changes. Saved
+ cl_h9_tts_state                 prints which voices speak and the state of the
+                                 Kokoro helper: starting, ready or failed and
+                                 why, its threads, the times of the last line,
+                                 the frame watch and the thread cap
+ cl_h9_tts_reload                stops the Kokoro helper and starts it again (it
+                                 also lifts a thread cap, a rest after late
+                                 lines and a "given up")
+ _h9tts                          1 while this game speaks chat (cl_h9_tts 1 and
+                                 a voice on the machine, or the Kokoro voices
+                                 with cl_h9_tts_engine auto or kokoro), else 0:
+                                 set by the game, sent to servers
+ _h9vgui                         the panel protocol this game draws (1 to 11),
+                                 or 0 with cl_h9_vgui 0: set by the game, sent
+                                 to servers. 4 also says this game reads H9Buy,
+                                 the loadout rework's buy window; 5 H9Look; 6
+                                 Apollo RP's inventory and exchange windows; 7
+                                 the credit sign; 8 the search window; 9 its
+                                 wallet; 10 the use key's menu; 11 the window
+                                 of the factions
+                                 (docs\H9_VGUI.txt)
+ _msboss                         1 while this game draws msscript's boss bar
+                                 (the user message MSBoss: a strike boss's
+                                 name and health at the top of the HUD on an
+                                 adventure map), set by the game, sent to
+                                 servers; 0: the server sends none
+                                 (reTS\cl_dll\ms\bossbar.cpp)
+ _mslog                          1 while this game draws msscript's event
+                                 log (the user message MSLog: the lines of
+                                 an adventure map, the blows dealt and
+                                 taken, pickups, skills and the strike's
+                                 objectives, in TS's strips at the bottom
+                                 left above the health box; the chat moves
+                                 up over it), set by the game, sent to
+                                 servers; 0: the server sends none, and says
+                                 the same lines as chat and in the middle of
+                                 the screen as before
+                                 (reTS\cl_dll\ms\eventlog.cpp)
+ _msshield                      1 while this game draws msscript's shield
+                                 bar (the user message MSShield: the
+                                 player's shield over the health on an
+                                 adventure map, just above TS's health box),
+                                 set by the game, sent to servers; 0: the
+                                 server sends none, and says "Your shield is
+                                 down" in the middle of the screen instead
+                                 (reTS\cl_dll\ms\shieldbar.cpp)
+ _msslots                        1 while this game puts an adventure
+                                 character's slots under the weapon keys
+                                 (the user message MSSlots: the TS weapon
+                                 each slot is held as; keys 1 to 4 are then
+                                 primary, special, heavy and melee on an
+                                 adventure map), set by the game, sent to
+                                 servers; 0: the server sends none, and the
+                                 weapon bar keeps TS's own columns
+                                 (reTS\cl_dll\ms\weaponslots.cpp)
+ cl_h9_buyauto 0|1               the equipment menu comes up by itself when
+                                 the server opens a buy window (1), in the
+                                 freeze of a round under tsm_loadoutrework 1;
+                                 0: only the buy key (bind one to "buy")
+                                 opens it. Saved. H9's client.dll
+                                 (docs\LOADOUT_REWORK.txt section 12)
+ cl_h9_buywindow                 prints whether a buy window is open for this
+                                 game and for how long, the menu, and the last
+                                 H9Buy message read
+ cl_h9_servers 0|1               the server browser's chains (1): H9XASH asks
+                                 havoc9.org which servers are authenticated
+                                 (a green chain) and which are not (a red
+                                 broken one), when the browser opens and
+                                 every 20 seconds; 0 asks nothing and draws
+                                 none (docs\H9_PRESENCE.txt section 4d)
+ h9_servers                      the command behind it: asks now, once in 20
+                                 seconds at the most; the browser runs it
+ cl_h9_site <address>            testing only: the local test site in place
+                                 of https://havoc9.org, for the pictures and
+                                 for linking: 127.0.0.1:<port> or
+                                 localhost:<port> (no quotes needed; with
+                                 http:// it needs quotes, since the console
+                                 takes // for a comment). Empty, havoc9.org
+                                 (the default). The console says the site in
+                                 use, and why a value was not taken
+ h9_idchallenge <nonce>          an H9 server's ID proof challenge; servers
+                                 send it, the game answers by itself
+                                 (docs\H9_PRESENCE.txt section 8)
+```
+
+h9_idproof &lt;nonce&gt; &lt;devmask&gt; &lt;proof&gt;
+
+```text
+                                 that answer, sent back to the server, where
+                                 h9_presence.amxx takes it for its own
+                                 challenge only; never typed
+```
+
+h9_idlisten &lt;a.b.c.d:port&gt; [nonce]
+
+```text
+                                 your own Create Game server tells your game
+                                 the address it reports as (and with a nonce
+                                 asks the ID proof for it); answered only over
+                                 loopback; never typed (docs\H9_PRESENCE.txt
+                                 section 8a)
+```
+
+=============================================================================== WHEN SOMETHING IS WRONG -- WHAT TO RUN FIRST ===============================================================================
+
+```text
+ Nothing happens at all            amx_tsm_debug
+ Cannot join a team                amx_tsm_teaminfo    (check TeamInfo msgs)
+ Bots sit in spectator             expected until a human picks a side
+```
+
+Bots never come back after a match  amx_tsm_debug, check tsm_bot_return
+
+```text
+ A Breacher cannot open a door     the door is master-locked; see
+                                   tsm_breach_entities in ts_matchmode.cfg
+ Cannot move                       amx_tsm_whystuck
+ A menu will not appear            amx_tsm_menu side   (check built=)
+ Someone is stuck invisible        amx_tsm_unstick <name>
+```
+
+A model is wrong or clients crash amx_tsm_teaminfo, compare mp_teammodels against
+
+```text
+                                   the tsm_classN model fields. Every model a class
+                                   can wear must be in mp_teammodels or it is never
+                                   precached. tsm_model_mode teamonly disables all
+                                   class models at once.
+ Everything is in a bad state      amx_match_cancel
+```
+
+```text
+ A round stopped, score kept       somebody left and the sides went uneven.
+                                   amx_tsm_debug, read the halt line. The way
+                                   on is .ready from both sides once they are
+                                   even, or amx_match_continue to play it out
+                                   as it stands. See tsm_halt_on_leave in
+                                   ts_matchmode.cfg
+```
+
+```text
+ Bots still shoot their own side   amx_tsm_debug, read the bots block:
+                                   seen=0   the traceline hook never sees bots
+                                   hidden=0 it sees them but never onto a teammate
+                                   both >0  it is working; the cause is elsewhere
+```
+
+```text
+ A body vanishes on death          The body is NOT the player entity. TS has its
+                                   own `deadcorpse` entity and spawns one during
+                                   the death sequence, so the corpse persists by
+                                   itself and this plugin must not interfere.
+                                   Every attempt to hold the body was the bug --
+                                   refusing the respawn delayed TS's corpse by
+                                   exactly tsm_death_linger, so it appeared that
+                                   late with its animation already over.
+```
+
+```text
+ Deeper death detail               tsm_debug_log 2, then read deathtrace lines in
+                                   logs/tsm_debug.log. They show solid, nodraw,
+                                   rendermode and renderamt every frame after a
+                                   death, so whatever hides the body names itself.
+```
+
+```text
+ A splash MOTD does not show       the player's console says why ("H9 MOTD:
+                                   ..."). The server's AMXX log has an "[H9 MOTD]"
+                                   line when it refused an address. A player
+                                   with cl_h9_motd 0 always gets the text MOTD
+```
+
+```text
+ A client's world freezes          "Datagram overflowed for <name>" in the server
+                                   console or logs\h9_overflow.log: run
+                                   h9_msgstats 60 while it is on (DATAGRAM
+                                   OVERFLOW)
+```
+
+Presence shows nobody on a server h9_presence_status in the server console Community chat or /find is silent h9_community_status in the server console
+
+```text
+ A portal's Go shows no prompt     the player's console says why ("H9 TRAVEL:
+                                   ..."). Steam and older H9XASH get the
+                                   address in chat instead
+```
+
+Verbose tracing: tsm_debug_log 3 writes per-tick detail to addons/amxmodx/logs/tsm_debug.log. Level 4 also echoes to the console.
+
+=============================================================================== CVAR REFERENCE ===============================================================================
+
+Every cvar the H9 plugins register, with its default, and h9_customweapons, which the game library does. Where the shipped .cfg sets something else, its value follows in brackets: [cfg 6]. The full account of each is beside it in its plugin's .cfg. A map's own ts\mapconfigs\&lt;map&gt;.cfg can change any of them for that map alone; the next map's configs set them back.
+
+```text
+ Name                      Default    What it does
+```
+
+THE GAME LIBRARY  (reTS's mp.dll registers this one; server.cfg sets it)
+
+```text
+ h9_customweapons          1          1: the weapons H9 adds to TS (the PPSh-41,
+                                      the laser rifle, the Mech's rocket
+                                      launcher, the red laser MG42, and any it
+                                      adds later) are in play. 0: TS 3.0's own
+                                      roster only: they cannot be bought or
+                                      picked up, the buy menu leaves them out,
+                                      and the match mode gives its classes the
+                                      UMP, the M4A1 and the M60 in their place. The buy
+                                      menu follows a change at once; the
+                                      loadouts, at the next arming.
+ h9_ppsh41                 1          present and 1 when the game library has the
+                                      PPSh-41 (weapon 39), so a plugin can give a
+                                      library without it another gun. Server,
+                                      set by the library
+ h9_laserrifle             1          the same for the laser rifle (weapon 40)
+ h9_mg42                   1          the same for the red laser MG42 (weapon 42)
+ h9_mechrocket             1          present and 1 when the game library has the
+                                      Mech rocket launcher (weapon 41), so a
+                                      plugin can give a library without it
+                                      another gun. The thirteen below tune it; the
+                                      launcher is in no buy menu and is behind
+                                      h9_customweapons like the other weapons H9
+                                      adds. In burst mode (its default) a trigger
+                                      pull launches a volley of rockets, in semi mode
+                                      one rocket (the fire mode key switches; the
+                                      HUD says Volley or Single). Its rockets are
+                                      a reserve of their own (the Barrett's
+                                      caliber), not the M60's belt.
+                                      The clip, rate, reload, salvo and
+                                      stagger are also sent to every client as
+                                      they change, since the client predicts the
+                                      launcher
+ h9_mechrocket_damage      200        damage at the middle of one rocket's blast
+                                      (full out to a quarter of the radius, then
+                                      falling to nothing at the radius; armour
+                                      takes none of it). A salvo is that many
+                                      blasts, one for each rocket
+ h9_mechrocket_radius      260        radius of the blast, in units
+ h9_mechrocket_speed       1100       speed of the rocket, in units a second
+ h9_mechrocket_rate        1.5        seconds from the last rocket of a salvo to
+                                      the next pull (never under 0.1). It matters
+                                      only when the clip holds more than one
+                                      salvo: a clip of one salvo is empty after
+                                      it and waits for the reload. After a single
+                                      rocket (semi mode) the wait is 0.4 of it
+ h9_mechrocket_clip        4          rockets in a clip (1 to 30): one salvo
+ h9_mechrocket_salvo       4          rockets one trigger pull launches in burst
+                                      mode (1 to 8); a clip with fewer launches
+                                      what it holds. 1: a single rocket a pull.
+                                      Semi mode launches one whatever this says
+ h9_mechrocket_side        -12        how far from the middle of the Mech a rocket
+                                      leaves it, in units: negative is its left arm,
+                                      where the launcher is; 0 the middle
+ h9_mechrocket_stagger     0.12       seconds between two rockets of a salvo (0.03
+                                      to 1). The salvo leaves by itself after the
+                                      pull, and ends when the Mech dies, puts the
+                                      launcher away, runs dry or goes under water;
+                                      a reload waits for it. Each rocket takes a
+                                      round from the clip as it leaves
+ h9_mechrocket_spread      2.5        degrees the rockets after the first may stray
+                                      from the aim (0 to 15); the first goes
+                                      straight, so a salvo of one is exact
+ h9_mechrocket_reload      3.0        seconds a reload takes (0.5 to 30): the
+                                      length of the launcher's reload animation
+ h9_mechrocket_nodrop      1          1: a Mech's launcher is deleted where a drop
+                                      would have made a gun on the floor (death,
+                                      the drop key, a disarm); anyone else drops
+                                      it like any gun. 0: a Mech drops it too
+ h9_mechrocket_selfdamage  0          1: a rocket's blast hurts the player who
+                                      fired it, and pushes him
+ h9_mechrocket_push        400        how hard a blast pushes the players it
+                                      leaves alive, in units a second along the
+                                      ground, away from the middle; it falls off
+                                      like the damage. Whoever the blast may hurt
+                                      is pushed (friendly fire off spares a
+                                      teammate); a wall in between stops it. 0
+                                      with h9_mechrocket_lift 0: no push. The
+                                      pushes of a salvo's rockets add up, to no
+                                      more than 1000 units a second
+ h9_mechrocket_lift        250        how much it throws them up, in units a
+                                      second, with the same falloff
+ h9_pvp_plain              1          1: a player's or a bot's blow on a player
+                                      is TS's own in every mode: worn adventure
+                                      gear does not lessen it, and the
+                                      adventure's difficulty, armour, class and
+                                      shield weigh only a monster's blow.
+                                      Combat shielding takes it either way.
+                                      0: they weigh every blow, as before
+```
+
+TS MATCH MODE  (ts_matchmode.amxx, configs\ts_matchmode.cfg)
+
+-- the match
+
+```text
+ tsm_verbosity             0          0: no "[MATCH]" chat line at all; the centre
+                                      texts stay (CHAT AND CENTRE TEXTS)
+ tsm_enabled               1          the match mode on. Set to 0 by the plugin
+                                      on maps that are not H9's (see WHICH GAME A
+                                      MAP PLAYS)
+ tsm_rounds                9          best of: 9 is first to 5
+ tsm_freezetime            10         seconds frozen at the start of each round
+                                      (the match's first freeze lasts at least
+                                      tsm_lr_freeze with tsm_loadoutrework 1)
+                                      [cfg 6]
+ tsm_roundtime             300        the round's time limit, in seconds
+ tsm_show_timer            1          the round clock on screen
+ tsm_roundend_delay        4.0        seconds from the last enemy dying to the
+                                      round ending
+ tsm_min_per_team          1          players each side needs before ready-up can
+                                      start the match
+ tsm_live_gate             1          1 the match starts when everyone types .ready;
+                                      0 no ready-up: it starts by itself when each
+                                      side has tsm_live_minplayers players or
+                                      tsm_live_wait seconds have run since both
+                                      sides first had players, whichever comes
+                                      first (a mapconfig can set all three)
+ tsm_live_minplayers       (empty)    gate off: players needed on EACH side to
+                                      start at once; empty or 0 = not used
+ tsm_live_wait             (empty)    gate off: seconds to wait; with this and
+                                      tsm_live_minplayers both empty it waits 45
+ tsm_spawnprotect          1          a player who goes live (a round's start, a
+                                      respawn wave) is unhurt, a little
+                                      translucent and lit with a white glow for
+                                      tsm_spawnprotect_dur seconds
+ tsm_spawnprotect_dur      3          the seconds of that protection
+ tsm_show_reinforce        1          every living player, and every teammate
+                                      waiting for the wave, sees his side's next
+                                      respawn wave, what is left and the list of
+                                      who is waiting, as the Officer always does;
+                                      0 the Officer alone. In Wave Survival only
+                                      a teammate who is waiting for the wave with
+                                      a life left to come back with sees it.
+                                      A living player's count of lives leaves out
+                                      the life he is playing.
+                                      A player hides it on his own screen with
+                                      cl_h9_show_reinforce 0 (H9's client.dll)
+ tsm_competitive           1          the scoreboard's class column (the class icon
+                                      beside each name, H9's client.dll): 1 a
+                                      player sees only his own side's classes, 0
+                                      both sides'
+ tsm_test_solo             0          1 lets a match run with one side filled, to
+                                      test alone
+ tsm_lock_teams            1          refuse side changes once a match is under way
+ tsm_force_spawn           1          respawn anyone still dead as a round starts
+ tsm_autofill              1          fill a short side at a round's start: 0 never,
+                                      1 from late joiners, 2 spectators too
+ tsm_latejoin              1          a person arriving after the match began (or
+                                      leaving the spectators) may pick a side and
+                                      is let in at his side's next respawn: the
+                                      next respawn wave, else the start of the
+                                      next round, never in sudden death. 0 off in
+                                      every mode, 1 every mode (the default), 2 only
+                                      the modes that ask (Wave Survival)
+ tsm_classchange           1          a player may ask for another class with
+                                      .class at any time and has it from his next
+                                      respawn (a wave's revive, else the next
+                                      round's start); in the freeze countdown it
+                                      is the class at once. 0 off (a class is
+                                      locked once picked), 1 every mode (the
+                                      default), 2 only the modes that ask (Wave
+                                      Survival)
+ tsm_warmup_hold           1          hold everyone, frozen and unhurt, through
+                                      warmup and ready-up, and from a match's
+                                      end until warmup
+ tsm_warmup_hide           1          hide players in warmup as well as freezing,
+                                      and from a match's end until warmup
+ tsm_reset_loadout         0          removed; accepted and ignored
+ tsm_reset_delay           1.0        accepted and ignored
+```
+
+-- sides and teams
+
+```text
+ tsm_team_mode             auto       how the two sides are learned: auto, name,
+                                      or number
+ tsm_team1_name            (empty)    side 1's TS team name on the GoldSrc package, 15
+                                      characters at most [cfg msr]
+ tsm_team2_name            (empty)    side 2's [cfg insurgents]
+ tsm_team1_name_h9         Middle Sea Republic   side 1's on H9XASH, 31 characters
+                                      at most
+ tsm_team2_name_h9         Insurrectionists      side 2's on H9XASH
+                                      Each pair matches its platform's mp_teamlist in
+                                      ts\game.cfg: "msr;insurgents;spectator" on the
+                                      GoldSrc package, "Middle Sea Republic;
+                                      Insurrectionists;Spectator" on H9XASH, whose
+                                      game.cfg, server.cfg and listenserver.cfg
+                                      come from xash3d-h9-patches\overlay\ts\ alone
+ tsm_team1_short           (empty)    side 1's short name on the score line [cfg MSR]
+ tsm_team2_short           (empty)    side 2's [cfg INS]
+ tsm_team1_label           the Middle Sea Republic   side 1's name in the side
+                                      menu
+ tsm_team2_label           the Insurrectionists      side 2's
+ tsm_force_teamlist        1          set mp_teamlist again once the map is up
+ tsm_force_teammodels      (empty)    set mp_teammodels too, when not empty
+ tsm_spectator_team        spectator  the real third TS team for people not playing
+ tsm_spectator_team_h9     Spectator  the same on H9XASH
+ tsm_spectate_index        3          that team's place in mp_teamlist
+ tsm_spectator_model       Invisible  the model a spectator wears
+ tsm_default_spectator     1          put a new arrival with no side on the
+                                      spectator team, with the side menu
+ tsm_block_spectator       0          put a player the mod drifts to spectator
+                                      back on their side
+ tsm_block_teamvgui        1          refuse changeteam, which opens TS's own team
+                                      panel
+ tsm_menu_delay            3          seconds after joining before the side menu
+                                      is offered
+ h9_vgui                   1          an H9 game draws the side and class menus
+                                      and Apollo RP's menus as panels; 0: text
+                                      menus for every game
+                                      (include\h9_vgui.inc, docs\H9_VGUI.txt)
+```
+
+-- even sides and halts
+
+```text
+ tsm_balance_gap           1          the largest allowed difference in side sizes
+ tsm_balance_mode          block      off, warn, block (hold ready-up), or shuffle
+ tsm_halt_on_leave         1          stop a round whose sides went uneven, replay
+                                      it, keep the score
+ tsm_halt_humans           1          a halt counts people, not bots
+ tsm_halt_delay            3.0        seconds after a leave before the sides are
+                                      counted
+ tsm_halt_bypass           0          1 never halts
+ tsm_end_watchdog          20         seconds a round's or match's end may stand
+                                      with nothing scheduled to leave it before
+                                      everyone is put back in warmup; also ends a
+                                      no-clock run (Wave Survival) that cannot end
+                                      by itself once nobody is in play; 0 off
+ tsm_rtv_menu_wait         90         seconds the side menu waits for ts_rtv's map
+                                      vote at most; 0 waits as long as it runs
+```
+
+-- holds and death
+
+```text
+ tsm_freeze_method         2          how a hold freezes: 2 clamps maxspeed (the
+                                      one that works), 1 FL_FROZEN
+ tsm_force_maxspeed        1          restore a released player's maxspeed when TS
+                                      leaves it at 0
+ tsm_hold_height           900        how far above their death spot a dead player
+                                      is parked with nobody to watch
+ tsm_disarm                2          how an eliminated player is stopped: 1
+                                      buttons, 2 buttons and speed, 3 neither
+ tsm_death_delay           10.0       ceiling on how long a dying player is left
+                                      before becoming a spectator [cfg 4]
+ tsm_death_linger          3.0        seconds a dying player is left untouched
+                                      [cfg 10.5]
+ tsm_death_grace           2.5        seconds an eliminated player is left alone
+                                      before being taken out of play
+```
+
+-- the Mech's weapons  (the launcher is weapon 41 of H9's reTS: it needs the
+
+```text
+    game library's h9_mechrocket and h9_customweapons 1; it is in no buy menu
+    and tsm_class9 names it, e.g. 41:8 for a full clip (four rockets) and eight spare)
+ tsm_mech_nodrop           1          1: a Mech lets go of neither his M60 nor his
+                                      rocket launcher by any route: the T key and
+                                      the weapon bar's drop are refused, a melee
+                                      hit never knocks them from his hands (the
+                                      disarm does nothing to him) and his death
+                                      throws none (the game library refuses the
+                                      drop for a player the plugin marks as a
+                                      Mech; a library that does not has what he
+                                      throws as he dies taken out of the world at
+                                      once). 0: as TS
+ tsm_mech_nopickup         1          1: a Mech takes no weapon from the floor,
+                                      neither one another player dropped nor one
+                                      lying on the map: the use key does nothing
+                                      while one is within reach (he is told) and
+                                      touching one gives him nothing. His own M60,
+                                      minigun or launcher may be taken up again,
+                                      so a disarm never leaves him bare-handed.
+                                      0: as TS. With tsm_loadoutrework 1 he takes
+                                      no weapon at all, whatever this says
+ tsm_mech_rocket_flash     1          the launcher's muzzle flash (a sprite and a
+                                      light at the muzzle): 0 off, 1 the size the
+                                      sprite was made for, more or less to scale it
+ tsm_mech_rocket_smoke     1          the smoke trail behind his rocket in flight:
+                                      0 off, 1 as made, more or less to scale its
+                                      width
+ tsm_mech_rocket_boom      1          the explosion sprite where the rocket ends:
+                                      0 off, 1 as made, more or less to scale it
+                                      (all three need the sprites/h9_rocket_*.spr
+                                      files; an effect whose file is missing is
+                                      left out)
+```
+
+-- spawns
+
+```text
+ tsm_spawn_mode            auto       auto (the map's spawn cfg, else its
+                                      entities), config, or entity
+ tsm_officerspawn          0          1 brings a respawn wave back beside the
+                                      side's living Officer instead of its spawn
+                                      points
+ tsm_spawn_prune           1          keep the map's own spawn points out of the
+                                      custom set
+ tsm_spawn_prune_dist      64         how near a map spawn must be to count as one
+ tsm_spawn_health          100        health given at the start of each round
+```
+
+-- classes and models
+
+```text
+ tsm_classes               1          the class system on
+```
+
+tsm_class1, tsm_class2, tsm_class3, tsm_class4, tsm_class5, tsm_class6, tsm_class7, tsm_class8, tsm_class9
+
+```text
+                           (see cfg)  each class: name; weapons for each side;
+                                      models for each side; health; armour; perk;
+                                      speed; height
+ tsm_class_limits          (empty)    how many may take each class, a side
+                                      [cfg 0,4,2,2,4,2,1,4,1]
+ tsm_class_lives           (empty)    lives for each class [cfg 2,1,1,1,1,1,1,1,1]
+ tsm_scale_players         (empty)    player counts that start each tier of a
+                                      bigger match; empty is off [cfg 24,40,56]
+ tsm_scale_limits          1          added to every class limit, per tier: one
+                                      number or a list in class order
+ tsm_scale_lives           0          a class's extra lives at a tier, times
+                                      tsm_scale_lives_tiers (tsm_respawns 1): one
+                                      number or a list in class order; 0 leaves a
+                                      class out [cfg 1,1,1,1,1,1,1,1,0; 0 in the
+                                      Team Elimination preset]
+ tsm_scale_lives_tiers     (empty)    each tier's number for those extra lives, in
+                                      tier order, the last for any tier past the
+                                      list; empty: the tier itself [cfg 1,1,2]
+ tsm_scale_tier            0          set by the plugin: the tier this round
+                                      started in
+ tsm_default_class         1          the class of someone who never picks
+ tsm_class_retry           1.0        seconds between re-offering the class menu
+ tsm_class_scale           1          apply each class's height (drawn only)
+ tsm_model_mode            teamonly   force (class models, re-asserted) or
+                                      teamonly (TS's own) [cfg force]
+ tsm_model_post            1          write the class model from a POST hook,
+                                      after TS
+ tsm_model_verify          0          seconds between re-checking a player's
+                                      model; 0 never
+ tsm_model_fallback_class  1          the class a blank model field borrows from
+ tsm_rp_hands              1          on a roleplay map the hands follow the
+                                      model worn: the msr, insurgent, droid and
+                                      proletarian sets are precached there
+                                      (about 150 MB more than the default set
+                                      alone); 0 the default hands only. Set in
+                                      server.cfg: a change takes a map change
+ tsm_rp_hands_msr          repu,rh_   words (commas, any case) of a player model
+                                      name that give the msr hands on a
+                                      roleplay map; read at once
+ tsm_rp_hands_ins          xccp,ins_  the same for the insurgent hands
+ tsm_rp_hands_droid        1          1 a droid wears the metal arms of its
+                                      type (insdroid_bot the insurgent droid's,
+                                      any other droid the msr droid's); 0 every
+                                      droid the msr droid's, and 21 MB less to
+                                      download. Set in server.cfg: a change
+                                      takes a map change
+ tsm_rp_hands_prole        proletarian  words (commas, any case) of a player model
+                                      name that give the bare mottled brown hand
+                                      of proletarian (proletarian_dirty too);
+                                      read at once, and a list left empty keeps
+                                      that set (21 MB) out of the download. Set
+                                      in server.cfg: a change takes a map change
+```
+
+tsm_rp_hands_prolehealthy proletarian_healthy  the same for the pale hand of
+
+```text
+                                      proletarian_healthy; asked before the other
+                                      two. Left empty, that model falls to the
+                                      tsm_rp_hands_prole list (its name has the
+                                      word proletarian): the brown hand
+ tsm_rp_hands_prolefem     prole_     the same for the dark glove of prole_fem and
+                                      prole_bfem
+ h9_customhands            1          custom first-person hands and kicking legs:
+                                      1 the generated hands: every player's
+                                      hands, sleeves and kick pants and boots
+                                      made from the texture of the player
+                                      model he wears (its skin, gloves, sleeve
+                                      fabric and legs), by H9's client, and
+                                      saved beside the model (models/player/
+                                      <model>/<model>_h9hands_*.bmp,
+                                      _h9legs_*.bmp); a Mech keeps his side's
+                                      set and minigun, a droid his droid set;
+                                      2 the hand-made sets: a black glove and
+                                      sleeve, by side in a
+                                      match (MSR a blue cuff, the Insurgents
+                                      green) and with no stripe in normal TS and
+                                      for a player on neither side; the kung fu
+                                      kicks show that set's legs too (default
+                                      black pants and boots; MSR near-black with
+                                      a blue knee band; Insurgents grey camo
+                                      with a green knee guard); a player in a
+                                      droid model (msrdroid_bot, insdroid_bot)
+                                      has droid arms and legs instead, metal
+                                      with a thin blue or green light, on a
+                                      match map whose class lines name a droid
+                                      (the droid sets add about 40 MB to the
+                                      download); on a roleplay map a player in
+                                      a proletarian model has that model's own
+                                      hands, sleeves and shoes (tsm_rp_hands_
+                                      prole, _prolehealthy, _prolefem); 0 the
+                                      game's own TS hands and olive pants
+ tsm_class_icons           1          a class sprite over each head, shown to its
+                                      own side
+ tsm_icon_height           52.0       units above the player's origin
+ tsm_icon_scale            0.25       the sprite's scale
+ tsm_hover_info            1          aim at a teammate to see their class and
+                                      health
+ tsm_hover_range           640        how far that reaches
+ tsm_hover_plaque          1          on an H9 game the readout is a plaque (a notice
+                                      over a bar of his health, in the colour of how
+                                      well he is) and TS's own green name over the
+                                      teammate is left out; 0: the green text as
+                                      before. Any other game gets the green text
+ arp_h9_hidenames          1          on a roleplay map (Apollo RP in use) an H9 game
+                                      draws none of the names TS puts over the player
+                                      the crosshair is on (red for anyone there, there
+                                      being no sides); 0: TS's names as before. Read
+                                      within a second [cfg 1]
+ arp_h9_hideteamdots       1          on a roleplay map (Apollo RP in use, where the
+                                      teams follow the jobs) an H9 game leaves out the
+                                      small green dot TS draws over each teammate's
+                                      head; 0: TS's dots as before. Read within a
+                                      second; a player's cl_h9_aimplaque 0 draws them
+                                      regardless [cfg 1]
+ tsm_listen_guard          1          a game with maxplayers 1 is single-player, where
+                                      the fire click of "Press Fire To Play"
+                                      restarts the map in a loop: 1 refuses the
+                                      click there and says why in chat; no
+                                      effect with 2 or more player slots
+```
+
+-- weapons, economy, pickups
+
+```text
+ tsm_weapon_mode           2          2 hands out the class weapons; 0 none
+ tsm_loadout               9:3,25:0   what a player spawns holding without a
+                                      class (id:clips pairs)
+ tsm_arm_delay             2.5        seconds between writing a loadout and the
+                                      respawn that applies it
+ tsm_arm_order             0          1 issues the class line back to front, so
+                                      the first weapon is in hand [cfg 1]
+ tsm_wpn_extra             0          attachments on every class weapon (bitmask:
+                                      1 silencer, 2 laser, 4 light, 8 scope)
+ tsm_clip_bonus            2          spare magazines added to every weapon [cfg 6]
+ tsm_clip_max              6          most spare magazines for one weapon [cfg 14]
+ tsm_clip_sparepct         100        how much of those magazines is held, percent
+ tsm_ammo_mags             2          spare magazines of every ammo type [cfg 6]
+ tsm_nocash                1          economy on, wallet held at 0: no buying
+ tsm_block_buy             1          refuse TS's buy-menu commands
+ tsm_loadoutrework         0          1: every class but the Mech and the Heavy buys
+                                      its loadout with TS's equipment menu, in
+                                      warmup, ready-up and the freeze, and keeps
+                                      it for the match; no class kit (see LOADOUT
+                                      REWORK); the Mech cannot be disarmed, drop
+                                      or take a weapon
+                                      [cfg: line commented out]
+ tsm_lr_cash               8500       cash each such class has to spend: a rifle,
+                                      a pistol, a knife and kevlar (1900); a class
+                                      weapon of its own (the Barrett) comes on top
+ tsm_lr_cash_1..9          (empty)    one class's cash, in place of tsm_lr_cash
+ tsm_lr_lock               1          1: a player's loadout is final from the
+                                      first time a round goes live for him: later
+                                      freezes and respawn waves sell him nothing.
+                                      0: a re-buy in every freeze and, for one
+                                      change, after a wave
+                                      [cfg: line commented out]
+ tsm_lr_kitfallback        0          0: a player who bought nothing holds his
+                                      fists. 1: he is handed his class kit
+                                      [cfg: line commented out]
+ tsm_lr_slotcap            81         the most slots a covered class's loadout may
+                                      weigh: 81 is TS's own limit, and the
+                                      hand-over does not raise the room. 0: no
+                                      limit (the room is raised). The Heavy and
+                                      the Mech are given room past 81 whatever
+                                      this says [cfg: line commented out]
+ tsm_lr_buy_seconds        20         tsm_lr_lock 0 only: seconds after a respawn
+                                      wave that the menu stays open, for one
+                                      change (the freeze is open throughout)
+ tsm_lr_freeze             30         seconds of the FIRST freeze of a match (the
+                                      one the live gate opens) while the rework
+                                      is on: the class pick and the last buy;
+                                      later rounds are tsm_freezetime long
+                                      [cfg: line commented out]
+ tsm_lr_deny               32,18      weapon ids that only a class whose own
+                                      kit carries them may buy (the Barrett:
+                                      the Marksman; the M60E3: nobody the
+                                      rework covers); the word kevlar refuses
+                                      the vest
+ tsm_lr_clips              3          spare magazines with each bought gun
+ tsm_no_powerups           1          take TS's powerups out of match play
+ tsm_bot_powerups          0          0: no bot walks to, uses or is handed a
+                                      powerup, wins a kill award (slow motion,
+                                      the Specialist's kung fu) or leaves a
+                                      slow-motion kill bubble, while the match
+                                      mode is on (RCBot and mp.dll read it);
+                                      1: bots like everyone else, under
+                                      nopowerup and tsm_no_powerups
+ tsm_bot_mech_rocket       1          0: a bot that carries the M60 and the Mech
+                                      rocket launcher plays them as any bot does
+                                      (a launcher that is out goes back to the
+                                      M60); 1: it alternates between them in a
+                                      fight (RCBot reads it; absent reads as 1)
+ tsm_bot_mech_dwell        3.0        seconds such a bot keeps a weapon before
+                                      it chooses the other, 0.5 to 30; up to
+                                      half again is added at random
+ tsm_bot_mech_near         400        the nearest target such a bot pulls the
+                                      launcher at, in units, 128 to 1500; it
+                                      takes the launcher out for one 1.35 times
+                                      as far
+ tsm_no_weapons            0          1 sweeps every weapon off the map, once a
+                                      second (set per map in its mapconfig)
+ tsm_sweep_drops           1          remove what players dropped, at each round's
+                                      start
+ tsm_clean_drops           0          strip weapons dropped on death before the
+                                      next round
+ tsm_friendlyfire          0          teammates can hurt each other
+```
+
+-- lives and respawn waves
+
+```text
+ tsm_respawns              1          classes with lives come back in waves; 0
+                                      makes every elimination final
+ tsm_respawn_wave          60.0       seconds between a side's waves [cfg 60]
+ tsm_respawn_seconds       5.0        seconds dead before a wave can take someone
+                                      [cfg 5]
+ tsm_respawn_sudden        0          1 runs waves in sudden death too
+ tsm_reinforce_cooldown    120.0      seconds between an Officer's .reinforce
+                                      calls [cfg 120]
+```
+
+-- reinforcements: one pool of lives for a side (a mode that keeps one: Assault)
+
+```text
+ tsm_class_cost            1,1,1,1,1,1,2,1,3   what a death of each class draws
+                                      from its side's reinforcements, in class
+                                      order
+ tsm_pool_base             16         a side's reinforcements as the round goes
+                                      live: this, and
+ tsm_pool_perplayer        4          this for every player on the side, bots
+                                      included
+```
+
+-- the stim (everyone, once a round)
+
+```text
+ tsm_stim                  1          the stimpack on
+ tsm_stim_min              25         least health it gives
+ tsm_stim_max              50         most
+ tsm_stim_glow             1.5        seconds of its red glow
+ tsm_stim_shell            16         that glow's thickness
+```
+
+-- Combat Engineer
+
+```text
+ tsm_eng_range             96         how far its +USE reaches
+ tsm_eng_clips             3          magazines handed over per resupply
+ tsm_eng_cooldown          30.0       seconds between resupplies
+ tsm_eng_glow              1.5        seconds of the yellow glow on whoever got it
+ tsm_eng_shell             16         that glow's thickness
+ tsm_eng_sound             items/9mmclip1.wav   the resupply's sound
+ tsm_eng_entities          (empty)    entity classnames the engineer may +USE
+```
+
+-- the sentry turret (.turret, Combat Engineer)
+
+```text
+ tsm_turret                1          turrets on. A turret also shoots the
+                                      monsters that fight players (msscript's,
+                                      while msscript_botfight is 1), whichever
+                                      side it belongs to, and they attack it
+ tsm_turret_per_team       2          standing at once per side
+ tsm_turret_hp             400        its health
+ tsm_turret_resist         0.5        share of each hit its armour turns aside
+ tsm_turret_range          1000       how far it sees and shoots
+ tsm_turret_damage         16         damage a round
+ tsm_turret_rate           8.0        rounds a second
+ tsm_turret_spread         1.5        spread, degrees
+ tsm_turret_repair         100        health one +USE repair puts back
+ tsm_turret_repair_cooldown 30        seconds between repairs of one turret
+ tsm_transporter           1          the Combat Engineer's transporter pads
+                                      (.transporter)
+ tsm_transporter_per_engineer 2       pads an engineer may set up a round
+ tsm_transporter_cooldown  3.0        seconds before a player rides a pad again
+ tsm_transporter_hp        200        a pad's health: the other side's fire
+                                      destroys it
+ tsm_transporter_resist    0.5        the share of each hit its armour turns aside
+ tsm_eng_door_class        Combat Engineer      the class tsm_eng_door doors
+                                      answer to
+ tsm_eng_door_team         0          which side's: 0 either, 1 or 2 that side's
+```
+
+-- the Mech's minigun (class 9, weapon 32 the M60) The Mech's M60 is drawn as a minigun built into the Mech's own armoured arm (no hands) when models/h9/v\_mechminigun.mdl exists and h9\_customhands is on; the band on the arm is the side's colour (msr blue, insurgent green, default hazard yellow); everyone else's M60 stays stock. The Mech's rocket launcher (weapon 41) is a pod on the same arm. The Mech sees the one he holds in first person; no weapon is drawn in a Mech's hands for the other players, since the guns are part of his model (the pod's p\_ model shows only in the hands of a player who is not a Mech). An M60 a Mech throws to the floor (tsm\_mech\_nodrop 0) lies there as the same cannon, models/h9/w\_mechminigun.mdl, when that file exists and h9\_customhands is on; any other player's M60 stays stock. The minigun has no p\_ model. The ammunition belt on the left of the minigun is fed into the gun as the Mech fires: it slides one round into the feed throat at each shot (every shot starts the fire animation again) and rests between bursts, and it is long enough that its end stays out of the picture up to fov 120 on any screen shape. Both models come from modelling/mech-arms (its [README.txt](README)). The Mech's M60 shots have sounds of their own, played by the client from its fire event: sound/h9/mechminigun/start.wav on the first shot of a burst (the motor spinning up) and fire.wav on every shot after it; each shot cuts the tail of the one before, so while the trigger is held it is one buzz and the last shot's tail plays out as the spin-down. They are made by tools/make-mechminigun-sound.py, play at normal speed (the game's own fire sounds are pitched up four times) and are optional: without the files the M60's sound plays. Any other player's M60 sounds as before. Every shot of a Mech's M60 also sends a large muzzle flash (sprites/h9\_minigun\_flash.spr, else TS's muzzle flash) at the end of the barrels, and flies a bullet from there to where the round lands, in slow motion as the .turret turret's are: TS's bullet model (models/bullet.mdl) at 2000 units a second, with a trail that follows it and fades out behind it: a soft white ribbon (sprites/h9\_bullet\_trail.spr, 4 units across, a warm white at full brightness) that takes 0.1 s to fade, so it is 200 units long, shorter than the 218 units between the rounds of a burst, and each bullet has a trail of its own. It has the shape of TS's own slow-motion trail (bullet\_trail.spr), which peaks at a tenth of full brightness and cannot be seen as a line, drawn at a brightness that can; whoever sees the barrels sees it. Where the game lacks sprites/h9\_bullet\_trail.spr the Mech's bullet has the laser rifle's streak (sprites/laserrifle\_trail.spr, drawn at once from the barrels to where the round lands, seen by everyone). The Combat Engineer's sentry turret fires the same slow-motion bullet with the same trail (what whoever sees the barrel sees), and has that streak where the game lacks the sprite. A Mech's shot is the game library's fire event for a round of the M60, which it plays for a bot as for a person. The sprite is made by tools/make-mechminigun-trail.py. One Mech can have up to tsm\_mech\_trail\_max bullets in the air at once (each is an entity while it flies): a shot fired while all of them are still flying shows its flash and no bullet, and none is made within 64 places of the engine's entity limit. Where the game lacks the bullet files the picture is a plain tracer line.
+
+```text
+ tsm_mech_flash            1          a large muzzle flash at the Mech's barrels on every shot
+ tsm_mech_flash_scale      0.3        its size, as a sprite scale (0.3 is about 40 units across)
+ tsm_mech_trails           1          a bullet and its trail flown from the barrels to where the shot lands
+ tsm_mech_trail_max        6          bullets of one Mech in the air at once (1 to 16)
+```
+
+-- Breacher
+
+```text
+ tsm_breach_entities       func_door,func_door_rotating,func_wall_toggle,
+                           func_button
+                                      what a Breacher can force open with +USE
+ tsm_breach_range          96         how far that reaches
+ amx_tsm_forcedoor         0          1 lets an admin's tsm_opendoor work
+```
+
+-- Medic
+
+```text
+ tsm_medic_heal            50         health per heal
+ tsm_medic_cooldown        15.0       seconds between heals
+ tsm_medic_range           96         how far the heal reaches
+ tsm_medic_glow            1.5        seconds of the red glow on the healed
+ tsm_medic_shell           16         that glow's thickness
+ tsm_medic_sound           items/medshot4.wav   the heal's sound
+```
+
+-- Heavy (health regeneration, perk 5)
+
+```text
+ tsm_regen_amount          10         health back each tick
+ tsm_regen_interval        15.0       seconds between ticks
+ tsm_regen_pause           15.0       seconds unhurt before it starts again
+```
+
+-- Recon (the cloak)
+
+```text
+ tsm_cloak_enabled         1          .cloak and .uncloak on
+ tsm_cloak_duration        30.0       seconds a cloak lasts by itself
+ tsm_cloak_cooldown        30.0       seconds after a cloak ends before the next
+ tsm_cloak_opacity         12.0       how solid a cloaked Recon looks, 0-255
+                                      [cfg 10.0]
+```
+
+-- Officer (tsm\_squad\_\* also: .follow on roleplay and adventure maps)
+
+```text
+ tsm_scan_radius           1024       how far .scan reaches
+ tsm_scan_cooldown         30.0       seconds between scans
+ tsm_scan_time             10.0       seconds a scanned enemy stays exposed
+ tsm_scan_sound            (empty)    the scan's sound; empty is silent [cfg scan.wav]
+ tsm_squad_dist            280        how close a squad bot keeps; inside it,
+                                      rcbot steers [cfg 160]
+ tsm_squad_leash           50         how far out counts as lost: 3 seconds out
+                                      there and the bot is brought back
+ tsm_squad_warp            1200       beyond this a bot is warped to the Officer
+                                      at once
+ tsm_squad_speed           240        how fast squad bots are steered
+ tsm_squad_steer           1          steering on
+ tsm_officerslain_sound    1          both sides hear it when an Officer falls
+                                      (not in Capture the Flag or Assault: a
+                                      death there is a wait for a wave)
+```
+
+-- Mech (class 9)
+
+```text
+ tsm_mech_ammo_mult        2.0        the Mech's spare rounds as a multiple of what
+                                      it is armed with (the M60's 120, TS's cap for
+                                      its caliber): the rest waits in an ammo bay
+                                      and loads into the reserve as it is used up;
+                                      .ammo and an Engineer's resupply fill the bay
+                                      once the reserve is full. 1.0 or less: no bay
+ tsm_mech_laser_mult       1.15       what the laser rifle's and the red laser
+                                      MG42's damage to a Mech is multiplied by,
+                                      before the Mech's armour; 1.0 off
+```
+
+-- siege
+
+```text
+ tsm_obj_team              2          the side that attacks the objectives
+ tsm_obj_markers           1          a marker over each objective, each side its own colour,
+                                      and each objective's glow: blue to defend, red to
+                                      attack, white for no side (H9XASH draws it); 0 off
+ tsm_obj_class             Breacher   the class that plants; empty, any class
+ tsm_obj_time              10.0       seconds to hold +USE to plant
+ tsm_obj_fuse              5.0        seconds a planted charge burns
+ tsm_obj_slay              1          the last objective's fall kills everyone left
+ tsm_obj_range             96         how far a planter can reach
+ tsm_linear_obj            1          1: the objectives fall in numbered order, the next
+                                      one only; 0: in any order, and the round is won when
+                                      none is left [a map's mapconfig sets it for that map]
+ tsm_siege_rewardlives     1          a fall sets everyone's lives back to their
+                                      class's count
+ tsm_siege_extratime       1          a fall puts time back on the clock
+ tsm_addtime               150        the most one fall puts back, in seconds
+ tsm_obj_msg_1             (empty)    side 1's round-start banner
+ tsm_obj_msg_2             (empty)    side 2's
+ tsm_alarm                 1          the siren from the first attack on
+ tsm_alarm_vol             0.3        its volume, 0.0 to 1.0
+ tsm_alarm_every           20         an H9 game's warning line pops up under the round
+                                      timer and fades away; seconds between pops, 0 keeps it up
+ tsm_alarm_msg             BREACH IN PROGRESS   the defenders' warning line
+                                      [cfg BREACH|IN PROGRESS]
+ tsm_alarm_msg_attack      YOUR TEAM IS CURRENTLY SIEGING THE MAP
+                                      the attackers' line
+```
+
+-- sudden death
+
+```text
+ tsm_sudden_death          60         the last N seconds of a round; 0 is off
+ tsm_sudden_sound          xom_laugh.wav   played to everyone as it starts
+ tsm_sudden_xray           1          enemies through walls on H9XASH
+ tsm_sudden_fog_r          40         the fog's red, 0-255
+ tsm_sudden_fog_g          140        green
+ tsm_sudden_fog_b          45         blue
+ tsm_sudden_fog_density    90         its strength, 0-255
+ h9_fog_r, h9_fog_g,       0          the H9XASH engine's fog, which the plugin
+ h9_fog_b, h9_fog_density             sets through sudden death; not by hand
+```
+
+-- sounds and music
+
+```text
+ tsm_welcome_sound         welcome.wav   played to a player who has just joined
+ tsm_startsound            1          each side's own stinger one second into a
+                                      round
+ tsm_music_volume          0.5        the background music's volume [cfg 0.6]
+ tsm_music_rp              1          the ambient music on a roleplay map too,
+                                      where the match mode is off; 0 only
+                                      where the match mode plays. Read at once:
+                                      the queue stops, or starts within ten
+                                      seconds, when it changes
+ tsm_rp_sounds             1          on a roleplay map the death sounds
+                                      (a voice by model, a machine's burst) and
+                                      a machine's clang when hit; 0 none. Read
+                                      at once. Each player can leave them out
+                                      with tsm_deathsounds 0
+ tsm_rp_sound_range        1200       how far those sounds are heard on a
+                                      roleplay map, in units: quieter with the
+                                      distance, gone at the range (100 at least)
+```
+
+-- bots (rcbot)
+
+```text
+ tsm_bots                  0          how many bots; 0 kicks them all [cfg 10].
+                                      Set to 0 by the plugin on maps that are not
+                                      H9's, but a ctb_ or ctf_ map gets
+                                      tsm_briefcase_bots
+ tsm_bot_teams             both       which sides bots go on: both, 1 or 2
+ tsm_bot_class             0          0 tsm_default_class, spread, or a class
+                                      number [cfg 1]
+ tsm_bot_objectives        1          1: the bots play the mode's objectives --
+                                      Assault's points, the Uplink and its zones,
+                                      the flags of Capture the Flag; rcbot and the
+                                      mode plugins read it. 0: they only fight and
+                                      leave the uplink alone [cfg: line commented
+                                      out]
+ tsm_bot_stockobjectives   1          1: on a ctb_ or ctf_ map the bots play TS's own
+                                      capture game -- fetch the other side's
+                                      briefcase, carry it to their own base, bring
+                                      their own back, escort the carrier, guard the
+                                      base, hunt the other side's carrier -- and know
+                                      their side from the other. rcbot reads it. 0:
+                                      they only fight [cfg: line commented out]
+ tsm_briefcase_bots        0          how many bots a ctb_ or ctf_ map gets (the match
+                                      mode stays out there); 0 none [cfg 0]
+ tsm_handoff               1          1: a player's use key on a bot of his own side that
+                                      carries the uplink, a flag or TS's briefcase makes
+                                      it let go (a bot cannot type dropflag); 0: a bot
+                                      lets go only by dying [cfg: line commented out]
+ tsm_handoff_secs          8          seconds that bot keeps its hands off what it let go
+                                      of, so that the player can take it (1 and up)
+                                      [cfg: line commented out]
+ tsm_handoff_test <bot>        (server console) that bot lets go of what it
+                                      carries, as if a player had pressed the use
+                                      key on it: for trying the hand-off with bots
+                                      alone
+ tsm_bot_loadout           0          arm bots from their class
+ tsm_bot_ready             1          count bots as ready
+ tsm_bot_return            6.0        seconds bots sit out after a match
+ tsm_bot_reload            5.0        seconds between forcing a bot to reload
+ tsm_bot_resupply          20.0       seconds between topping a bot up with ammo
+ tsm_bot_blind_ff          1          teammates hidden from bots' sight, so they
+                                      never target one
+ tsm_bot_names             1          rename bots after their side
+ tsm_bot_name1             Enforcer   side 1's bot name prefix
+ tsm_bot_name2             Insurgent  side 2's
+ tsm_bot_flow_step         1          bots put on their sides, named and classed
+                                      each step of the bot flow
+ tsm_bot_flow_interval     0          seconds between those steps; 0: 0.35 up to
+                                      32 player slots, 0.6 above
+```
+
+-- reports
+
+```text
+ tsm_report_kills          1          team-scoped elimination messages
+ tsm_report_hp             1          with the killer's health and armour left
+```
+
+-- score (SCORE, above)
+
+```text
+ tsm_score                 1          a match's points are the frags, each side's
+                                      its header total; 0 leaves TS's own frags
+ tsm_score_kill            2          an enemy eliminated
+ tsm_score_teamkill        -3         a teammate eliminated
+ tsm_score_assist          1          an assist
+ tsm_score_heal            1          a medic's heal
+ tsm_score_resupply        1          an engineer's resupply that gave rounds
+ tsm_score_plant           2          the siege satchel set
+ tsm_score_objective       5          a siege objective destroyed
+ tsm_score_zone            5          an uplink zone taken
+ tsm_score_carry           1          every tsm_score_carry_secs seconds
+                                      carrying the uplink
+ tsm_score_carry_secs      15         seconds of carrying for tsm_score_carry
+ tsm_score_wave            3          a survival wave cleared while in play
+ tsm_score_capture         10         a flag carried home and captured
+ tsm_score_return          3          a dropped flag taken back to its pad
+```
+
+-- the server browser and the Discord card
+
+```text
+ tsm_gamedesc              Match Mode   the browser's game name; a claimed mode's
+                                      tsm_gamedesc_* stands in for it while it runs
+ tsm_gamedesc_siege        Siege      the game name on a siege map
+```
+
+tsm_pres_siege, tsm_pres_attack, tsm_pres_side1, tsm_pres_side2, tsm_pres_alive1, tsm_pres_alive2, tsm_pres_mode, tsm_pres_prog
+
+```text
+                           (empty)    set by the plugin once a second for the
+                                      Discord card; not by hand (SERVER LISTS AND
+                                      PRESENCE)
+```
+
+-- logging and the engine
+
+```text
+ tsm_logging               0          the plugin's own log lines on
+ tsm_debug_log             1          0 off, 1 logs/tsm_debug.log, 2 also the
+                                      console, 3 verbose, 4 verbose to the console
+                                      [cfg 0]
+ sv_visiblemaxplayers      -1         a stand-in made on Xash only, for AMXX's
+                                      adminslots plugin
+```
+
+CAPTURE THE UPLINK  (ts_uplink.amxx, configs\ts_uplink.cfg)
+
+```text
+ tsm_uplink_mode           1          the mode on, on every map with control zones
+ tsm_gamedesc_uplink       Capture the Uplink   the browser's game name while it
+                                      runs
+ tsm_cap_time              15         seconds the carrier must hold a zone
+ tsm_cap_radius            128        a zone's radius, unless given
+ tsm_uplink_rewardlives    1          what a taken zone gives back: 1 the taking
+                                      side's lives and fallen at once, 2 both
+                                      sides', 0 nothing
+ tsm_uplink_wave           30         seconds between both sides' respawn waves on
+                                      an uplink map
+ tsm_uplink_return         20         seconds a dropped uplink lies before going
+                                      home
+```
+
+WAVE SURVIVAL  (ts_survival.amxx, configs\ts_survival.cfg)
+
+```text
+ tsm_mutants_mode          1          the mode on, on every h9_ws_ map
+ tsm_gamedesc_survival     Wave Survival   the browser's game name while it runs
+ tsm_ws_wave               30         the breather between waves, in seconds
+ tsm_ws_wave_sound         xom_laugh.wav   played to everyone as a wave comes
+ tsm_ws_stall              120        seconds with three or fewer mutants left
+                                      and none falling before the wave is cleared
+ tsm_ws_class              1          the class every mutant plays
+ tsm_ws_hp_per_wave        5          percent more health each wave
+ tsm_ws_gun_odds           1:40,16:60,25:100   the chance of a gun, by wave
+ tsm_ws_guns               13:3,3:3,7:3,20:3   the guns, one at random
+ tsm_ws_melee              25,34,35,0          the blades, one at random
+ tsm_ws_kungfu_after       30         the kung fu powerup after this wave
+ tsm_ws_human_side         1          the side the people play, 1 or 2; the mutants are
+                                      the bots of the other (read when the map is claimed);
+                                      the map's spawn areas follow the roles, not the number
+ tsm_ws_overtime           225        seconds a wave may run before overtime; the mutants
+                                      then lose health until it is cleared. 0 never
+ tsm_ws_overtime_hp        2          health each living mutant loses a second in overtime
+ tsm_ws_overtime_fog       1          1: the sudden-death fog while overtime lasts
+ tsm_ws_mech_after         25         from this wave on, a mutant may play the Mech class
+ tsm_ws_mech_per_wave      1          percent chance of that, times (wave - after + 1), 100
+                                      at most. 0 turns the Mechs off
+```
+
+MECH WARRIOR  (ts_mechwarrior.amxx, configs\ts_mechwarrior.cfg)
+
+```text
+ tsm_mechwarrior_mode      1          the mode on, on every h9_mw_ map
+ tsm_gamedesc_mechwarrior  Mech Warrior   the browser's game name while it runs
+ tsm_mw_officers           1          Officers a side; 0 no Officer
+ tsm_mw_officer_lives      2          each Officer's lives
+ tsm_mw_mechs              0          Mechs a side; 0 no limit
+ tsm_mw_mech_lives         3          each Mech's lives
+ tsm_mw_engineer           1          the Combat Engineer is played too, at his
+                                      class's limit and lives; 0 not
+ tsm_mw_thruster           1          a stunting Mech gets a thruster at its
+                                      back and a thrust sound; 0 not
+ tsm_mw_landdust           1          a Mech landing from a fall raises dust
+                                      under it; 0 not
+ tsm_mw_thruster_max       6          thrusters drawn in one pass, so a round
+                                      of bot Mechs cannot flood it; 0 no cap
+```
+
+ASSAULT  (ts_assault.amxx, configs\ts_assault.cfg)
+
+```text
+ tsm_assault_mode          1          the mode on, on every map with capture
+                                      points
+ tsm_gamedesc_assault      Assault    the browser's game name while it runs
+ h9_assault_rounds         0          0: Assault has no rounds, the first round
+                                      that ends is the whole match (its winner
+                                      wins and is rated, a draw is a drawn
+                                      match). 1: rounds, best of tsm_rounds
+ tsm_as_radius             384        a point's radius, unless given
+ tsm_as_time               20         seconds for one player to take a point from
+                                      neutral (and again to wear down the other
+                                      side's hold)
+ tsm_as_speedup            0.5        how much faster each further player of the
+                                      side taking it makes it
+ tsm_as_maxcap             6          players who count toward that, at most
+```
+
+tsm_as_capture_reinforcements
+
+```text
+                           5          reinforcements a taken point adds to its
+                                      taker's side
+ tsm_as_capture_wave       1          1: the taker's fallen come back in a wave at
+                                      once
+ tsm_as_spawn_under_attack 0          0: a point's respawn set is shut while an
+                                      enemy is taking it, open again when they are
+                                      gone or beaten; 1: it stays open
+ tsm_as_wave               30         seconds between both sides' respawn waves on
+                                      an assault map
+```
+
+CAPTURE THE FLAG  (ts_ctf.amxx, configs\ts_ctf.cfg)
+
+```text
+ tsm_ctf_mode              1          the mode on, on every map with both pads
+ tsm_gamedesc_ctf          Capture the Flag
+                                      the browser's game name while it runs
+ h9_ctf_rounds             0          0: Capture the Flag has no rounds, the
+                                      first round that ends is the whole match
+                                      (its winner wins and is rated). 1: rounds,
+                                      best of tsm_rounds
+ tsm_cf_caps               3          captures that win the round
+ tsm_cf_return             20         seconds before a dropped flag flies home
+                                      (0: it stays where it lies)
+ tsm_cf_needhome           1          1: a carrier scores only while his own flag
+                                      is at its pad; 0: whatever has become of it
+ tsm_cf_pad_radius         72         how near its pad a carrier must be, units
+ tsm_cf_capture_wave       1          1: the capturing side's fallen come back in
+                                      a wave at once
+ tsm_cf_bots               0          1: a bot takes and returns flags even with
+                                      tsm_bot_objectives 0 (one that walks over a
+                                      flag); 0: only while tsm_bot_objectives is 1
+ tsm_cf_wave               20         seconds between both sides' respawn waves on
+                                      a flag map
+```
+
+DISCORD ADVERTS  (ts_advertise.amxx, configs\ts_advertise.cfg)
+
+```text
+ tsm_ad_token              (empty)    the Discord bot's token; never shown
+ tsm_ad_channel            (empty)    the channel the advert goes to
+ tsm_ad_role               (a role id)   the role the advert pings
+ tsm_ad_cooldown           1800       seconds between adverts, for the whole
+                                      server
+ tsm_ad_connect            (empty)    the address in the advert's connect line
+ tsm_ad_flag               (empty)    an admin flag needed to advertise; empty,
+                                      anyone
+ tsm_ad_minplayers         1          players needed on before an advert goes
+```
+
+SPLASH MOTD  (h9_motd.amxx, configs\h9_motd.cfg)
+
+```text
+ h9_motd                   text       text: TS's own text MOTD (the splash off);
+                                      image: a picture; page: a web page
+ h9_motd_url               (empty)    https address of the picture or the page
+ h9_motd_image             (empty)    page only: the picture shown when the
+                                      page itself cannot be
+ h9_motd_link              (empty)    image only: the page OPEN PAGE offers
+ h9_motd_show              connect    connect: once a connection; map: at every
+                                      map
+```
+
+(the player's own cl_h9_motd and cl_h9_motd_wine are under H9XASH CLIENT)
+
+DATAGRAM OVERFLOW  (h9_msgstats.amxx; h9_staticprops.amxx, configs\h9_staticprops.cfg)
+
+```text
+ h9_msgstats_on            1          1: count the messages the game sends, a
+                                      few cheap forwards; 0: stop. The entity
+                                      counting of h9_msgstats <seconds> runs
+                                      only inside its window either way
+ h9_staticprops            0          0: off; 1: on roleplay maps (rp_, tsrp_ in
+                                      the name); 2: on every map. Hands the
+                                      map's unaddressed ts_model props and
+                                      one-frame env_sprite sprites to the
+                                      clients as static entities. Read while
+                                      the map loads: set it in the plugin's cfg
+ sv_h9_entbudget           10000      ENGINE, with engine-h9-entbudget.patch:
+                                      bytes the entities new to a client may
+                                      take in one update; 0: no limit
+ sv_h9_entdist             0          ENGINE, with the same patch: units; map
+                                      entities that never move are not sent
+                                      farther than this; 0: no limit
+```
+
+PRESENCE  (h9_presence.amxx, configs\h9_presence.cfg)
+
+```text
+ h9_presence_url           https://havoc9.org/api/presence/report
+                                      where reports go; without its /report,
+                                      where the server enrolls and where
+                                      h9_community's calls go
+ h9_presence_server        (empty)    a hand-made key's server: its public
+                                      IPv4:port, as havoc9.org lists it
+ h9_presence_key           (empty)    a hand-made key; never shown
+ h9_presence_interval      60         seconds between reports, 30 to 600
+ h9_presence_challenge     1          1: each H9XASH client proves its player
+                                      id (the default); 0 proves no one, and an
+                                      announced id can then be copied
+ h9_presence_names         0          1: havoc9.org names on H9 maps (needs
+                                      h9_presence_challenge 1)
+ h9_presence_autoenroll    1          a dedicated server with no hand-made key
+                                      enrolls with havoc9.org by itself; a
+                                      listen server (Create Game) does once its
+                                      own player is in game, by that player's
+                                      ID proof (docs\H9_PRESENCE.txt 8a)
+ h9_presence_enroll        (empty)    set by the plugin, not by hand: the code
+                                      havoc9.org looks for while enrolling
+ h9_require_account        0          1: havoc9.org accounts only. Every game
+                                      is challenged; one that cannot prove
+                                      an account is kicked at once, one that
+                                      can after h9_require_account_grace if
+                                      it has not. Fails open while h9web is
+                                      not answering. In the server's rules,
+                                      and H9XASH's browser shows it
+                                      (docs\H9_PRESENCE.txt section 4c)
+ h9_require_account_grace  45         seconds a game has to prove its
+                                      account (10 to 300)
+ h9_require_release        1          0: any game may join. 1: a game of H9's
+                                      on another release than this server's
+                                      is refused, with where to get its own;
+                                      stock clients are not asked. 2: every
+                                      joiner must have the release
+                                      (docs\H9_RELEASE.txt)
+ h9_plugin_release         (the release the plugins were built with)
+                                      what joiners are held to; empty: the game
+                                      folder's h9_release.txt. In the rules
+ h9_authenticated          1          0: this server asks not to be
+                                      authenticated or rated: havoc9.org
+                                      lists it as not authenticated (the
+                                      red chain in the server browser) and
+                                      rates none of its matches, whatever
+                                      it runs. 1 asks for nothing:
+                                      havoc9.org judges what the server
+                                      runs, and no setting makes a server
+                                      more authenticated than that. In the
+                                      server's rules (docs\H9_PRESENCE.txt
+                                      section 4d)
+ h9_public                 0          1: this Create Game announces itself to
+                                      the H9 server list every 15 seconds,
+                                      so it is listed (in everyone's Internet
+                                      tab) and, on havoc9.org, public: its
+                                      players show under it. Its UDP port
+                                      must be open to the internet. 0: not
+                                      listed; the host's address is not
+                                      published. A dedicated server announces
+                                      itself through h9_heartbeat.ps1
+                                      (networking.ini heartbeat=1), not
+                                      through this. In the server's rules
+                                      (docs\H9_PRESENCE.txt section 4d)
+ h9_preset                 (empty)    the game-mode preset this server runs
+                                      (Assault, Siege, TeamElimination):
+                                      havoc9.org judges its files against that
+                                      mode's list and the shared one. Set by
+                                      configs\h9_preset.cfg, which
+                                      h9_presets.bat puts in place with the
+                                      preset's other files. Empty: judged
+                                      against every mode's list together
+                                      (docs\H9_PRESENCE.txt section 4d)
+```
+
+LINKING  (h9_link.amxx)
+
+```text
+ h9_link_command           1          .link starts linking a player's game to
+                                      their havoc9.org account; 0 leaves .link
+                                      alone
+ h9_link_hint              0          1: a player whose H9XASH can link and is
+                                      not linked is told about .link once, a
+                                      while after joining (once per player on
+                                      this server, the vault h9_link_hints)
+```
+
+RANKS  (h9_rank.amxx, configs\h9_rank.cfg)
+
+```text
+ h9_rank_command           1          .rank answers; 0 leaves .rank alone
+ h9_rank_cooldown          5          seconds between two .rank from one
+                                      player (1 to 60)
+```
+
+RADIO  (h9_radio.amxx, configs\h9_radio.cfg)
+
+```text
+ h9_radio                  0          1: players tune stations with .radio and the
+                                      plugin plays the ambient rotation. 0: it does
+                                      nothing (ts_matchmode plays the rotation).
+                                      configs\h9_radio.cfg ships 1
+ h9_radio_ambient          1          1: the plugin drives the ambient rotation
+                                      (needs h9_radio 1). 0: ts_matchmode does
+ h9_radio_default          (empty)    the station tuned for a joining player
+ h9_radio_volume           0.8        MP3volume set on the client
+```
+
+FALLBACK MODEL  (h9_fallbackmodel.amxx, configs\h9_fallbackmodel.cfg)
+
+```text
+ h9_fallbackmodel          (empty)    a model folder under models\player (such as
+                                      seal) drawn for a player whose own model the
+                                      viewer does not have, in place of the game's
+                                      Gordon. Empty: the game's own fallback. Read
+                                      from the cfg file at map start (the model is
+                                      precached then); a name not installed is
+                                      logged and ignored
+```
+
+P2P JOIN  (h9_p2p.amxx, configs\h9_p2p.cfg from h9_p2p.cfg.example; none of these is in the server's rules, and the host token is in p2p.ini, never in a cvar)
+
+```text
+ h9_p2p                    0          1: this game may open a path through a relay
+                                      for friends (h9_p2p_invite). 0: the plugin
+                                      writes no file, reads no file, keeps no
+                                      timer. Read when a map starts, 5 seconds
+                                      later, and by every h9_p2p_ command (after
+                                      typing h9_p2p 1, run h9_p2p_status). Back to
+                                      0, the path closes within 10 seconds
+ h9_p2p_public             0          1: the game is on the relay's public list
+                                      (name, map, players, password yes or no) and
+                                      anybody may ask the relay for a one-use
+                                      invite to join without yours. Live, within
+                                      10 seconds. Needs h9_p2p 1 and a relay that
+                                      lists games
+ h9_p2p_name               (empty)    the name on the public list; empty: the
+                                      server's hostname
+ h9_p2p_direct             1          1: an invite may let a friend's game and
+                                      this one find each other directly (each
+                                      learns the other's network address) when the
+                                      command says "direct". 0: never, every
+                                      friend goes through the relay. Read when
+                                      the path opens
+ h9_p2p_direct_public      0          1: a guest from the public list may use a
+                                      direct path too (needs h9_p2p_direct 1). 0:
+                                      public guests are relay only
+ h9_p2p_relay              1          0: the relay never carries this game's
+                                      packets, so friends can only connect
+                                      directly. Read when the path opens
+ h9_p2p_service            (empty)    the relay's base URL (https:// on the
+                                      internet) for a helper whose p2p.ini has no
+                                      service= line; a service= in p2p.ini wins,
+                                      because the token is for that relay. Read
+                                      when the path opens
+ h9_p2p_ttl                600        seconds an invite lives (60 to 900)
+ h9_p2p_uses               1          times one invite can be used (1 to 8)
+ h9_p2p_require_account    0          1: every invite, and every guest from the
+                                      public list, needs a havoc9.org account; the
+                                      console shows which one joined
+```
+
+COMMUNITIES  (h9_community.amxx, configs\h9_community.cfg)
+
+```text
+ h9_community_prefix       .relay     what a player types before a line for
+                                      the whole community
+ h9_community_chat         1          the community's chat shows here and
+                                      players may relay; 0: neither
+                                      (announcements still show)
+ h9_community_find         1          /find and /where (and .find, .where)
+ h9_community_portal_wait  10         seconds before a player may travel
+                                      through a portal again
+ h9_community_travel       0          1: a portal's Go sends h9_travel to
+                                      every client, also to those without
+                                      _h9travel "1" (H9XASH and the web
+                                      client get it anyway); leave it 0
+```
+
+(the player's own cl_h9_travel is under H9XASH CLIENT)
+
+RATED PLAY  (h9_compete.amxx; set them in server.cfg or a preset)
+
+```text
+ h9_compete                0          1: this server's matches go to
+                                      havoc9.org and are rated (needs
+                                      h9_presence with a live key); shown
+                                      in the server's rules
+ h9_compete_ladder         auto       auto: a ts_matchmode match on h9_ and
+                                      tsm_ maps, deathmatch (kills only) on
+                                      h9_dm_, h9_tdm_, h9_ctb_ and ctb_ maps, off
+                                      on Wave Survival, roleplay and stock
+                                      maps; or match, dm, off
+ h9_compete_notice         1          the join lines: that the server is
+                                      rated, and the player's rating to
+                                      everyone when they show it
+```
+
+ROAMING CITIZENS  (tsrp_roambots.amxx, configs\tsrp_roambots.cfg; its values are these defaults. [h9_tsrp_newbyzantium ...] is what that map's mapconfig sets)
+
+```text
+ tsrp_roambots             0          1: citizens on this roleplay map
+                                      [h9_tsrp_newbyzantium and h9_tsrp_hive 1]
+ tsrp_roambots_count       12         how many at most; fewer when real players
+                                      need the slots [h9_tsrp_newbyzantium and
+                                      h9_tsrp_hive 32]
+ tsrp_roambots_reserve     2          slots always kept free for real players
+                                      (at least 1)
+ tsrp_roambots_weapons     0          0: unarmed, and nothing picked up; 1:
+                                      armed by RCBot as usual; it fights only
+                                      with its hands [h9_tsrp_newbyzantium 0]
+ tsrp_roambots_models      proletarian_healthy:m;proletarian:m;prole_fem:f;prole_bfem:f
+                                      the faces they wear, ";" between, each
+                                      with its gender, :f or :m
+                                      [h9_tsrp_newbyzantium the same four]
+ tsrp_roambots_names_f     (empty)    women's names, ";" between; empty: the
+                                      plugin's own 40
+ tsrp_roambots_names_m     (empty)    men's names; empty: the plugin's own 40
+ tsrp_roambots_names       (empty)    names for a face with no gender; empty:
+                                      the plugin's own 16
+ tsrp_roambots_speed       120        the walk, units a second (RCBot reads it)
+ tsrp_roambots_pause       40         percent chance of a pause before each
+                                      walk (RCBot reads it)
+ tsrp_roambots_god         0          1: citizens cannot be hurt
+ tsrp_roambots_debug       0          1: log placements, refused pickups and
+                                      dropped weapons
+ tsrp_roambots_defend      1          1: a citizen someone hurts fights that
+                                      one back, with its hands, until he dies
+                                      or leaves (RCBot reads it)
+ tsrp_roambots_defend_time 30         seconds it goes on without being hurt
+                                      again before it lets him be (RCBot
+                                      reads it)
+ tsrp_rb_forgive_seconds   0          0: tsrp_roambots_defend_time is left as
+                                      it is; N: it is set to N (seconds after
+                                      his last blow, RCBot lets him go)
+ tsrp_rb_forget_cmd        0          0: nothing beyond RCBot's own rules; 1:
+                                      "rcbot roamforget <player>" when a
+                                      hostility ends (needs a build that has
+                                      it); 2: the citizens that were hostile
+                                      to him are sent away and replaced once
+                                      unseen
+ tsrp_roambots_talk        40         percent chance that two citizens who
+                                      meet stop to talk; 0: never
+ tsrp_roambots_talk_range  150        how close two citizens are when they
+                                      stop to talk (units)
+ tsrp_roambots_insurgency  0          1: the citizens are insurgents; set by
+                                      .insurgency and .civilians, or by a
+                                      mapconfig (RCBot reads it); 2: they fight
+                                      for the two sides of a siege, set by
+                                      Apollo RP's siege
+```
+
+tsrp_roambots_insurgent_models  proletarian_healthy:ins_prole_helm;proletarian:ins_proletarian;prole_fem:ins_prole_fem;prole_bfem:ins_prole_bfem
+
+```text
+                                      "civilian:insurgent" faces, ";" between
+```
+
+tsrp_roambots_insurgent_weapons  13:3,22:2
+
+```text
+                                      the insurgents' weapons, "id:magazines"
+                                      as the class lines (AK47, Glock 20);
+                                      the first is the one in their hands
+ tsrp_roambots_insurgent_team  0      0: insurgents are set on every player
+                                      who is not a bot; with team play on
+                                      every player and every bot that is not
+                                      on their own team; a team number: only
+                                      on that team's players (and bots), 1
+                                      the Middle Sea Republic's (RCBot reads
+                                      it)
+ tsrp_roambots_msr_count   0          bots of the Middle Sea Republic always
+                                      out while team play runs, before the
+                                      citizens in the same slots [cfg 3]
+ tsrp_roambots_ins_count   0          bots of the Insurrection, the same
+                                      [cfg 3]
+ tsrp_roambots_by_towns    1          1: those two follow who holds the
+                                      towns: a faction that holds none
+                                      while the other holds one has no
+                                      bots out (its hunters still come);
+                                      both out while each holds one, or
+                                      while a town is in siege. 0: always
+                                      out
+```
+
+tsrp_roambots_msr_models  RepuTengu:m;reputengu_dust:m;reputengu_soot:m;reputengu_mud:m;repuheavy_pack:m;RepuHeavyM:m;repuheavy_fem:f;repuheavy_fem_pack:f
+
+```text
+                                      the Republic's bots' faces, as
+                                      tsrp_roambots_models (with
+                                      arp_h9_forcemodel 1: arp_h9_models_msr)
+```
+
+tsrp_roambots_ins_models  XCCPRurik:m;XCCPRurik_scuffed:m;XCCPsgts:m;XCCPsgts_helmet_off:m;XCCPSoldier-wartorn:m;ins_proletarian:m;ins_prole_helm:m;ins_prole_fem:f;ins_prole_bfem:f
+
+```text
+                                      the Insurrection's bots' faces (with
+                                      arp_h9_forcemodel 1: arp_h9_models_ins);
+                                      not tsrp_roambots_insurgent_models, the
+                                      citizens' insurgent pairs
+ tsrp_roambots_msr_weapons 5:3,22:2   the Republic's bots' weapons, as
+                                      tsrp_roambots_insurgent_weapons (M4A1,
+                                      Glock 20), which the Insurrection's bots
+                                      carry
+ tsrp_roambots_patrol      1          1: a faction's bot keeps to the towns
+                                      its faction holds (siege.ini, zones.ini);
+                                      0: anywhere
+ tsrp_roambots_msr_name    (empty)    the name of the Republic's bots, numbered
+                                      (Enforcer 1); empty: names of the
+                                      citizens' lists [cfg Enforcer]
+ tsrp_roambots_ins_name    (empty)    the same for the Insurrection's bots
+                                      [cfg Insurgent]
+ tsrp_roambots_reload      5          seconds between two reloads an armed bot
+                                      is made to start; a full gun ignores it;
+                                      0: never
+ tsrp_roambots_resupply    20         seconds between two refills of an armed
+                                      bot's spare rounds; 0: never
+ tsrp_roambots_shove       0          1: a bot you shove attacks you, unless it
+                                      is of your own faction; two Proletarians
+                                      count as strangers; 0: never [cfg 1]
+ tsrp_roambots_halt        0          percent chance, in each second, that a bot
+                                      of the Republic near you stops you and
+                                      searches you; 0: no searches. It needs
+                                      team play and ARP_H9Wanted, and rests in
+                                      an insurgency or a siege [cfg 3]
+ tsrp_roambots_halt_range  220        how near it is when it stops you (units)
+ tsrp_roambots_halt_time   5          seconds you stand still for the search,
+                                      after 2 to come to a stand; who walks
+                                      away is attacked
+ tsrp_roambots_halt_again  300        seconds before the same player is stopped
+                                      again
+ tsrp_roambots_seize       0          1: a bot of the Republic that sees a
+                                      Proletarian hold a weapon he has no
+                                      licence for walks up, cuffs him, takes
+                                      it, fines him and lets him go [cfg 1]
+ tsrp_roambots_seize_range 700        how far off it sees that weapon (units)
+ tsrp_roambots_wanted      0          1: a bot of the Republic or the Insurrection
+                                      attacks a player its faction wants on
+                                      sight (ARP_H9Wanted), whatever his team,
+                                      his own faction's included, until he is
+                                      wanted no more [cfg 1]
+ tsrp_roambots_insurgent_drop  1      what a dying insurgent leaves on the
+                                      ground: 1 the gun in its hands, 0
+                                      nothing
+ tsrp_roambots_join_pace   0.5        seconds between one new citizen's
+                                      changes and the next, for all the bots
+                                      together: a bot that joins gets its name
+                                      when its turn comes, its face a step
+                                      later and its team a step after that,
+                                      before its first spawn; one change a
+                                      step, never two in a frame; 0 does a new
+                                      bot's all at once [cfg 0.5]
+ tsrp_roambots_pace        1.0        seconds between one citizen's taking up
+                                      arms (.insurgency) or standing down
+                                      (.civilians) and the next's, at least
+                                      0.1 (0.25 was the fixed step before):
+                                      each is a team move, a new face every
+                                      client is told of, and a respawn. Read
+                                      when the pace starts [cfg 1.0]
+ tsrp_roambots_admin_flag  h          the admin flags .insurgency and
+                                      .civilians need; empty: anyone
+ tsrp_roambots_commands    1          0: .insurgency and .civilians do
+                                      nothing on this map (for a mapconfig)
+ tsrp_roambots_use         1          1: +use (E) on a citizen gets a murmur
+                                      from it, and it faces you a moment
+ tsrp_roambots_use_cooldown 8         seconds before that citizen, or that
+                                      player, has another
+ tsrp_roambots_active      0          set by the plugin, not by hand: 1 while
+                                      citizens run (RCBot reads it)
+ tsrp_roambots_factions    (empty)    set by the plugin, not by hand: each
+                                      faction's bot as "slot:hostile:towns"
+                                      (RCBot reads it)
+ tsrp_roambots_sides       (empty)    set by the plugin, not by hand: the side
+                                      of everybody on the player-made
+                                      factions' team, "slot:side" (RCBot
+                                      reads it)
+ tsrp_roambots_town_boxes  (empty)    set by the plugin, not by hand: the
+                                      towns' boxes, "x1 y1 z1 x2 y2 z2", ";"
+                                      between (RCBot reads it)
+```
+
+ROCK THE VOTE  (ts_rtv.amxx, configs\ts_rtv.cfg)
+
+```text
+ tsm_rtv_in_match          0          1 lets .rtv start a vote while a match is
+                                      in progress
+ tsm_rtv_auto              1          a vote 10 seconds after a match is played
+                                      to its end; a vote nobody answers then
+                                      picks a map
+ tsm_rtv_maps              6          maps on a vote, 2 to 8
+ tsm_rtv_nominations       4          nominations a vote takes, at most
+                                      tsm_rtv_maps; 0 turns .nominate off
+ tsm_rtv_roleplay          0          1 lets a roleplay map be voted away from;
+                                      0: no .rtv, .nominate or vote on one
+```
+
+FLOATING CHAT  (ts_floatchat.amxx; game.cfg sets its cvars)
+
+```text
+ fc_enabled                1          float chat on: typing bubbles and words over
+                                      heads; 0 off for everyone
+ fc_range                  1100       how far away a talker's words still show: a line
+                                      is hidden past it, whatever is left of its hold
+ fc_hold                   5.0        seconds a line stays over a head, and 0.04
+                                      more for each character of it
+ fc_rise                   24.0       how far above the eyes the bubble sits
+                                      (it follows a duck, prone or a dive)
+ h9_floatchat_maxchars     48         the most characters of a line shown over a
+                                      head by the hudmessage (12 to 100); a
+                                      longer one is cut and ends in "...". A line
+                                      of more than half of it is broken in two,
+                                      at a space
+ fc_scale                  0.20       the bubble's size
+ fc_red, fc_green,         150, 215,  the hudmessage words' colour (a client
+ fc_blue                   255        that draws the words itself uses the H9
+                                      panels' colours)
+ fc_y_tweak                1.0        the hudmessage words' height on a screen
+                                      that is not 4:3
+ fc_self                   0          1: every player is sent his own words
+                                      too (an H9 game draws them over his own
+                                      head, another gets them centred near the
+                                      top of his screen), whatever his game
+                                      asks; 0: only a player
+                                      whose game asks for them is (an H9 client
+                                      with cl_h9_chatbubble_own 1). His own
+                                      bubble sits over his head as anyone's
+                                      does: seen in third person, out of a
+                                      first-person view. A game that cannot
+                                      draw the words cannot ask: only fc_self 1
+                                      sends its player his own line, as the
+                                      hudmessage
+ h9_floatchat_words        1          0: no words over heads for any client
+                                      (the typing bubble has its own switch)
+                                      On a roleplay map Apollo RP's /me <action>
+                                      is drawn over the speaker's head in RED, as
+                                      well as shown in chat by ARP, for a game
+                                      that draws the words (h9_floatchat_bubble 1)
+ h9_floatchat_hud          1          0: a client that cannot draw the words
+                                      itself is sent none
+ h9_floatchat_typing       1          0: the typing bubble sprite is never shown
+ h9_floatchat_bubble       1          1: a client that draws the words itself
+                                      (cl_h9_chatbubble 1) is sent each line once,
+                                      as H9Say, in place of the hudmessage;
+                                      0: every client gets the hudmessage
+ h9_floatchat_bubble_hold  0          seconds a line stays for those clients
+                                      (1 to 30); 0: fc_hold and 0.04 more for
+                                      each character, as the hudmessage
+ h9_floatchat_bubble_maxchars  96     the most characters of a line sent to them
+                                      (12 to 150); a longer one ends in "...";
+                                      the client breaks it into lines itself
+ h9_floatchat_bubble_team  1          1: a say_team line goes to the speaker's
+                                      team only; 0: to everyone, as say goes (the
+                                      hudmessage has no team test)
+```
+
+THE WORDS are what the player said and nothing added: control characters and doubled spaces gone, a line typed all in capitals set in sentence case, cut to h9_floatchat_maxchars and broken into two lines at most. They rest 6 units above the top of the talker's head -- or 6 over the top of his typing bubble while it is drawn. The bubble is a sprite with frames of 128 x 96 pixels, centred fc_rise over his eyes and drawn at fc_scale, so its top is 48 x fc_scale over its centre (9.6 units at the default). The top of the head is read from the talker's model, not guessed from the hull: the bounding box of the idle sequences in the model's own file (models\player\&lt;name&gt;\&lt;name&gt;.mdl), which is 35 to 39 units over the origin for a human model standing and 23 to 26 ducking, and 48 and 52 for the Mech and the ED-209. His scale stretches it (a Heavy at 1.50); a model the server cannot read is taken to be 36 standing and 22 ducking.
+
+It shows a typing bubble over a player every time his chat line opens, and takes it down when the line closes, however it closes: Enter, Escape, the console, the menu, a map change. While the line stays open the engine says so again every 2 seconds, and a bubble with no word for 5 seconds -- or whose player dies, changes team or leaves -- comes down by itself, so one lost word can never leave it hanging. No engine tells a server that by itself -- messagemode and messagemode2 run on the client and are never sent on -- so the H9XASH engine sends the client command h9\_typing 1 as the line opens and h9\_typing 0 as it closes (engine-h9-typing.patch), to a server whose game registered the H9Typing user message, as ts\_floatchat does; any other server is sent nothing. A command and not a userinfo key: the engine's userinfo flood penalty dropped a key that changed at every chat line, so the bubble showed once and then not again for a while. An earlier H9XASH that sent the key \_h9typing is still understood. A Steam client sends nothing and shows no bubble.
+
+```text
+ .bubbles                        (chat, while the plugin is loaded)
+     Float chat off for you alone, or back on: no typing bubbles and no
+     words over heads are sent to you at all. Remembered by your
+     h9_clientid or authid (data\ts_floatchat_off.txt), so it holds on the
+     next map and the next visit. setinfo _h9bubbles 0 in your
+     userconfig.cfg keeps it off on every server and wins over .bubbles
+     while it is set; setinfo _h9bubbles 1 keeps it on.
+```
+
+What the hudmessage sends a viewer who has it on: a talker's words only while the talker is within fc_range, in his sight and on his screen, for fc_hold seconds after each line, three talkers at most -- up to ten times a second while the words move on his screen and about five while they stand still, each about 25 bytes plus the line. A 40-character line is some 300 to 650 bytes a second per talker on screen. A typing player's bubble is an ordinary entity, a few bytes a tick while it animates. A viewer who has it off is sent neither, and the server keeps no extra per-entity hook running unless someone on it has it off.
+
+WHO IS SHOWN. With the match mode on for the map (tsm_enabled 1), only a player it draws as he is: alive and in the match, the round frozen, live or just ended, and not cloaked (ts_matchmode's tsm_shown). Nobody eliminated, spectating, in warmup or ready-up, at a match's end or under the Recon's .cloak gets a bubble or words, and a bubble or a line already up comes down the moment its player stops being shown. With the match mode off, every living player.
+
+THE WORDS DRAWN BY THE CLIENT  (H9's reTS client.dll; [docs\\CHAT_BUBBLES.txt](CHAT_BUBBLES))
+
+A client with cl_h9_chatbubble 1 says so in its userinfo (_h9chatbubble 1) and is sent each line once, as the H9Say user message, in place of the hudmessage. It keeps each speaker's latest line and draws it in a box in the H9 panels' style (the banner art, the H9 Text fonts, the purple scheme) over the head of the speaker its crosshair is on, placed on its own screen every frame, in sight only, while the line is fresh; while the speaker's typing bubble shows, 6 units over the top of that instead, so the two never overlap. A viewer who has float chat off is sent nothing. Every other client is sent the hudmessage above.
+
+The userinfo \_h9chatbubble is 0 for a game that does not draw the words (cl\_h9\_chatbubble 0), 1 for one that does and 1s for one that does and also asks for its own line (cl\_h9\_chatbubble\_own 1). An older ts\_floatchat tests the first character only, so it reads 1s as 1; a missing key, or a value that does not start with 1, is a game that cannot draw the words. The own line is sent to a game that asks for it and to every game with fc\_self 1; the client shows an own line it is sent in a box over the player's own head (third person).
+
+Saved client cvars (the client's console or userconfig.cfg); the console command cl_h9_chatbubble_list prints them with their values:
+
+```text
+ cl_h9_chatbubble             1       master: 0 leaves the words to the server's
+                                      hudmessage
+ cl_h9_chatbubble_aimed       1       1: only the speaker the crosshair is on;
+                                      0: every speaker in view, 4 boxes at most
+ cl_h9_chatbubble_aim         4       how near the crosshair must be to a
+                                      speaker's body, in percent of the screen
+                                      height (0 to 25)
+ cl_h9_chatbubble_range       0       the farthest a line shows, in units (never
+                                      past the server's fc_range); 0: the
+                                      server's
+ cl_h9_chatbubble_box         1       1: the H9 panel art behind the words;
+                                      0: the words alone, with a shadow
+ cl_h9_chatbubble_name        0       1: the speaker's name as a heading
+ cl_h9_chatbubble_teamcolor   1       1: his team's colour (the scoreboard's) on
+                                      the name and the pointer
+ cl_h9_chatbubble_pointer     1       1: a pointer from the box to the head
+ cl_h9_chatbubble_fade        1       1: fade out over the last 0.8 s of a line
+ cl_h9_chatbubble_linger      0.35    seconds a box stays where its speaker was when
+                                      he stops qualifying for a moment (a missed
+                                      packet, a wall, a crosshair that drifts, a step
+                                      past the range), then it fades out over 0.3 s;
+                                      0: it goes at once
+ cl_h9_chatbubble_lines       3       most lines of words in a box (1 to 5); the
+                                      rest is cut with "..."
+ cl_h9_chatbubble_hold        0       seconds a line stays (1 to 30); 0: the
+                                      server's
+ cl_h9_chatbubble_scale       1       text size, 0.5 to 2 (steps at 0.55, 0.7,
+                                      0.9 and 1.4)
+ cl_h9_chatbubble_team        1       1: show lines said in team chat
+ cl_h9_chatbubble_own         1       1: your own line in a box over your own
+                                      head, as other players' are (seen in
+                                      third person; your userinfo
+                                      _h9chatbubble then reads 1s, which asks
+                                      the server for it). Needs
+                                      cl_h9_chatbubble 1
+ cl_h9_chatbubble_typing      1       0: hide the typing bubble sprite over a
+                                      player writing
+ cl_h9_chatbubble_list                prints these and their values
+ cl_h9_chatbubble_test <words>        puts the words over the player the
+                                      crosshair is on, else over you, for 10 s
+```
+
+RACES AND RALLY CARS  (the game library and H9's client)
+
+```text
+ mp_racelaps <n>   (cvar, default 0)
+     Laps of a race. 0: what the map says (its race_rules entity).
+```
+
+```text
+ mp_racewarmup <seconds>   (cvar, default 10)
+     Seconds before a race's countdown begins.
+```
+
+```text
+ mp_joinmidrace <0|1>   (cvar, default 1)
+     1: who picks a car while a race runs joins it from lap 0. 0: he waits for
+     the next race.
+```
+
+```text
+ h9_rally <n>   (cvar, default 0)
+     1 to 10: every player drives, in the car of that number, on any map.
+     0: only where the map itself is a rally (its race_rules entity says so).
+```
+
+```text
+ h9_rally_debug <0|1>   (cvar, default 0)
+     1: each driver's movement prints a line every half second to the server's
+     console.
+```
+
+```text
+ h9_rally_log <0|1>   (cvar, default 0)
+     1: every command of every car is written to rallylog\srv_<map>_<time>.txt.
+```
+
+```text
+ cl_h9_keys_rally <name>   (cvar, default rally)
+     The key layout while driving: the file ts\h9\keys\<name>.txt. Your own binds
+     come back when you leave the car.
+```
+
+```text
+ cl_h9_racefx <0|1>   (cvar, default 1)
+     0: none of the cars' effects below are drawn.
+```
+
+```text
+ cl_h9_racefx_marks <0|1>   (cvar, default 1)
+     Tyre marks on the ground.
+```
+
+```text
+ cl_h9_racefx_spray <0|1>   (cvar, default 1)
+     Dust, snow, splashes and smoke behind the wheels.
+```
+
+```text
+ cl_h9_racefx_shadow <0|1>   (cvar, default 1)
+     The shadow under a car.
+```
+
+```text
+ cl_h9_racefx_lights <0|1>   (cvar, default 1)
+     The lights of a car.
+```
+
+SHOVING  (h9_shovemod.amxx)
+
+```text
+ /shove   (chat)
+     Pushes the player in front of you. On a roleplay map it is an entry of the use key's menu on a player as well (arp_h9_ctxmenu).
+```
+
+```text
+ shove_allow_inuse <0|1>   (cvar, default 1)
+     1: the use key alone shoves, where that menu is off. 0: only /shove does.
+```
+
+```text
+ shove_force <number>   (cvar, default 7)
+     How hard a shove is.
+```
+
+```text
+ shove_cooldown <seconds>   (cvar, default 10)
+     How long a player waits before he can shove again. What a bot does when it is shoved: tsrp_roambots_shove.
+```
+
+SMALLER SETTINGS
+
+```text
+ h9_radio_buffer <2 to 15>   (the player's, default 4)
+     Internet radio: the seconds of sound it holds. More helps a connection that stutters (docs\RADIO.txt).
+```
+
+```text
+ h9_radio_lan <0|1>   (the player's, default 0)
+     1: the radio may play a station on this PC or the home network. A server cannot set it.
+```
+
+```text
+ h9_radio_debug <0|1>, cl_h9_motd_debug <0|1>   (the player's, default 0)
+     For looking for faults: each step of the radio's connection in the console; what the welcome page does, in h9_motd_debug.log.
+```
+
+```text
+ msscript_soundlog <0|1>   (cvar, default 0)
+     For looking for faults: every sound a monster's script starts or stops, in the server's console.
+```
+
+WRITTEN BY THE GAME OR A PLUGIN, NEVER BY HAND
+
+arp_h9_adventure_on, arp_h9_central_ck, arp_h9_wears, arp_h9_wanted_for, arp_h9_wanted_spare, tsrp_roambots_next_name, tsrp_roambots_next_face, tsrp_roambots_next_team, tsrp_roambots_targets, tsrp_roambots_walkup, msscript_central, msscript_central_got, msscript_gear_got, msscript_skill_got,
+
+```text
+ sv_h9_relayonly, h9_factions, and every name that begins with _h9   (cvars)
+     What plugins, bots, the game library and the engine tell each other. Setting one changes nothing for long, or breaks what reads it. CVARS.md says what each is.
+```
+
+```text
+ h9_ctxanim   (cvar, default 1)
+     Says that this game library has the contextual animations; ARP_H9Anim looks for it.
+```
+
+```text
+ h9_ship_answer   (cvar, default empty)
+     What the last h9_ship_ command answered; ARP_H9Ships reads it.
+```
+
+```text
+ tsrp_roambots_follow   (cvar, default empty)
+     Set by tsrp_roambots for RCBot: which soldier goes with which player, as bot:player.
+```
+
+GORE  (the game library; server.cfg or the server console)
+
+```text
+ h9_push_players           ""         "<x y z>[, <x y z> ...]": the func_pushable
+                                      that stands over such a place when the map
+                                      starts is moved by real players alone, not by
+                                      bots or monsters. For a map's own
+                                      mapconfigs\<map>.cfg: it is empty again at
+                                      each map start (reTS dlls\func_break.cpp).
+                                      h9_tsrp_hive: the dumpster before the vent in
+                                      Golgotha
+ h9_gore                   1          1: a killing blow, or hits on a body, can
+                                      take off a head, an arm or a leg, of players,
+                                      bots and the adventure's monsters. 0: TS 3.0's
+                                      own deaths. Nobody alive loses anything. A
+                                      body that can be searched can be searched as
+                                      long as before
+ h9_gore_chance            1          times every chance below
+ h9_gore_blade             40         percent for a blade, at the damage it needs
+ h9_gore_blade_damage      25         (the line below); a harder blow has more. The
+                                      same holds for the pairs that follow
+ h9_gore_heavy             30         a heavy calibre
+ h9_gore_heavy_damage      45         the damage it needs
+ h9_gore_heavy_from        60         a gun whose bullet does this much damage is one
+ h9_gore_shotgun           35         a shotgun close up
+ h9_gore_shotgun_damage    40         the damage it needs
+ h9_gore_shotgun_range     300        units that count as close up
+ h9_gore_blast             50         grenades, rockets and other explosions; less
+ h9_gore_blast_damage      50         with the distance
+ h9_gore_blast_parts       3          at most so many parts of one body by one blast
+ h9_gore_other             5          every other gun
+ h9_gore_other_damage      30         the damage it needs
+ h9_gore_head              15         a killing shot in the head bursts it
+ h9_gore_head_damage       30         the damage it needs
+ h9_gore_droid             2          times every chance for a droid (oil, no blood).
+                                      Mechs and turrets lose nothing
+ h9_gore_corpse            50         percent of the chances above for a body on the
+                                      ground
+ h9_gore_corpse_most       25         and at most this many percent for one hit
+ h9_gore_corpse_parts      5          parts that can come off after the death
+ h9_gore_corpse_limb       100        after this much damage a part of a body comes
+                                      off for certain. 0: by chance alone
+ h9_gore_corpse_pile       500        after this much damage a body is a pile of
+                                      gore, searched like the body. 0: never
+ h9_gore_drips             30         a player with this much health or less leaves
+                                      drops of blood. 0: nobody does
+ h9_gore_log               0          1: every decision in the server's console
+ h9_corpse_dm              5          the seconds a dead player's body lies on a
+                                      map of TS's own deathmatch (its name
+                                      begins ts_), fading over the last two
+                                      thirds; at least 1. Every other map keeps
+                                      TS's 10. mp.dll
+ h9_ragdoll                1          1: the players' games may show the bodies as
+                                      ragdolls (their cl_h9_ragdoll). 0: none on
+                                      this server; bodies already falling stop
+                                      where they are. The server's bodies stay
+                                      where they are either way. mp.dll;
+                                      docs\RAGDOLLS.txt
+```
+
+A monster's script can set NPC_GORE, a number that times the chances for it (0: never). What a player sees is his own choice: cl_h9_gore.
+
+WEATHER  (h9_weather.amxx; h9_weather.cfg sets its cvars; [docs\\WEATHER.txt](WEATHER))
+
+```text
+ h9_weather                0 [cfg 1]  1: weather under the open sky: rain, snow,
+                                      storms and fog by the season and the place of
+                                      the server, the same for everybody on it. 0:
+                                      none. Maps in space and maps without a sky
+                                      have none. configs\h9_weather_maps.ini says
+                                      what each map can have
+ h9_weather_rate           1.0        how fast it changes; 10 is ten times as fast
+ h9_weather_fade           3.0        how fast snow melts and water dries on the
+                                      ground: 1 as in the world, 3 three times as
+                                      fast, 0 they stay; at most 60
+ h9_weather_region         ""         the place: a country ("DE") or a climate
+                                      ("desert", "cold south"; both are in
+                                      configs\h9_weather_regions.ini). "": the
+                                      country havoc9.org gives the server, else the
+                                      one most of its players come from
+ h9_weather_country        ""         that country of havoc9.org. h9_presence sets it
+ h9_weather_fog            1.0        how thick fog gets, 0 none to 1
+ h9_weather_matchfog       1.0        the same on the maps of the match modes
+ h9_weather_breath         1          1: breath is seen in the cold. 0: never
+ h9_weather_force          ""         one weather all the time: clear, overcast, fog,
+                                      drizzle, rain, storm, lightsnow, snow,
+                                      blizzard, sandstorm. "": none is forced
+```
+
+For the host, to try it out (the server's console, his own console in a game he hosts, or rcon; players and admins cannot use them):
+
+```text
+ h9_weather_info           (command)  the place, the season and the weather now
+```
+
+h9_weather_set &lt;kind|auto&gt; [minutes] (command) this weather for so long; auto ends
+
+```text
+                                      it. The kinds are those of h9_weather_force
+ h9_weather_map <name|auto> [lock]    (command) the weather a map's script asks for,
+                                      for about 20 minutes, with lock for good
+ h9_weather_debug          0          1: every change goes to the log
+ h9_weather_debug_temp     ""         the temperature, in degrees Celsius. "": the
+                                      one worked out, and so for the next three
+ h9_weather_debug_wind     ""         the wind, in percent
+ h9_weather_debug_snow     ""         the snow that lies, in percent
+ h9_weather_debug_water    ""         the water that lies, in percent
+ h9_weather_debug_hours    0          the weather's clock so many hours ahead
+```
+
+A map can ask for its weather: the worldspawn key weather ("clear;rain;snow"), an entity mstrig\_weather (targetname, weather, options). An entity named weatherchange\_rain, \_snow, \_storm, \_fog, \_sandstorm or \_clear is used when the weather becomes that. A script of the adventure calls game\_set\_weather &lt;name|auto&gt; [lock].
+
+What a map can have: a line "&lt;map&gt; &lt;words&gt;" in configs\h9_weather_maps.ini, or the words in its worldspawn key h9_weather. The words: rain, storm, snow, blizzard, fog, sandstorm; all (the first five), clear (none of them), off (no weather at all). A map without a line can have all. Sandstorms come only where the list says so; they hurt nobody and slow nobody. h9_weather_set and h9_weather_force are not held to the list. [docs\\WEATHER.txt](WEATHER) has all of it.
+
+TEXT TO SPEECH  (h9_tts.amxx; h9_tts.cfg sets its cvars; [docs\\TEXT_TO_SPEECH.txt](TEXT_TO_SPEECH))
+
+```text
+ h9_texttospeech           1          1: what a player says in chat is spoken to
+                                      the players near him, by their own game
+                                      (Windows SAPI; the browser's speech in the
+                                      web client). 0: nothing is sent
+ h9_tts_range              800        units from the speaker out to which a line
+                                      is heard: full volume within a quarter of
+                                      it, fading to nothing at the range. Walls
+                                      do not matter
+ h9_tts_maxchars           96         the most characters of a line that are
+                                      spoken (8 to 150); a longer one is cut
+ h9_tts_gap                1.5        seconds a speaker waits between two spoken
+                                      lines; what he says in between is only
+                                      written
+ h9_tts_self               1          1: the speaker hears his own line too (one
+                                      player alone can tell it works); 0: only
+                                      the others do
+ h9_tts_global             0          1: a line is heard by every player with
+                                      text to speech, wherever he is, alive or
+                                      not, at full volume and from no direction
+                                      (say_team: the speaker's team); never by
+                                      more players than the text reaches. On a
+                                      roleplay map (rp_ / tsrp_ names) it does
+                                      nothing: the talk area decides. 0: the
+                                      players within h9_tts_range. A server
+                                      cvar (FCVAR_SERVER)
+ h9_tts_npcs               0          1: what NPCs and the soldiers on patrol say is
+                                      spoken to the players near them, whatever
+                                      h9_texttospeech is; h9_tts.cfg ships 1. 0: it
+                                      is only written
+ h9_tts_npc_range          500        units from an NPC out to which it is heard,
+                                      half of it through a wall
+ h9_tts_npc_log            0          1: each line of an NPC goes to the AMX Mod X
+                                      log, with its voice; 2: and who is sent it,
+                                      how loudly and from which side
+ h9_tts_say <entity> <voice> <text>   (server command) an entity says something;
+                                      voice "" is the one its model and name give
+                                      it (docs\TEXT_TO_SPEECH.txt)
+```
+
+h9_tts_replace &lt;entity&gt; &lt;voice&gt; &lt;text&gt;  (server command) the same in place of
+
+```text
+                                      what it is saying: its waiting words go, the
+                                      words it is at are cut off in the players'
+                                      games, these come at once (story dialog)
+ h9_texttospeech [0|1]     (command)  in a player's console: prints the state
+ h9_tts [0|1]                         (the server's switch; whether this game can
+                                      speak, _h9tts; whether he hears himself); an
+                                      admin with the cvar flag gives 1 or 0 to
+                                      switch it. h9_texttospeech is a SERVER cvar,
+                                      so a game that is not the server's own cannot
+                                      see it: the same name is also a command the
+                                      server answers. It also says whether the
+                                      model he wears is on h9_tts_gasmask.cfg
+ h9_ttsvoice [v] [d]       (command)  from a player's game (cl_h9_tts_myvoice and
+                                      _mydepth, sent when the server asks as he
+                                      joins and when they change): the voice
+                                      variant (0 none, 1 to 99) and depth (-10 to
+                                      10) others hear him with. With no argument
+                                      it prints what the server holds for him
+```
+
+Heard by living human players whose game says it can speak (_h9tts 1; see the client cvars cl_h9_tts and cl_h9_tts_volume), within h9_tts_range of the speaker (with h9_tts_global 1: by every human whose game speaks, wherever he is, dead or alive), the speaker himself while h9_tts_self is 1; say_team by his team only. Never spoken: out of character chat on a roleplay map (say_team, and a line that starts with two brackets), a line that starts with . / ! or @, the chat of a muted account (h9_presence), of a player who is dead or not drawn, and a line with nothing to say in it. The server sends the line as an H9Tts user message (byte slot, byte voice, byte volume 0 to 100, byte flags (bit 0 a gas mask, bit 2 a global line), string words, byte variant, char depth, char pan, byte droid), reliably, to each listener: 4 lines at once, then one every 0.3 s, from all speakers together.
+
+THE VOICE is decided by the speaker's model name alone (the userinfo key "model"), never by a match mode, a class or a team, so it is the same on a plain TS server: a name with mech or ed209 in it is a Mech's (slower, lower); droid, robo or \_bot a bot's (faster, higher; with droid in the name the last byte of the message says so, and the Kokoro voices speak it as a droid); fem, woman, women, girl or lady a woman's; anything else a man's.
+
+```text
+ h9_tts_gasmask.cfg    the models that wear a gas mask, one name a line in any
+                       case (a // line is a comment; name* is every model whose
+                       name starts so, !name takes one out again): their man's
+                       or woman's voice is muffled. A Mech's and a bot's never is. Read
+                       as each map loads; it begins as every MSR-side model of
+                       ts_matchmode.cfg's tsm_class1 to tsm_class9 without
+                       the droid and the Mech, and repuheavy (mp_teammodels);
+                       no insurgent and no stock TS model; it ends with the
+                       wildcards repuheavy*, reputengu*, repughillie*, rh_agent_*
+                       and rh_laur_* (without the two no-helmet models). The
+                       Windows game filters the voice (a fourth-order low-pass
+                       and a resonance, loudness kept; cl_h9_tts_muffle sets
+                       the strength); the web client can only approximate it
+                       with a quieter, lower, slower voice.
+```

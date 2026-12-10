@@ -1,0 +1,122 @@
+# THE RELEASE GATE -- one release of HAVOC 9 at a time on a server
+
+A server of HAVOC 9 refuses a player whose game is another release than the server's own, tells him where to get the right one, and the game offers to open the page. A release is the engine, the client library, the plugins and the files of a package, shipped together; the gate compares the one name they all carry.
+
+## 1. WHAT THE PLAYER SEES
+
+- A game that is OUT OF DATE (an older release than the server's, or one so old it sends none) is refused when it joins, in the join screen's box:
+
+```text
+        Your HAVOC 9 is out of date (release 2026.10.30, this server runs 2026.11.05): update it from
+        https://havoc9.org/downloads/
+    The box has a button, OPEN HAVOC9.ORG, that opens https://havoc9.org/downloads/ in the player's own browser
+    (on a click only; nothing opens by itself) and one that closes it. An older game shows the same words, in its
+    box or its console, without the button.
+  * A game NEWER than the server's is refused too, with the other advice:
+        This server runs an older HAVOC 9 (release 2026.10.30, yours is 2026.11.05): ask its admin to update, or play
+        on a server that has
+  * The web client is always on the release its page was built with, which is the site's own, so it never meets the
+    first message.
+  * A player on the stock game (no H9 client at all) is not asked, at h9_require_release 1: such players still play
+    on H9's servers, unauthenticated and unranked, as before. Servers that want only H9's client set it to 2.
+```
+
+## 2. THE RELEASE
+
+The release is the first word of one file: xash3d-h9-patches\overlay\ts\h9_release.txt, which xash.bat's overlay lays into the game folder as ts\h9_release.txt (and the web client's stage with it). SINCE BUILD 1.64 THE RELEASE IS THE BUILD, in the same versioning: 1.64, the number VERSION in ts_matchmode.sma has. It is not a date any more (the dated kind, 2026.11.10, was the release up to build 1.63). Every bump of the build writes it, so a new build is also a new join gate: node tools\release-prepare.mjs --auto, --bump and --release put the build in the first word of the overlay's h9_release.txt and of H9XASH\ts\h9_release.txt before build.bat compiles it into the plugins; tools\release-check.mjs fails when the two differ. You do not edit the file by hand. The gate asks for the same release, so an older or a newer game is refused; how the two compare is only the wording of the refusal (SV_H9ReleaseOlder: numbers, "1.100" after "1.99", and a dated release older than any build). To make a new release, bump the build and then build, in this order:
+
+```text
+    xash.bat engine            (nothing in the engine changes with the number: it reads the file)
+    build.bat <the plugins>    writes include\h9_release.inc from the file (H9_RELEASE) and builds the plugins with it
+    export.bat                 lays the file into H9XASH, the export and the git copy
+    node tools\webclient-sync.mjs
+    build-linux.cmd -Stage     the Linux build, and the three ZIPs in dist\ staged again
+```
+
+stage-h9xash.ps1 does the build number and the plugins' hashes of this for you when it runs (section 5); the order above is what it follows.
+
+The whole of it is run ONCE, after the last feature that is to be in the release has been written and has had its Windows build and checks: the web client, the Linux build and the ZIPs come last, not after each feature (CLAUDE.md, "Parity comes last, once"). Until then they are behind on purpose, and a report says so.
+
+tools\release-check.mjs says whether the build (VERSION in ts_matchmode.sma) and the release agree everywhere they are stated: the site's download page (--write puts the build there), the game folder's h9_release.txt and the plugins' include\h9_release.inc. build.bat and export.bat run it, and so does the GitHub workflow preset-hash.yml for every push and pull request that touches them (with tools\preset-check.mjs, [docs\\H9_PRESENCE.txt](H9_PRESENCE) 4d).
+
+Both sides read the same file: the client engine (cl\_presence.c, CL\_Presence\_Init) sets its read-only cvar \_h9rel to it and writes the same key into its userinfo (a cvar set that way never reaches the userinfo by itself), which every connect carries to the server; `setinfo` in the console lists the keys a client sends. The connect packet takes the release from the game folder's file itself (cl\_main.c, CL\_H9PacketUserinfo), first among its keys, and puts it back into the userinfo when that has lost it, so what a saved config's setinfo lines do to the userinfo cannot take it out of a join. The server engine (common/h9\_release.c, H9\_Release) reads it for a server that has no plugins' release to give. The plugins carry the release they were BUILT with.
+
+## 3. THE CVARS (h9_presence.amxx registers both; a cvar in h9_presence.cfg or server.cfg changes them)
+
+```text
+     h9_require_release   1   0: everyone may join. 1: a joiner who has H9's game (any userinfo key of its own, h9_
+                              or _h9) must have this server's release. 2: every joiner must, a stock client having
+                              none. A server that knows no release (an empty h9_plugin_release and no h9_release.txt)
+                              asks for none, and the local client of a listen server is never asked.
+     h9_plugin_release   (the release the plugins were built with)
+                              what joiners are held to. Empty: the game folder's h9_release.txt. In the server's rules.
+```
+
+The plugin writes one line to the AMX log at the start of every map: "[H9] release 2026.11.05 (h9_require_release 1)", or, when the game folder says another release than the plugins carry (a package half updated): "[H9] PACKAGE MISMATCH: the plugins are release X and the game folder's h9_release.txt says Y. h9_require_release holds joiners to X." The plugins' release is what decides: a server whose plugins are newer than the engine files refuses every client of the old release, and one whose plugins are old refuses a client that has the new.
+
+## 4. HOW IT IS BUILT
+
+```text
+     common/h9_release.c         (engine-h9-serverinfo.patch, a new file) H9_Release(): the first word of h9_release.txt
+     cl_presence.c               (engine-h9-presence.patch) the client's _h9rel userinfo cvar
+     server/sv_client.c          (engine-h9-serverinfo.patch) SV_H9ReleaseRefusal, called from SV_ConnectClient right after
+                                 the userinfo is read, before the password; the same SV_RejectConnection every refusal uses
+     menus/ConnectionProgress.cpp (mainui-h9-joinscreen.patch) the box with the button, for any refusal that names
+                                 havoc9.org/downloads (the 128-slot server's "needs a newer H9XASH" among them)
+     h9_presence.sma, build.bat, export.bat   the cvars, the include, the log line
+```
+
+No new patch was added to xash.bat's chain (its xash.dll line has no room for one); the three above carry the change.
+
+## 5. THE BUILD NUMBER AND THE PLUGINS' HASHES, DONE BY THE STAGE SCRIPT
+
+```text
+  stage-h9xash.ps1 runs tools\release-prepare.mjs of the source tree (-Tsm, or the folder H9_TSM names, or D:\Downloads\TSM) before it copies
+  anything, and records what it packed once the ZIPs are written (dist\.release-state.json: the build, the release and the SHA-256 of every
+  plugin, module and Metamod plugin of the official presets):
+
+    * the official presets (docs\H9_PRESENCE.txt, 4d) are written from what H9XASH holds (tools\preset-check.mjs --write);
+    * when a plugin or module differs from the ones of the package staged last (with no record: always), the build goes up by one (VERSION in
+      ts_matchmode.sma: 1.60 becomes 1.61; a letter some builds carry goes), build.bat and export.bat run so that ts_matchmode.amxx carries it,
+      and the download page's notes and VERSION.txt follow (tools\release-check.mjs --write); with nothing changed the build stays, and one
+      someone raised by hand since is not raised again;
+    * the release (section 2, the join gate) is the build's number and is written by it with every bump; --keep-release leaves it alone, which is for the rare bump that must not
+      refuse the older clients (release-check then says the two differ, so the check has to be told: do not use it without the owner's word). It used to be a date edited by hand to make older clients
+      refuse the server.
+
+  A step that fails puts the old build back and no ZIP is written. build.bat and export.bat run under D:\temp\HEAVY-JOB.lock like every heavy job
+  of the project, and are refused while a game runs from H9XASH. The admin imports the new presets as ever: a bump changes ts_matchmode.amxx's
+  hash, so a staged package always has new presets to import.
+  -NoPrepare stages what H9XASH holds; -DryRun says what would be done and changes nothing; -VersionedName names the ZIPs H9XASH-<build>. By hand:
+      node tools\release-prepare.mjs                      the presets written from H9XASH, build and release checked
+      node tools\release-prepare.mjs --auto --dry --state <file>   what a stage would do
+      node tools\release-prepare.mjs --bump               a new build now
+  stage_h9xash.py (Linux, and a machine with no source tree) does not do this step. tools\release_prepare_test.mjs tests its rules.
+  The tool finds ts_matchmode.sma beside it or in the git copy's H9XASH, so --check works in either tree. A new build needs build.bat and export.bat, which are in the source tree
+  only: anywhere else a bump (a dry run too) is refused with "there is no build.bat and export.bat"; --no-build writes the new number into ts_matchmode.sma alone.
+```
+
+## 5b. WHAT A NEW BUILD REACHES, AND HOW YOU KNOW
+
+```text
+  One number, the build (VERSION in ts_matchmode.sma, "1.64"), is written everywhere a release is stated. The release-prepare bump does the first four, the
+  deploy the rest; .\verify-release.ps1 (the last step of .\deploy-vps.ps1) checks them all and prints PASS, WARN or FAIL for each:
+    * the plugins (compiled with it) and the official presets (their hashes); release-check.mjs and verify-release.ps1 READ the release out of the compiled
+      h9_presence.amxx (tools\amxx-release.mjs: the literal after "h9_plugin_release" in its data) and fail when it is not the build: a bump that stopped
+      between writing the release files and compiling leaves the old release in the binary while every text file agrees, and the manifest must serve that file;
+    * the join gate's release (h9_release.txt: the same number, section 2) and tools\release-check.mjs;
+    * the download page's notes and VERSION.txt;
+    * the updater's manifest on the site (https://havoc9.org/files/manifest.json, "build") and the versioned downloads (H9XASH-1.64.zip and the others);
+    * the host's build file (site\downloads\.build) and, FROM IT, THE SERVER LIST BOT'S ABOUT ME ("Serving H9XASH 1.64": the bot follows the file by itself, no restart,
+      serverlist-bot\README.md "The build in the bio"; the check waits up to two minutes for the bot's log line "About Me now names H9XASH 1.64");
+    * the game server folder on the host (C:\havoc9\H9XASH): WARN until update-game.ps1 -Apply has run there with the server stopped (a server that is still on the
+      old release refuses players of the new one: section 2).
+  Nothing in this list is done by hand. docs\SHIP_A_VERSION.txt says the order and what to do when a line is not PASS.
+```
+
+## 6. THINGS TO KNOW
+
+- The gate is an update enforcement, not security: \_h9rel is a plain string the game sends, and a player who edits it gets in. Accounts, the ID proof and the authenticated-server chain (docs\H9\_PRESENCE.txt) are separate.
+- Changing the release in the middle of a map takes effect at once for new joiners (the engine reads the cvars at each join); players already in stay.
+- A server on an older engine than this ignores \_h9rel and lets everyone in; a client on an older engine sends none and is refused by a server that has the gate.
+- The release is the build, "1.64" (the number after the dot grows; keep its width, "1.09" before "1.10"). The gate itself is an equality, so only the wording of a refusal compares: numerically, a dated release (a first number of 1000 or more) older than any build.

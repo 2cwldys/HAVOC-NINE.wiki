@@ -1,0 +1,292 @@
+# H9 on two engines: the Steam install and H9XASH
+
+H9 runs The Specialists 3.0 on two engines:
+
+```text
+  Steam   Valve's GoldSrc -- the Steam Half-Life install
+  Xash    Xash3D FWGS, built from source -- H9XASH
+```
+
+Both are built from the same TSM sources and kept in step on every build. This file lists what is deliberately different between them and why, and every patched DLL with the .patch file that says what changed.
+
+## 1. How the two are kept in step
+
+```text
+build.bat   compiles the plugins and deploys plugins, configs, sounds, resource\,
+            the textschemes and vgui.dll into the Steam install. It then copies the
+            server side (Metamod, AMX Mod X with ts_matchmode, RCBot) into H9XASH:
+            "xash.bat addons".
+```
+
+export.bat  assembles export\ts, then puts the same client files into H9XASH --
+
+```text
+            sounds, sprites, models, maps, menus, textschemes and the Xash overlay:
+            "xash.bat assets". It then copies export\ts to the repo's ts\ and H9XASH
+            to the repo's H9XASH\.
+```
+
+Neither step overwrites a file that is NEWER where it lands (robocopy /XO). Edits made in the repo's copy of H9XASH, and what the game writes as it runs, stay put.
+
+The same in both:
+
+- the plugins and their configs
+- sounds, sprites, models, maps and resource\ files
+- the menu text colours in ts\&lt;width&gt;_textscheme.txt
+- reTS's mp.dll and reTSX's tsx_amxx.dll (both patched, see section 3)
+- Metamod-r, AMX Mod X and RCBot
+
+## 2. What differs, and why
+
+Engine Steam  Valve's GoldSrc.
+
+```text
+  Xash   Xash3D FWGS, 32-bit. The engine source is the upstream xash3d-fwgs git
+         submodule, pinned to pristine FWGS; H9's changes to it are kept as
+         patches that xash.bat applies at build time, not vendored in this repo.
+         H9XASH\ENGINE.txt names the commit. See section 4.
+```
+
+VGUI1 library (vgui.dll) -- the in-game menus' built-in colours Steam  Valve's vgui.dll with six scheme colours changed. That is 18 bytes and
+
+```text
+         nothing else.
+  Xash   FWGS's open VGUI1, freevgui, built from source with the same six colours
+         (freevgui-h9-scheme.patch).
+  The GoldSrc vgui.dll does not belong in H9XASH. Copied there, it crashed Xash at
+  startup (vgui::TextImage::getFont, from HUD_Init).
+```
+
+client.dll Steam  reTS's client, binary-patched to show the server-side cloak on your own
+
+```text
+         model (ts\cl_dlls\client.dll.patch, marked STEAM_LEGACY ONLY).
+  Xash   reTS's client, unpatched. The engine does the same job for any client.dll
+         (engine-h9-cloak.patch). The cvar cl_h9_cloakfix (default 1) turns it off.
+```
+
+Main menu and console colours Steam  GameUI (VGUI2) reads resource\trackerscheme.res.
+
+```text
+  Xash   The menu (mainui) never reads .res files. It reads gfx\shell\colors.lst,
+         whose colours are taken from H9's trackerscheme.res. The console takes
+         the same purple from con_color in ts\userconfig.cfg. colors.lst leaves
+         CON_TEXT_COLOR out on purpose: set there, it makes con_color read-only,
+         and the con_color line in every saved config.cfg then fails.
+```
+
+Main menu music Steam  The "mp3 loop" a config starts keeps playing in the menu.
+
+```text
+  Xash   On its first frame, mainui asked for media/gamestartup, and the engine
+         stops the playing track before it opens a new one. TS has no
+         media/gamestartup, so the menu went silent. mainui-h9-gamestartup.patch
+         asks for it only when the game has one.
+```
+
+Sounds Steam  Entity sounds go out unreliably. The reliable part of a packet is read
+
+```text
+         first, so when a chat line and a sound arrive together, the chat line's
+         misc/talk.wav starts first and the sound replaces it.
+  Xash   Entity sounds go out reliably (MSG_PAS_R), in the order they were made.
+         TS's client plays misc/talk.wav for every chat line on the local
+         player's CHAN_ITEM (PlaySoundByName, the same channel on both engines),
+         so a CHAN_ITEM sound on your own player followed by a chat line to you
+         is cut off at once. ts_matchmode plays its perk and cloak sounds on
+         CHAN_AUTO, which nothing replaces, as it does the death voices.
+  Both engines play the same wavs: 44.1 or 22.05 kHz, mono, 16-bit PCM. Keep new
+  wavs in that format. The Recon's cloak and uncloak sounds were re-encoded from
+  48 kHz to match; the originals are in TSM\backups\cloak_sounds_48k_2026-10-20.
+```
+
+Music volume
+
+```text
+  Both   The volume is the MP3Volume cvar; neither engine's mp3 command has a volume
+         subcommand. It is the player's setting: ts_matchmode never sends it, and
+         h9xash.bat's menu-music cfg does not set it.
+  Xash   ts\userconfig.cfg sets MP3Volume and volume (0.060) on every launch,
+         after config.cfg.
+```
+
+HUD text channels Steam  GoldSrc keeps four slots for the server's HUD text and files a message by
+
+```text
+         its channel modulo 4: channel 5 lands in slot 1, 6 in 2 and 7 in 3.
+  Xash   Eight slots, so 5, 6 and 7 get slots of their own, and text sent on them
+         did not show with TS's client. The teammate vitals were on channel 5.
+  ts_matchmode now sends HUD text on channels 1 to 4 only, so every line lands in
+  the same slot on both engines.
+```
+
+TS HUD colour Steam  hud_r 190, hud_g 160, hud_b 255, edited into ts\config.cfg.
+
+```text
+  Xash   ts\userconfig.cfg sets the same three values on every launch, because
+         H9XASH starts from TS's stock config.cfg.
+```
+
+config.cfg -- your binds and settings Each install keeps its own, and neither is ever copied over the other. Xash writes config.cfg in its own format when it quits. A fresh H9XASH starts from TS 3.0's stock config.cfg and its 64 binds. If keys stop working on Xash (no scoreboard, no chat, no answers to menus), the binds were lost. Count the "bind" lines in H9XASH\ts\config.cfg; TS's binds include TAB, Y, U, X and 1 to 0.
+
+gameinfo.txt Xash reads ts\gameinfo.txt, not liblist.gam, and rebuilds gameinfo.txt from liblist.gam whenever liblist.gam is the newer file. The overlay's gameinfo.txt carries liblist.gam's values: HAVOC 9, 4098 edicts, Metamod as the game DLL. After editing liblist.gam, make the same change there.
+
+Command buffer Xash's exec queue was 32 KB. ts_matchmode.cfg is about 86 KB, so Xash refused to run it. engine-h9-cmdbuf.patch raises the queue to 256 KB, enough for the whole file, as GoldSrc runs it.
+
+Chat and the mouse Steam  The mouse still turns your view while you type in say or say_team.
+
+```text
+  Xash   The engine let go of the mouse whenever input left the game, the chat
+         line included. engine-h9-chatmouse.patch keeps it for the chat line;
+         only the menu and the console free it.
+```
+
+Sudden death Steam  The other side's class icons show, each in its own side's colour (ts_matchmode).
+
+```text
+         Nothing more.
+  Xash   The x-ray and the fog as well. ts_matchmode sends every living enemy to
+         each player with renderfx 64, from anywhere on the map, and
+         engine-h9-xray.patch draws a model carrying it with a glow shell in its
+         rendercolor (Insurgents red, MSR blue) and the depth test off, so it
+         shows through any wall. engine-h9-suddendeath.patch reads the h9_fog_*
+         server cvars into the world fog. The glow's thickness is fixed in the
+         patch (H9_XRAY_SHELL_AMT), so a body's renderamt is free to be its opacity:
+         a plain enemy is sent solid and shows nothing but the glow, and a cloaked
+         one keeps the cloak's amount.
+  The x-ray used to be renderfx 21, drawn in R_StudioRenderModel, and it never
+  showed: TS's client.dll draws players with its own studio renderer, which never
+  calls R_StudioRenderModel, and 21 is Xash's kRenderFxLightMultiplier, which
+  darkens a model. The pass now runs in R_StudioRestoreRenderer, where every model
+  draw ends, for 64, a value neither engine uses.
+```
+
+Bots' auth id Steam  "BOT".
+
+```text
+  Xash   "ID_BOT".
+  reTSX only counted "BOT", so on Xash every tsx native refused bots ("[TSX] Player
+  N is not ingame"). The patched tsx_amxx.dll also accepts ID_BOT, but only on Xash
+  (see section 3).
+```
+
+Which side a player is on On Xash, ts_matchmode reads sides only from its own assignment. TS's own team is not a reliable reading there, so a benched player could still count as his old side, and the side menu did not come back at match end. On GoldSrc the plugin may also fall back to TS's own team; on H9's Steam server that reads nothing.
+
+A player leaving AMX Mod X cannot find Xash's SV_DropClient, so client_disconnected never fires there. On Xash, ts_matchmode runs its leave cleanup from Metamod's ClientDisconnect instead.
+
+sv_visiblemaxplayers Xash has no such cvar, and AMXX's adminslots plugin errors without it. On Xash, ts_matchmode registers a stand-in.
+
+How Xash is detected The cvar host_ver exists only on Xash. ts_matchmode (g_xash) and the reTSX patch both use that test, so one set of files serves both engines.
+
+The server's MOTD Steam  TS's text MOTD (motd.txt) in its VGUI1 window, on every server.
+
+```text
+  Xash   The same, unless the server runs h9_motd.amxx with a picture or a web
+         page: the engine (engine-h9-motd.patch) then shows that splash in place
+         of the text. A web page is shown live inside the panel, hosted by
+         Microsoft Edge WebView2 through h9webview.dll (H9's own, beside
+         HAVOC 9.exe). When the page cannot be shown (no WebView2 runtime,
+         exclusive full screen, Wine or Proton without cl_h9_motd_wine 1, a
+         load error or 10 s without it) the panel shows the page's picture or
+         the text with an OPEN PAGE button; a picture that fails gives the
+         text window as before. cl_h9_motd 0 keeps the text MOTD. See
+         docs\H9_MOTD.txt.
+```
+
+A portal's trip to another server Steam  No server can connect a client anywhere: a community portal's Go
+
+```text
+         gives the address, and the player types connect <address>.
+  Xash   connect is refused from a server here too, but the engine
+         (engine-h9-travel.patch) answers a server's h9_travel <address>
+         [name] with its own prompt: "Travel to <name>?", the address, the
+         server that offered it, YES (Y) and NO (N). Only the player's YES
+         connects. Public IPv4 addresses only (a LAN address only from a LAN
+         server), one offer at a time, 10 s between offers and at most 4 from
+         one server in 2 minutes; cl_h9_travel 0 ignores offers. The userinfo
+         key _h9travel "1" tells h9_community.amxx to send it; the web client
+         offers YES only for H9's listed servers, which its relay reaches.
+         See docs\H9_COMMUNITIES.txt section 9.
+```
+
+Renderer extras The webassembly patch set is part of the Xash build. On Windows its browser code compiles out. What remains is MSR's bloom (r_bloom 1) and scene MSAA (r_scene_msaa 4), both on by default, with checkboxes in the video menu. The browser build itself has not been made yet. A glowing model (an additive texture: the meridian maps' streetlamps, the RepuTengu glasses, ceiling lights) feeds the bloom. engine-h9-glowfix.patch makes R_Set2DMode bind GL_MODULATE before the bloom is composed: the studio renderer leaves GL_REPLACE bound after the viewmodel, and without it every blur tap was added at full strength and the glow came out as a white rounded square. r_bloom 0 turns the bloom off. engine-h9-upscale.patch adds h9_upscale (0 by default, saved with the renderer's settings): with 1, the 3D scene that r_scene_scale made smaller than the window is carried to the screen by AMD's FidelityFX Super Resolution 1.0 (an edge adaptive upsampling, then a sharpening, as GLSL 1.10 shaders through the ARB shader-object calls the renderer already loads) in place of the plain bilinear blit; h9_upscale_sharp (0.84, AMD's recommended value) sets the sharpening. For a weak PC: r_scene_scale 0.67 to 0.77 with h9_upscale 1. At r_scene_scale 1 it only sharpens; the HUD stays at the window's resolution. Where the renderer cannot run it (no shader objects, a shader that does not build) it says so once and the blit stays. The OpenGL ES and WebGL renderers compile it out and keep the cvars; Windows, Linux and Wine run the same code. See [docs\\H9_UPSCALE.txt](H9_UPSCALE).
+
+Valve's content Steam  The install's own valve\.
+
+```text
+  Xash   On the first launch, h9xash.bat copies valve\ from your own Steam
+         Half-Life. Only Xash's valve\extras.pk3 is in the repo.
+```
+
+Servers A Xash client cannot join the Steam HLDS ("STEAM validation rejected"). Xash plays on its own listen or dedicated server.
+
+## 3. Patched DLLs and their .patch files
+
+Every shipped DLL that differs from its upstream build has &lt;name&gt;.patch beside it, in every place it ships (the Steam install, export\ and the repo).
+
+```text
+  vgui.dll  (Steam)
+      Six VGUI1 scheme colours, 18 bytes.
+
+  ts\cl_dlls\client.dll  (Steam)
+      The local player's cloak alpha.
+
+  ts\dlls\mp.dll  (both)
+      Removes reTS's fixed 81-slot carry ceiling, so ts_setuserslots decides a
+      player's room. 2 bytes. Before this, the Heavy's 87-slot kit always lost one
+      weapon.
+      And lets ts_matchmode hand a player a powerup through TS's own pickup while
+      nopowerup is 1 -- the Officer's kung fu. Only powerups the plugin marks, and
+      only while tsm_enabled is on: everywhere else nopowerup 1 still blocks every
+      powerup. A 7-byte hook and one new section (.h9pwup).
+
+  ts\addons\amxmodx\modules\tsx_amxx.dll  (both, see the note below)
+      ID_BOT counts as a bot when the engine is Xash.
+
+  rcbot\dlls\rcbot_mm.dll  (both)
+      rcbot-ts-teams.patch: teams by pev->team, the follow command, and bots that
+      do not target cloaked players.
+
+  xash.dll, ref_gl.dll, filesystem_stdio.dll, menu.dll, vgui.dll  (Xash)
+      Source diffs against pristine upstream FWGS. xash.bat writes them on every
+      engine build, so they always match the binaries beside them. Each one holds
+      the full diff on its own; the same changes are also kept split into the 61
+      patches in xash3d-h9-patches\patches\, which "git apply" replays on the
+      pristine xash3d-fwgs submodule to rebuild the engine source. See section 4.
+
+  Note: the GoldSrc server package (export\ts, the repo's ts\) still ships
+  reTSX's stock tsx_amxx.dll. The change only matters on Xash.
+```
+
+Where the sources are:
+
+```text
+  TSM\decompile_dll\                the binary-patch builders (build_patch_*.py)
+                                    and the original DLLs they start from
+  TSM\xash3d-h9-patches\patches\    H9's 61 engine patches (freevgui-h9-scheme, engine-h9-cloak,
+                                    engine-h9-cmdbuf, engine-h9-chatmouse,
+                                    engine-h9-suddendeath, engine-h9-xray,
+                                    mainui-h9-gamestartup and the rest);
+                                    xash.bat's :engine applies them, in order,
+                                    to the pristine xash3d-fwgs submodule
+  TSM\webassembly-patch\            the four webassembly patches (browser-build parts), applied first
+  TSM\AMXMODX, branch h9            the same ID_BOT rule in tsx's source
+  TSM\rcbot-patch\                  rcbot-ts-teams.patch and its README
+```
+
+## 4. The Xash engine: upstream submodule, H9 patches, licensing
+
+The Xash engine source is not vendored in this repo. It is the upstream xash3d-fwgs git submodule (https://github.com/FWGS/xash3d-fwgs), pinned to pristine FWGS at base commit e8d773ea. .gitmodules marks it ignore=dirty, so the patching of its working tree at build time never shows as changes to commit.
+
+Every H9 engine change lives as a patch in xash3d-h9-patches\patches\ (61 of them). xash3d-h9-patches\xash.bat's :engine routine applies them, in order, to whatever xash3d-fwgs sits beside it; the webassembly-patch\*.patch (the browser-build parts) go on first. The set is complete: applying it to the pristine submodule reproduces the H9 engine source byte-for-byte, and each H9XASH\*.dll.patch independently holds the full diff for its own binary.
+
+It is the same engine built either way. The maintainer's dev tree (TSM\xash3d-fwgs) is a full clone with the changes already in-tree, so xash.bat reports the patches as "in place" and skips them. A fresh clone of this repo uses the pristine submodule plus the patches. To build from a fresh clone:
+
+- clone the repo, then run  git submodule update --init xash3d-fwgs
+- inside it, run  git submodule update --init 3rdparty/mainui 3rdparty/freevgui 3rdparty/library_suffix  (the 3 patched nested submodules)
+- run xash.bat, with the usual build deps (SDL2, the FFmpeg libs, the MSVC toolchain).
+For clean plain patch application, check the tree out with core.autocrlf=false (LF). The main engine forces \*.c, \*.h and wscript to LF through .gitattributes, but the 3 nested submodules carry none, so on Windows they come out CRLF and their LF patches fall to xash.bat's --3way fallback (which works).
+
+The "Submodule Engine Build Scan" CI workflow guards this. On every push that touches the patches or xash.bat it applies the whole set to the pristine submodule and fails on any reject, so a forgotten or stale patch is caught before it can break a fresh build. It reads the patch list straight from xash.bat, so adding a patch never edits the CI. See .github\workflows\submodule-engine-build-scan.yml, tools\submodule-engine-build-scan.sh and [docs\\BUILDING.txt](BUILDING).
+
+Licensing The engine is upstream FWGS's own and is not licensed by this project; for its own terms see the upstream repository (https://github.com/FWGS/xash3d-fwgs). It does not fall under this project's GPLv3. It is referenced here as a pristine-upstream submodule -- not vendored -- with H9's changes kept separately as the patches above. The built engine binaries ship with the game so the gamemode is functional, but they are upstream's, treated as a nested repository. This note replaces the STUDY_ONLY.MD and UNLICENSED.MD files that used to sit inside the engine folder.

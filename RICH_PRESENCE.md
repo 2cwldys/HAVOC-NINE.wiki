@@ -1,0 +1,174 @@
+=============================================================================== DISCORD RICH PRESENCE: THE CARD, AND HOW TO TURN IT OFF ===============================================================================
+
+The engine sends the card itself, so no separate program runs beside the game. It is on by default. With the Discord desktop app open, the card shows in the main menu and while you are in a server.
+
+To turn it off, put this in config.cfg or userconfig.cfg, or type it in the console:
+
+```text
+     ts_richpresence 0
+```
+
+Set it back to 1 to turn it on again. The setting is saved with your config.
+
+- WHAT THE CARD SHOWS
+----------------------
+
+```text
+   HAVOC 9                      the bold header: the name of the Discord application,
+                                registered as HAVOC 9.
+   Siege - Insurgents attacking: 2 of 5 objectives
+                                the details line: the mode (below), and its progress where
+                                there is one. On a siege map, the side that attacks and how
+                                many of the objectives it has taken; in Capture the Uplink,
+                                each side's zones ("Capture the Uplink - zones: MSR 1,
+                                Insurgents 2 of 4"); in Assault, each side's capture
+                                points ("Assault - points: MSR 2, Insurgents 1 of 5"); in
+                                Capture the Flag, each side's captures ("Capture the Flag -
+                                captures: MSR 1, Insurgents 0 of 3"); in
+                                Wave Survival, the wave ("Wave Survival - wave 12").
+   Alive: MSR 3/4, Insurgents 2/3, 2 bots, h9_te_neuropolis
+                                the state line: how many players each side has alive, out
+                                of its total, then the bots and the map. Alive is counted
+                                the way the round logic counts it. A side's total is every
+                                connected player on that side, bots included.
+   (3 of 64)                    the party: the people on the server out of its slots,
+                                bots left out, from the server's own status reply. Discord
+                                adds it after the state line.
+   large picture                the map's picture, from section 5. Its hover text is
+                                HAVOC 9: and the map name.
+   small picture                the HAVOC 9 helmet. Its hover text is HAVOC 9.
+   elapsed clock                the time since the card went up.
+   buttons                      "Join the Discord" opens https://discord.gg/b76pqqVsNY.
+                                "havoc9.org" opens https://havoc9.org. Other people see
+                                the buttons; Discord does not show them on your own card.
+                                Discord draws the buttons in its own style, so the game
+                                cannot set their colour. The links are set in
+                                engine\client\cl_presence.c.
+```
+
+A server that does not publish the alive counts shows the totals instead. A server that does not publish the sides shows the map, the players and the bots.
+
+A game built before 2026-11-05 does not know "assault" or the h9\_as\_ prefix, so its own card reads Deathmatch on an Assault server, and it names a Capture the Flag server by its map (h9\_ctf\_) but shows no captures, and its server browser has no Mode column; havoc9.org and the server list name the mode from the server's own report and read it whatever the game's age.
+
+THE MODE on the details line is named, in this order, by:
+
+- what an H9 server says it runs, in tsm_pres_mode: Siege, Capture the Uplink, Wave Survival, Mech Warrior, Assault or Capture the Flag (a server still publishing only tsm_pres_siege reads Siege);
+- the map's name: h9\_te\_ Team Elimination, h9\_siege\_ Siege, h9\_up\_ Capture the Uplink, h9\_mw\_ Mech Warrior, h9\_ws\_ Wave Survival, h9\_as\_ Assault, h9\_dm\_ Deathmatch, h9\_tdm\_ Team Deathmatch, h9\_ctb\_ Capture the Briefcase, h9\_ctf\_ Capture the Flag; a name starting rp\_ or tsrp\_, or holding \_rp\_ or \_tsrp\_ anywhere, Roleplay; then a name starting ctb\_ or holding \_ctb\_ anywhere Capture the Briefcase, and one starting ctf\_ or holding \_ctf\_ Capture the Flag (TS's flag is the briefcase: one game);
+- an H9 server's "match" on any other map: Match Mode;
+- anything else, a stock ts\_ map among them: Deathmatch.
+The list is CL_H9_ModeName in engine\client\cl_presence.c (H9P_Mode is the card's use of it, with Deathmatch for what it names nothing), the same list the in-game server browser's Mode column is named from (below). [docs\\GAME_MODES.txt](GAME_MODES) says what each kind of map plays.
+
+THE SERVER BROWSER'S MODE COLUMN. The in-game server browser, in the game and in the web client, has a Mode column between Name and Map (click its heading to sort by it). Each server is named by the same list, from what its reply carries, since a server you are not on publishes no tsm_pres_mode: an H9XASH server's info reply says its game description in "desc" (the description ts_matchmode and the mode plugins set: "Match Mode", "Siege 2/5", "Capture the Uplink", "Assault", "Capture the Flag", ...), and any GoldSrc server's reply carries the same. The engine (CL_H9_ServerMode) turns the description into a mode key as keyFromDescription() in h9web's modules/presence/modes.js does, names it as above, and hands the browser the result as the info's "mode"; mainui draws it (menus\ServerBrowser.cpp, COLUMN_MODE). A server nothing says more of is Deathmatch, or Team Deathmatch when its reply says teamplay. A server on an older engine sends no "desc", and is named by its map's name alone. The pieces are engine-h9-presence.patch (the names), engine-h9-serverinfo.patch (the "desc" a server sends, the description of a GoldSrc reply) and mainui-h9-browser.patch (the column).
+
+In the main menu the card reads "In the main menu" and "Not in a server". Its large picture is the one uploaded under the key h9_menu (section 4). It has the same small picture and buttons as the server card. The elapsed clock starts again when you move between the main menu and a server.
+
+The card goes away when you quit, or when you set ts_richpresence 0. Nothing shows during a demo, or while the game is connecting to a server.
+
+- WHERE THE VALUES COME FROM
+----------------------------- The map and the bot count come from the status reply of the server you are connected to, asked for every 15 seconds. The rest comes from server cvars the plugin sets once a second. The server sends them in its serverinfo, and the game reads them there:
+
+```text
+   tsm_pres_siege     the siege progress, "2/5": objectives taken, of the total.
+   tsm_pres_attack    the side that attacks the siege objectives, "1" or "2".
+   tsm_pres_side1     the players on side 1, bots included, alive or eliminated.
+   tsm_pres_side2     the players on side 2, bots included, alive or eliminated.
+   tsm_pres_alive1    the players on side 1 that are alive.
+   tsm_pres_alive2    the players on side 2 that are alive.
+   tsm_pres_mode      the mode: "match", "siege", or the claimed mode's key ("uplink",
+                      "survival", "mechwarrior", "assault", "ctf"); empty where the match mode
+                      is off.
+   tsm_pres_prog      the claimed mode's progress: "1/2/4/0" for the uplink (side 1's
+                      zones, side 2's, all, the carrier's side), "1/2/5" for an assault
+                      (side 1's points, side 2's, all), "1/0/3" for a flag game (side
+                      1's captures, side 2's, the captures that win), "12" for a
+                      survival wave.
+```
+
+Where the match mode is off (tsm_enabled 0, as on every map that is not H9's) all of these are empty, and the card shows the map, the players and the bots.
+
+Side 1 is MSR, blue. Side 2 is the Insurgents, red. The names are set in engine\client\cl_presence.c.
+
+- HOW THE GAME FINDS DISCORD
+----------------------------- Nothing needs setting up. The Discord desktop app listens on local pipes named discord-ipc-0 to discord-ipc-9. The game tries those in order and uses the first one that opens. It does not look for the Discord process.
+
+With Discord closed no pipe opens, so the game sends nothing and plays on as normal. In the main menu, and while you are in a server, it tries again every 30 seconds.
+
+The game sends Discord the card text, the application ID, the two button links, and the game's process ID. Discord uses the process ID to tie the card to the game, so the card goes when the game closes. The server's address is not sent.
+
+- THE DISCORD APPLICATION (WHOEVER RUNS HAVOC 9)
+------------------------------------------------- Players need none of this. The application is HAVOC 9 in the Discord developer portal, with Application ID 1562656412834734181. Discord shows the application's name as the card's header, and a card cannot show a different one. The ID is set in engine\client\cl_presence.c as H9P_CLIENT_ID, so every build carries it. If the application is ever made again, put its new ID there and build the engine (xash.bat engine).
+
+Art assets go up in the portal, under Rich Presence, Art Assets:
+
+```text
+        presence\h9helmet.png             key  h9helmet             small picture
+        presence\maps\<map>.png           key  the map's place       large picture
+        presence\menucard.png             key  h9_menu             large picture, main menu
+```
+
+Section 5 says where the map pictures go and how the game picks one.
+
+- MAP ICONS
+------------ The large picture is the PLACE the server is on. The game cuts an H9 map's name h9\_&lt;mode&gt;\_&lt;place&gt; down to the place (h9\_te\_neuropolis and h9\_siege\_neuropolis are both "neuropolis"); any other name is the place whole. It sends that key only when the application has a picture for it: the engine keeps the list of uploaded places (h9p\_place\_keys in engine\client\cl\_presence.c: drainage, hive, lift, meridian, neuropolis, newbyzantium, wasteland, as the application's asset list read on 2026-12-01). Any other map, a stock ts\_ map or a server's own map included, gets the main menu's picture (h9\_menu). The game never reads the picture files. They are only the source for the upload.
+
+```text
+   Where:   presence\maps\ in the TSM folder. The next export copies it to
+            export\presence\maps\.
+   Name:    the map's name, lowercase, exactly as its .bsp file is named, without the
+            .bsp. h9_te_neuropolis.bsp takes presence\maps\h9_te_neuropolis.png.
+   Size:    the same shape and size as presence\maps\h9_te_neuropolis.png, 1024 x 560.
+   Upload:  in the portal, under Rich Presence, Art Assets, with the place as its key
+            (neuropolis, hive). Then add the key to h9p_place_keys in
+            engine\client\cl_presence.c (engine-h9-presence.patch) and build the engine
+            (xash.bat engine): until then the card shows the main menu's picture.
+```
+
+The maps the game ships are the .bsp files in ts\maps. Each needs its own picture:
+
+```text
+   alexandria_msr_b5.bsp            presence\maps\alexandria_msr_b5.png
+   h9_te_neuropolis.bsp             presence\maps\h9_te_neuropolis.png
+   paradisecity_revival_final.bsp   presence\maps\paradisecity_revival_final.png
+   xenoncity_final.bsp              presence\maps\xenoncity_final.png
+   h9_te_meridian.bsp               presence\maps\h9_te_meridian.png
+```
+
+A map with no picture still shows its name and counts, with the main menu's picture as its large picture (never the application's own icon, the big helmet).
+
+- WHAT THE CARD NEEDS
+----------------------
+
+- The Discord desktop app running on the same PC. The card goes over Discord's local pipe, which the web and mobile apps do not use.
+- Art keys that match the uploads exactly. A missing key shows no picture, and the text still shows.
+- A server running a plugin build that publishes the sides. Without it, the state line falls back as section 1 describes.
+- NOT DONE YET
+---------------
+
+- Which side you are on. The card shows both sides' counts, but not yours.
+- HOW OFTEN THE CARD UPDATES
+-----------------------------
+
+- The plugin reads the team figures once a second. A change reaches the game as soon as the server sends it, usually within a second.
+- The game checks the card every frame, but sends a change to Discord at most once every 16 seconds. Each send carries the newest state, so a burst of changes goes out as one update. A change reaches the card within about 17 seconds.
+- The map and the bot count come from the status query, every 15 seconds. A bot count change can take up to about 30 seconds to show.
+- The elapsed clock starts when the card goes up. It is not sent again.
+The gap is H9P_SEND_GAP in engine\client\cl_presence.c. Discord's own limit on presence updates was not confirmed while writing this, so the gap is set conservatively.
+
+- CHECKING IT
+--------------
+
+- Start the game with Discord open. The card should read "In the main menu". Joining a
+
+```text
+    server changes it to the server's card, and quitting to the menu changes it back.
+  * Join a server with Discord open. The card should appear shortly after the map loads.
+     On a siege map it names the attacking side; on any other map, the mode its name says.
+   * The state line should change within about 17 seconds as players die, join or leave.
+   * Check the buttons from a second account, since Discord does not show them on your
+     own card.
+   * With Discord closed, nothing shows and nothing is reported. Open Discord while you
+     are in a server and the card appears within about 30 seconds.
+   * Quitting the game, or ts_richpresence 0, clears the card.
+   * If the card shows for you but not for friends, check Discord's activity privacy
+     settings.
+```

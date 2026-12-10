@@ -1,0 +1,73 @@
+# THE ADVENTURE GATE
+
+ARP_H9Gate.sma, configs\arp\maps\&lt;map&gt;\gates.ini, arp_h9_gate. The way from a city into an adventure match, as a ship is, without the ship. The adventure maps themselves go on from one to the next as they always did; the gate is only the way in from a roleplay map.
+
+## 1. A PLAYER'S VIEW
+
+- THE GATE is a place with no body, marked by a purple light and a ring that rise from it. On h9_tsrp_hive it stands where the owner measured it: 92.96 167.56 -2243.97. Press E at it.
+- THE WINDOW has two rows: "Join random" and "Adventure".
+- JOIN RANDOM. After the stand-still (below) havoc9.org is asked which adventure servers are open now (POST /api/presence/arp/adventures: authenticated and listed servers on an adventure map, never one with "test" in its name, with room for you and those tagged to you; dedicated servers first, as their match goes on when anybody leaves, then games players run on their own PCs and announced). One of them is picked at random, a dedicated one when there is one, and your game goes there. When none is open, or havoc9.org does not answer, an adventure map of this game is picked at random and your game starts it as your own, as if you had picked it.
+- ADVENTURE: PICK THE MAP. A list of every adventure map this game has (every adv\_ map in maps\, in order, "adv\_mars\_base" shown as "Mars Base"; never one with "test" in its name). The one picked is shown with "1. Go through the gate".
+- TAGGED PLAYERS (ARP_H9Tags, [docs\\ARP_TAGS.txt](ARP_TAGS)) go with you: as you step into the light they are held in it too, wherever they are on the map, each with a bar "Going with &lt;you&gt; in N". Whoever of them moves stays. They go where you go: to the server Join random found. Into your OWN game they cannot follow yet: they are told so and stay.
+- GO. You stand still for arp_h9_gate_wait seconds (10) in the transporter's violet light (ARP_H9Beam), with a bar that counts down. Move, or die, and you stay. At the end your game leaves this server and starts your OWN game on that adventure map, with the character you played here (central characters only: without HAVOC 9's central database you pick the character there).
+- It is your own game: a server can name a map of your own game and never an address. cl_h9_gatetravel 0 keeps your game on the server when the gate sends you out (the console says so). The browser game cannot follow.
+- With arp_h9_gate 0 the gate is not there and E at its place does nothing.
+- THE WAY BACK. In your own game on an adventure map that you came to by the gate, /menu has "Return to the hive" (next to "Return to ship", which stays ARP_H9Ships'). It asks havoc9.org which roleplay servers are open and lists them with how many are on: the one you left first, marked. Pick one and stand still for arp_h9_ships_return seconds (30; 0 = at once) in the transporter's light, with the same bar as at the gate. Move, or die, and you stay. At the end your game leaves for that server (only a server havoc9.org authenticates: the client refuses any other address). If havoc9.org does not answer, the list holds the server you left and nothing else.
+- THE ARRIVAL. Come back to the server that sent you out, and you stand at the gate's [arrive] spot, in the transporter's light, instead of the usual place. The server remembers who went through its gate for three days (datarp_h9_gate.txt, one line a character). A ship that brings you aboard comes first: you are where it puts you. Any other server places you as it always does.
+
+## 2. HOW IT GOES, FOR A SERVER AND A PLUGIN
+
+- ARP_H9Gate sends the user message H9Go with the word  "adv &lt;map&gt; &lt;slot&gt;"  ("adv adv_mars_base 2"; the slot is the character's, from ARP_H9Central's H9Central_Slot, and is left out when there is none).
+- The client DLL (reTS cl\_dll\h9\_travel.cpp, h9go::AdvParse in h9\_travel\_calc.h) reads it. The map must start with adv\_ and hold nothing but a-z, 0-9 and \_; the slot is two digits at most. It runs  h9\_adv\_start &lt;map&gt; &lt;slot&gt;.
+- The engine (cl_h9ships.c, restricted: a server cannot type it) refuses any other map, notes the server this game is on if it is a plain IP address (for the way back), and runs the menu's  menu_h9adv_start &lt;map&gt; &lt;slot&gt; &lt;from&gt;.
+- The menu (mainui H9Ships.cpp) ends this game and starts the player's own game on the map, as it does for a ship in open space, with these cvars set:
+
+```text
+        _h9_gate        1 while this game was started through a gate
+        _h9_gate_slot   the character's slot
+        _h9_gate_from   the server he came from, "" when it is not a plain address
+```
+
+5\. In that game ARP\_H9Central takes the character of \_h9\_gate\_slot without asking, once (as it does for a character that came aboard a ship), and
+
+```text
+    clears the cvar.
+```
+
+The character is saved and let go by the server he leaves, as for anybody who disconnects.
+
+## 3. gates.ini
+
+configs\arp\maps\&lt;map&gt;\gates.ini. A map without one has no gate.
+
+```text
+   [gate]     name = Adventure Gate     the name of the place, which is what its NPC is called
+              origin = x y z            where it stands (a player's showpos origin works)
+              angle = degrees
+   [arrive]   origin = x y z            where those come out who return from an adventure to this server (a player's showpos origin works)
+              angle = degrees
+```
+
+The hive's file has both at the owner's measured spot.
+
+## 4. WHAT COMES AFTER (not built yet)
+
+Tags (people who follow you through) and "Join random" are written in the plan and not in the game yet. This file will say so when they are. The way back takes you alone.
+
+## 5. SETTINGS (configs\arp\arp.cfg)
+
+```text
+   arp_h9_gate 0              1: the gate works on a map that has a gates.ini. The plugin's default is 0 (stock Apollo RP); arp.cfg has 1
+   arp_h9_gate_wait 10        seconds to stand still before the game leaves
+   arp_h9_logoff_spot 0       1: a character that logs off alive comes back on the same map where it stood (7 days; the gate's
+                              arrival and a ship come first). The plugin's default is 0; arp.cfg has 1
+```
+
+The way back needs no cvar of its own: it runs on adventure maps where arp_h9_gate is on, with the hold of arp_h9_ships_return ([ARP_SHIPS.txt](ARP_SHIPS)). Client: cl_h9_gatetravel 1 (0: your game stays when a gate sends you out). Saved. Engine: h9_adv_start &lt;adv_map&gt; [slot], restricted, run by the client DLL only. Tests: reTS\cl_dll\tests\h9travel_test.cpp (the words h9_travel.cpp reads: g++ -std=c++17 -I. tests/h9travel_test.cpp, or the CMake target h9travel_test).
+
+## 6. WHAT THE LOG SAYS
+
+```text
+   [ARP] gate: <player> goes to <map> (slot <n>)       he went through
+   [ARP] gate: <player> returns to <name> (<address>)   he went back to a server
+```

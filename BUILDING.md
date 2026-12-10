@@ -1,0 +1,290 @@
+=============================================================================== BUILDING H9 -- every build in this repository, and where it starts ===============================================================================
+
+Everything H9 builds has its source here. What is not here is fetched at a pinned version (the engine's upstream base -- the xash3d-fwgs submodule, section 2 -- and the web client's toolchain, section 9) or comes from your own install of Half-Life and The Specialists 3.0, which is never copied into the repository: the stock TS 3.0 base (ts-3-final.exe) and Valve's content.
+
+The scripts were written on Windows for the paths of the PC H9 is made on: build.bat, export.bat and xash.bat set the Half-Life install and the TSM folder at their top. In this repository they sit where export.bat puts them: src\build.bat, src\export.bat, xash3d-h9-patches\xash.bat.
+
+One build at a time: an engine build, the web client build and a map compile each take every core they are given.
+
+Before a commit: node tools/status-check.mjs runs every check in one go (hygiene of the files, secrets, cvar docs, patch notes, the preset, the release, the mirror, the tests): [docs/STATUS_CHECK.txt](STATUS_CHECK).
+
+- FIRST: GIT LFS
+--------------------------------------------------------------------------- The repository keeps its maps, models and archives in Git LFS (.gitattributes: .bsp, .mdl, .zip, .7z, .rar, .bsp.ztmp): about 790 files, 1.1 GB. A clone made without Git LFS gets, in place of each, a text file of about 130 bytes that starts "version https://git-lfs.github.com/spec/v1". So, before any build:
+
+```text
+       install Git LFS (https://git-lfs.com; Git for Windows includes it)
+       git lfs install
+       git lfs pull                (in the checkout; or clone after installing)
+   The entry points that read the game files check them first and stop, naming
+   the files and this fix, when one is a pointer or is shorter than its own
+   header says (a download cut short): build-webclient (H9XASH, before the
+   toolchain is fetched), stage-h9xash (H9XASH), make-vps-package (what it
+   packs, and the web client's stage with -WebClient), and
+   tools\make_webclient_game.py (every file it would stage). The check is
+   tools\check-lfs.ps1: a .bsp must hold its lumps (version 30 or BSP2), a .mdl
+   the length in its header, a .wad its directory, a .pk3 or .zip its end
+   record. Run it by hand on any folder:
+       powershell -ExecutionPolicy Bypass -File tools\check-lfs.ps1 -Path H9XASH
+   If git lfs pull fails with a quota or bandwidth error, the host has run out
+   of LFS allowance; the release ZIPs carry the same files.
+   No file in the repository is over 100 MB, GitHub's limit for a file; the
+   largest outside LFS is ts\sound\music\vangelis.wav (and its H9XASH copy),
+   54.6 MB, over GitHub's 50 MB warning. The client ZIPs (dist\, over 700 MB)
+   are never committed.
+```
+
+```text
+ 1. THE PLUGINS (AMX Mod X)                           src\build.bat
+```
+
+--------------------------------------------------------------------------- ts_matchmode and the other .sma files in src\ (also in ts\addons\amxmodx\scripting\), compiled with the game's amxxpc.exe. build.bat copies them into the game folder, compiles, deploys, registers them in plugins.ini, then runs "xash.bat addons", rewrites H9XASH\presets\official-preset.json (the SHA-256 of every plugin, module and Metamod plugin, tools\preset-check.mjs --write; commit it with the binaries, [docs\\H9_PRESENCE.txt](H9_PRESENCE) 4d) and runs export.bat.
+
+```text
+     build.bat                one plugin set (ts_matchmode, ts_probe, ...)
+     build.bat <name>         one plugin
+     build.bat all            every .sma
+     build.bat apollo         Apollo RP's plugins (apollo-rp\) and its configs
+   A plugin whose source and every include it pulls in are what its last build was made from is NOT compiled
+   again (the log says [KEEP]): the AMX Mod X compiler writes a different file on every compile, so a recompile
+   changes the plugin's SHA-256 and the official preset has to be approved again. tools\amxx-needs-build.ps1
+   keeps the fingerprint beside each compiled\<name>.amxx, in <name>.amxx.src. To compile everything
+   regardless:  set BUILD_FORCE=1 & build.bat
+   The includes are src\include\ (tsm_api.inc, h9_community.inc, tsm_botobj.inc, ...) and
+   ts\addons\amxmodx\scripting\include\ (easy_http.inc). Commands and cvars:
+   docs\COMMANDS.txt.
+```
+
+```text
+ 2. THE ENGINE (Xash3D FWGS, 32-bit Windows)     xash3d-h9-patches\xash.bat
+```
+
+--------------------------------------------------------------------------- xash3d-fwgs\ is a git submodule: pristine upstream FWGS (github.com/FWGS/ xash3d-fwgs), pinned at base commit e8d773ea, with no H9 change committed into it. .gitmodules marks it ignore=dirty, so xash.bat patching its working tree at build time never shows up as a change to commit. H9's whole engine change lives as patches beside it: the four webassembly-patch\ patches and the 61 in xash3d-h9-patches\patches\; PATCH_CHANGELOG.md beside the latter says what each one does. xash.bat's :engine routine applies them -- the webassembly ones first, then xash3d-h9-patches\patches\ in the order it lists -- to whichever xash3d-fwgs sits beside it. The set is complete: applied to the pristine submodule it reproduces the H9 engine source byte for byte (each shipped DLL's .patch in H9XASH\ independently holds the same full diff, so "git apply" replays it on a fresh clone).
+
+```text
+   xash.bat builds the same engine either way. The PC H9 is made on keeps a
+   full clone of xash3d-fwgs with the changes already in its tree; there
+   xash.bat finds each patch already in place -- it reverses cleanly -- and
+   skips it. A fresh clone of this repository instead gets the pristine
+   submodule, and xash.bat applies the whole patch chain to it. A patch that
+   will not apply plainly falls to xash.bat's "git apply --3way", which
+   resolves it.
+
+   FROM A FRESH CLONE, before the first engine build, bring in the submodule
+   and its three patched nested submodules:
+       git submodule update --init xash3d-fwgs
+       git -C xash3d-fwgs submodule update --init 3rdparty/mainui 3rdparty/freevgui 3rdparty/library_suffix
+   Then "xash.bat engine" applies the patches and builds (it needs the usual
+   deps below: SDL2, which it fetches, and the MSVC toolchain; the FFmpeg
+   headers it compiles against are committed). Check the
+   submodules out with core.autocrlf=false (LF) for the cleanest patch apply:
+   the main engine forces *.c, *.h and wscript to LF through its own
+   .gitattributes, but the three nested submodules carry none, so on Windows
+   they check out CRLF and their LF patches take xash.bat's --3way path
+   instead (which works).
+     xash.bat engine          waf with Visual Studio, SDL2 2.32.10 fetched
+                              into deps\ and the FFmpeg 9.0.2 headers taken
+                              from deps\ where they are committed (the build
+                              is dlopen-only, so it needs no FFmpeg library),
+                              then the DLLs, ENGINE.txt and each DLL's .patch
+                              into H9XASH\
+     xash.bat assemble        a fresh H9XASH from the stock TS 3.0 base,
+                              reTS, the H9TE client, the overlay and your
+                              own Half-Life files
+     xash.bat addons          Metamod, AMX Mod X and RCBot into H9XASH
+     xash.bat assets          export\ts and the overlay into H9XASH
+   xash.bat assemble and assets run make_commands_cfg.ps1 (the repository's
+   root) to write commands.cfg from COMMANDS.txt.
+   A guard in CI keeps the patch set honest: the "Submodule Engine Build Scan"
+   workflow (.github\workflows\submodule-engine-build-scan.yml, running
+   tools\submodule-engine-build-scan.sh) applies every patch to the pristine
+   submodule on each push that touches the patches or xash.bat and fails on any
+   reject, so a forgotten or stale patch is caught before it can break a fresh
+   build. It reads the patch list straight from xash.bat, so adding a patch
+   never edits the workflow.
+   LICENSING: the engine is upstream FWGS's own and is not licensed by this
+   project; for its own terms see the upstream repository
+   (https://github.com/FWGS/xash3d-fwgs). It does not fall under this project's
+   GPLv3. It is referenced as a pristine-upstream
+   submodule, not vendored into the tree, with H9's changes kept separately as
+   the patches above. The built engine binaries ship with the game so the
+   gamemode runs, but they remain upstream's -- a nested repository, not H9
+   source.
+```
+
+```text
+ 3. reTS (mp.dll and client.dll)              reTS\scripts\build-win32-dropin.ps1
+```
+
+--------------------------------------------------------------------------- The reconstruction of TS 3.0's server and client, with H9's changes. The drop-in script builds the 32-bit Windows pair into reTS\binaries\ts\; reTS\BUILDING.md covers its other builds (Linux, clang-cl).
+
+```text
+ 4. AMX MOD X                                                    AMXMODX\
+```
+
+--------------------------------------------------------------------------- AMX Mod X's source with H9's edits (AMBuild: configure.py). It is being replaced by goldsrc-net's AMX Mod X with TSX; that work adds its own build notes here.
+
+```text
+ 5. RCBOT                                                    rcbot-patch\
+```
+
+--------------------------------------------------------------------------- rcbot_mm.dll is RCBot v1.51b13 with H9's patch chain. rcbot-patch\README.txt, section REBUILDING: clone APGRoboCop/rcbotold at v1.51b13, apply the patches in the order listed there, build dlls\HPB_bot.vcxproj ("MetaMod Release", Win32) with MSBuild.
+
+```text
+ 6. METAMOD-R                                                  metamod-r\
+```
+
+--------------------------------------------------------------------------- Upstream commit and H9's patch: metamod-r\H9-SOURCE.txt. Windows: msvc\metamod.sln, Release|Win32 (/p:PlatformToolset=v145 for Visual Studio 2026); its pre-build step is metamod\msvc\PreBuild.bat. Linux: CMakeLists.txt and build.sh.
+
+```text
+ 7. THE CLIENT PACKAGE                                   stage-h9xash.cmd
+```
+
+--------------------------------------------------------------------------- H9XASH as players download it, each platform in its own ZIP from one run: dist\H9XASH.zip (Windows files only) and dist\H9XASH-linux.zip (Linux files only: the native build in H9XASH-linux\ or -LinuxNative &lt;folder&gt; laid over the game's data; with no native build yet, the Wine/Proton package, with a warning). A build with only xashds also writes dist\H9XASH-linux-server.zip. stage-h9xash.ps1 first prepares the release: the build number goes up when a plugin changed since the last package and the plugins' hashes (the official presets) are written ([docs\\H9_RELEASE.txt](H9_RELEASE), 5; -NoPrepare skips it). -NoLinux writes the Windows ZIP alone; -DryRun stages without zipping and lists in the report what each package leaves out. What belongs to one player or one server stays out: ids, secrets, settings, saves, logs and the databases (data\sqlite3, with Apollo RP's arp.sq3, and any .sq3, .sqlite or .db file, journals included). The sqlite3 folder goes in empty, so a new install makes its own database on its first Apollo RP map and loads that map's shipped SQL file into it ([docs\\ARP_CONTENT.txt](ARP_CONTENT), 2): the default jobs, properties and doors, with no player in them. On Linux, or anywhere with Python 3.8 or newer, the same packages are built by stage-h9xash.sh, which starts stage_h9xash.py: a port of stage-h9xash.ps1 with the same rules, the same report, the same stop conditions and the same web files for H9XASH-Updater. It uses nothing but Python's standard library and does its own Git LFS check (the one in tools\check-lfs.ps1), so no PowerShell is needed:
+
+```text
+       ./stage-h9xash.sh                     the ZIPs in dist/
+       ./stage-h9xash.sh --dry-run           stage and scrub only
+       ./stage-h9xash.sh --linux-native DIR  the native Linux build to lay
+                                             over the game (default:
+                                             H9XASH-linux beside the script)
+       ./stage-h9xash.sh --no-linux --no-web-files --keep-stage
+       ./stage-h9xash.sh --check-lfs H9XASH  only the Git LFS check
+   The options are the PowerShell parameters in lower case with hyphens
+   (-OutDir is --out-dir); the PowerShell spellings are accepted too. The
+   Linux ZIPs are written the same way by both scripts (Unix modes, LF in
+   the .sh files, read back and checked). After a change to the rules in
+   either script:
+       python tools/stage_h9xash_test.py --work <an empty folder>
+   It builds a small fake H9XASH and fake native builds, runs both scripts
+   on them (the PowerShell one only where Windows PowerShell is installed;
+   --no-ps skips it) and compares the ZIPs member by member, the staged
+   files, the report and the stop conditions (a Discord token, a cut-short
+   .bsp, a Git LFS pointer). The PowerShell stage is run with -NoPrepare:
+   without it the stage would prepare a real release (a new build, the
+   plugins rebuilt) in the tree the test runs in. It also runs both scripts
+   with -Lists (--lists) and checks that each list names the entries of the
+   ZIP of the same run: a delivery to the host (deploy-vps.ps1) writes lists
+   in place of ZIPs, because the host builds the ZIPs itself (vps\windows\
+   delta.py). Stage lists, no ZIP:
+       .\stage-h9xash.ps1 -Lists          (dist\H9XASH.zip.list.json and the
+                                          others; the staged folder is kept)
+   The delta tool has its own test (any Python 3.8 or later, the host's
+   too: copy vps\windows\delta.py and tools\delta_test.py over):
+       python tools/delta_test.py
+```
+
+```text
+ 7b. THE LINUX SERVER BUILD                              build-linux.cmd
+```
+
+--------------------------------------------------------------------------- H9's native Linux i386 server in WSL2, in one command: reTS's game library, Metamod-R, the dedicated engine (FWGS built -d from the patched tree), AMX Mod X with reTSX, and RCBot with H9's patches, laid out as H9XASH-linux\ with a .patch note beside every .so and a BUILDINFO.txt. Once: build-linux.cmd -Setup -WithAmbuild (the h9build distro's tools; AMBuild is what builds AMX Mod X). Then build-linux.cmd; -Skip amxx leaves AMX Mod X out, -Steps rcbot,assemble runs only those, and -Stage packs dist\ after the build (section 7). It refuses to start while D:\temp\HEAVY-JOB.lock exists (one heavy job at a time). The steps are in linux\build-linux.sh, the plan and status in [docs\\LINUX_SUPPORT.txt](LINUX_SUPPORT). The one part that is not built from source is the easy_http module that ts_advertise, h9_presence, h9_community, h9_compete and h9_rank need: assemble downloads the Next21 Team's AmxxEasyHttp 1.4.0 Linux release once (into the distro's work folder; H9_EASYHTTP_ZIP names a copy for a machine without internet), refuses it unless the zip and the .so match the SHA-256 values pinned in build-linux.sh, and installs easy_http_amxx_i386.so, the CA bundle and its MIT license (linux\LICENSE-AMXXEASYHTTP.txt). It carries no .patch note: it is the release as published. H9XASH-linux\ is the build's output, not a second copy of the game: the game's content stays in H9XASH, and the three files the build derives from H9XASH's own (ts\gameinfo.txt, ts\liblist.gam, ts\addons\metamod\plugins.ini) are made again by every assemble. A build records what each step was built from in H9XASH-linux\INPUTS.json, and node tools\linux-sync.mjs says whether the folder, its libraries, those derived files and the ZIPs are in step with H9XASH and the sources ([docs\\LINUX_BUILD_LAYOUT.txt](LINUX_BUILD_LAYOUT) describes the folder, the ZIPs and the rules).
+
+```text
+ 8. THE HOST PACKAGE (havoc9.org on a server)         make-vps-package.cmd
+```
+
+--------------------------------------------------------------------------- dist\havoc9-vps-linux-&lt;build&gt;-&lt;yyyyMMdd-HHmm&gt;.zip and dist\havoc9-vps-windows-&lt;build&gt;-&lt;yyyyMMdd-HHmm&gt;.zip, each with its setup script (vps\linux, vps\windows); -Target picks one, -WebClient adds the web client's files. vps\linux\README-VPS.txt and vps\windows\README-WINDOWS.txt. The whole site, launched and packed: [docs\\WEBSITE.txt](WEBSITE).
+
+```text
+ 9. THE WEB CLIENT (H9XASH in a browser)               build-webclient.cmd
+```
+
+--------------------------------------------------------------------------- From a fresh clone, on Windows 10 or later, with nothing installed beforehand but Windows PowerShell 5.1 (it comes with Windows):
+
+```text
+       build-webclient.cmd
+
+   It builds the engine and reTS's client for WebAssembly and lays out the
+   files the page serves:
+     webclient-build\webclient-bin\   the builds: xash.js, xash.wasm, the
+                                      side modules, extras.pk3, the client
+                                      library, BUILDINFO.txt (each file's
+                                      SHA-1 and what it was built from)
+     webclient-build\stage\           engine\, game\, manifest.json and
+                                      preload.json, for the web server
+   webclient-build\ is ignored by git. Options: -Out <dir>, -Jobs <n>
+   (default 6), -NoStage, -UpdateTracked (copy the builds over webclient-bin\,
+   the folder git tracks and the packer reads by default), -Clean.
+   havoc9.org\webclient\DEPLOY.txt says how the stage is served.
+   The stage on a host and on your own PC: docs\WEBSITE.txt, section 7.
+
+   Keeping it in step with the engine: webclient-sync.cmd (node
+   tools\webclient-sync.mjs) rebuilds the browser engine and client library
+   when the engine tree, the patch chain (xash3d-h9-patches and
+   webassembly-patch), the client library or the build scripts changed, and
+   does nothing heavy when they did not. It also lays out the stage, copies
+   webclient-bin, the stage, the web tools and the page into the git copy,
+   publishes the page to this PC's local site, runs a headless-browser
+   smoke test (tools\webclient-test) and writes webclient-bin\INPUTS.json.
+   --check builds nothing and says what is out of date, --watch keeps
+   syncing, --force builds anyway. It stops at engine code that is compiled
+   out of the browser build and has no answer in
+   xash3d-h9-patches\WEB_PARITY.json, and CLAUDE.md makes it the last step
+   of every engine change.
+
+   What it fetches, the first time (about 820 MB), each checked against the
+   SHA-256 written in build-webclient.ps1 before it is used:
+
+     Emscripten SDK 6.0.12, release 6e9f6885cb17a3d6c8fd488a5cff730f50aba61d,
+     installed by the emsdk scripts in emsdk\ (they are in the repository;
+     the toolchain goes into emsdk\upstream, node, python and ninja, which
+     emsdk\.gitignore ignores). From
+     https://storage.googleapis.com/webassembly/emscripten-releases-builds/:
+       win/6e9f6885.../wasm-binaries.zip       700,727,317 bytes
+         51ac2e51a2c6eeba09fa04418496750662b5c1f022665814b0ee8f557c8328c9
+       deps/python-3.13.3-0-win-amd64.zip       29,736,374 bytes
+         6fe7a540c6b8b185780467cf7495e884ee62316ec4abb19e1c735b8a77c62465
+       deps/node-v24.19.0-win-x64.zip           37,304,352 bytes
+         57f71ab3652e797d84acddc79c81cc9ff1c6ddb2a1974cdb83f00fee9bff4c73
+       deps/ninja-1.13.2-win-x64.zip               291,570 bytes
+         07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65
+     Google publishes no SHA-256 for these; the values above were measured on
+     the download of 2026-11-02 (python's MD5 matched Google's x-goog-hash).
+
+     CMake 4.3.0, for reTS's client, unpacked into webclient-build\tools:
+       https://github.com/Kitware/CMake/releases/download/v4.3.0/
+       cmake-4.3.0-windows-x86_64.zip           52,903,533 bytes
+         0f664f44eeb5b35b77f83e0984459c0dfa70539bd215c54ae1059604fd4f77ea
+     (Kitware's own cmake-4.3.0-SHA-256.txt.)
+
+     SDL2 2.32.10, which the engine's first build takes from Emscripten's
+     ports (github.com/libsdl-org/SDL, release-2.32.10). Emscripten 6.0.12
+     names that release and checks its SHA-512 itself.
+
+   The steps: the toolchain; the engine, from a copy of xash3d-fwgs in
+   webclient-build\xash3d-fwgs (waf configure --emscripten -T release
+   -o build-web; waf build); reTS's cl_dll with emcmake and ninja, with
+   xash3d-fwgs\3rdparty\freevgui compiled in (reTS\cl_dll\CMakeLists.txt, the
+   block marked "H9 web client"); tools\make_webclient_bin.py; and
+   tools\make_webclient_game.py, which lays the stage out from H9XASH and
+   leaves out everything a player must never be served (DEPLOY.txt section 9).
+
+   How long: about 10 minutes the first time on the PC H9 is made on (589 s on
+   2026-11-02, from a fresh clone, 6 jobs): the toolchain 223 s (fetching and
+   unpacking about 820 MB), the engine 293 s, the client library 30 s, the
+   stage 41 s. A later run reuses the toolchain and rebuilds only what changed.
+```
+
+- THE MAPS, MODELS AND ART
+---------------------------------------------------------------------------
+
+```text
+   export-map\        the map pipeline in Node, on SMAK (SMAK\, the repository's
+                      copy of the kit): make.mjs builds h9_te_neuropolis from
+                      base\h9_te_neuropolis.map; each map folder has its own
+                      script (h9_drainage\drainage.mjs, h9_siege_lift\lift.mjs,
+                      h9_tsrp_hive\merge.mjs, h9_tsrp_newbyzantium\city.mjs).
+                      They compile with sdhlt-goldsrc-net\tools (SDHLT with
+                      h9-bigcity-limits.patch). export-map\README.txt.
+   modelling\         the player model scripts, on SMAK (modelling\README.txt).
+   gfxwad-replace\    the purple gfx.wad: build.bat (it reads Half-Life's own
+                      gfx.wad from your install).
+   tools\             the class-icon sprite, console fonts, shell art, spawn
+                      helper and the web client's packer.
+```
+
+```text
+ 11. THE SERVER PACKAGE AND THIS REPOSITORY                  src\export.bat
+```
+
+--------------------------------------------------------------------------- export.bat (build.bat runs it) assembles export\ on the PC H9 is made on and copies it into this repository: never deleting here, keeping any file that is newer here, and never copying .gitignore files, rcbot's player ids or binary backups (*.bak_*). Then it lays out the web client's stage from the repository's H9XASH with the builds in webclient-bin\.

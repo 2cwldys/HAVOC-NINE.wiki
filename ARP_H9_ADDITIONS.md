@@ -1,0 +1,1033 @@
+# APOLLO RP ON HAVOC 9: EVERYTHING H9 ADDED TO IT
+
+This page lists every addition H9 made to Apollo RP (ARP), the roleplay mod of the maps h9_tsrp_hive and h9_tsrp_newbyzantium. It is for an admin or a tester who wants to know what to look for.
+
+"Stock ARP" is Apollo RP as its authors made it, before H9. Every feature H9 added has a switch with a stock "off", so a server can play stock ARP ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10, says what each switch gives when it is off). Fixes of faults (section 7) and the data files of H9's two maps (.sql, npcs.ini, zones.ini, pay.ini, propclip.ini) need no switch.
+
+HOW TO READ AN ENTRY After each title, in square brackets, is where the detail is. ORIGIN is apollo-rp\ORIGIN.txt; the number is its item.
+
+```text
+  What      what the addition is, in one sentence.
+  You see   what a player or an admin sees, or types.
+  Switch    the cvar that turns it off. A cvar is a setting you type in the console: a name, then a value. "plugin" is
+            the value the plugin has when no file sets it. "arp.cfg" is the value configs\arp\arp.cfg ships. "0 = stock"
+            is the value that gives stock ARP. "live" means a change counts at once, "map change" that it counts at the
+            next map load. A player's own switch (cl_h9_...) follows.
+  arp.cfg is configs\arp\arp.cfg in the game folder. Its master is apollo-rp\base\addons\amxmodx\configs\arp\arp.cfg.
+  build.bat copies it, and ARP reads it again at every map load.
+```
+
+CONTENTS
+
+```text
+   1. Roleplay menus and HUD          7. Fixes of stock bugs
+   2. Money and property              8. Every H9 switch of ARP, in one table
+   3. Needs                           9. The player's own switches and the admin's commands
+   4. Law and inventory              10. What is not built yet
+   5. Teams, doors and the world     11. What no game has shown yet
+   6. The hive map's data            12. Where the detail is
+```
+
+## 1. ROLEPLAY MENUS AND HUD
+
+1.1  ARP'S MENUS AS H9 PANELS  [[docs\\H9_VGUI.txt](H9_VGUI) 1e; ORIGIN 14, 29]
+
+```text
+     What     Apollo RP's menus are drawn as H9 panels, on H9's purple art.
+     You see  /menu, /items, the shops, the bank, the ATM, the doctor, the gun shop, the phone, the jail menu, fines
+              and job offers, as panels with the same number keys. Other players keep the old text menu.
+     Switch   arp_h9_vgui (plugin 1, arp.cfg 1, 0 = stock, live). A player: cl_h9_arpvgui 0. cl_h9_vgui_color r g b
+              sets the colour of every H9 panel. The game's own h9_vgui 0 turns off every H9 panel.
+```
+
+1.2  H9'S ENTRIES IN /MENU  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; ARP_H9Menu, a plugin of H9's own]
+
+```text
+     What     a small plugin adds four entries to the ARP client menu (/menu): Inventory, My money and job, Jobs on
+              this map and Commands.
+     Switch   none. The plugin is in plugins.ini. Without it /menu is empty, as in stock ARP.
+```
+
+1.3  THE HUD AS PANELS  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; [docs\\H9_VGUI.txt](H9_VGUI) 1e; [docs\\ARP_HUD_CHECKS.txt](ARP_HUD_CHECKS); ORIGIN 21]
+
+```text
+     What     ARP's four HUDs are H9 panels, not AMX Mod X text: the main one at the top left, the needs, the
+              out-of-character chat and the short notices.
+     You see  a purple panel at the top left with the server's title, Credits (the wallet), the bank, the payday
+              countdown, the salary, the job and the zone. Every other player gets the old text HUD. An admin types
+              arp_hudstate to see who is sent a panel, and why.
+     Switch   arp_hud_panel (plugin 1, no arp.cfg line, 0 = everybody gets the text HUD, live) and arp_hud_refresh
+              (plugin 10 seconds, 5 to 60, live). A player: cl_h9_arphud 0, and one switch for each part:
+              cl_h9_arphud_left, _top, _side, _notice, _title, _wallet, _bank, _payday, _salary, _job, _status,
+              _extra, _needs, _plaque, _wanted, _icon and _shrink. cl_h9_arphud_list prints them.
+```
+
+1.4  THE PLAQUE: WHAT YOU LOOK AT SAYS WHAT IT IS  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; [docs\\ARP_CONTENT.txt](ARP_CONTENT) 9; ORIGIN 41, 47]
+
+```text
+     What     a plate in the middle of the screen says what the door, NPC or player under the crosshair is.
+     You see  A property door: the building's name, OWNER (his name and job; STATE PROPERTY, which nobody can buy; or
+              FOR SALE and the price), AFFILIATION, OPEN or SEALED (locked), and a red RESTRICTED line when you may
+              not use it. An NPC: its name, its ROLE (SHOP, BANK, DOCTOR, GUN SHOP or ATM) and the hint "Press use (default
+              e) to use", and never an owner. A player: his name, job, the level and title of the
+              adventure character ("12 Gunslinger") and affiliation. Other games get the old text
+              with an Affiliation line added.
+     Switch   arp_h9_plaque (plugin 1, arp.cfg 1, 0 = stock text, live) and arp_h9_plaque_level (plugin 0, arp.cfg 1, 0 = no
+              level line, live). The panel also needs arp_hud4_type 2
+              (plugin 1, arp.cfg 2). A player: cl_h9_arphud_plaque 0.
+```
+
+1.5  A DROPPED ITEM NAMES ITSELF  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; [docs\\ARP_INVENTORY_WINDOW.txt](ARP_INVENTORY_WINDOW) 4; ORIGIN 28]
+
+```text
+     What     looking toward an item on the floor tells you what it is.
+     You see  "Soda x3" from 120 units, and "Press use (default e) to pick up" from 50 units. An H9 client draws
+              the item's picture above that banner. Items of the adventure that lie on the ground do the same
+              ("Sound AK47", press use from 100 units), and have 1.6 and 1.7 too [ORIGIN 95].
+     Switch   arp_h9_itemhover (plugin 1, arp.cfg 1, 0 = stock, which says nothing, live). A player:
+              cl_h9_arphud_icon 0 leaves the picture out.
+```
+
+1.6  THE ITEM'S PICTURE OVER A DROPPED PACK  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; modelling\arpicons\README.txt; ORIGIN 28]
+
+```text
+     What     a small picture of the item floats over each dropped pack (the bundle a dropped item makes on the floor).
+     You see  everybody who sees the pack sees it, turned toward him and readable in a dark corridor. At most 64
+              stand at a time, and the oldest goes first. An item with no picture in the list has none.
+     Switch   arp_h9_itemicon (plugin 1, arp.cfg 1, 0 = stock; a change to 1 needs a map change, a change to 0
+              counts within 5 seconds), arp_h9_itemicon_max (64, 0 to 128, live) and arp_h9_itemicon_scale (0.6;
+              1.0 is 32 units across; live for the next pack).
+```
+
+1.7  THE PURPLE GLOW OF A DROPPED PACK  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; ORIGIN 28]
+
+```text
+     What     a pack that has just been dropped glows purple for 12 seconds, so it is easy to find in the dark.
+     You see  a purple light over the pack that pulses every second and a half and fades by itself. A pack the
+              map placed never glows.
+     Switch   arp_h9_itemglow (plugin 1, arp.cfg 1, 0 = stock, live), arp_h9_itemglow_time (12 seconds, 0 to 600),
+              arp_h9_itemglow_radius (200 units, 40 to 600) and arp_h9_itemglow_color ("180 60 255": red, green, blue).
+```
+
+1.8  POPUPS FOR ARP'S CHAT LINES  [[docs\\APOLLO_RP.txt](APOLLO_RP) 10; ORIGIN 40]
+
+```text
+     What     the chat lines that start with [ARP] show as popups over the crosshair: up to three at a time, held
+              4 to 7 seconds and then faded, a refusal in a warm colour.
+     Switch   arp_h9_toast (plugin 1, arp.cfg 1; 0 = chat only, as stock; 2 = both; live).
+```
+
+1.9  CHAT BUBBLES AND /ME ACTIONS  [[docs\\CHAT_BUBBLES.txt](CHAT_BUBBLES) 6; [docs\\ARP_COMMANDS.txt](ARP_COMMANDS) 3; ORIGIN 40]
+
+```text
+     What     on an H9 client what a player says is drawn in a box over his head (the speaker your crosshair is on).
+              On a roleplay map his /me action is drawn there too, in red.
+     Switch   no ARP cvar. The bubbles have h9_floatchat_* on the server and cl_h9_chatbubble_* for a player.
+```
+
+1.10 NO NAMES OVER PLAYERS ON A ROLEPLAY MAP  [[docs\\H9_VGUI.txt](H9_VGUI) 4j; the match mode plugin]
+
+```text
+     What     the game's own names over players (red for anyone, since there are no sides) are left out. A player
+              is known by what the plaque says of him.
+     Switch   arp_h9_hidenames (plugin 1, ts_matchmode.cfg 1, not arp.cfg; 0 = the game's names; live within a
+              second). A player: cl_h9_aimplaque 0 draws them regardless.
+     Also     the small green dot TS draws over each teammate's head while team play is on (Apollo RP's teams follow
+              the jobs, so it is on): left out the same way. Switch arp_h9_hideteamdots (plugin 1, ts_matchmode.cfg 1;
+              0 = TS's dots; live within a second; cl_h9_aimplaque 0 draws them regardless). Needs the new client.dll.
+```
+
+1.11 RECRUITING OFFICES  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 6; ARP_NPCs]
+
+```text
+     What     NPCs of type recruiter: on the hive one for the Middle Sea Republic and one for the Insurrection in each city, and a second Insurrection office in the Paradise
+              vents; none for the Proletarians (everyone starts as one). Each stands inside: an MSR office behind its town's locked Ministry
+              gate, an Insurrection office inside a hideout (a property for sale: the Insurrection gains property, it holds none at the start) or
+              in the vents, so a recruit is brought in.
+     You see  press E at an office: a menu to Join (the faction's entry post, Cadet or Recruit), for a Proletarian, or Leave the faction (back to Unemployed), for a
+              member of that office's faction. Your team follows your job at once. arp_fire by a superior, an admin's arp_setjob and /unemploy also take a member out. An
+              employment offer (arp_employ) joins a faction without an office, as before. "Get your uniform (free)" gives a member the faction's uniform, one at a time;
+              its model comes with the uniform put on, not with the job (arp_h9_uniforms_only, 5.6).
+              "Enlistment equipment (free)" gives a member a pistol (GLOCK-20C), a Light Plate Carrier, ammunition and three First Aid Kits, once in 30 minutes. Until then
+              the entry is grey and says how long. The time goes with the character from server to server.
+     Switch   arp_h9_enlist (plugin 0, arp.cfg 30 minutes; 0 = no equipment; live) and arp_h9_enlist_kit (what it is).
+     Switch   arp_h9_recruit (plugin 0, arp.cfg 1; 0 = an office says it is not hiring; live) and arp_h9_recruit_wait (plugin 0, arp.cfg 300 seconds between two choices of one player).
+              The post of an office is the line  hirejob "<job>"  of its npcs.ini block.
+     Ranks    "Ranks and promotion" at an office: the faction's ranks, opened by the reputation a member earns by killing who it wants and its enemies. Killing innocents in a town of
+              one's own faction costs a rank, then the place, for 3 days (docs\ARP_FACTIONS.txt, 1b; ORIGIN 94; ARP_H9Ranks).
+     Switch   arp_h9_ranks (plugin 0, arp.cfg 1), arp_h9_ranks_*, configs\arp\ranks.ini. arp_h9_ranks_window 0 or a player's cl_h9_rankwin 0: the menu, not the window.
+     Remove   the use key on a member of your own faction with a lower rank: "Remove from MSR" or "Remove from Insurgency". He loses his place, not his reputation, and the
+              faction's recruiters do not take him back for 7 days (docs\ARP_FACTIONS.txt, 1b).
+     Switch   arp_h9_ranks_remove (plugin 0, arp.cfg 1; 0 = no such entry; live) and arp_h9_ranks_removed (7 days).
+```
+
+## 2. MONEY AND PROPERTY
+
+2.1  CREDITS AND THE CREDIT SIGN  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 7; [docs\\APOLLO_RP.txt](APOLLO_RP) 9; ORIGIN 31, 33]
+
+```text
+     What     money is worded as credits and shown with the cent sign.
+     You see  "1,250 credits" in the windows and messages, and "Credits:" on the HUD where stock ARP says "Wallet:".
+              An H9 client with the inventory window shows the cent sign in place of "$" in chat, the console, the
+              HUD and the H9 menus. The logs and the text menus keep "$".
+     Switch   arp_h9_credits (plugin 1, arp.cfg 1; 0 = cash and "$", as stock; live).
+```
+
+2.2  THE PROPERTY TAX  [[docs\\APOLLO_RP.txt](APOLLO_RP) 11; [docs\\ARP_TAX_CHECKS.txt](ARP_TAX_CHECKS); ORIGIN 42]
+
+```text
+     What     every property that has an owner costs its owner money every 15 minutes (a toll).
+     You see  say /tax: what each of your properties costs at a toll, what it owes, how long it has, and the minutes
+              to the next toll. At the shipped percent a property that cost 3,600 costs 4 a toll (16 an hour), and
+              one that cost 110,000 costs 110 (440 an hour).
+     Switch   arp_h9_tax (plugin 1, arp.cfg 1, 0 = stock: nobody is charged), arp_h9_tax_minutes (15; 1 to 10080),
+              arp_h9_tax_percent (plugin 1.0, arp.cfg 0.10: 0.4 percent of the price an hour) and arp_h9_tax_flat
+              (0). All live.
+     Admin    arp_h9_tax_dump prints the clock and the last toll. arp_h9_tax_value <property> <price> sets a tax base.
+```
+
+2.3  PAYING THE TAX BY HAND: /RENEW  [[docs\\APOLLO_RP.txt](APOLLO_RP) 11; ORIGIN 44]
+
+```text
+     What     a toll adds to what a property owes, and the owner pays it himself.
+     You see  look at a door of your property and say /renew (or /paytax). A menu shows what it costs and owes, the
+              tolls left before the server takes it back, your bank and wallet, and the keys: 1 pay (the bank first,
+              then the wallet), 2 automatic payment on or off for that property, 0 close.
+     Switch   arp_h9_tax_manual (plugin 0, arp.cfg 1; 0 = every owner is charged from the bank at once and what the
+              bank cannot pay is forgiven; live).
+```
+
+2.4  EVICTION BY THE SERVER, AFTER 72 HOURS  [[docs\\APOLLO_RP.txt](APOLLO_RP) 11; [docs\\ARP_TAX_CHECKS.txt](ARP_TAX_CHECKS); ORIGIN 44]
+
+```text
+     What     the server takes back a property that has gone unpaid for 288 tolls, which is 72 hours.
+     You see  the owner is warned at half and at three quarters of his time. A property taken back is for sale again
+              at the price its owner paid, open or sealed as it was. The ex-owner is told at once, or in his next
+              login popup. Do not lower a limit while anything is owed: every property already over the new limit
+              is taken back at the next toll, with no warning.
+     Switch   arp_h9_tax_evict (plugin 0, arp.cfg 1; 0 = never; live), arp_h9_tax_evict_tolls (plugin 96 = 24 hours,
+              arp.cfg 288 = 72 hours, 0 = no limit of this kind) and arp_h9_tax_evict_debt (0 = no limit of this
+              kind). It needs arp_h9_tax_manual 1.
+```
+
+2.5  THE TOWN TREASURY  [[docs\\APOLLO_RP.txt](APOLLO_RP) 11, the shops' profit and the town's treasury; ORIGIN 45]
+
+```text
+     What     the profit a taken-back property earned goes to the treasury of its town.
+     You see  nothing in the game. An admin types arp_h9_tax_towns for each town's faction (who runs it) and money.
+              The hive has three towns (Alexandria, Paradise City, Xenon City). Any other map is one town. Nothing can
+              spend a treasury yet.
+     Switch   arp_h9_tax_treasury (plugin 0, arp.cfg 1; 0 = the profit stays with the property, as at any sale; live).
+              It needs arp_h9_tax_manual 1 and arp_h9_tax_evict 1.
+```
+
+2.6  SHOP PROFIT FOR A PROPERTY  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 6; ORIGIN 45]
+
+```text
+     What     a quarter of each sale at nine of the hive's sixteen shops is added to the property in front of it.
+     You see  the property's owner says /profit while he looks at one of its doors, and takes the money.
+     Switch   arp_profit_fraction (a stock cvar, 0.25; 0 = off). The links are lines in the hive's npcs.ini. New
+              Byzantium has none.
+```
+
+2.7  PAY: UNEMPLOYED PAYS 0, PAY.INI AND A PERCENT  [[docs\\APOLLO_RP.txt](APOLLO_RP) 8; [docs\\ARP_CONTENT.txt](ARP_CONTENT) 3; ORIGIN 49]
+
+```text
+     What     a map's pay.ini sets what a job is paid, and one percent scales every salary. Unemployed is paid 0.
+     You see  an Unemployed character's HUD says Salary: $0/hr and his bank does not move at payday. A Citizen
+              earns 10 a minute: $600/hr, paid into the bank at each payday.
+     Switch   arp_h9_pay_percent (plugin 100, arp.cfg 100; 100 with no pay.ini = stock; live) and the map's pay.ini
+              (a file read when the map loads; one line such as "Citizen" 12). arp_h9_payday: real minutes from
+              one payday to the next (plugin 0 = stock, every 60 seconds; arp.cfg 60; live).
+     Admin    arp_h9_pay_dump lists each job's row, its pay.ini line, what it is paid, and what ARP_Core (the main
+              plugin) says it is paid.
+```
+
+2.8  ROBBING A SHOP ON THE HIVE  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 6, rob.ini]
+
+```text
+     What     eleven of the hive's shops can be robbed: the cantinas, the stores, the two ammunition counters and the supermarket.
+     You see  the shop's menu starts with "* Rob". It needs 3 players and 1 police officer on the server (in a town that a faction holds, 1 member
+              or soldier of that faction in his place: arp_h9_town_law); the police cannot rob, and the members of the faction that holds a town cannot rob
+              its shops and banks (arp_h9_town_law 0: they can); the robber
+              takes 10 to 20 credits a second up to 300 to 800; the alarm sounds and red lights flash; it ends when he is cuffed, killed,
+              leaves the shop or has taken it all; 120 seconds must pass between two robberies (one clock for the map).
+     Switch   the data: a profile in the map's rob.ini and a robprofile line in the shop's npcs.ini block. Delete either and that shop is safe.
+              Before 2026-11-13 the hive had neither, so no shop showed "* Rob". Every number is a line of the profile.
+```
+
+2.8a BANKS, BANK TERMINALS AND ATMS  [ARP_NPCs]
+
+```text
+     What     money goes in and out in a window (or a menu), at a banker, a bank terminal and an ATM.
+     You see  press E: your wallet and your bank account, Withdraw and Deposit, then an amount from 10 to 1000, all of it, or one you type. A faction's
+              member has its bank there too. /withdraw and /deposit with an amount work anywhere at the counter; you need not look at the banker.
+              An ATM asks for an ATM Card, a bank does not. A bank can be robbed only when its npcs.ini block has a robprofile; the hive's have none.
+     Switch   arp_h9_bank_window (plugin 0, arp.cfg 1; 0 = the menus; live). A player: cl_h9_bankwin 0 has the menus.
+```
+
+2.9  WHAT THE SALESMEN BUY, AND PRICES THAT MOVE  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 8; ARP_NPCs]
+
+```text
+     What     shops, gun shops and doctors buy goods too, each by its own list, and every price drifts: buy where it is low, sell where it is high.
+     You see  press E: Buy and Sell (a gun shop has Sell as its fourth row). Sell has the number of your things he buys, and lists those alone; its last row shows what
+              else he buys and for how much. A salesman who buys nothing has no Sell. Pick
+              one, then 1, 5 or all. (high) and (low) behind a price: 10 percent or more off the normal one. A price that changed while you read is shown again, not charged.
+     How      npcs.ini:  buy "Steak 72"  beside  sell "Steak 90". Both H9 maps list what each salesman sells at 80 percent, a gun shop pays 10 percent for a gun, the Black Market 40; both also
+              buy the prohibited guns, which the gun shops do not sell, and the adventure's weapons, each as the gun it is, for less the more it is worn. One level for each item at each salesman, 70 to 140
+              percent, moves both prices; a purchase raises it a point, a sale lowers it a point. He never pays more than nine tenths of what he asks himself.
+              buy "* 5"  (the hive's Scrap Dealer): he takes anything, for 5 percent of its lowest price on the map; a thing nobody there trades is 5 credits, a uniform 1. One level
+              for all of it: the more is sold to him, the less he pays, until it recovers. No quest items and no ship's deeds.
+              Kept in data\h9_market_<map>.txt. Uniforms, deeds, fuel, licences and cards keep their prices.
+              The hive's Black Market goes to another of his ten dark places about every 15 minutes, unseen ( spot "x y z"  lines; arp_h9_npcmove, seconds, 0: he stays).
+              He sells Repair Kits (400) and Flashlights (100).
+              The Scrap Dealer moves the same way between eleven alleys and side streets of the three cities, some of them at the dumpsters.
+              The server's console: arp_h9_npcmove_show says where he is, arp_h9_npcmove_now sends him on.
+              Living salesmen (arp_h9_salesmen, needs msscript): every salesman who wears a player model, but the banks, ATMs, recruiters and terminals,
+              is a body of msscript's that walks. He stands at his place facing his counter, now and then takes a few steps about it, looks at a player who
+              comes near until he goes, and runs from a blow, a hostile monster or gunfire near him; when it has been quiet for six seconds he walks back.
+              Too far from his place or stuck, he is put back there while nobody sees it. The NPC of ARP_NPCs stays, hidden, and goes with him: his menu,
+              plaque, robbery and voice lines are as before, and a move of arp_h9_npcmove moves his place. Killed, his shop is closed and he says nothing;
+              after arp_h9_salesmen_respawn seconds (600, a fifth more or less) he is back, one time in two in another of arp_h9_salesmen_models when his own
+              is one of them. Who kills him in a town is wanted at once with five stars by the faction that holds the town (ARP_H9Wanted; the shop's
+              property says the town, else where the killer stands). The server's console: msscript_salesmen lists them.
+              A blow on a player whom his own faction wants raises no bounty. The body wears the NPC's model and name; the NPC's place is the body's
+              home, read again from the NPC's origin each time, so that the Black Market and the Scrap Dealer, whom arp_h9_npcmove carries from spot
+              to spot, are walked to their new place by being put there unseen.
+              The Black Market dealer (a name of arp_h9_law_dealers) has more than goods: the last row of his shop, "Pay off your bounties", when
+              somebody has a bounty on the player (arp_h9_wanted_payoff, docs\ARP_WANTED.txt); the ammunition of the prohibited guns, which the legal
+              counters do not sell: 7.62x25mm (PPSh-41), plasma cells (Laser Rifle), red energy cells (Red Laser MG42), 7.62mm Soviet (AK-47), .50 BMG
+              (Barrett) and 7.62mm NATO (G2 Contender), bought back at four fifths; and the Writ of Cassus Belli (100000), sold only while the writ
+              switch is on and only to a member of a faction that has no recruiter (ARP_Siege, H9Writ_Refused).
+     Switch   arp_h9_shopbuy (plugin 0, arp.cfg 1; live), arp_h9_market (plugin 0, arp.cfg 1; live), arp_h9_market_min, _max, _every, _trade, _fixed.
+              The server's console: arp_h9_market_show [salesman] lists every price, arp_h9_market_step [n] moves them on.
+```
+
+## 3. NEEDS
+
+3.1  HUNGER AS A NEEDS PANEL  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; ORIGIN 26]
+
+```text
+     What     hunger, which stock ARP already had, is a row with a bar in a "Needs" panel.
+     You see  at the top right: Hunger from 0 to 100, with a bar that is green at 0, yellow half way and red from
+              75, and marks at 75 and 90. From 90 a red "Starving" row shows, and there is no salary, as in stock ARP.
+     Switch   arp_hunger_enabled (plugin 1, arp.cfg 1; 0 = no hunger; live). A player: cl_h9_arphud_needs 0.
+```
+
+3.2  THIRST  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; ORIGIN 27]
+
+```text
+     What     a second need beside hunger.
+     You see  a Thirst row under Hunger. It rises about a point every 45 seconds. Only a drink quenches it: Soda by
+              35 and Milk by 30, a Water Bottle by 40 and a fountain by 20 (3.4). From 90 a red "Dehydrated" row shows.
+              Thirst slows nobody and costs no salary; together with hunger it can kill (3.5). A thirsty player may
+              drink with no hunger to heal.
+     Switch   arp_thirst_enabled (plugin 1, arp.cfg 1; 0 = no thirst, as stock; live).
+```
+
+3.3  THIRST IS KEPT  [ORIGIN 27, the last paragraph]
+
+```text
+     What     a character joins again with the thirst he left with, as his hunger always did. A death sets both to
+              0, and nothing counts the time he was away.
+     Switch   arp_h9_thirst_keep (plugin 1, arp.cfg 1; 0 = every join starts at 0; read at each load and save). The
+              table is arp_h9_thirst.
+```
+
+3.4  WATER: FOUNTAINS AND BOTTLES  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 5 and 7; ARP_H9Fountains, ARP_HungerMod]
+
+```text
+     What     drinking fountains on the walls of public places, and the Water Bottle, an item.
+     You see  a steel basin under a lit sign "WATER". Look at it and press the use key: the water runs, people nearby hear you
+              drink, and your thirst goes down by 20. It costs nothing; you can drink again after 3 seconds. h9_tsrp_hive has
+              15: 5 in Alexandria, 5 in Paradise City, 5 in Xenon City.
+              A Water Bottle stills 40 thirst. Shops that sell Soda sell it at half the price of a Soda, a trash can has one now and
+              then, and on an adventure map it is found on bodies and in chests, with other food.
+     Switch   arp_h9_fountains (plugin 0, arp.cfg 1), arp_h9_fountain_drink (20), arp_h9_fountain_pause (3 seconds); arp_h9_water
+              (plugin 0, arp.cfg 1). The adventure: msscript_food (100; 0 = none).
+```
+
+3.5  HUNGER AND THIRST THAT MATTER  [ARP_HungerMod]
+
+```text
+     What     who neither eats nor drinks gets into trouble, on roleplay maps.
+     You see  above 90 of Hunger your stomach growls, above 90 of Thirst your mouth is dry: a quiet noise every 25 to 45 seconds, which
+              only who stands right beside you hears too. With both at 100 the screen flashes red and you lose 2 health every 5 seconds,
+              until you eat or drink, or die. Armour and shielding do not help. It spares you in cuffs, in jail and while nobody can
+              hurt you after a spawn.
+     Switch   arp_h9_starve (plugin 0, arp.cfg 1), arp_h9_starve_damage (2), arp_h9_starve_every (5), arp_h9_starve_noise_min (25),
+              arp_h9_starve_noise_max (45). It does nothing on adventure maps: hunger and thirst do not grow there.
+```
+
+## 4. LAW AND INVENTORY
+
+4.1  THE INVENTORY IN CELLS, AND ITS WINDOW  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 1 to 5; [docs\\ARP_INVENTORY_WINDOW.txt](ARP_INVENTORY_WINDOW); ORIGIN 31]
+
+```text
+     What     a player's items sit in cells, 32 of them with up to 20 of a kind in a cell, and an H9 client shows
+              them in a window worked with the mouse.
+     You see  /items, /inventory, or the key you bind to cl_h9_inventory, opens a window of eight cells across. You
+              click, drag to move, combine and swap, split a stack, tidy, use, drop, or show an item to a player.
+              With no room, a pick-up takes what fits and leaves the rest in the pack, and a shop refuses before it
+              takes the money. Every other player keeps the text menu, and the cell rules apply to him too.
+     Switch   arp_h9_inv_window (plugin 1, arp.cfg 1; 0 = the text menu; live), arp_h9_inv_slots (32, 8 to 96; 0 = no
+              limit, as stock) and arp_h9_inv_stack (20, 1 to 999; configs\arp\inventory.ini names a limit for one
+              item). The last two are read once a second. A player: cl_h9_arpinv 0.
+```
+
+4.2  THE ARRANGEMENT IS KEPT  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 8; ORIGIN 35]
+
+```text
+     What     where a player put his items is stored in the database, so he joins and finds his cells as he left
+              them, as far as he still owns the items.
+     Switch   arp_h9_inv_persist (plugin 1, arp.cfg 1; 0 = packed again at every join; live). The table is
+              arp_h9_cells. What a player owns stays in ARP's own table.
+```
+
+4.3  THE EXCHANGE OF GOODS  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 6; ORIGIN 32]
+
+```text
+     What     two players swap items and money in a window of their own.
+     You see  press the use key (E) on another player. He accepts with E on you. Each side offers up to 12 cells and
+              some wallet money (never the bank). Any change breaks both seals. When both have sealed, the server
+              swaps all of it at once, or moves nothing. Never with a bot, or a player who is cuffed or in jail.
+     Switch   arp_h9_inv_window, arp_h9_trade_range (250 units) and arp_h9_trade_timeout (120 seconds). All live.
+```
+
+4.4  THE SEARCH OF A HANDCUFFED PLAYER  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 9; ORIGIN 36, 37]
+
+```text
+     What     a player can search one who is handcuffed or in jail and take his items and his money.
+     You see  press E on him. A window shows his cells beside yours. Drag or double-click to take. TAKE 10, TAKE 100
+              and TAKE ALL take his wallet money (never his bank). He is told in chat. It ends when the cuffs come
+              off, when he dies or leaves, or when you go further than 150 units.
+     Switch   arp_h9_search (plugin 1, arp.cfg 1; 0 = stock: "That player cannot make an exchange now."),
+              arp_h9_search_range (150) and arp_h9_search_money (1; 0 = items only). All live.
+```
+
+4.4a THE BODIES OF THE DEAD, AND QUEST ITEMS  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 11; ORIGIN 72]
+
+```text
+     What     everything a player carries, and his wallet, stays in his body when he dies. Anyone can take it for 150
+              seconds. Items marked quest in inventory.ini stay with him.
+     You see  look at a body: it says whose it is. Press E: a window shows what is in it beside your own cells. Drag or
+              double-click to take, or TAKE ALL. Then the body fades, and the rest is gone. A quest item cannot be dropped, given or
+              taken; dropping it twice within ten seconds destroys it.
+     Switch   arp_h9_deathloot (plugin 1, arp.cfg 1; 0 = stock: the items stay with him) and arp_h9_deathloot_time
+              (150). Both live, for the next death. The wallet follows stock ARP's arp_wallet_death.
+```
+
+4.5  THE MENU OF THE USE KEY ON A PLAYER  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 10; [docs\\ARP_INVENTORY_WINDOW.txt](ARP_INVENTORY_WINDOW) 7; ORIGIN 50]
+
+```text
+     What     the use key on a living player opens a menu with a cursor, in place of the offer of an exchange. It is
+              the plugin ARP_H9Ctx, which is H9's own.
+     You see  the rows Trade, Search, Cuff or Free, Tie or Untie, Tape mouth or Remove tape, Fine (police), Give
+              money, and Show license or card. A row that does not apply is greyed with its reason ("Bots cannot
+              trade", "Cuff him first", "Police only"). The server decides what is allowed, and again at the click.
+     Switch   arp_h9_ctxmenu (plugin 0, arp.cfg 1; 0 = the use key as before; live), arp_h9_ctx_range (150),
+              arp_h9_ctx_cuff, _fine and _give (1; 0 leaves that row out), arp_h9_ctx_fine_amounts ("50 100 250 500
+              1000") and arp_h9_ctx_give_amounts ("10 50 100 500 1000"). A player: cl_h9_ctxmenu 0.
+              Admin: arp_h9_ctx_dump.
+```
+
+4.6  CUFFS, TAPE AND ROPE AS ITEMS, AND THE HANDCUFF SYMBOL  [ORIGIN 38, 39; [docs\\ARP_ITEMS.txt](ARP_ITEMS) 5, 6, 10]
+
+```text
+     What     three items that stock ARP listed but could not sell or use, and a symbol over a cuffed head.
+     You see  Police cuff with /cuff and need no item. Anyone else uses one Cuffs. Whoever frees him is given it
+              back, unless he is police. Tape gags a mouth (chat, team chat, and voice with arp_voice 1) until
+              /removetape. Rope ties the player you look at to you: he is pulled along when he is further than 150
+              units, and /untie frees him. A handcuff symbol floats over a cuffed player's head for everybody.
+     Switch   arp_h9_restraints (plugin 1, arp.cfg 1; 0 = stock, where the shops' lines say BAD ITEM ID; map change),
+              arp_h9_rope_length (150; live) and arp_h9_cuffsprite (plugin 1, arp.cfg 1; 0 = no symbol, as stock; a
+              change to 1 needs a map change).
+```
+
+4.7  JAILS THAT SHUT A REAL CELL  [ORIGIN 11, 13, 86]
+
+```text
+     What     a jail can name its cell's own cage, glass door and wall panel, and jailing a player shuts the cage and the door on him.
+     You see  the four cells of the hive's Alexandria jail shut and open as a player is jailed and freed. Their
+              panels and glass doors are the doors of one locked property, h9_jail, that only police use: E on the panel or on the door.
+     Switch   none. The map's jailmod.ini is data. A map with no jailmod.ini has no jails, and the plugin still runs.
+```
+
+4.8  THE PPSH-41, THE LASER RIFLE AND THE RED LASER MG42 AS ITEMS  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 5; ORIGIN 34, 69]
+
+```text
+     What     H9's own guns are items in ARP.
+     You see  the Black Market sells the PPSh-41 (4,500), the Laser Rifle (8,000) and the Red Laser MG42 (9,500),
+              with no licence asked. An admin can give them. Using the item gives the gun at once.
+     Switch   h9_customweapons (the game's own cvar). With 0 the game cannot make them: the item gives itself back
+              and says so.
+```
+
+4.9  THE ITEM CATALOGUE  [[docs\\ARP_ITEMS.txt](ARP_ITEMS) 13]
+
+```text
+     What     a list of every item, 96 of them (93 with arp_h9_restraints 0): its number, what using it does and
+              which shop sells it for how much.
+     You see  arp_itemlist in your console (pages of 30: arp_itemlist 30, 60, 90). An admin gives an item with
+              arp_createitems "<player>" "<item>" <n>.
+     Switch   none. tools\gen_items.py writes the catalogue from the sources. tools\check_items.py checks it against
+              the sources and against a capture of arp_itemlist.
+```
+
+4.10 WEAPONS OFF THE GROUND, AND THE DROP KEY  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 12]
+
+```text
+     What     a gun you pick up on a roleplay map, a dead bot's too, is an item of your inventory like a bought one.
+     You see  its picture and its condition, 20 to 80 percent by chance. T drops the gun in your hands out of the inventory as well.
+              O stores it.
+     Switch   arp_h9_gear (0 = the guns of the ground are the game's own, as stock); msscript_found_wear "3 12".
+```
+
+4.11 TRASH CANS AND DUMPSTERS  [configs\arp\trash.ini; ARP_H9Trash]
+
+```text
+     What     they are searched with the use key, on every map: by the model's name, dumpsters by the map's trash.ini.
+     You see  scrap metal, waste oil, junk (cans, bottles, newspapers, rags, rotten food, batteries) and now and then something useful.
+              45 of 100 have nothing. TAKE ALL empties one. It fills again 15 minutes after it was filled. A scrap dealer buys scrap for 10, waste oil
+              for 20 and junk for 1 to 4, and anything else for very little, before his price moves (2.9).
+     Switch   arp_h9_trash (plugin 0, arp.cfg 1), arp_h9_trash_refill (900 seconds), arp_h9_trash_empty (45). What is in them and how
+              often: configs\arp\trash.ini.
+```
+
+4.12 WHAT A PATROL'S SEARCH TAKES  [[docs\\ARP_WANTED.txt](ARP_WANTED) 4]
+
+```text
+     What     a patrol that searches you takes every weapon you have no licence for and all contraband, and fines you once for each.
+     You see  one line that names all that was taken and the fine. Licensed weapons stay. A weapon stored with O after the patrol called is found too.
+              At the bounty where a faction's soldiers attack you on sight they search you no more, they shoot. In a town the Insurrection holds its
+              soldiers do the searches (arp_h9_town_law). What a patrol says is in the chat and, with h9_tts_npcs 1, spoken.
+     Switch   arp_h9_law_take (plugin 0 = the search only fines, arp.cfg 1; live); h9_tts_npcs (plugin 0, h9_tts.cfg 1).
+```
+
+4.13 SPAWN PROTECTION  [ORIGIN 90; ARP_H9SpawnGuard]
+
+```text
+     What     nobody can hurt a player for 15 seconds after a death, a join or a map change, on roleplay and adventure maps.
+     You see  he is a little translucent with a white light about him, as in the match modes, and reads how long it lasts. It ends when he attacks.
+     Off      arp_h9_spawnprotect 0.
+```
+
+4.14 WANTED STARS OVER HEADS  [ORIGIN 93; ARP_FactionMarks, ARP_H9Wanted]
+
+```text
+     What     the members of a faction that has a bounty on a player see 1 to 5 stars over his head: how wanted he is with them.
+     You see  gold stars above his head, above the red mark, the handcuffs and the typing bubble when those are there. A chat box rests above them.
+     Off      arp_h9_marks_stars 0.
+```
+
+4.15 COMBAT SHIELDING  [[docs\\ARP_SHIELDING.txt](ARP_SHIELDING); ORIGIN 96; ARP_H9Shielding]
+
+```text
+     What     three items that put a field around you, which takes damage before armour and health: yellow 100 points, green 200, blue 350.
+     You see  the field in its colour, red at every hit, and a bar with what is left. At nothing it breaks and the item is used up. Use the item or
+              say /shield: on and off. What is left stays with the item. Only blue comes back. Gun shops sell yellow, the recruiters green to
+              their members, black markets blue, which is illegal except for the Republic.
+     Switch   arp_h9_shielding (plugin 0, arp.cfg 1). Points, recharge and price: arp_h9_shielding_*.
+```
+
+4.16 THE CLOAKING DEVICE  [[docs\\ARP_CLOAK.txt](ARP_CLOAK); ORIGIN 97; ARP_H9Cloak]
+
+```text
+     What     an item of the black markets that makes you a shimmer whom no bot attacks or stops.
+     You see  30 seconds of it, then 30 seconds of waiting. Dealing or taking damage ends it. Use the item or say /cloak. Players see no name and no
+              marks of yours. Monsters see you as ever.
+     Switch   arp_h9_cloak (plugin 0, arp.cfg 1), arp_h9_cloak_time, arp_h9_cloak_wait, arp_h9_cloak_opacity.
+```
+
+4.17 THE NPCs SPEAK  [[docs\\TEXT_TO_SPEECH.txt](TEXT_TO_SPEECH) 3f; ORIGIN 98; ARP_H9NpcVoices]
+
+```text
+     What     salesmen, bankers, doctors and recruiters greet you, thank you, refuse you and remark on things.
+              NPCs within 1000 units of each other speak one after another.
+     You see  their words in the event log, and you hear them as a recording or by text to speech.
+     Switch   arp_h9_npcvoice (plugin 0, arp.cfg 1), arp_h9_npcvoice_idle (150 seconds).
+```
+
+4.18 LEAVING IN A FIGHT  [[docs\\ARP_CENTRAL.txt](ARP_CENTRAL); ORIGIN 100; ARP_H9CombatLog]
+
+```text
+     What     who logs out within 30 seconds of fighting another player pays when the character is next in play.
+     You see  10 percent of the bank is gone, and on the next adventure map three skills are one level lower; the event log names them.
+              Central characters alone. A map change, a death or an admin's kick is no logout.
+     Switch   arp_h9_combatlog (plugin 0, arp.cfg 30), arp_h9_combatlog_bank (10), arp_h9_combatlog_skills (3).
+```
+
+4.19 STORAGE AT THE BANK  [[docs\\ARP_INVENTORY.txt](ARP_INVENTORY) 13; ORIGIN 101; ARP_H9Vault]
+
+```text
+     What     every character has a storage of 32 cells at the banks and ATMs, the same one at each of them.
+     You see  "Your storage" in the bank's and the ATM's window or menu. It opens beside your inventory. Two players at one terminal each see their own, and nobody else can
+              get at it: no search, no patrol, no death. A central character has it on every central server.
+     Switch   arp_h9_vault (plugin 0, arp.cfg 1), arp_h9_vault_slots (32).
+```
+
+## 5. TEAMS, DOORS AND THE WORLD
+
+5.1  TEAM PLAY BY JOB  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2 and 6 (check 8); [COMMANDS.txt](COMMANDS), arp_teamplay; ORIGIN 43]
+
+```text
+     What     a roleplay map plays on The Specialists' team rules with three teams, each player on the team of his job.
+     You see  the scoreboard has three groups: Middle Sea Republic (blue), Insurrection (red) and Proletarians
+              (yellow). Police, medical and Lord Minister jobs are the Republic's. Insurrection jobs are the
+              Insurrection's. Every other job, Unemployed and an Administrator are Proletarians. A player cannot pick
+              a team: jointeam and the team panel answer "Your team follows your job". A change of job that changes
+              his team moves him and costs a respawn of 5 seconds (press fire). Friendly fire is on.
+     Switch   arp_teamplay (plugin 0, arp.cfg 1; 0 = stock, no team is touched; map change). It is read from arp.cfg
+              or from the map's own mapconfig only. If someone types arp_teamplay 1 at the console on a running map,
+              nothing changes: the server prints a short notice (three lines in the console, one in the log) saying
+              so, and arp_teams says it too.
+     Admin    arp_teams lists every player's team by his job, by the game and by his entity.
+```
+
+5.2  THE INSURRECTION AND THE CITIZENS  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2 and 6 (check 8); [docs\\ARP_CONTENT.txt](ARP_CONTENT) 3, 4; ORIGIN 43]
+
+```text
+     What     the roaming citizens (bots) are Proletarians. While an admin's .insurgency lasts they are the
+              Insurrection.
+     You see  after .insurgency the citizens leave one by one and come back armed in another district, under
+              Insurrection on the scoreboard, with Insurgency on their plaque. They fire on every player who is not
+              on the Insurrection team. .civilians puts them back. A citizen that a player hurts fights back.
+     Switch   arp_teamplay 1, and arp_h9_insurgent_access (plugin i, arp.cfg i; live), the access letter of the
+              Insurrection's jobs and properties.
+```
+
+5.2a SOLDIERS THAT FOLLOW, AND HUNTERS  [[docs\\ARP_WANTED.txt](ARP_WANTED) 2 and 4; tsrp_roambots, RCBot's CHANGE 21]
+
+```text
+     What     the bots of the Republic and of the Insurrection go with a player of their faction who tells them to, and hunt a player who has five
+              stars with them.
+     You see  .follow (or .squad) in the chat: the living soldiers of your faction come with you; .unfollow (or .dismiss) lets them go. Far away, behind
+              a portal or stuck they are put beside you, as in the match modes; .unstick moves them off you. On adventure maps the bots there follow. At five stars
+              you are told once that you are hunted: soldiers appear near you, out of sight, and come for you until you are dead, held or have
+              fewer stars.
+     Switch   arp_h9_follow (plugin 0, arp.cfg 1), arp_h9_hunters (plugin 0 = none, arp.cfg 3), arp_h9_hunters_all, _near, _far, _wait. Live.
+```
+
+5.3  DOORS AND BREAKABLES  [ORIGIN 20]
+
+```text
+     What     doors cannot be broken. Windows, vents, crates and other breakables can.
+     Switch   arp_goddoors (plugin 1, arp.cfg 1, stock) and arp_godwindows (plugin 0, arp.cfg 0; stock was 1, and 1
+              protects every breakable too). Both are read once as the map starts: map change.
+```
+
+5.4  ZONES AND THE LOCATION LINE  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 7; ORIGIN 47]
+
+```text
+     What     a map's zones.ini names the places of the map, and the HUD says which one the player is in.
+     You see  "Location: Alexandria", "Paradise City" or "Xenon City" on the hive (one for each city, so one for each
+              level: take a lift to change it), and "New Byzantium" on the other map. Unknown only where a map has
+              no zone.
+     Switch   arp_h9_zonefix (plugin 1, arp.cfg 1; 0 = the stock plugin; the zones are read at a map change, the
+              touch of a trigger at once). It mends two faults of the stock Zones plugin: it stopped after the first
+              zone of a file, so a player outside it read Unknown, and it blocked every map trigger (an invisible
+              switch that opens a door), so the hive's automatic doors (Tartec's front doors and the Paradise Bank's
+              glass doors) never opened.
+```
+
+5.5  SOLID PROPS  [[docs\\APOLLO_RP.txt](APOLLO_RP) 12; ORIGIN 48]
+
+```text
+     What     an invisible solid box is put on props that the map left walk-through. It is the plugin ARP_PropClip,
+              which is H9's own.
+     You see  the hive's two bookshelves of the Lord Minister's throne room and two bookcases stop players, bots and
+              most bullets. A shelf is not sure cover: some shots go through.
+     Switch   arp_h9_propclip (plugin 0, arp.cfg 1; 0 = stock; live, looked at every second) and the map's
+              propclip.ini (a file). tools\propclip_tool.py makes its lines and checks them against the map.
+```
+
+5.6  UNIFORMS  [[docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS); ORIGIN 70]
+
+```text
+     What     uniform items that put one of a faction's models on (the plugin ARP_Uniforms, H9's own), through the
+              faction model force (ARP_ForceModel).
+     You see  the items MSR Uniform, Insurgent Uniform and the smugglers' copies (Smuggler's MSR Uniform, Smuggler's
+              Insurgent Uniform, 200000 at the Black Market). Using one opens a picker: a base model, then its variant
+              (Clean, Dust, Soot ...). The HUD says "Uniform: <name>". Taking it off (the item again, say /takeoff)
+              brings back the model he had. It comes off by itself when the item leaves him or his faction may not
+              wear it, and is kept with the character across a reconnect and a map change. Only the uniform's faction
+              may wear it; a smuggler's copy anyone, while disguises are on. The uniforms are configs\arp\uniforms.ini.
+              A faction's recruiter gives it, free, one each. With arp_h9_uniforms_only (plugin 0, arp.cfg 1; 0 = the model comes
+              with the job) a member without it on is dressed as a citizen, except on a map with no recruiter of the faction.
+     Switch   arp_h9_uniforms (plugin 0, arp.cfg 1; 0 = stock; live) and arp_h9_uniforms_disguise (plugin 0, arp.cfg 1;
+              live). Both need arp_h9_forcemodel 1 and arp_h9_pro_anymodel 0.
+```
+
+## 6. THE HIVE MAP'S DATA
+
+These are the data files of the two roleplay maps, in configs\arp\maps\&lt;map&gt;\. They need no switch. The numbers are the hive's (h9_tsrp_hive) unless a line says New Byzantium (h9_tsrp_newbyzantium).
+
+6.1  THE JOBS  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 3 and 4; ORIGIN 19, 43]
+
+```text
+     What     40 jobs on each map: Unemployed and five civilian jobs, the Ministry of Defense ladder from Cadet to
+              Lord Minister (with the medical M- ranks), the Administrator, and the Insurrection's 14 ranks from
+              Recruit to Liberator.
+     You see  arp_joblist lists them. An admin gives one with arp_setjob <player> "Cadet", which also gives police
+              rights. A new character starts with 500 in the wallet and no job pay (Unemployed pays 0).
+```
+
+6.2  THE NPCS, THE NEW ONES, AND THE NPC PLAQUE  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 5 to 7; ORIGIN 19, 47]
+
+```text
+     What     the hive has 29 NPCs and New Byzantium 32: shops, bank tellers, ATM droids, doctors, a gun shop,
+              ammunition and licence counters, and the Ministry's quartermaster. Look at one and press the use key.
+     You see  two were added later. Cafe Avalon Cantina is a Cantina shop in the bay of the wood counter at the west
+              end of the hall under the plaza's east side. Two Bank Terminals are invisible NPCs that stand before
+              the screens of the two BANK kiosks (the plaza's, and the south west's): use opens the teller's menu,
+              and /withdraw and /deposit work while you face one. An NPC's plaque never shows an owner.
+```
+
+6.3  THE PROPERTIES AND THEIR DOORS  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 9; ORIGIN 41, 46]
+
+```text
+     What     130 properties with 224 door names (New Byzantium: 30 with 93). A property is a whole building: every
+              named door of it shows one plaque and shares one lock.
+     You see  104 are for sale, in six price tiers. 26 are state property that nobody can buy: 19 sealed to the
+              Ministry's police letter a (or to g), and 7 open to everyone.
+     Tools    tools\gen_prices.py writes the prices. tools\check_docs_vs_sql.py checks the data against the docs.
+```
+
+6.4  PRICES AT THREE TIMES THE OLD SCALE  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 9; ORIGIN 46]
+
+```text
+     What     every price is three times the first scale. The six tiers cost 3,600, 7,200, 14,000, 29,000, 57,000
+              and 110,000. The Cult Gate is 15,000, and the six rectangular pods are 7,200 each.
+     You see  the smallest property costs six hours of a Citizen's pay. With the shipped tax percent, a property's
+              tax is about a tenth of its value a day.
+     Admin    a database that already holds the old prices needs price_migration.txt (136 lines, run in order with
+              arp_query before the map restarts). It changes only properties that nobody owns. To change the scale,
+              change PRICE_MULTIPLIER in tools\gen_prices.py and run it again.
+```
+
+6.5  STATE PROPERTY, THE MSR GATE, MIDGAR OFFICE, ORG HQ, THE BANK  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 9; ORIGIN 46]
+
+```text
+     What     the ways a whole city uses are open state property, and the Ministry's own buildings are sealed to
+              its letter.
+     You see  Open to everyone, and nobody can buy or lock them: the Paradise Bank's glass doors, Tartec, the
+              Underground Public Gate, the Underground Commercial Gate, the Xenon Elevator, the Xenon Level Doors
+              and the Maintenance Core Controls. The Paradise Bank has no other door today, so no bank property can
+              be owned yet.
+              Sealed to the Ministry's police letter a: the guard posts, the Ministry's own buildings and the MSR
+              Gate. The throne room is sealed to g.
+              The MSR Gate (h9_pc_msr_gate) is two halves of one gate. ARP's lock is the only way it opens: the
+              map's own key panels for it do nothing. A lockpick does not open it.
+              Midgar Office (h9_al_midgar_office, 110,000) is one property: the office's two doors, the kiosk
+              window, the car that runs down to the Shores and the two cell doors of the Shores corridor. The car's
+              two doors open to any use key, whatever the lock says.
+              Org HQ (h9_pc_org_hq, 29,000) is the Org Headquarters' three doors. Its lift door is left alone.
+              Paradise Bar (h9_pc_bar_paradise, 14,000) is the old Paradise Flat 4. Flat 4A is now Paradise Flat 4.
+```
+
+6.6  A MAP'S SQL FILE RUNS BY ITSELF  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 2; ORIGIN 25]
+
+```text
+     What     configs\arp\maps\<map>\<map>.sql (the jobs, properties and doors) is run at every start of the map.
+     You see  one log line for each start: "[ARP] map SQL: N statements, E errors, jobs now J, properties now P,
+              doors now D". The hive's reads 394 statements, 0 errors, jobs now 40, properties now 131 and doors now
+              228 (the jail's rows included). Nothing is added twice, and a row an admin changed keeps the change.
+     Switch   arp_mapsql_autoload (plugin 1, arp.cfg 1; 0 = an admin loads the file by hand with arp_config; map
+              change). Only a file in which every line is INSERT OR IGNORE is run by itself.
+```
+
+6.7  JOBS OF A MAP'S OWN  [[docs\\APOLLO_RP.txt](APOLLO_RP) 8; ORIGIN 18]
+
+```text
+     What     each of H9's two maps has its own jobs table, so a server's other maps do not get H9's ranks. A character
+              whose job a map does not offer is Unemployed there, and keeps the job he came with for the map that has it.
+     Switch   none. The map's arp.ini names the table (arp_table_jobs "arp_jobs_<map>").
+```
+
+## 7. FIXES OF STOCK BUGS, AND WHAT MAKES ARP RUN ON H9XASH
+
+These have no switch, because each one mends a fault or lets ARP run on H9's game. The number is the ORIGIN item.
+
+```text
+  1   ARP runs on roleplay maps only. On any other map it stands down and logs one line.
+  2   A map's tables carry its name (arp_property_<map> and others), so one database serves every roleplay map.
+  3   ARP loads the SQLite driver itself. The game's module list does not name it, and stock ARP would load MySQL.
+  4   Every list sized for 32 players is sized for 128, and so are the buffers that fetch the player list.
+  5,6 Two plugins each carried an ammunition routine that clashed with the game's. Both now use the game's own, and the
+      weapon tables follow The Specialists' own weapon numbers.
+  7   The assassin knife item notices damage the way the match mode does, and logs its first hit on each map.
+  8   A database with no jobs no longer stalls the HUD and the hover line. ARP_Core, the main plugin, makes "Unemployed".
+  9   Bots are neither loaded from the database nor saved to it. They share one id, so only the first could be saved.
+  10  A task that carried a player as a number plus 32 carries him plus 128. A property's key holders are one bit
+      for each of 128 slots, so slot 33 no longer holds slot 1's keys. A bug (a listening device) is kept for each
+      pair of slots, and a player who leaves takes the bugs he planted.
+  11  A map with no jailmod.ini has no jails, and the plugin runs. "jail <command>" numbers jails from 1.
+  12  A HUD with nothing to show is cleared once and left alone. Before, ARP held all four of AMX Mod X's HUD text
+      slots every second, and other plugins' HUD text had none left.
+  16  Text that goes into a database query is escaped with the SQL module's own routine. A job name with a quote no
+      longer breaks a query, and an owner's id is read at its full 35 characters.
+  17  No HUD or hover line is sent to a bot. That stops "Datagram overflowed" in ts\logs\h9_overflow.log.
+  19  A name that is inside another job's name (Cadet, M-Cadet) is the job you name: arp_employ <player> "Cadet"
+      offers Cadet. A short name that matches several jobs no longer writes past the end of a list.
+  20  arp_godwindows ships as 0: doors are protected, breakables can be broken (5.3).
+  22  The lists ARP keeps (the /menu entries, a player's HUD lines, his items, speed changes) are emptied the right
+      way. Before, the client menu, the HUD lines, the out-of-character chat and the item list stayed empty.
+  23  A save of ARP's class data waits for every answer of the database. Before, it could destroy the data first and
+      log "Invalid trie handle provided".
+  24  The OOC ping is a new sound: a short two-step chirp and a high ping. The old one ships as ooc.wav.original in
+      sound\arp, and copying it over ooc.wav brings it back.
+  30  A drop makes the pack first and takes the items after, so none is destroyed. Using an item you no longer have is
+      refused. The use key on a pack takes what fits and leaves the rest.
+  42  The owner key. H9XASH ids are 35 characters ("ID_" and 32 digits). Two stock routines cut them to 32 and 33, so
+      /sell, /lock, /changename, /changeowner, /addaccess, /delaccess and /profit told an owner "You are not the
+      owner of this property." Both now keep the whole key (H9-arpowner.patch).
+  47  The Zones plugin's two faults (5.4).
+```
+
+7.1  A CHARACTER FOLLOWS THE HAVOC9.ORG ACCOUNT  [apollo-rp\ARP_IDS.txt; ORIGIN 15]
+
+```text
+     What     H9XASH makes a player's id for each server, so a server that changes its address would have given every
+              player a new character. A player whose game is linked to a havoc9.org account and proves it keeps his.
+     You see  for up to 30 seconds after joining, the HUD says his account is loading. Then his own character loads.
+     Switch   arp_account_wait (plugin 30, arp.cfg 30; 0 = the id alone, as before; read at each join).
+```
+
+## 8. EVERY H9 SWITCH OF ARP, IN ONE TABLE
+
+The values are read from configs\arp\arp.cfg and from each plugin's register_cvar line. "plugin" is what the plugin uses when no file sets the cvar. "arp.cfg" is what the file ships; (none) means it has no line for it. A value typed at the server console lasts until the next map load, when arp.cfg is read again. To keep a value, put it in arp.cfg.
+
+One switch holds all of them at their stock values: arp_h9 0 (arp.cfg ships 1; the plugin ARP_H9Switch). Set it in arp.cfg and change the map. arp_h9_state lists the switches that are not at their stock value.
+
+```text
+  cvar                      plugin                 arp.cfg                a change counts
+  arp_h9                    1                      1                      0 live for most; 1 from the next map
+
+  MENUS, HUD AND WHAT YOU LOOK AT
+  arp_h9_vgui               1                      1                      live
+  arp_hud_panel             1                      (none)                 live
+  arp_hud_refresh           10                     (none)                 live
+  arp_hud4_type             1                      2                      live
+  arp_hover_message         1                      (none)                 live
+  arp_h9_plaque             1                      1                      live
+  arp_h9_plaque_level       0                      1                      live
+  arp_h9_itemhover          1                      1                      live
+  arp_h9_itemicon           1                      1                      0 live; 1 needs a map change
+  arp_h9_itemicon_max       64                     64                     live, for the next pack
+  arp_h9_itemicon_scale     0.6                    0.6                    live, for the next pack
+  arp_h9_itemglow           1                      1                      live
+  arp_h9_itemglow_time      12                     12                     live
+  arp_h9_itemglow_radius    200                    200                    live
+  arp_h9_itemglow_color     "180 60 255"           "180 60 255"           live
+  arp_h9_itemmodels         0                      1                      0 live, 1 at the next map
+  arp_h9_toast              1                      1                      live
+  arp_h9_hidenames          1                      (none)                 live, within a second
+  arp_h9_hideteamdots       1                      (none)                 live, within a second
+
+  MONEY AND PROPERTY
+  arp_h9_credits            1                      1                      live
+  arp_h9_tax                1                      1                      live, at each toll
+  arp_h9_tax_minutes        15                     15                     live, at each toll
+  arp_h9_tax_percent        1.0                    0.10                   live, at each toll
+  arp_h9_tax_flat           0                      0                      live, at each toll
+  arp_h9_tax_manual         0                      1                      live, at each toll
+  arp_h9_tax_evict          0                      1                      live, at each toll
+  arp_h9_tax_evict_tolls    96                     288                    live, at each toll
+  arp_h9_tax_evict_debt     0                      0                      live, at each toll
+  arp_h9_tax_treasury       0                      1                      live, at each eviction
+  arp_h9_pay_percent        100                    100                    live
+  arp_h9_recruit            0                      1                      live, at each use
+  arp_h9_recruit_wait       0                      300                    live, at each use
+  arp_h9_enlist             0                      30                     live, at each use
+  arp_h9_enlist_kit         (the same)             (the kit)              live, at each use
+  arp_h9_ranks              0                      1                      live; a character is read at his next join
+  arp_h9_ranks_wanted       5                      5                      live
+  arp_h9_ranks_enemy        5                      5                      live
+  arp_h9_ranks_soldier      1                      1                      live
+  arp_h9_ranks_again        1440                   1440                   live
+  arp_h9_ranks_innocent     5                      5                      live
+  arp_h9_ranks_strikes      3                      3                      live
+  arp_h9_ranks_days         3                      3                      live
+  arp_h9_ranks_window       0                      1                      live, at each use
+  arp_h9_ranks_remove       0                      1                      live
+  arp_h9_ranks_removed      7                      7                      live, for the next removal
+  arp_h9_siege_writ         0                      1                      0 live; 1 from the next map (ARP_SIEGE.txt 15)
+  arp_h9_siege_writ_cost    100000                 100000                 live
+  arp_h9_siege_writ_minutes 30                     30                     live, for the next writ
+  arp_h9_siege_writ_wait    180                    180                    live
+  arp_h9_siege_writ_war     1                      1                      live
+  arp_h9_siege_writ_holders 2                      2                      live
+  arp_h9_bank_window        0                      1                      live, at each use
+  arp_h9_shopbuy            0                      1                      live, at each use
+  arp_h9_market             0                      1                      live, within 5 seconds
+  arp_h9_market_min         70                     70                     live
+  arp_h9_market_max         140                    140                    live
+  arp_h9_market_every       600                    600                    live
+  arp_h9_market_trade       1                      1                      live
+  arp_h9_market_fixed       (a list of words)      (the same)             live
+
+  NEEDS
+  arp_hunger_enabled        1                      1                      live
+  arp_thirst_enabled        1                      1                      live
+  arp_h9_thirst_keep        1                      1                      live, at each load and save
+
+  LAW AND INVENTORY
+  arp_h9_inv_window         1                      1                      live
+  arp_h9_inv_slots          32                     32                     live, once a second
+  arp_h9_inv_stack          20                     20                     live, once a second
+  arp_h9_inv_persist        1                      1                      live
+  arp_h9_trade_range        250                    250                    live
+  arp_h9_trade_timeout      120                    120                    live
+  arp_h9_search             1                      1                      live
+  arp_h9_search_range       150                    150                    live
+  arp_h9_search_money       1                      1                      live
+  arp_h9_deathloot          1                      1                      live
+  arp_h9_deathloot_time     150                    150                    live
+  arp_h9_restraints         1                      1                      map change
+  arp_h9_rope_length        150                    150                    live
+  arp_h9_cuffsprite         1                      1                      0 live; 1 needs a map change
+  arp_h9_ctxmenu            0                      1                      live
+  arp_h9_ctx_range          150                    150                    live
+  arp_h9_ctx_cuff           1                      1                      live
+  arp_h9_ctx_fine           1                      1                      live
+  arp_h9_ctx_give           1                      1                      live
+  arp_h9_ctx_fine_amounts   "50 100 250 500 1000"  "50 100 250 500 1000"  live
+  arp_h9_ctx_give_amounts   "10 50 100 500 1000"   "10 50 100 500 1000"   live
+
+  TEAMS, DOORS AND THE WORLD
+  arp_teamplay              0                      1                      map change, from the files only
+  arp_h9_insurgent_access   i                      i                      live
+  arp_godwindows            0                      0                      map change
+  arp_h9_zonefix            1                      1                      zones: map change; touch: live
+  arp_h9_propclip           0                      1                      live, once a second
+  arp_h9_uniforms           0                      1                      live, within a second
+  arp_h9_uniforms_disguise  0                      1                      live, within a second
+  arp_h9_uniforms_only      0                      1                      live, within a second
+
+  TRASH AND WEAPONS
+  arp_h9_trash              0                      1                      live
+  arp_h9_trash_refill       900                    900                    live, when a can is filled
+  arp_h9_trash_empty        45                     45                     live, when a can is filled
+  arp_h9_fountains          0                      1                      at the map's start; 0 live
+  arp_h9_fountain_drink     20                     20                     live
+  arp_h9_fountain_pause     3                      3                      live
+  arp_h9_starve             0                      1                      live; its sounds at the map's start
+  arp_h9_starve_damage      2                      2                      live
+  arp_h9_starve_every       5                      5                      live
+  arp_h9_starve_noise_min   25                     25                     live
+  arp_h9_starve_noise_max   45                     45                     live
+  arp_h9_water              0                      1                      at the map's start
+  arp_h9_shielding          0                      1                      items: map change; off: live
+  arp_h9_shielding_yellow   100                    100                    live, when one is switched on
+  arp_h9_shielding_green    200                    200                    live, when one is switched on
+  arp_h9_shielding_blue     350                    350                    live, when one is switched on
+  arp_h9_shielding_recharge 5                      5                      live, when one is switched on
+  arp_h9_shielding_delay    12                     12                     live, when one is switched on
+  arp_h9_shielding_fall     0                      0                      live, when one is switched on
+  arp_h9_shielding_price    20000                  20000                  live
+  arp_h9_turrets            0                      1                      item: map change; off: live
+  arp_h9_turret_price       10000                  10000                  live
+  arp_h9_cloak              0                      1                      item: map change; off: live
+  arp_h9_cloak_time         30                     30                     live
+  arp_h9_cloak_wait         30                     30                     live
+  arp_h9_cloak_opacity      12                     12                     live, when one is switched on
+  arp_h9_npcvoice           0                      1                      live
+  arp_h9_npcvoice_idle      150                    150                    live
+  arp_h9_combatlog          0                      30                     live
+  arp_h9_combatlog_bank     10                     10                     live, when it is paid
+  arp_h9_combatlog_skills   3                      3                      live, when it is paid
+  arp_h9_vault              0                      1                      live
+  arp_h9_vault_slots        32                     32                     live, when it is opened
+
+  THE LARGE PARTS have their switches in their own guides: ships docs\ARP_SHIPS.txt, factions ARP_FACTIONS.txt, bounties,
+  patrols and the law of a town ARP_WANTED.txt, the central database ARP_CENTRAL.txt, sieges ARP_SIEGE.txt.
+
+  DATA AND CHARACTERS
+  arp_h9_central            1                      1                      map change, only from arp.cfg (ARP_CENTRAL.txt, Turning it off)
+  arp_h9_central_notice     0                      1                      live
+  arp_h9_central_grace      300                    300                    live
+  arp_mapsql_autoload       1                      1                      map change
+  arp_account_wait          30                     30                     live, at each join
+
+  arp_h9_hidenames and arp_h9_hideteamdots are the match mode plugin's, so their lines are in ts_matchmode.cfg, which ships 1.
+  arp_teamplay_on is set by ARP_TS to say whether team play runs. It is not a setting: never set it.
+  Stock cvars that H9 did not change are not here (arp_goddoors, arp_profit_fraction and the rest of arp.cfg).
+```
+
+## 9. THE PLAYER'S OWN SWITCHES AND THE ADMIN'S COMMANDS
+
+A PLAYER'S CONSOLE (H9's client only)
+
+```text
+  cl_h9_arpvgui 0|1          ARP's menus as panels (1). 0 gives the text menus.
+  cl_h9_arphud 0|1           ARP's HUD as panels (1). 0 gives the text HUD. Each part has a switch of its own (1.3).
+  cl_h9_arpinv 0|1           the inventory, exchange and search windows (1). 0 keeps the text inventory.
+  cl_h9_inventory            opens or closes the inventory window. To bind it: bind i cl_h9_inventory.
+  cl_h9_trade_accept, cl_h9_trade_decline    answer an offered exchange without the mouse.
+  cl_h9_ctxmenu 0|1          the menu of the use key on a player (1). 0 keeps the use key as it was.
+  say /uniform, say /takeoff the menu of the uniform you wear, and taking it off (arp_uniform, arp_uniform_off).
+  cl_h9_vgui_color r g b     the colour of every H9 panel. cl_h9_vgui_scale sets their size.
+  cl_h9_aimplaque 0|1        0 draws the game's own names over players again, even on a roleplay map.
+  cl_h9_arphud_list, cl_h9_arpinv_state, cl_h9_ctxmenu_state    print what the game has read, to find out why a panel,
+                             window or menu does not show. cl_h9_arpinv_test and cl_h9_ctxmenu_test draw a test window.
+```
+
+AN ADMIN'S CONSOLE (the server's console, rcon, or a player who holds the ARP admin letter z)
+
+```text
+  arp_hudstate               who is sent a HUD panel and who the text HUD, and why.
+  arp_teams                  what the game reports about the teams, and each player's team.
+  arp_h9_inv_dump <player>, arp_h9_inv_check <player>     a player's cells, and whether they agree with his items.
+  arp_h9_ctx_dump <player> [<target>]    the context menu a player has up, or the one the use key would give.
+  arp_h9_tax_dump, arp_h9_tax_value <property> <price>, arp_h9_tax_towns     the property tax and the treasuries.
+  arp_h9_pay_dump            what every job is paid.
+  arp_h9_uniforms_list       the uniforms as read from uniforms.ini, their models by base and variant, and who wears what.
+  arp_config                 the ARP admin menu. Entry 3 loads a map's .sql file by hand.
+  arp_setjob, arp_createmoney, arp_createitems    give yourself a job, money or an item (docs\ARP_ADMINS.txt 8).
+```
+
+## 10. WHAT IS NOT BUILT YET
+
+```text
+  The siege and town control are built (Phase 1: ARP_Siege, ARP_SiegeDoors, ARP_SiegeClaim, ARP_SiegeAlarm; docs\ARP_SIEGE.txt),
+  and nothing spends a treasury yet. The Ministry's armed guards that search players for contraband come in a later phase
+  (docs\ARP_SIEGE.txt, 13).
+```
+
+## 11. WHAT NO GAME HAS SHOWN YET
+
+The docs say these were checked without a game, or not at all. The doc that says it is in square brackets.
+
+- Everything on a roleplay map: "nothing here has been run in a game yet" [[docs\\APOLLO_RP.txt](APOLLO_RP) 6, which also lists the checks for team play (8) and pay (9)]. The pay rig on a test server ran 174 checks [ORIGIN 49].
+- The HUD panels: nothing has been seen in a game [[docs\\ARP_HUD_CHECKS.txt](ARP_HUD_CHECKS)].
+- The inventory, the exchange and the search: nothing has been seen in a game. The server half ran on a test server, and the window is the client's [[docs\\ARP_INVENTORY_CHECKS.txt](ARP_INVENTORY_CHECKS)].
+- The context menu: its client half was tested without a game [[docs\\ARP_INVENTORY_WINDOW.txt](ARP_INVENTORY_WINDOW) 7].
+- The property tax and eviction: the server half ran on a test server. The menu panel, the popups, a real door and a real join have not been seen [[docs\\ARP_TAX_CHECKS.txt](ARP_TAX_CHECKS)].
+- The hive's prices, state properties, MSR Gate, Midgar Office, Org HQ and Paradise Bar: "Not seen in a game", read from the compiled map [ORIGIN 46]. Unchecked: that the MSR Gate's halves open for the letter a and stay shut for everyone else, that the Midgar car's doors open to any use key, and that the Org HQ's doors and lift work as the map's wiring says [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 8].
+- The NPC spots: read from the map and not seen. Four places are guesses: that Pawn Prawn is a bar, that the white hall is a clinic, that the Cybernetics chamber suits a black market, and that the Midgar lab suits the Medical Division [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 6].
+- Cafe Avalon Cantina and the two Bank Terminals: that the invisible model draws nothing on a real client, the use key and the teller's menu at a terminal, a person's touch of the automatic doors (a bot's was tested), and the Location line on a real HUD [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 8].
+- Uniforms: nothing has been seen in a game; the plugin compiles [[docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS) 10].
+- Solid props: that the box is not drawn on any client, and that a client's own movement agrees with the server's, are read from the engine's source and not seen. Most shots stop at a shelf, not all [ORIGIN 48].
+Where a doc has no such line, that is no record of a test. Do not read it as a pass.
+
+## 12. WHERE THE DETAIL IS
+
+THE PLUGINS. build.bat builds eighteen of Apollo RP's plugins and lists them in plugins.ini, ARP_Core first. Six are H9's own: ARP_H9Menu, ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_H9Ctx and ARP_PropClip. The rest are Apollo RP's own plugins with H9's changes. apollo-rp\ORIGIN.txt and the H9-*.patch files beside it say what changed in each.
+
+```text
+  docs\APOLLO_RP.txt          what a player sees, jobs and pay, the inventory, the tax, the solid props. Section 10
+                              is the table of what each switch gives when it is off.
+  apollo-rp\ORIGIN.txt        every change H9 made to Apollo RP (items 1 to 55) and the .patch files beside it
+  docs\ARP_COMMANDS.txt       every ARP command, and the switches of arp.cfg
+  docs\ARP_ADMINS.txt         giving a player ARP admin; giving yourself money, items and a job to test with
+  docs\ARP_CONTENT.txt        the jobs, items, shops, NPCs, zones and properties of the two maps
+  docs\ARP_ITEMS.txt          every item: its number, what it does and who sells it
+  docs\ARP_UNIFORMS.txt       the uniforms: the rule with the model force, the picker, uniforms.ini, where they are kept
+  docs\ARP_INVENTORY.txt, docs\ARP_INVENTORY_WINDOW.txt    the inventory, exchange, search, credit sign and context
+                              menu; and the client's half of those windows
+  docs\H9_VGUI.txt            the H9 panels. 1e is ARP's menus and HUD.
+  docs\ARP_HUD_CHECKS.txt, docs\ARP_TAX_CHECKS.txt, docs\ARP_INVENTORY_CHECKS.txt    what to look at in a game
+  COMMANDS.txt                every cvar and command
+  tools\check_arp_docs.py     checks that every H9 cvar and command is named in the docs, and that the links exist
+  tools\check_docs_vs_sql.py  checks the hive's data against its docs
+```

@@ -1,0 +1,82 @@
+# ARP SIEGE -- WHAT TO LOOK AT IN A GAME
+
+The siege ([docs\\ARP_SIEGE.txt](ARP_SIEGE)) was tried on a private test server with bots only: no human, no E press, no client, no screen. This list is what only a game with players can show, in the order a tester meets it on h9_tsrp_hive with the shipped configs\arp\arp.cfg. Each check says what to look for and what a wrong result looks like. Commands are typed at the server's console or by rcon unless a line says otherwise.
+
+A. BEFORE ANY SIEGE (arp_h9_siege "0", every town held by the Ministry)
+
+- Doors, plaques, the two Xenon clerks, arp_employ and arp_fire are as they were before the siege work. Wrong: any difference. The same again with ARP_SiegeDoors out of plugins.ini.
+- The HUD shows "Held by: Middle Sea Republic" under the Location line in each of the three towns, and nothing outside a town. Look at how wide the panel draws it. Wrong: no line, or a cut one.
+- The three consoles stand in the detention halls (Alexandria behind al_armorygate, Paradise behind pc_mdfacgate, Xenon in the front hall behind xe_xenoncpgate): nothing to see (the device and its ring show only while the town is in siege). E on one says "[ARP] Paradise City is not under siege.". Its plaque says "Paradise Command Console" and "Press use (default e) to use". Wrong: a console missing or orange.
+- The console against its hall: the device 30 units high, its front toward the gate (yaw 41, 270, 226), E reaching it from where a player stands to look at it, and a player walking through it and its prop (an invisible NPC is not solid).
+B. THE SIEGE BEGINS: arp_h9_siege "pc"
+
+- Everyone reads "The siege of Paradise City has begun. The doors of the Ministry of Defense stand open to everyone until the town is claimed." once, as a popup over the crosshair (an H9 game with the popups on, arp_h9_toast) or as a chat line that starts [ARP]. Wrong: no line, the line twice, the text in the centre of the screen.
+- The siren (the siege mode's, bloblarm.wav) starts at once and loops with no gap and no doubling, over the music. Wrong: two sirens out of step, a gap between loops.
+- ONE banner box near the top: "SIEGE ENABLED" in blue and under it "PARADISE CITY" in white. It STAYS on the screen until the siege ends. With arp_h9_siege_start pc 30 the row reads "PARADISE CITY - 30:00" and counts down a second at a time. The same with h9_customvgui 0: the two colours stay blue and white. A game that draws no H9 panels gets the same rows as a centre print every 20 s. A game of an older client draws every row in blue. Wrong: the rows joined on one line with " / ", every row blue on a game built with this batch's client, a "%" anywhere.
+- arp_h9_siege "pc xe": a third row "XENON CITY" in white within a second; still one siren. With two timed sieges each row counts its own time, and when one ends its row goes while the other row keeps counting. Wrong: a second siren, a row that stays after its siege ended, the box gone while a town is still in siege.
+- The roaming citizens take up arms within a few seconds, one every tsrp_roambots_pace seconds, half for the attacker and half for the holder (an admin's siege of a Republic town: the Insurrection and the Republic). Each side fires on the other and spares its own players and every side that is not in the siege. They never reach the detention halls (no waypoint there): the fight is in the streets around them. Wrong: they stay civilians, all are on one side, or one shoots a player of its own side.
+- As an admin, .civilians during the siege: the citizens lay down their arms and stay down (no re-raise) until the next siege.
+- arp_h9_siege_alarm_scope 1: only a player standing in a town in siege (Location on the HUD) hears the siren.
+C. THE DOORS IN A SIEGE (a civilian, no key)
+
+- E at the Ministry armoury door (pc_mdarmorydoor): "[ARP] You used the door." and it opens; walking into it does not open it. Its plaque, on a game that draws H9 panels: "Status: Unlocked" and no "Restricted:" row. On a game without panels (or arp_hud4_type not 2) the text plaque says "Status: Unlocked" and never has a Restricted line. Wrong: "[ARP] This door is locked.", "Status: Locked", or a Restricted row on a door that opens to E.
+- The cells pc_mdcell1 to 4 and the lift screen pc_mdelescreen1 still say Locked and E does not open them. Wrong: a cell opens.
+- A toggle gate a defender shuts during the siege: E shuts it, and anyone may open it again.
+- The MSR gate's two key panels (pc_MSRGATEKEY): anyone's E on either moves both gate halves 3 s later. Outside a siege only the Ministry's letter a uses them.
+- The lifts with real riders (a ride needs two presses and a 3 s board): they work as the map makes them.
+D. THE CLAIM
+
+- In the Paradise hall the console glows orange and an orange ring lies flat on the floor round it, its pulse running out once a second and its dashes turning. Wrong: no ring, a black or square-edged ring, a ring standing upright, a white shell, or no shell at all on H9XASH.
+- As a Recruit, E on it and keep it held: an orange bar "CLAIMING PARADISE CITY" fills over 30 s at the centre of the screen; a Cadet anywhere, and anyone within 600 units, reads "[ARP] The console of Paradise City is being claimed (25 per cent)." at 25, 50 and 75. On a game that draws no H9 panels only the words CLAIMING PARADISE CITY show (no bar). Wrong: the bar stays after letting go, a line shows a percent sign, the bar fills twice.
+- Interrupts: let go of E, step back two steps, take a job of another side, be cuffed: "[ARP] Claim interrupted." once, and the next press starts from nothing.
+- When the bar is full everyone reads "The Insurrection now holds Paradise City, claimed by &lt;name&gt;." and the claimant alone "You hold the keys of Paradise City's doors for as long as you are its claimant."; the console disappears; arp_h9_siege no longer names pc. A player named with a "%" claims the same way and the line shows his name without it (no client fault).
+- The siren stops at once (when no other town is in siege) and the citizens lay down their arms one by one and come back as citizens. Wrong: a siren that goes on, armed citizens left after the last siege.
+- The doors the siege left open shut by themselves within about 6 s; a player standing in a doorway keeps that door open until he steps away (the next run, 3 s later). Look once at pc_mdelescreen1 after a siege (the lift's own manager also moves it).
+E2. THE MARKS (arp_h9_marks 1, team play on) 22a. Outside a siege, a Cadet sees a red reticle over an Insurgent's head and the Insurgent one over the Cadet's; a Proletarian sees
+
+```text
+     none, and nobody sees one over his own side or himself. A wall between them hides the mark as it hides the player. Wrong: a mark
+     through a wall, a mark over a friend, a mark left in the air after a death or a disconnect.
+```
+
+22b. During a siege, every faction sees the mark over the other two, the roaming citizens included; when the last siege ends the
+
+```text
+     Proletarians' marks go and the Republic's and the Insurrection's stay. arp_h9_marks 0: every mark goes within a frame.
+```
+
+E3. THE MODELS AND A RECRUIT (arp_h9_forcemodel 1, arp_h9_team_inplay 1) 22c. As a Proletarian in the proletarian model, join at an MSR recruiting office: you stay standing with your weapons (no spectate,
+
+```text
+     no 5 s wait), your team turns blue and your model becomes one of the MSR list. Fired back to Proletarian (arp_fire, or an
+     admin's arp_setjob "Citizen"), you wear your own proletarian model again. Wrong: a respawn, a model left on the wrong side.
+```
+
+22d. As an Insurgent, setinfo model XCCPRurik: kept. setinfo model RepuTengu: replaced at once by an Insurrection model, and the
+
+```text
+     next arp_h9_forcemodel 0 gives RepuTengu back. During a siege the armed citizens wear models of the side they fight for, and
+     their own again when they stand down.
+```
+
+E4. THE PROLETARIAN CLAIMANT'S RANK (arp_h9_claimant_job "Chief of Protection", arp_h9_claimant_right "pqr") 22e. A Proletarian claims a town: within a second he reads that he is Chief of Protection, his job is Chief of Protection and
+
+```text
+     arp_employ offers every Labor Protection job from his console. The town then taken by another side: he is Unemployed and his
+     arp_employ is refused again. The same with him away at that moment: at his next join he is Unemployed.
+```
+
+E. THE HOLDER
+
+- arp_h9_siege_status on a real admin's console: one line for each town (pc: holder ins, the claimant's name and key), then the line of the cvar, team play and the database; every line starts "[SIEGE] ".
+- Under the Insurrection, Paradise's cop doors open to an Insurgent (letter i) and to the claimant while he stays on the Insurrection's team, not to a Cadet; the plaques read "Insurgent Headquarters", "Affiliation: Insurgency", "Restricted: Insurgency only"; the HUD in Paradise City reads "Held by: Insurgency". Wrong: a cut or garbled row, the Ministry's words, a Cadet passing.
+- arp_h9_siege_hand xe pro &lt;player&gt;: the two Xenon clerks are "Labor Protection Quartermaster" and "Labor Protection Licensing Clerk" on their plaques and still sell the same; the claimant opens the Xenon cop doors.
+- The claimant of a Proletarian town (on the Proletarians' team) types arp_employ &lt;player&gt; "Patrol Officer" in his console: the player gets the stock offer (ARP Employment Offer, 1. Accept, 2. Decline). Accepting changes no team, no model and makes no respawn. Wrong: "You have no access to this command." for the claimant while arp_h9_holder_hire is 1, or the offer reaching a player from somebody with no right. A Labor Protection job then opens the Xenon cop doors (its letter o).
+- The claimant of Alexandria under the Proletarians opens the Throne Room too.
+F. THE ADMIN'S COMMANDS, THE END AND THE SWITCHES
+
+- An ARP admin in the game (letter z) types arp_h9_siege_start xe 5 in his console. With arp_h9_siege_cmd 0 he reads "[SIEGE] arp_h9_siege_cmd is 0: only the server console may start, end or hand over a siege." and nothing starts; with 1 Xenon City is in siege, his console says it ends by itself in 5 min, and after 5 minutes everyone reads "The siege of Xenon City has run out of time.". A player without z is refused by ARP itself.
+- arp_h9_siege "0" during a siege: "The siege of Paradise City has been called off.", the siren stops, the doors shut.
+- A map change in the middle of a siege: afterwards nothing is in siege, and every holder and claimant is the one of the last completed change.
+- arp_h9_claim 0: within a second the three consoles are gone; 1: back.
+- The web client and the Linux server after the batch's parity run: the consoles, the ring and the banner's two colours there too.

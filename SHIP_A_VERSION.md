@@ -1,0 +1,129 @@
+# SHIPPING A VERSION OF HAVOC 9 -- the whole run, in order, for the next agent
+
+Written 2026-11-15 after build 1.63. [docs\\H9_RELEASE.txt](H9_RELEASE) says what a release IS (the gate, the build number, the hashes); this says how to RUN one from the last feature to the verified site. Run it ONCE per batch, after the last feature has its own Windows build and checks. Never push; no Co-Authored-By line; commits only when the owner says "stage" or "commit" (CLAUDE.md).
+
+## 0. THE SHORT WAY: .\ship.ps1
+
+From the git copy, in PowerShell 7, with the game closed:  .\ship.ps1  (or -WhatIf to see the plan, -From &lt;step&gt; to continue after a failure, -UpdateServer to also update the game server folder on the host). It runs the steps of section 1 in order - engine, plugins (the build number and the join gate's release, then the plugins and presets), linux, export, webclient, deploy (stage, package, upload, install, verify-release.ps1), server - each gated by [ship] in packaging.ini (1, 0 or auto = when its inputs changed), stops at the first failure with the log to read, and prints a report. It refuses to start while the game runs, while a heavy job holds the lock, while the git copy holds reTS or engine work the master lacks (a merge by hand, 1b) or while the host does not answer. It commits and pushes nothing. The rest of this document says what each step does and what to do when one fails.
+
+## 0a. WATCHING IT RUN: .\ship-status.ps1
+
+Do not guess whether a step is working, and do not read a whole log to find out. From the git copy, at any time, in any window:  .\ship-status.ps1 It prints the run's folder, STATE (running, stalled?, failed, done), the active step and how long it has been quiet, the heavy lock's holder, what the step is building, a table of the seven steps, and the tail of the active step's log. It reads only; it never touches the run, so a subagent may poll it. Switches: -Json (one object for a script or an agent: state, activeStep, quietForMin, lockHeld, busyProcesses, vctipHolding, failure, steps, tail), -Tail &lt;n&gt; (more of the active log), -Dir &lt;folder&gt; (an older run under D:\temp\ship-*), -StaleMinutes &lt;n&gt; (how long quiet counts as stalled, default 3).
+
+ship.ps1 writes each step's output to D:\temp\ship-&lt;time&gt;\&lt;step&gt;.log and flushes it line by line, so a step that takes ten minutes can be read while it runs. STATE comes from the heavy lock and the log's freshness, NOT from finding the ship.ps1 process: a runner can start it under a command line that does not name ship.ps1, which on 2026-11-17 made an earlier version of this tool report "done" in the middle of a run, and a second ship was launched on top of the first (the HEAVY-JOB lock refused it, so nothing was damaged). A "stalled?" with vctipHolding = true is the MSVC trap: VCTIP.EXE, the compiler's telemetry helper, inherits the build's pipe and holds it open after the compiler itself has exited, so the wait never ends. ship.ps1 now sets VSCMD_SKIP_SENDTELEMETRY=1 and sweeps it; if one is ever listed here while a run is stuck, Stop-Process -Name vctip -Force releases it immediately.
+
+## 0b. BEFORE ANYTHING
+
+- The owner's game must be closed. Never launch or kill a game while they play; ask, or look at the process list (do not probe their PC beyond it).
+- SSH: the deploy logs in with the key behind the shortcut havoc9-vps ([docs\\ADD_AN_SSH_KEY.txt](ADD_AN_SSH_KEY): adding a PC or a person, removing a key, what never to share). Never ask for, print or paste a private key.
+- ONE heavy job at a time. release-prepare.mjs, build-linux.cmd and export.bat take D:\temp\HEAVY-JOB.lock THEMSELVES. Never create that file yourself "to be safe": the job then waits for your lock (release-prepare waits up to 90 minutes, build-linux refuses). 2026-11-15 lost 25 minutes to that.
+- ASCII only in every command and file you write (an em dash breaks the Bash call), temp files in D:\temp, no recursive grep over TSM, run .bat files as MSYS_NO_PATHCONV=1 cmd /c "&lt;full path&gt; &lt; NUL &gt; &lt;log&gt; 2&gt;&amp;1". Edit CRLF files with an exact-replace helper (python, read bytes, replace, write bytes), not sed -i.
+- D:\Downloads\TSM is the master tree (build.bat, export.bat, release-prepare.mjs live there). D:\GIT Storage\ts_h9_team_elimination is the git copy that the ZIPs, the web client and the site are made from.
+
+## 0c. EVERY SHIP: THE LATEST PACKAGES AND THE LATEST UPDATER, EVERYWHERE (the owner, 2026-12-03)
+
+The owner: "When we go to increase version and drop a new update on all fronts, and on the game server &amp; VPS, please ensure the packages are latest including the H9XASH updater on the site in the downloads/ section, and within the client itself." A ship is not done until all of these hold:
+
+- THE UPDATER IS BUILT FROM ITS CURRENT SOURCE. Before the run: if tools\updater has a commit newer than H9XASH\H9XASH-Updater.exe (git log -1 -- tools/updater versus git log -1 -- H9XASH/H9XASH-Updater.exe), build it (tools\updater\build.ps1; Linux: build-linux.sh) and put dist\H9XASH-Updater.exe into H9XASH\H9XASH-Updater.exe AND H9XASH\updater\h9xash-update.exe before the stage.
+- THE CLIENT CARRIES IT: H9XASH\H9XASH-Updater.exe and H9XASH\updater\h9xash-update.exe both equal dist\H9XASH-Updater.exe (same SHA-256), and https://havoc9.org/files/manifest.json lists updater/h9xash-update.exe with that SHA-256: every update keeps that copy current, and the menu's Update Game button runs it. H9XASH-Updater.exe at the top is never in the manifest (stage-h9xash.ps1 leaves it out: an updater cannot overwrite its own running file); the ZIP carries it. tools\updater\README_UPDATER.txt, section 6.
+- THE SITE OFFERS IT: https://havoc9.org/downloads/files/H9XASH-Updater-&lt;build&gt;.exe exists for the new build and its SHA-256 is the same file; the downloads page links that build's updater and ZIPs, not an older build's. A player who downloads the updater today gets today's.
+- THE PACKAGES ARE THE NEW BUILD: H9XASH-&lt;build&gt;.zip, H9XASH-linux-&lt;build&gt;.zip and H9XASH-linux-server-&lt;build&gt;.zip on the site, and the web client, all of &lt;build&gt;; the Linux, web and ZIP parity pass (the last of a batch) has run on this batch, not an earlier one.
+- THE GAME SERVER IS THE NEW BUILD: .\ship.ps1 -UpdateServer (update-game.ps1 -Apply on the host), and verify-release.ps1 has no WARN for the game server folder.
+- THE CHANGELOG SHIPS: stage-h9xash.ps1 writes H9XASH\CHANGELOG.txt from git (tools\changelog.mjs) after the build is settled, so every package and the manifest carry it; its top section is the build being shipped. Commit it with the release commit.
+- THE WIKI IS CURRENT (the owner, 2026-12-10: "any new docs get the wiki updated"): python docs\make_wiki.py --out "D:\GIT Storage\HAVOC-NINE.wiki" --clean rebuilds every page of https://github.com/2cwldys/HAVOC-NINE/wiki from docs\, then its commit (only with the owner's OK) and the owner's push in GitHub Desktop. --check first lists links to docs that are not there.
+Say in the ship report, for each of them, the value checked (the build, the hash, the wiki's commit) and where it was read.
+
+## 1. THE ORDER (what ran for 1.63; ~45 minutes of machine time)
+
+a. Engine changed?  xash.bat engine. Every rebuilt xash.dll / ref_gl.dll / h9webview.dll needs its .dll.patch note (history block, size, SHA-256). b. reTS (client or game DLL) changed?  reTS\scripts\build-win32-dropin.ps1 with RETS_REBUILD=1 (PowerShell 7, ~20 s incremental). It OVERWRITES
+
+```text
+    reTS\binaries\ts\...\client.dll.patch and mp.dll.patch with old release notes: save the notes first (D:\temp), restore after, then edit the client
+    note (Size, SHA-256, a new numbered item) and copy client.dll + note to reTS\binaries, H9XASH\ts\cl_dlls in the master AND the git copy.
+    The master's reTS and the git copy's reTS must be the same source before this (2026-11-15: the git copy held the rally mode, the master did not;
+    compare with diff -rq reTS and merge by hand, never by time stamp: some files are newer in the git copy, some in the master).
+```
+
+c. Plugins:  from D:\Downloads\TSM run
+
+```text
+       node tools\release-prepare.mjs --auto --state "D:\GIT Storage\ts_h9_team_elimination\dist\.release-state.json"
+    It compares the compiled plugins with the state file, raises VERSION in ts_matchmode.sma by one when any changed, runs build.bat and export.bat
+    (log D:\temp\release-prepare-build.log / -export.log, ~10 minutes) and writes the four official presets. Run from the git copy it refuses (no build.bat).
+    If it says "kept 1.xx" the compiled plugins did not change: build.bat has to run FIRST for new .sma code.
+    The join gate's release is the build (1.64, not a date): the same run writes it into xash3d-h9-patches\overlay\ts\h9_release.txt and H9XASH\ts\h9_release.txt
+    BEFORE build.bat compiles it into the plugins, and release-check fails when they differ. A release with no new plugin but a new engine or client still needs
+    a new build number: node tools\release-prepare.mjs --bump (it rebuilds the plugins with it). --release alone makes the release the current build.
+    Everyone on an older build is refused by the gate until they update (the updater does it): say so in the report.
+    The ship does not write dockerfiles\VERSION or the Pterodactyl egg (they live only in the git copy, and the GitHub check fails on both until they say the new build):
+    after the ship, in the git copy, run  node tools\release-check.mjs --write  then  python dockerfiles\pterodactyl\build-egg.py,  and commit both with the release.
+```
+
+d. Linux:  build-linux.cmd (no -Stage), then export.bat again so H9XASH-linux reaches the git copy. e. Web client:  node tools\webclient-sync.mjs  (rebuilds the wasm engine and client, lays the stage out, runs a headless-browser smoke test), then
+
+```text
+    node tools\webclient-sync.mjs --check in the master AND in the git copy (both must say "up to date"). "out of date ... client" in the git copy means its
+    reTS differs from the master's. A "refusing: these must never be served" line means a PC-local file (cacert.pem, ids, keys) is in H9XASH: add it to
+    make_webclient_game.py's SKIP_NAMES, never to the allowed list.
+ f. Deliver, from the git copy, PowerShell 7:  .\deploy-vps.ps1   (log it: *> D:\temp\h9vps\deploy_xx.log)
+    It runs stage-h9xash.ps1 (a LIST of what each client package holds, not the ZIP: the host builds the ZIPs; updater files in dist\files; release-prepare keeps the build; packaging.ini [stage] zips = 1 writes the ZIPs too), makes the Windows host package (site, h9web, server list; the host installs it, it is never in the public downloads),
+    builds the preset bundle (tools\preset_bundle.py), plans the delta, uploads in 6 parallel scp streams (~5 MB/s, a normal release sends 100-300 MB),
+    and runs C:\havoc9\receive-deploy.ps1 on the host. packaging.ini switches each part. First it refreshes the host's OWN receive-deploy.ps1 and
+    delta.py when they differ (an older receiver meets a newer delivery otherwise).
+    THE HD TEXTURES ARE NOT IN A RELEASE. packaging.ini has [stage] hd and [deploy] hd and both ship at 0, so an ordinary release neither
+    publishes nor sends them. They are made on their own day with tools\texpack\hd-pass.ps1, and a deploy moves them only when you turn
+    [deploy] hd on deliberately (docs\HD_TEXTURES.txt sections 5 and 10). H9XASH\ts\materials is skipped by every package, in four places.
+```
+
+g. The game server on the VPS (C:\havoc9\H9XASH) is NOT touched by the deploy: stop it, then on the host run
+
+```text
+       powershell -ExecutionPolicy Bypass -File C:\havoc9\update-game.ps1            (what would change; changes nothing)
+       powershell -ExecutionPolicy Bypass -File C:\havoc9\update-game.ps1 -Apply     (update it; -StopServer ends a running one)
+    It runs the site's own H9XASH-Updater.exe against the manifest, so only new or changed files are fetched, each checked by SHA-256,
+    with a rollback (-Rollback). It leaves the server's configs, keys and logs alone. Then start it with h9xash_server.bat.
+    A WINDOW to know about: the join gate is an equality and the release is the build, so from the moment the deploy has put the new build on the site until
+    the VPS server is updated, that server (still on the old release) refuses every player who has updated, and a player who has not is refused by nobody
+    but cannot join a new server. Keep the window short: stop the server before the deploy, run .\ship.ps1 -UpdateServer (or update-game.ps1 -Apply on the host
+    right after the deploy), start it again. verify-release.ps1 says WARN for the game server folder until that is done.
+```
+
+h. Verify (section 2), then stage the commits (section 5). i. The wiki: docs\make_wiki.py into the wiki's clone (0c), its commit, the owner's push.
+
+## 2. VERIFY THE SITE (all of it, every time)
+
+deploy-vps.ps1 ends with .\verify-release.ps1, which does every check below and prints PASS / WARN / FAIL for each (exit 1 on a FAIL; run it alone any time): the updater's manifest, the host's build file, THE SERVER LIST BOT'S ABOUT ME (it is part of a version increase: the build file the deploy writes is what the bot follows, and the verification waits up to 2 minutes for its log to say "About Me now names H9XASH &lt;build&gt;"), the versioned downloads, that the public file index holds no host package, the join gate (h9_release.txt = the build), that the compiled plugin carries that release (h9_presence.amxx, read out of the binary: a bump that stopped before the compile leaves the old one in it while every text file agrees) and that the updater's manifest serves that very file, the game server folder on the host (WARN until update-game.ps1 -Apply has run, server stopped), the site, and that every file the updater's manifest and the HD manifest name is on the host at its size (a file deleted there by hand would otherwise show up only as a player's failed download). Nothing here has to be looked up by hand; the list below says what each line means.
+
+- deploy log ends "everything is up", exit 0; all services Running; "code as installed: unchanged since the last install".
+- ssh havoc9-vps "type C:\havoc9\site\downloads\.build"  -&gt;  the build number.
+- https://havoc9.org/files/manifest.json (needs header X-H9-Updater: 1 and a user agent starting H9XASH-Updater/) says "build": "&lt;build&gt;".
+- https://havoc9.org/downloads/files/ holds H9XASH-&lt;build&gt;.zip, H9XASH-linux-&lt;build&gt;.zip, H9XASH-linux-server-&lt;build&gt;.zip, H9XASH-Updater-&lt;build&gt;.exe.
+- The server list bot's About Me names the build WITHOUT a restart: serverlist.ini on the host has build_file = C:\havoc9\site\downloads\.build and the bot re-reads it every few seconds; its log (C:\havoc9\data\serverlist or logs\havoc9-serverlist_*.out.log) says "About Me now names H9XASH &lt;build&gt;". The status line never carries the build. If the bio is old, .build was not written (the deploy stopped early).
+- The official plugin list (preset) was imported by the same deploy ("the official plugin list" step); an official server must show "ok / the official preset".
+- The server browser and https://havoc9.org/api/servers answer (empty is fine when no server is up).
+
+## 3. HOW THE UPDATER WORKS (what the owner and a player see)
+
+H9XASH-Updater.exe asks https://havoc9.org/files/manifest.json (every file of the current build with its SHA-256), compares it with the player's H9XASH folder, downloads only the files that are new or changed (a changed file is fetched whole, named by its SHA-256, verified, resumable), swaps them in by atomic rename with a rollback copy, and never touches the player's own files (configs, ids, saves, networking.ini, cacert.pem; its skip lists are the stage script's). No git, no LFS. Its only cache is a folder beside the player's H9XASH. Its certificate list (h9tls.py) is the bundled Mozilla one first, the Windows store second. A new release replaces the site's copy: only files the host lacks are uploaded.
+
+## 4. PITFALLS THAT COST TIME
+
+- The host's SSH shell is cmd: no pipes or &amp;&amp; inside the ssh string; use certutil -hashfile, dir /b, type. Native-command stderr under $ErrorActionPreference = Stop kills PowerShell child calls (the receiver wraps them in Invoke-Child / Invoke-Delta).
+- game.havoc9.org must stay an IPv4-only, grey-cloud name: Cloudflare answers havoc9.org over IPv6 and cannot be told not to; servers enroll and heartbeat (curl -4) through game.havoc9.org.
+- Hard links in C:\havoc9\store are unsafe: delta.py copies.
+- A blob can be in the store but not in site\files (the same file is inside a client ZIP and is also an updater file): receive-deploy step 6 copies it.
+- A plugin rebuild changes its hash even with no code change (amxxpc is not deterministic): build only what changed, or the preset list goes stale.
+- An admin import of the preset needs the owner's word once ("Just do it") on this machine's permission classifier; do not retry around it.
+- Never run stage-h9xash.ps1 --here . to test it: the stage bumps the build, builds and exports. Test in isolation.
+- A game server run from the git-copy root loads h9_presence and enrolls to the real site: use a private copy without it for rigs.
+- export.bat copies with robocopy /XO (a file NEWER in the git copy is kept). After a branch switch every file there is "newer", so a stale file can survive an export: the mirror check lists "differs" files; compare the content and copy the master's file by hand where the master is the newer work.
+
+## 5. COMMITS (only after the owner says so; never push)
+
+Split by topic: engine, client, web client, deploy scripts, the release (plugins, presets, VERSION.txt, the download page). A file that carries two topics ([docs\\COMMANDS.txt](COMMANDS)) is split by hunk. Left uncommitted on purpose: runtime noise (ts\settings.scr, user.scr, rcbot\*.rld and botprofiles, [README.txt](README)). The method that worked: a plan script that builds each commit on a throwaway index with git commit-tree, checks that the final tree equals the working tree for the planned paths, rejects any message with a credit line or a non-ASCII character, and moves the branch with update-ref compare-and-swap; rehearse first, then apply. (D:\temp\h9vps\p_commit_batch5.py and p_commit_163.py are the templates.)
+
+## 6. RECOVERY
+
+- A deploy that stops midway can simply be run again: delivered files are checked by SHA-256 and only missing ones are sent.
+- The host's own start/stop: C:\havoc9\start-all.ps1 / stop-all.ps1 (desktop shortcuts Start, Stop, Restore, Backups), restore-backup.ps1 for the package installer's backup (taken before every install; settings, keys and data are kept).
+- Host logs: C:\havoc9\logs\deploy-*.log (every receive-deploy run).

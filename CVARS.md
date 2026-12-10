@@ -158,7 +158,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 |---|---|---|---|
 | `_h9arpvgui` | `1` | the userinfo key through which the server learns whether this game draws Apollo RP's menus as panels (set from cl_h9_arpvgui) | client library |
 | `_h9bank` | `0` | the userinfo key the server reads, 1 or 0 | client library |
-| `_h9corpse` | `1` | (no description yet) | client library |
+| `_h9corpse` | `1` | His game says it draws a dead player's body with the look its player had (H9Corpse): the server sends the look to games that say 1 (reTS dlls\ts_deadcorpse.cpp). | client library |
 | `_h9race` | `0` | the userinfo key through which the server learns whether this game draws the race HUD (set from cl_h9_racehud) | client library |
 | `_h9rank` | (empty) | 2, the message this game reads, or empty, which takes no room in the userinfo | client library |
 | `_h9wx` | `1` | the server sends H9Weather only to a game that says it knows it | client library |
@@ -193,7 +193,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_linkicons` | `1` | the scoreboard's link icons (1): a green chain on a proven havoc9.org account, a red broken one on anyone else, H9's grey helmet on a bot; 0 leaves them out. | client library |
 | `cl_h9_marks` | `1` | the marks a server shows through the walls (1): Assault's capture points, Capture the Uplink's zones and uplink, Capture the Flag's flags and pads, drawn on the screen | client library |
 | `cl_h9_marks_strip` | `1` | the row of those marks under the top notices (1) | client library |
-| `cl_h9_minimize` | `1` | a "_" on ARP menus and on the faction, bank and rank windows (1): it hides the window, which stays open, and the inventory window shows a strip that brings it back; 0: none, | client library |
+| `cl_h9_minimize` | `1` | the "_" and "^" on ARP windows and menus, and the tabs of minimized windows (0: none) | client library |
 | `cl_h9_muzzlecrack` | `1` | the crack of a weapon fired towards you (1) | client library |
 | `cl_h9_muzzlecrack_dist` | `768` | the distance at which the crack of a weapon fired towards you is gone (768) | client library |
 | `cl_h9_nearmiss` | `1` | rounds that pass close to you whizz on their path (1); 0: TS's own sound | client library |
@@ -227,7 +227,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_shield_own` | `1` | H9: how strongly I see my own in first person (0 to 2) | client library |
 | `cl_h9_shiptravel` | `1` | your game goes along when the ship you are aboard flies to another server or to open space (1); 0: it stays on this server | client library |
 | `cl_h9_show_reinforce` | `1` | the line that counts down this side's next respawn wave (1); 0 hides it, whatever the server's tsm_show_reinforce says | client library |
-| `cl_h9_tts` | `1` | (no description yet) | client library |
+| `cl_h9_tts` | `1` | Text to speech: 1 the players' chat and the game's lines are spoken ([docs\\TEXT_TO_SPEECH.txt](TEXT_TO_SPEECH)); 0 never. | client library |
 | `cl_h9_tts_engine` | `system` | which voices speak (saved) | client library |
 | `cl_h9_tts_individual` | `1` | 1 gives a speaker who asked for no voice of his own one from his slot: another voice of his kind and a small step off its pitch (1), so a room of players does not sound alike. | client library |
 | `cl_h9_tts_maxvoices` | `4` | the most voices that speak at once | client library |
@@ -250,7 +250,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_vgui_r` | `138` | the red part (0 to 255) of the colour of H9's panels; 138 66 196 is the default purple | client library |
 | `cl_h9_vgui_scale` | `1` | the panels' size (1; the panels are a quarter smaller than they were before 2026-11-05, and 1.33 is that size again) | client library |
 | `cl_h9_vgui_top` | `0` | how far down panels may start, from the top of the screen: 0 for 1.5% of the height (16 px at 1080); TS's own notices stand beneath the panels at the top (0) | client library |
-| `cl_h9_viewlog` | `0` | (no description yet) | client library |
+| `cl_h9_viewlog` | `0` | 1: the console logs the view model against the camera when they part; 2: every tenth of a second. | client library |
 | `cl_h9_watersounds` | `1` | splashes, blasts in water, and the whizz under water (1) | client library |
 | `cl_h9_watertrails` | `1` | bubbles behind rounds and grenades under water (1) | client library |
 | `cl_h9_weather` | `2` | how much falls (2): 0 no rain or snow, 1 a third of it, 2 all. | client library |
@@ -258,7 +258,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_weather_volume` | `0.8` | how loud rain, wind, sand and thunder are (0.8). | client library |
 | `cl_h9_windows` | (empty) | "": every window in its own place | client library |
 | `cl_h9_wrist` | `1` | your left wrist comes up with its light, and you hear it, while a window or menu of Apollo RP is open (1); 0: your own view stays as it is, the others still see it on you. | client library |
-| `h9_attach_answer` | (empty) | (no description yet) | server library |
+| `h9_attach_answer` | (empty) | The game library's answer to h9_attach (the held weapon's attachments), read by the plugin h9_attachments: ok and the weapon's attachments, or why not (off, noplayer, dead, nogun, busy). | server library |
 | `h9_corpse_dm` | `5` | the seconds a dead player's body lies on a map of TS's own deathmatch (its name begins ts_), fading over the last two thirds; at least 1. | server library |
 | `h9_ctxanim` | `1` | Says that this game library has the contextual animations; ARP_H9Anim looks for it. | server library |
 | `h9_customvgui` | `1` | H9's purple (1), or The Specialists 3.0's own colours (0): TS's own menus and scoreboard in Half-Life's orange and in Arial, as TS 3.0 has them; H9's panels, the HUD and its | client library |
@@ -1293,19 +1293,21 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ARP_H9Ranks
 
-`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Ranks.sma`. Config: `arp.cfg`. 12 cvars.
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Ranks.sma`. Config: `arp.cfg`. 14 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
 | `arp_h9_ranks` | `0` | 1 live; a character is read at his next join |
 | `arp_h9_ranks_again` | `1440` | The same player's death counts once in this many minutes. |
+| `arp_h9_ranks_boss` | `0` | The reputation for killing a mutant (one of msscript's monsters that are enemies of players), and for a boss: a mini-boss gives it to its killer, the final boss to everyone in play. |
 | `arp_h9_ranks_days` | `3` | Innocents: a Proletarian, player or bot, whom the side does not want, in a town it holds that is not in siege. |
-| `arp_h9_ranks_enemy` | `5` | The reputation for killing a player the side wants, a player of a faction it is at war with, and a soldier (bot) of one. |
+| `arp_h9_ranks_enemy` | `5` | The reputation for killing a mutant (one of msscript's monsters that are enemies of players), and for a boss: a mini-boss gives it to its killer, the final boss to everyone in play. |
 | `arp_h9_ranks_fine` | `0` | the percent of his bank that a demotion costs (arp.cfg has 5); 0: none |
 | `arp_h9_ranks_innocent` | `5` | Innocents: a Proletarian, player or bot, whom the side does not want, in a town it holds that is not in siege. |
+| `arp_h9_ranks_mutant` | `0` | The reputation for killing a mutant (one of msscript's monsters that are enemies of players), and for a boss: a mini-boss gives it to its killer, the final boss to everyone in play. |
 | `arp_h9_ranks_remove` | `0` | 1: in the menu of the use key on a player (arp_h9_ctxmenu 1) a member of the Republic or the Insurrection can remove one of a lower rank from their side, after one question. |
 | `arp_h9_ranks_removed` | `7` | the days in which the side's recruiters do not take a removed member back; 0: at once |
-| `arp_h9_ranks_soldier` | `1` | The reputation for killing a player the side wants, a player of a faction it is at war with, and a soldier (bot) of one. |
+| `arp_h9_ranks_soldier` | `1` | The reputation for killing a mutant (one of msscript's monsters that are enemies of players), and for a boss: a mini-boss gives it to its killer, the final boss to everyone in play. |
 | `arp_h9_ranks_strikes` | `3` | Innocents: a Proletarian, player or bot, whom the side does not want, in a town it holds that is not in siege. |
 | `arp_h9_ranks_wanted` | `5` | The reputation for killing a player the side wants, a player of a faction it is at war with, and a soldier (bot) of one. |
 | `arp_h9_ranks_window` | `0` | 1 live, at each use |
@@ -1331,8 +1333,8 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 | Cvar | Default | What it does |
 |---|---|---|
-| `_h9_shippw` | (empty) | (no description yet) |
-| `_h9_shippw_was` | (empty) | (no description yet) |
+| `_h9_shippw` | (empty) | The password of a player's own game while it runs his ship (ARP_H9Ships); havoc9.org gives it only to those it lets in. |
+| `_h9_shippw_was` | (empty) | The password the game had before it ran a ship; it comes back as soon as the game plays any other map. |
 | `arp_h9_ships` | `1` | Ships that players own (ARP_H9Ships, [docs/ARP_SHIPS.txt](ARP_SHIPS)): 1: on. |
 | `arp_h9_ships_ambience` | `0` | The quiet air of open space aboard (sounds\h9\space_ambience.wav), everywhere on that map: its volume in percent. |
 | `arp_h9_ships_announce` | `1` | who is told of landings, departures and scuttled ships: 0 nobody, 1 everybody, 2 people near |
@@ -1383,6 +1385,17 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 |---|---|---|
 | `arp_h9_stories` | `0` | Stories (ARP_H9Stories): the NPCs and quests made with the dialog maker ([docs\\MSSCRIPT.txt](MSSCRIPT), 8). |
 | `arp_h9_story_got` | `0` | the answer of arp_h9_story_ask, for the stories' scripts: nothing to set |
+
+#### ARP_H9Stuck
+
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Stuck.sma`. Config: `arp.cfg`. 4 cvars.
+
+| Cvar | Default | What it does |
+|---|---|---|
+| `arp_h9_stuck` | `0` | 1: /stuck (ARP_H9Stuck), for a player who is stuck, inside a property or a wall where his last place was put back: he stands arp_h9_stuck_time seconds in the transporter's light and is then put on a safe place, the nearest free ... |
+| `arp_h9_stuck_combat` | `15` | /stuck: refused this many seconds after he was hurt by somebody or attacked (a player, a bot or a monster; falls and hunger do not count) |
+| `arp_h9_stuck_cooldown` | `300` | /stuck: the seconds after it took him away before it works for him again, kept over a reconnect |
+| `arp_h9_stuck_time` | `30` | /stuck: the seconds he stands in the transporter's light before it takes him. |
 
 #### ARP_H9Switch
 
@@ -1441,7 +1454,7 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ARP_H9Wanted
 
-`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Wanted.sma`. Config: `arp.cfg`. 34 cvars.
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Wanted.sma`. Config: `arp.cfg`. 35 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
@@ -1466,6 +1479,7 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `arp_h9_wanted_again` | `7` | the days until the same killer is paid for the same player again; 0: every time |
 | `arp_h9_wanted_attack` | `1000` | from here on its bots attack on sight; 0: never |
 | `arp_h9_wanted_civil` | `0` | for killing a Proletarian bot in a town the faction holds; 0: it is no crime; arp.cfg has 750 |
+| `arp_h9_wanted_civil_people` | `0` | 1: the same for killing a Proletarian player in a town, unless somebody wanted him when he died (then the killer collects the bounty as ever). |
 | `arp_h9_wanted_crime` | `100` | for each of the other crimes of section 1; 0: they are none; arp.cfg has 200 |
 | `arp_h9_wanted_for` | (empty) | set by the plugin for RCBot, not by hand: the players whom the bots of the Republic or the Insurrection attack on sight |
 | `arp_h9_wanted_hit` | `25` | for hurting, at most once a second; arp.cfg has 40 |
@@ -1923,7 +1937,7 @@ server cvars: set them in `server.cfg`. The `ms_` ones are Master Sword Classic'
 | `msscript_mutants_not` | `ts_` | &lt;words&gt; (default "ts_") none on a map whose name begins with one of these words, divided by spaces; | `msscript/src/plugin/lurkers.cpp` |
 | `msscript_mutants_spot` | `1` | how many of the mutants alive may have come at the same spot; 0: no limit | `msscript/src/plugin/lurkers.cpp` |
 | `msscript_noclip_hide` | `1` | 1: nobody sees or hits a living player in noclip, and monsters and bots leave him alone; 0: he is seen as ever | `msscript/src/plugin/place.cpp` |
-| `msscript_patrols_alive` | (empty) | (no description yet) | `msscript/src/plugin/guards.cpp` |
+| `msscript_patrols_alive` | (empty) | The towns' patrols of soldiers that stand now, for Apollo RP's guards (ARP_H9Guards) to read. | `msscript/src/plugin/guards.cpp` |
 | `msscript_probe_bots` | `0` | a test tool: 1, bots count as the adventure's players (leave it at 0 in play) | `msscript/src/plugin/monprobe.cpp` |
 | `msscript_skill_got` | `0` | the answer to msscript_skill for Apollo RP's plugin, not a setting | `msscript/src/plugin/skillset.cpp` |
 | `msscript_slowmonsters` | `1` | 1: a player's slow motion slows the monsters he sees too; 0: they keep their speed | `msscript/src/host/host.cpp` |
@@ -1940,4 +1954,5 @@ server cvars: set them in `server.cfg`. The `ms_` ones are Master Sword Classic'
 | `msscript_travel_share` | `60` | 60 percent of the votes that have to be yes | `msscript/src/plugin/travel.cpp` |
 | `msscript_travel_vote` | `20` | 20 seconds to vote | `msscript/src/plugin/travel.cpp` |
 | `msscript_travel_wait` | `30` | 30 seconds before an exit asks again after a no | `msscript/src/plugin/travel.cpp` |
+| `msscript_uniform_got` | (empty) | ARP_Uniforms' answer to arp_h9_uniform_of (UniformOf) | `msscript/src/plugin/charwindow.cpp` |
 | `msscript_wear` | `100` | how many full clips a gun fires from new to broken; 0: nothing wears (only with the inventory shared with Apollo RP) | `msscript/src/plugin/equip.cpp` |

@@ -2785,6 +2785,9 @@ ITS BOUNTIES ([docs\\ARP_WANTED.txt](ARP_WANTED)). arp_h9_wanted  (cvar, plugin 
        What killing a Proletarian bot or one of msscript's citizens in a town puts on him, with the faction that holds the town, whoever he is (his own side as
        arp_h9_wanted_own says, as for a blow on one of its own); nobody is
        wanted for it outside the towns, in a town the Proletarians hold or during a siege. 0: it is no crime.
+   arp_h9_wanted_civil_people  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: arp_h9_wanted_civil also for killing a Proletarian player in a town, unless somebody wanted him when he died (then the killer
+       collects that bounty as ever). 0: Proletarian bots and msscript's citizens alone.
    arp_h9_wanted_max  (cvar, default 10000; configs\arp\arp.cfg)
    arp_h9_wanted_sink  (cvar, default 100; configs\arp\arp.cfg)
        The highest bounty of one faction, and how much each bounty sinks in a minute of play (0: never).
@@ -3241,6 +3244,27 @@ ITS CLOAKING DEVICE ([docs\\ARP_CLOAK.txt](ARP_CLOAK)). /cloak  (chat), arp_cloa
        Ends a player's cloak, as an attack does.
 ```
 
+ITS /STUCK ([docs\\APOLLO_RP.txt](APOLLO_RP)). /stuck  (chat), arp_stuck  (your console)
+
+```text
+       The transporter takes you to a safe place of the map when you are stuck, inside a property or a wall where your last place was put back. You stand
+       arp_h9_stuck_time seconds in its light first, under the loading bar; getting hurt by somebody, attacking, dying, cuffs, jail or a search call it off, and the bar says
+       why. Refused while you are cuffed, jailed, wanted by any faction, dead or an observer, within arp_h9_stuck_combat seconds of a fight and within
+       arp_h9_stuck_cooldown seconds of the last time it took you away.
+   arp_h9_stuck  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: /stuck works (ARP_H9Stuck). The safe place: the nearest free place of configs\arp\maps\<map>\stuck.ini, a line "<x> <y> <z> [<yaw>]" each (a standing player's
+       origin, 36 units above the floor, or a point on the floor; lines that start with ; # or // are notes), else the nearest free spawn point (info_player_deathmatch,
+       info_player_start). Free: his body fits there, nobody stands on it, no water at his head, ground under him. None free: he stays and is told so. 0: no /stuck.
+   arp_h9_stuck_time  (cvar, default 30; configs\arp\arp.cfg)
+       The seconds in the transporter's light before it takes him. 0: at once.
+   arp_h9_stuck_combat  (cvar, default 15; configs\arp\arp.cfg)
+       /stuck is refused this many seconds after he was hurt by somebody or attacked (a player, a bot or a monster; falls and hunger do not count).
+   arp_h9_stuck_cooldown  (cvar, default 300; configs\arp\arp.cfg)
+       The seconds after it took him away before /stuck works for him again, kept over a reconnect. A try that was called off or found no free place does not count.
+   arp_h9_stuck_spots  (the server's console)
+       The places of this map, from stuck.ini and the spawn points, and whether each is free now.
+```
+
 ITS UNIFORMS ([docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS)). arp_h9_uniforms_only  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
 
 ```text
@@ -3284,7 +3308,9 @@ ITS PLAYERS ([docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS)). arp_h9_law_player_
    arp_h9_logout_wait  (cvar, plugin default 0; configs\arp\arp.cfg ships "30")
        Seconds a player stands still in the transporter's light before a disconnect (the menu's Disconnect, or disconnect typed) leaves the
        server, as before the character screen (ARP_H9Logout); his character is saved first. Moving keeps him on the server. Dead, he leaves
-       at once; quitting the game is never held. Needs the engine of engine-h9-logout.patch: an older game leaves at once. 0: no wait.
+       at once; quitting the game is never held. A player who hosts the game himself waits too, and his game ends when the countdown is
+       over. Each server decides: his game learns the seconds as he joins (_h9_logout_wait, set by the server, back to 0 at every
+       disconnect). Needs the engine of engine-h9-logout.patch: an older game leaves at once. 0: no wait.
    arp_h9_payday_clock  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        1: paydays fall on the real clock, every arp_h9_payday minutes counted from midnight UTC: every server pays at the same moment and
        the countdown follows a player between servers and maps. 0: each server counts its own minutes.
@@ -3398,6 +3424,11 @@ ITS PAY. ARP_PayScale ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8) pays every j
        jobs of configs\arp\ranks.ini it opens. Killing innocents in a town of one's own side costs reputation, then the rank, then the place. 0: no such entry. docs\ARP_FACTIONS.txt, 1b.
    arp_h9_ranks_wanted  (cvar, default 5)  arp_h9_ranks_enemy  (cvar, default 5)  arp_h9_ranks_soldier  (cvar, default 1)
        The reputation for killing a player the side wants, a player of a faction it is at war with, and a soldier (bot) of one. 0: none.
+   arp_h9_ranks_mutant  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")  arp_h9_ranks_boss  (cvar, plugin default 0; ships "10")
+       The reputation with his own side for killing a mutant (one of msscript's monsters that are enemies of players), and for a boss: a
+       mini-boss gives it to its killer, the final boss to everyone in play. A Proletarian gets none. 0: none.
+   arp_h9_mutant_killed <player> <kind>  (server command; msscript sends it, not typed)
+       msscript's word that a player killed a mutant: kind 0 a monster, 1 a mini-boss or a boss-sized monster, 2 the final boss.
    arp_h9_ranks_again  (cvar, default 1440)
        The minutes in which the death of the same player counts once.
    arp_h9_ranks_window  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
@@ -3599,6 +3630,9 @@ ITS SIEGE ALARM. ARP_SiegeAlarm ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10) p
        Takes off the uniform he wears; his model from before comes back.
    arp_h9_uniforms_list  (console command: the server's console or rcon)
        The switches, whether the force's rule holds, each uniform (item number, faction, anyone, its models by base and variant as parsed) and who wears or keeps what.
+   arp_h9_uniform_of <player index>  (server command; msscript's character screen sends it, not typed)
+       Puts into msscript's cvar msscript_uniform_got the player model of the uniform that player wears, or keeps to put on again; "" for none or while
+       arp_h9_uniforms is 0. The character screen's figure of the character being played wears that model (msscript_mm.dll item 32).
    arp_h9_bot_jobs  (cvar, plugin default ""; configs\arp\arp.cfg ships "Soldier;Insurgent;Laborer")
        Bots have no job of their own, so their plaque says Unemployed. While Apollo RP's team play runs, a bot's plaque names the job this gives its team: three
        names split by ";" for the Middle Sea Republic, the Insurrection and the Proletarians. Display only: no job, access letter, pay or team changes. "" (or an
@@ -4228,13 +4262,28 @@ h9_travel &lt;a.b.c.d:port&gt; [name] that offer; servers send it, and only your
                                  (docs\ARP_TAGS.txt)
  cl_h9_minimize 0|1              a "_" on ARP menus and on the faction, bank
                                  and rank windows (1): it hides the window,
-                                 which stays open, and the inventory window
-                                 shows a strip that brings it back; 0: none,
-                                 and what was minimized comes back. Saved.
-                                 H9's client.dll (docs\H9_VGUI.txt, 10)
+                                 which stays open, and a tab at the top of
+                                 the screen (and the inventory window's
+                                 strip) brings it back; and a "^" on every
+                                 ARP window and ARP HUD panel that rolls it
+                                 up to its title bar or row, a "V" that
+                                 rolls it down (a HUD panel stays rolled up
+                                 by its title while the game runs); 0: none
+                                 of it, and what was minimized or rolled up
+                                 comes back. Saved. H9's client.dll
+                                 (docs\H9_VGUI.txt, 10)
  h9_minimize                     minimize the newest ARP window or menu that
                                  is up; unbound, Options, Controls lists it
                                  as "Minimize the newest ARP window"
+ h9_rollup                       roll the newest ARP window or menu up to its
+                                 title bar, or down again (the inventory and
+                                 the window beside it together); a rolled-up
+                                 menu takes no number keys until it is rolled
+                                 down. Unbound, Options, Controls lists it as
+                                 "Roll up the newest ARP window"
+ h9_restore                      bring back the ARP window minimized last;
+                                 unbound, Options, Controls lists it as
+                                 "Restore the last minimized ARP window"
  cl_h9_avatars 0|1               players' havoc9.org pictures on the
                                  scoreboard (1); 0, the silhouette for all
  h9_profile <slot>               open the havoc9.org profile of the player in
@@ -6811,4 +6860,26 @@ THE VOICE is decided by the speaker's model name alone (the userinfo key "model"
                        and a resonance, loudness kept; cl_h9_tts_muffle sets
                        the strength); the web client can only approximate it
                        with a quieter, lower, slower voice.
+```
+
+## INTERNAL VALUES (set by the game, a server or a plugin, not settings to change)
+
+```text
+   _h9corpse  (cvar, default 1; client library, sent with the player's info)
+       His game says it draws a dead player's body with the look its player had (H9Corpse): the server sends the look to games
+       that say 1 (reTS dlls\ts_deadcorpse.cpp).
+   cl_h9_tts  (cvar, default 1; client library, saved)
+       Text to speech: 1 the players' chat and the game's lines are spoken (docs\TEXT_TO_SPEECH.txt); 0 never.
+   cl_h9_viewlog  (cvar, default 0; client library, not saved)
+       1: the console logs the view model against the camera when they part; 2: every tenth of a second. For finding a view
+       model that drifts (h9_viewlog.cpp).
+   h9_attach_answer  (cvar, default empty; server library)
+       The game library's answer to h9_attach (the held weapon's attachments), read by the plugin h9_attachments: ok and the
+       weapon's attachments, or why not (off, noplayer, dead, nogun, busy).
+   _h9_shippw  (cvar, default empty; Apollo RP's ships, kept by the engine across a map change)
+       The password of a player's own game while it runs his ship (ARP_H9Ships); havoc9.org gives it only to those it lets in.
+   _h9_shippw_was  (cvar, default empty; as above)
+       The password the game had before it ran a ship; it comes back as soon as the game plays any other map.
+   msscript_patrols_alive  (cvar, default empty; msscript, written, not read)
+       The towns' patrols of soldiers that stand now, for Apollo RP's guards (ARP_H9Guards) to read.
 ```

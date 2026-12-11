@@ -1485,15 +1485,34 @@ An ARP window that the server opened can be put away without closing it and brou
                     stays open and keeps working, and the "^" turns to a "V" that rolls it down again. Its title bar still
                     moves it; it cannot be sized while it is rolled up.
    HUD PANELS       The ARP HUD panels (the server's panel at the left with the credits, the bank, the payday, the salary,
-                    the job, the location, who holds it and the uniform; the needs; the bounties; the third HUD) have a "^"
-                    at the right of their title row, framed as the menus' is and lit under the mouse, clicked while a
-                    cursor is up (the inventory or any window of the mouse is open). Rolled up, a panel is its title row
+                    the job, the location, who holds it and the uniform; the needs; the bounties; the mech; the third HUD)
+                    have an "X" at the right of their title row and a "^" just left of it (the same size and the same gap
+                    as an ARP window's "_" and X), framed as the menus' are and lit under the mouse, clicked while a
+                    cursor is up (the inventory or any window of the mouse is open). The panel is as wide as its title
+                    and both boxes need. Rolled up, a panel is its title row
                     alone ("<< Havoc 9 Server >>"), as wide as before, and the panels under it in its column move up; its
-                    "V" rolls it down. A panel stays rolled up by what it is (its title), not by where it is drawn, while
-                    the game runs: after a map change one that comes back is rolled up again, and one that has not come
-                    back within a minute of the HUD being shown is forgotten. h9_rollup leaves the panels alone (they do
-                    not open and close as windows do). The short notices and the plaque of what you look at, which last a
-                    few seconds, have none.
+                    "V" rolls it down. A panel stays rolled up by what it is (its title), not by where it is drawn: on
+                    every server, through map changes and in later games (KEPT, below). h9_rollup leaves the panels alone
+                    (they do not open and close as windows do). The short notices and the plaque of what you look at, which last a
+                    few seconds, have neither box.
+   CLOSED PANELS    The "X" closes a HUD panel: it is hidden, and the panels under it in its column move up. Its lines are
+                    still read and laid out while it is closed, so it comes back current. It stays closed by its title, as a
+                    rolled-up panel stays rolled up (KEPT, below), apart from its roll-up: a panel closed while rolled up
+                    comes back rolled up. h9_hud_reopen shows every closed panel again (ARP's /menu, HUD options, 1).
+   MECH PANEL       The mech the player pilots (ARP_H9Mech) is a panel of its own under the bounties, "MECH": the mech's name
+                    ("Mech (Republic)") and a health bar, "Health  [bar]  640 / 800", green above half, yellow, red under a
+                    quarter (the numbers red too). The server sends it as two lines of the second HUD, kinds 20 (HUDK_MECH_HEAD)
+                    and 21 (HUDK_MECH_BAR, "<label>: <value> / <full>"), which this client takes out of that HUD as it does
+                    the WANTED lines; an older client shows them as text. It has the "^" and the "X" of every HUD panel, and
+                    goes with the player's death. cl_h9_arphud_mech (1, saved) switches it; cl_h9_arphud_list lists it.
+   HUD OPTIONS      Client commands, which ARP's /menu (HUD options, ARP_H9Menu) stuffs, and which the console takes too:
+                      h9_hud_reopen           every HUD panel closed by its X comes back; prints how many
+                      h9_hud_scale up|down|reset
+                                              cl_h9_vgui_scale (every H9 panel's size) a tenth bigger or smaller, held within
+                                              0.5 to 2.0, or back to 1.0; prints the new value
+                      h9_hud_toggle           cl_h9_arphud 1 to 0 (the server's text HUD) and back
+                    A server cannot set a client's cl_ cvars (Xash's cl_filterstuffcmd 1 refuses a stuffed cl_ name), so
+                    each option is a command of the client; a stuffed h9_hud_* runs (it has no filtered prefix).
    NO CURSOR        A menu has no cursor of its own: its "_" and "^" work with the mouse only while the cursor is up (the
                     inventory or another window of the mouse is open). How the mouse looks around is not changed; the keys
                     do it all instead. The three commands below are unbound; Options, Controls lists them:
@@ -1508,8 +1527,8 @@ An ARP window that the server opened can be put away without closing it and brou
                     (its rows are hidden): they are the weapons' until it is rolled down, and then they answer it again. A
                     rolled-up faction, bank, rank or inventory window takes ESC alone, which closes it; the number keys and
                     the wheel are the game's. A window that closes, a menu whose time runs out or that another takes the
-                    place of, forgets that it was rolled up; a new one comes up whole. Minimized while rolled up, a window
-                    comes back rolled up.
+                    place of, is still kept rolled up by its kind and its title: the next one of them comes up rolled up
+                    (KEPT, below). Minimized while rolled up, a window comes back rolled up.
    THE TABS         Along the top of the screen, in its middle, while anything is minimized: one tab each, oldest first,
                     with the window's title ("Bank", "ATM", "Faction", "Ranks", a menu's own title). While a cursor is up
                     (the inventory or any window of the mouse is open) a click on a tab restores that window where it was;
@@ -1521,9 +1540,19 @@ An ARP window that the server opened can be put away without closing it and brou
    THE SERVER       A minimized window that its server closes (a menu whose time runs out, one answered elsewhere or replaced by
                     another menu, a window the server closes) goes off the tabs and the strip. A newer window from the server
                     in the same place (a new menu, the bank window opened again) is shown as any other, and the minimized one
-                    is gone.
-   cl_h9_minimize   1 (saved). 0: no "_", no "^", no tabs, no strip, and whatever was minimized or rolled up comes back whole,
-                    the HUD panels too.
+                    is gone; but one of a kind and title kept minimized (KEPT, below) comes up minimized again.
+   KEPT             What you leave rolled up or minimized is kept in cl_h9_minimized, as cl_h9_windows keeps where the windows
+                    lie: a HUD panel by its title, a window by its kind and its title ("Bank", "ATM", "Faction", "Ranks",
+                    "Inventory", a menu's own title). It holds on every server, through map changes and in later games. A
+                    panel kept rolled up comes up rolled up and one kept closed stays hidden until h9_hud_reopen;
+                    a window kept minimized goes straight to its tab when the
+                    server opens it, and one kept rolled up comes up rolled up, until you restore it from its tab or roll it
+                    down. h9_windows_reset forgets all of it, with the windows' places. Thirty-two at most are kept.
+   cl_h9_minimize   1 (saved). 0: no "_", no "^", no "X" on the HUD panels, no tabs, no strip, and whatever was minimized,
+                    rolled up or closed comes back whole, the HUD panels too; what is kept stays kept, for when it is 1 again.
+   cl_h9_minimized  (saved) what is kept rolled up, closed or minimized, written by the game: "h:Needs|c:WANTED|m:4/Bank|r:1/Dock
+                    Master", h a HUD panel rolled up, c a HUD panel closed, m a window minimized and r one rolled up, a window
+                    by the number of its kind and its title. "" keeps nothing.
 ```
 
-Tests: reTS\cl_dll\tests\minimize_test.cpp (the cmake target minimize_test): what is on the strip and in what order, a full strip, a new menu in the place of a minimized one, that the strip's buttons and the tabs stay inside the width they are given on every screen size, the newest window each command acts on, that a rolled-up menu takes no number keys, the "^" of the faction, bank and rank windows (where it is, that rolled up only the title bar is drawn and clicked, that a closed window forgets it), and the "^" of the inventory window, the search and the exchange (the title bar alone, the X and the drag kept, forgotten on close), and the HUD panels' (a panel's key from its title, the rows a rolled-up panel keeps, rolled up by key through a map change and forgotten when it does not come back, all rolled down by cl_h9_minimize 0).
+Tests: reTS\cl_dll\tests\minimize_test.cpp (the cmake target minimize_test): what is on the strip and in what order, a full strip, a new menu in the place of a minimized one, that the strip's buttons and the tabs stay inside the width they are given on every screen size, the newest window each command acts on, that a rolled-up menu takes no number keys, the "^" of the faction, bank and rank windows (where it is, that rolled up only the title bar is drawn and clicked, that a closed window forgets it), and the "^" of the inventory window, the search and the exchange (the title bar alone, the X and the drag kept, forgotten on close), and the HUD panels' (a panel's key from its title, the rows a rolled-up panel keeps), and what cl_h9_minimized keeps (the marks, a window's key, the characters a key leaves out, the text and back, a text somebody typed, a short text, a full memo; a closed panel's mark apart from its roll-up, its text and back, a typed text with it, h9_hud_reopen forgetting the closed ones alone), and h9_hud_scale's steps (tenths, the range, reset, a value out of range).

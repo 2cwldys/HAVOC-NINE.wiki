@@ -35,7 +35,6 @@ Uniforms work through ARP_ForceModel (arp_h9_forcemodel, [docs\\ARP_SIEGE.txt](A
   arp_h9_uniforms 1                the uniforms' own switch
   arp_h9_forcemodel 1              the faction models are in force
   Apollo RP's team play runs       (arp_teamplay 1 on the map; ARP_TS sets arp_teamplay_on)
-  arp_h9_pro_anymodel 0            no Proletarian is let wear any model he likes
 ```
 
 Otherwise using a uniform says why and does nothing.
@@ -60,7 +59,7 @@ IT COMES OFF BY ITSELF (and the model goes back) when:
 
 - he no longer has the item. A drop or a gift takes it off first, then the item goes. A trade, a sale, a search or an admin's removal takes the item first, and the model goes back within a second (a check once a second). Dropping one of two keeps the other on. When a drop or a gift then fails (the other player's inventory is full), the uniform is off and still his: he can put it on again.
 - his faction may no longer wear it (a job change that moves him to another team; arp_h9_uniforms_disguise turned to 0 while he wears another faction's smuggler copy).
-- arp_h9_uniforms, arp_h9_forcemodel or team play is turned off, or arp_h9_pro_anymodel is turned on.
+- arp_h9_uniforms, arp_h9_forcemodel or team play is turned off.
 Each says so in the chat.
 
 DEATH, DISCONNECT, MAP CHANGE. Death keeps it on (TS keeps the model through a respawn). On a disconnect or a map change the uniform and its model are kept with the character (section 7) and put on again when he is back: once ARP has loaded his character, ARP_TS has placed him on his team, he is alive and the rule holds. He reads "You are wearing your MSR Uniform: ...". While the rule does not hold it stays kept, unworn. If it cannot be put on for 30 seconds because of him (no item, another faction) it is let go with a line that says why; a model no longer in the uniform's list is let go with "use the uniform to pick another".
@@ -143,7 +142,7 @@ CVARS (plugin default / configs\arp\arp.cfg)
                                        within a second. Read live.
   arp_h9_uniforms_custom_block "" / ;  more models custom clothing may not put on: names split by ";". Empty: only the factions' lists
                                        are refused. Read live.
-  The force's own: arp_h9_forcemodel, arp_h9_models_msr, arp_h9_models_ins, arp_h9_models_pro, arp_h9_pro_anymodel (COMMANDS.txt).
+  The force's own: arp_h9_forcemodel, arp_h9_models_msr, arp_h9_models_ins, arp_h9_models_pro (COMMANDS.txt).
 ```
 
 ## 9. TROUBLESHOOTING
@@ -151,7 +150,7 @@ CVARS (plugin default / configs\arp\arp.cfg)
 ```text
   "Uniforms are switched off on this server."           arp_h9_uniforms is 0.
   "Uniforms can be worn only while the faction models are in force ..."    arp_h9_forcemodel is 0, team play is not running on the
-                                   map, arp_h9_pro_anymodel is 1, or ARP_ForceModel is not loaded (the log says so at map load).
+                                   map, or ARP_ForceModel is not loaded (the log says so at map load).
   "Only the Middle Sea Republic may wear the MSR Uniform."    his team is another faction's.
   "Disguises are switched off ..."  a smuggler's copy while arp_h9_uniforms_disguise is 0.
   "None of the ... models is installed on this server."  every model of the list is missing from models\player.

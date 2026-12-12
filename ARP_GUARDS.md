@@ -18,7 +18,7 @@ Two halves. Apollo RP's plugin ARP_H9Guards.amxx decides where the posts are, wh
 
 - WHAT THEY WEAR. One of the side's list: arp\_h9\_models\_msr, \_ins, \_pro (msscript loads up to six of each list, picked at random, as the map starts). A player-made faction's soldiers wear its leader's model only when it is one of those loaded; else a Proletarian one. Their weapons are their side's loadout (msscript\_soldier\_weapons\_\*, else the bots' own: the Republic the M4A1 and the Glock 20, the Insurrection the AK-47 and the Glock 20); a near blow of bare hands or a blade may knock one away (msscript\_soldier\_disarm), then they take the next, and fight with their fists when none is left. Out of rounds they take the next too: the rifle, the pistol, a blade (msscript\_soldier\_melee), the fists. The weapon's model is in the hand (arp\_h9\_guard\_gunmodel, arp\_h9\_guard\_gun). They stand to shoot: a TS player model has no running fire.
 - WHOM THEY SHOOT. Of another side: the other one of the Republic and the Insurrection; a side at war with theirs; the side that besieges a town of theirs, or whose town they besiege. Whoever their side wants on sight: the Republic and the Insurrection from the bounty at which their bots attack (arp_h9_wanted_attack), a player-made faction from four stars, their own people too. For 20 seconds whoever hurt one of them. The monsters (msscript's races). Never a cloaked player, nor one who is cuffed or in jail. Bots by their side alone.
-- HOW. Within arp_h9_guard_range they shoot the nearest; beyond arp_h9_guard_chase from the post they give up and walk back. Their bullet does arp_h9_guard_damage: with arp_h9_guard_damage_mode 0 as a player's shot (TS's own damage; combat shielding still takes it), with 1 as a monster's blow, which the adventure's difficulty, armour, class and shield lessen.
+- HOW. Within arp_h9_guard_range they shoot the nearest; beyond arp_h9_guard_chase from the post they give up and walk back. Their bullet does arp_h9_guard_damage: with arp_h9_guard_damage_mode 0 as a player's shot (TS's own damage; combat shielding still takes it), with 1 as a monster's blow, which the adventure's difficulty, armour, class and shield lessen. On an adventure map it is always a monster's blow.
 - KILLED. Hurting a guard costs a bounty with his side as hurting one of its members does (arp_h9_wanted_hit), killing one as killing a member (arp_h9_wanted_kill); at war, nothing between the two sides is a crime. He drops nothing. He is back after arp_h9_guard_respawn seconds when nobody sees his post.
 - MARKS. With arp_h9_marks 1 and arp_h9_marks_npcs 1 a guard carries the red mark of ARP_FactionMarks, seen by whoever he shoots at.
 
@@ -52,7 +52,7 @@ The guards and the hunters are two uses of one faction soldier. With arp_h9_fact
    arp_h9_guard_chase        900         how far from the post they follow a foe
    arp_h9_guard_respawn      300         seconds before a killed guard is back
    arp_h9_guard_damage       14          one bullet
-   arp_h9_guard_damage_mode  0           0 a player's shot, 1 a monster's blow
+   arp_h9_guard_damage_mode  0           0 a player's shot, 1 a monster's blow (adventure maps: always 1)
    arp_h9_guard_gunmodel     1           a gun model in the hand
    arp_h9_guard_gun          models/p_ak47.mdl
    arp_h9_hunters_kind       1           1 bots, 2 msscript's soldiers, 3 both (arp.cfg 3)

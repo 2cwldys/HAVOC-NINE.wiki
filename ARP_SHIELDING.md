@@ -75,3 +75,5 @@ It needs the HAVOC 9 game library of this version (reTS). With another library u
 ```
 
 Other plugins: forward ARP_H9_ShieldTook(id, by) when a field took a blow of another player, ARP_H9_ShieldHit(id) at every hit it took.
+
+ARP_Inventory marks the cell of the shielding that is on WORN, as it marks the adventure's armour (ARP_H9Shielding's H9Shield_WornItem, with arp_h9_guns_held 1 or one inventory; [docs\\ARP_INVENTORY.txt](ARP_INVENTORY), section 14).

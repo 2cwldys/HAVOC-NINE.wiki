@@ -53,6 +53,8 @@ While you look at a standing mech an H9 game shows a small note under the crossh
 - Nobody can cuff, jail or search a mech's pilot.
 - Combat shielding ([docs\\ARP_SHIELDING.txt](ARP_SHIELDING)) is off while you pilot: climbing in switches a shell that is on off, keeping what it has left, and using the item, /shield or arp_shield inside is refused ("Not in a mech: it has its own armour."). After you climb out you switch it on again yourself.
 - The Mech's effects: no weapon is drawn in your hands (the guns are part of the model) and the M60 is drawn as the minigun in your view; a thruster flame on your back and the rocket sound while you stunt, the hydraulic surge as a stunt starts, the stomp and a ring of dust where a stunt or a hard fall lands (arp_h9_mech_fx). Your footsteps, the idle hum and the metal clang when you are hit are the Mech's: ts_matchmode plays them where it runs (its tsm_rp_sounds on a roleplay map), this plugin elsewhere.
+- Badly damaged, under 100 health (arp_h9_mech_smoke), a mech sparks, crackles and trails black smoke off its back, standing or piloted, the more often and the thicker the less health it has; a repair stops it while it lasts, and a repaired mech is clean.
+- Hurt, it looks it (arp_h9_mech_wear, 66 in arp.cfg, 0 stock): under 66 percent of its full health a mech wears its damaged skin (scraped to bare metal, dented, pitted by bullets, scorched in patches), under 33 percent its wrecked one (burnt panels, plates torn open on the wiring behind them, fluid run down from the tears, some lamps dead), standing or piloted. At or over 66 percent, after a repair, and once a pilot has climbed out (his own model again), it is whole. The looks are skins 1 and 2 of the mech models themselves (modelling\make-mech-damage.mjs), so a game whose models lack them draws the mech whole. The match modes' Mech does the same (tsm_mech_wear, [docs\\GAME_MODES.txt](GAME_MODES)).
 - The second HUD (the needs panel at the top right) shows "Mech (&lt;side&gt;)", your health and the mech's damage as a bar: green while it is light, red from
 - On an H9 game it rolls up with that panel's "^". (Its own panel: 9.)
 
@@ -109,9 +111,12 @@ A crash or a lost connection leaves a player on the server until its time-out, a
 ## 8c. AMMUNITION
 
 - A new mech from a shop is full: the M60's clip (100) and spare (120, arp_h9_mech_m60_reserve), its bay (240, arp_h9_mech_bay) and 12 rockets (arp_h9_mech_rockets). The menu of a standing mech says what it has ("Ammo 340 / 460 rounds, 8 / 12 rockets").
-- The ammunition goes with the item. A mech packed full is the plain item; one packed with less is an item of its own kind, "Mech (Republic) 65%" (the share of a full load, rounds and rockets together), kept by a key ("mech:msr#340r8": its rounds, in tens, and its rockets), the way a used combat shielding is. It is given, traded, stored, dropped and sold like the plain one, and setting it down gives back exactly that: the M60's clip first, then its spare, the rest in the bay, and the rockets. Its picture is the plain one's.
+- The ammunition goes with the item. A mech packed full is the plain item; one packed with less is an item of its own kind, "Mech (Republic), ammo 65%" (the share of a full load, rounds and rockets together), kept by a key ("mech:msr#340r8": its rounds, in tens, and its rockets), the way a used combat shielding is. It is given, traded, stored, dropped and sold like the plain one, and setting it down gives back exactly that: the M60's clip first, then its spare, the rest in the bay, and the rockets. Its picture is the plain one's.
 - The only refill is SPECIAL AMMUNITION (the item ammo_special#0, which the shops of npcs.ini sell as "ammo_special#0"): "4. Load ammunition" of a standing mech's menu takes them from your inventory one by one, each adding 120 rounds (arp_h9_mech_ammo_rounds) and 4 rockets (arp_h9_mech_ammo_rockets), up to full: an empty mech takes four. Refused, in red, when the mech is full or you have none. Anybody who may pilot it may load it.
 - A pilot uses no item at all (ARP's item use is refused: "Not while you pilot a mech."), so no other ammunition reaches the mech's guns.
+- A pilot has TS's superjump while he pilots, in any mode (the game library, by the mech's mark): climbing out takes it away again unless he is the specialist (a streak of 9 kills, which gives superjump itself) or had superjump before he climbed in.
+- A pilot takes no fall damage, in any mode and whatever the fall rule (h9_realfall); a map's killbox still kills him.
+- A mech travels nowhere. The city gate refuses a pilot ("Climb out and stash your mech first."), and a ship does not take off while a mech is aboard, piloted or standing: the ship stays, and its pilot is told to have the crew climb out and stash their mechs.
 
 ## 8d. LASERS AND THE M60
 
@@ -149,6 +154,8 @@ addons\amxmodx\data\arp_h9_mech.txt holds every mech of every map, one line each
    arp_h9_mech_repair_time    30       the seconds a repair takes
    arp_h9_mech_sounds         1        the power sequences
    arp_h9_mech_fx             1        the thruster and the landing dust
+   arp_h9_mech_smoke          100      under this much health it sparks and smokes; 0 never
+   arp_h9_mech_wear           0        under this percent of full health the damaged skin, under half of it the wrecked one; 0 always whole (arp.cfg: 66)
    arp_h9_mech_cooldown       180      seconds after his mech is destroyed before a character sets down another; 0: none
    arp_h9_mech_buyback        50000    what a dealer pays for a packed side's mech
    arp_h9_mech_buyback_bm     125000   what a dealer pays for a packed plain Mech

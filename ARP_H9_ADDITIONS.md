@@ -847,6 +847,7 @@ One switch holds all of them at their stock values: arp_h9 0 (arp.cfg ships 1; t
   arp_h9_ranks_soldier      1                      1                      live
   arp_h9_ranks_again        1440                   1440                   live
   arp_h9_ranks_innocent     5                      5                      live
+  arp_h9_ranks_prole_kills  1                      1                      live
   arp_h9_ranks_strikes      3                      3                      live
   arp_h9_ranks_days         3                      3                      live
   arp_h9_ranks_window       0                      1                      live, at each use

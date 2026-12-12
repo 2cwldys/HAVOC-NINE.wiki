@@ -261,6 +261,7 @@ A map has a port when it has bays and an NPC. No map file has to be changed for 
    arp_h9_ships_return 30           seconds to stand still for "Return to ship". 0: ships are reached at a spacedock only
    arp_h9_beamfx 1                  the transporter's light and sounds. 0: none
    arp_h9_beamfx_spawn 1            whoever comes into the world arrives in that light. 0: no
+   arp_h9_beamfx_npc 1              msscript's citizens, soldiers and salesmen arrive in it too. 0: no
    arp_h9_ships_smuggle 1           the transponder and the police's inspections. 0: neither
    arp_h9_ships_impound 25000       dollars for the release of an impounded ship. 0: the police cannot impound
 ```

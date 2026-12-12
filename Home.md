@@ -119,3 +119,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [STATUS_CHECK](STATUS_CHECK): THE STATUS CHECK -- every check this repository has, in one run, before a commit
 - [TESTFLOW](TESTFLOW): TESTFLOW -- what to check in the game after the build of 2026-11-13
 - [TOOLS](TOOLS): THE TOOLS FOLDER: WHAT IS IN IT
+
+## Everything else
+
+- [RAGDOLLS](RAGDOLLS)

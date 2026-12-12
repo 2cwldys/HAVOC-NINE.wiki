@@ -60,7 +60,8 @@ Files the game writes by itself (rcbot's .rld and profiles, settings.scr, user.s
 ```text
   SEEN      Going from a roleplay map to an adventure map (it froze).
   SEEN      One character screen for both modes, in our own look, with the same character.
-  BUILT     Choice of male or female (proletarian_healthy, prole_fem). No classes for now.
+  BUILT     Choice of male or female, each in one of two looks (male proletarian_healthy or
+            proletarian, female prole_fem or prole_bfem). No classes for now.
   BUILT     Up to 128 players in the adventure plugin.
   BUILT     Monsters hear on servers with 64 or more slots.
   BUILT     Apollo RP runs on adventure maps too (arp_h9_adventure). See the end of this file.

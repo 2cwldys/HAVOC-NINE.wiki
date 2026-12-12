@@ -14,9 +14,12 @@ What a faction puts on you:
    cuffing a member                                  arp_h9_wanted_crime   200
    tying or gagging a member (Rope, Tape)            arp_h9_wanted_crime   200
    taking things or money from a member in a search  arp_h9_wanted_crime   200
-   robbing a shop in a town the faction holds        arp_h9_wanted_crime   200
+   robbing a shop in a town the faction holds        arp_h9_wanted_crime   200; with arp_h9_rob_open 1 five stars at once
+                                                     (arp_h9_rob_stars), as the Electronic Lockpick below
    picking a lock in a town the faction holds        arp_h9_wanted_crime   200
    killing a Proletarian bot in a town it holds      arp_h9_wanted_civil   750
+   forcing a door with an Electronic Lockpick in a   four stars at once (arp_h9_elockpick_stars): the bounty is raised to
+   town the faction holds                            arp_h9_wanted_attack, or more stars' worth; one who has more keeps it
 ```
 
 The five of arp_h9_wanted_crime count once a minute for the same victim. Gagging and tying are the same kind. The Proletarian bots: a Proletarian, an Insurgent or a member of a player-made faction who kills one is wanted by whoever holds the town, a faction at war with his included. A member of the faction that holds the town is not, nor is one of the Republic.
@@ -53,6 +56,7 @@ What is no crime: anything against a faction at war with yours, when at least on
 - A player who kills you gets the bounties of every faction on you, and they are gone (arp_h9_wanted_reward), on adventure maps too. The same player is paid for killing you once in 7 days (arp_h9_wanted_again); until then your bounty waits for somebody else. A bot that kills you gets nothing: only the bounty of its own faction is gone.
 - The recruiter of a faction that has a bounty on you does not take you in.
 - The faction that holds a town is the law there (arp_h9_town_law): its members cuff without Cuffs, search, jail and fine as police do, use the police's door breakers and inspect ships at a port of that town, and that is no crime. It needs no job: the membership is enough, and it goes to the next holder with the town. A place that asks for police before it can be robbed counts that faction's members and soldiers in their place. Its own members cannot rob the shops and banks of the town. Outside the towns, and in a town the Proletarians hold, the police are the law.
+- OPEN ROBBERIES (arp_h9_rob_open 1, ARP_RobMod): in a town a faction holds anyone but its own members may rob a place, whatever his job, with no police or members in the server. The robber is wanted with arp_h9_rob_stars (5) stars at once, and every player gets a popup naming the place and the zone it is in. The cooldown and the one robbery at a time of rob.ini stay. Outside every town, and in a town the Proletarians hold, nobody puts a bounty on him for it.
 - OVER YOUR HEAD the members of a faction that wants you see 1 to 5 stars (arp_h9_marks_stars): how wanted you are with THEIR faction. Others see nothing, and a disguise hides them.
 - A RED MARK over the head of a player whose own faction wants him on sight (four stars or more with it): its members see him as they would an enemy, a teammate included (arp_h9_marks_wanted). Others see nothing, and a disguise hides it.
 - PAY IT to a member of the faction, player or bot: look at him and say /paybounty, or press E on him and take "Pay your bounty". The money comes from the wallet, then from the bank. A player who is paid keeps it (arp_h9_wanted_payee).
@@ -124,15 +128,18 @@ include\ApolloRP_H9Wanted.inc:
 ```text
    h9_crime(id, victim, kind)         id did it to victim, whose faction counts
    h9_crime_town(id, door, kind)      id picked the lock of this door, or with door 0 robbed somebody where he stands: the town's holder counts
+   h9_crime_stars(id, stars)          id did something in the town he stands in that wants him with this many stars at least: the town's holder
+                                      raises its bounty to what they take (ARP_H9Lockpick); answers that side, 0 when nobody did
    the kinds: H9_CRIME_CUFF, _TIE, _TAKE, _ROB, _LOCK
 ```
 
-Both answer 1 when a bounty went up, and 0 without ARP_H9Wanted. Cuffing is heard of by itself (the event Player_Cuffed).
+The first two answer 1 when a bounty went up, and 0 without ARP_H9Wanted. Cuffing is heard of by itself (the event Player_Cuffed).
 
 Public functions, by callfunc:
 
 ```text
    H9Wanted_Crime(id, victim, side, kind)   what the include calls; with victim 0 the faction is side
+   H9Wanted_StarsCrime(id, stars, 0)        what h9_crime_stars calls; the town is the zone box of his point (ARP_SiegeDoors), else his zone
    H9Wanted_List(id, text[], len)           the bounties on a player, a line each, the largest first, at most 4: side|title|bounty|on sight 0 or 1
    H9Law_Contraband(item, 0)                1 when the item is contraband, 0 when it is not or there is no such item
    H9Wanted_Seen(viewer, id)                the bounty the viewer's faction has on id, 0 for a disguised one

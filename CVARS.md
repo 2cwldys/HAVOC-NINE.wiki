@@ -28,6 +28,7 @@ The Xash3D FWGS engine of H9XASH, with the H9 patch chain in `xash3d-h9-patches/
 | Cvar | Default | What it does | Patch |
 |---|---|---|---|
 | `cl_h9_avatars` | `1` | H9: show players' havoc9.org pictures on the scoreboard (cl_avatar.c) | `engine-h9-avatars.patch` |
+| `cl_h9_chat_mouselook` | `1` | H9: the mouse turns the view while the say or say_team line is open (0: it does not) | `engine-h9-cursor.patch` |
 | `cl_h9_cloakfix` | `1` | H9: show a server-side cloak on your own model instead of the client dll's own third person transparency | `engine-h9-cloak.patch` |
 | `cl_h9_joinscreen` | `1` | H9: the menu's join screen while a server is joined (0: the console, as upstream) | `engine-h9-joinscreen.patch` |
 | `cl_h9_menuversion` | `0` | H9: the engine's own version line in the main menu's corner (0 hidden: the menu shows the game's build there; 1 drawn, under scr_drawversion) | `engine-h9-menuversion.patch` |
@@ -57,6 +58,7 @@ The Xash3D FWGS engine of H9XASH, with the H9 patch chain in `xash3d-h9-patches/
 | `h9_nr_gi` | `1` | h9_newrenderer: indirect light, the room's light bounced off what is round a surface, from the reflection probes (0 off, 1 normal, up to 3) | `engine-h9-newrenderer.patch` |
 | `h9_nr_glow` | `0.3` | h9_newrenderer: a faint halo at real light fixtures (texture lights, not signs, screens or neon), drawn over them only, no light on walls or floors (0 off, up to 2) | `engine-h9-newrenderer.patch` |
 | `h9_nr_ground` | `1` | h9_newrenderer: snow and water that lie on the ground in the weather (0 off, 1 on) | `engine-h9-weather.patch` |
+| `h9_nr_ground_acid` | `0` | h9_nr_ground: how much of the rain is acid rain, 0 to 1: the weather's puddles turn a faint sickly green (the game sets it) | `engine-h9-weather.patch` |
 | `h9_nr_ground_debug` | `0` | h9_nr_ground test, bits that take parts out: 1 walls and floors, 2 glass, 4 the near grid (traces, upload), 8 puddle places, 16 the game's prints and splashes, 32 the weather's puddles (no water lying for them), 64 the rain's ... | `engine-h9-bodysand.patch` |
 | `h9_nr_ground_rain` | `0` | h9_nr_ground: rain falling now, 0 to 1 (the game sets it) | `engine-h9-weather.patch` |
 | `h9_nr_ground_ready` | `0` | h9_nr_ground: the ground is drawn with what lies on it (the renderer sets it) | `engine-h9-weather.patch` |
@@ -115,6 +117,7 @@ The Xash3D FWGS engine of H9XASH, with the H9 patch chain in `xash3d-h9-patches/
 
 | Cvar | Default | What it holds | Patch |
 |---|---|---|---|
+| `_h9_disconnected` | `1` | H9: 1 while the client has no server, no join and no map loading (set by the engine) | `engine-h9-joinscreen.patch` |
 | `_h9_drop` | (empty) | H9: why the last join or game ended (set by the engine) | `engine-h9-joinscreen.patch` |
 | `_h9_logout_wait` | `0` | H9: seconds this server counts down before a disconnect leaves it (set by the server, ARP_H9Logout) | `engine-h9-logout.patch` |
 | `_h9idl` | `0` | H9: 1 in a game that answers its own listen server's h9_idlisten (set by the engine, cl_h9listen.c) | `engine-h9-listen.patch` |
@@ -160,6 +163,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `_h9arpvgui` | `1` | the userinfo key through which the server learns whether this game draws Apollo RP's menus as panels (set from cl_h9_arpvgui) | client library |
 | `_h9bank` | `0` | the userinfo key the server reads, 1 or 0 | client library |
 | `_h9corpse` | `1` | His game says it draws a dead player's body with the look its player had (H9Corpse): the server sends the look to games that say 1 (reTS dlls\ts_deadcorpse.cpp). | client library |
+| `_h9qt` | `1` | the server sends H9QThrow only to a game that says 1 | client library |
 | `_h9race` | `0` | the userinfo key through which the server learns whether this game draws the race HUD (set from cl_h9_racehud) | client library |
 | `_h9rank` | (empty) | 2, the message this game reads, or empty, which takes no room in the userinfo | client library |
 | `_h9wx` | `1` | the server sends H9Weather only to a game that says it knows it | client library |
@@ -186,6 +190,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_ctxmenu` | `1` | the menu of the use key (E) on a player (1): a list of what you can do to him, with a cursor, in place of the exchange offer; greyed rows say why they cannot be chosen. | client library |
 | `cl_h9_faction_place` | (empty) | "": in the middle, as large as at first | client library |
 | `cl_h9_factionwin` | `1` | /faction as a window (1), where the server has it (arp_h9_faction_window); 0: its text menus. | client library |
+| `cl_h9_freekeys` | `0` | which newer commands have been given their key where it was free: 1 ts_stats (P), 2 arp_storegun (O), 4 ms_ability grenade (J, on any map). | client library |
 | `cl_h9_gatetravel` | `1` | your game goes through the gate of a city into an adventure match of its own (1), and follows the leader you are tagged to into his own game; 0: it stays on this server. | client library |
 | `cl_h9_gestures` | `1` | the arm moves players' models show with the red laser MG42 (1): on a reload the left hand goes down to the drum and back, then up to the cover and back; when the bipod unfolds or | client library |
 | `cl_h9_gore` | `2` | what you see of a server's gore (2): 0 nothing, 1 blood alone, 2 limbs too. | client library |
@@ -204,6 +209,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_nearmiss` | `1` | rounds that pass close to you whizz on their path (1); 0: TS's own sound | client library |
 | `cl_h9_npc_gait` | `1` | a creature in a TS player model that walks with a weapon holds it with its upper body (0: as the server plays it) | client library |
 | `cl_h9_ownweapons` | `1` | your own weapon models: with a server's custom hands on (h9_customhands), a models\v_*.mdl of your own that is not the stock file is drawn in place of the server's hands copy (1, saved); | client library |
+| `cl_h9_quickthrow_view` | `1` | 1: the key J's grenade toss by the left arm in the view; 0: not | client library |
 | `cl_h9_racefx` | `1` | 0: none of the cars' effects below are drawn. | client library |
 | `cl_h9_racefx_debug` | `0` | 1: once a second, what the effects see (cars this frame, marks kept, the dark sprite, a car's bytes) | client library |
 | `cl_h9_racefx_lights` | `1` | The lights of a car. | client library |
@@ -263,12 +269,13 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_watertrails` | `1` | bubbles behind rounds and grenades under water (1) | client library |
 | `cl_h9_weather` | `2` | how much falls (2): 0 no rain or snow, 1 a third of it, 2 all. | client library |
 | `cl_h9_weather_notice` | `1` | as the weather turns, a line in the event log ("A storm is brewing.") and a short blue flash of the screen when rain or snow begins, sand coloured for a sandstorm, green for acid rain | client library |
-| `cl_h9_weather_screen` | `1` | what lands on your own screen while you stand out under the open sky (1): rain drops that sit, then run down (green in acid rain, with a faint fizz), snowflakes that melt, sand grit | client library |
+| `cl_h9_weather_screen` | `1` | what lands on the lens of your view while it is out under the open sky, in first and third person alike: 1 subtle, the default; 2 more; 0 none. | client library |
 | `cl_h9_weather_volume` | `0.8` | how loud rain, wind, sand and thunder are (0.8). | client library |
 | `cl_h9_windows` | (empty) | "": every window in its own place | client library |
 | `cl_h9_wrist` | `1` | your left wrist comes up with its light, and you hear it, while a window or menu of Apollo RP is open (1); 0: your own view stays as it is, the others still see it on you. | client library |
 | `h9_attach_answer` | (empty) | The game library's answer to h9_attach (the held weapon's attachments), read by the plugin h9_attachments: ok and the weapon's attachments, or why not (off, noplayer, dead, nogun, busy). | server library |
-| `h9_corpse_dm` | `5` | the seconds a dead player's body lies on a map of TS's own deathmatch (its name begins ts_), fading over the last two thirds; at least 1. | server library |
+| `h9_corpse` | `15` | the same on every other map (TS's own was 10); at least 1. | server library |
+| `h9_corpse_dm` | `10` | the seconds a dead player's body lies on a map of TS's own deathmatch (its name begins ts_), fading over the last two thirds; at least 1. | server library |
 | `h9_ctxanim` | `1` | Says that this game library has the contextual animations; ARP_H9Anim looks for it. | server library |
 | `h9_customvgui` | `1` | H9's purple (1), or The Specialists 3.0's own colours (0): TS's own menus and scoreboard in Half-Life's orange and in Arial, as TS 3.0 has them; H9's panels, the HUD and its | client library |
 | `h9_customweapons` | `1` | 1: the weapons H9 adds to TS (the PPSh-41, the laser rifle, the Mech's rocket launcher, the red laser MG42, and any it adds later) are in play. | server library |
@@ -288,6 +295,8 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `h9_gore_corpse_pile` | `500` | after this much damage a body is a pile of gore, searched like the body. | server library |
 | `h9_gore_drips` | `30` | a player with this much health or less leaves drops of blood. | server library |
 | `h9_gore_droid` | `2` | times every chance for a droid (oil, no blood). | server library |
+| `h9_gore_fall` | `25` | a fall that kills takes a leg off at the knee | server library |
+| `h9_gore_fall_damage` | `100` | the damage it needs (h9_realfall gives 100 at 15 m); a harder fall has more, and from twice the damage both legs may go. | server library |
 | `h9_gore_head` | `15` | a killing shot in the head bursts it | server library |
 | `h9_gore_head_damage` | `30` | the damage at which h9_gore_head holds | server library |
 | `h9_gore_heavy` | `30` | percent for a limb to come off by a killing shot of a heavy calibre, at the damage of h9_gore_heavy_damage; more damage has more | server library |
@@ -299,6 +308,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `h9_gore_shotgun` | `35` | a shotgun close up | server library |
 | `h9_gore_shotgun_damage` | `40` | the damage at which h9_gore_shotgun holds | server library |
 | `h9_gore_shotgun_range` | `300` | units that count as close up | server library |
+| `h9_grenade_enemiesonly` | `1` | server: on roleplay and adventure maps (msscript's), TS's grenade, thrown by hand or by the key J, hurts enemies only (1, default): never the thrower, a player of his | server library |
 | `h9_laserrifle` | `1` | the same for the laser rifle (weapon 40) | server library |
 | `h9_mechrocket` | `1` | present and 1 when the game library has the Mech rocket launcher (weapon 41), so a plugin can give a library without it another gun. | server library |
 | `h9_mechrocket_clip` | `4` | rockets in a clip (1 to 30): one salvo | server library |
@@ -504,13 +514,14 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### h9_weather
 
-`src/h9_weather.sma`. Config: `h9_weather.cfg`. 17 cvars.
+`src/h9_weather.sma`. Config: `h9_weather.cfg`. 18 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
 | `h9_weather` | `0` | 1: weather under the open sky, by the season and the server's country. |
 | `h9_weather_acid` | `0` | Acid rain: so many percent of the rain the season brings is acid rain instead (green, with a green fog), four hours of it at a time. |
-| `h9_weather_acid_interval` | `30` | seconds between two burns of acid rain for one player out in it, a third more or less (20 to 40). |
+| `h9_weather_acid_damage` | `1` | damage of one burn of acid rain. |
+| `h9_weather_acid_interval` | `5` | seconds between two burns of acid rain for one player out in it, a third more or less; the first a second or two after he steps out. |
 | `h9_weather_breath` | `1` | 1: breath is seen in the cold. |
 | `h9_weather_country` | (empty) | that country of havoc9.org. |
 | `h9_weather_debug` | `0` | 1: every change goes to the log |
@@ -1153,7 +1164,7 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ARP_H9Central
 
-`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Central.sma`. Config: `arp.cfg`. 11 cvars.
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Central.sma`. Config: `arp.cfg`. 13 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
@@ -1166,6 +1177,8 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `arp_h9_central_notice` | `0` | A banner at the top centre of the screen when a character comes into play: whether it is in HAVOC 9's central database or kept on this server only. |
 | `arp_h9_central_unsafe_notice` | `0` | When a character's last session ended unsafely (his game crashed or timed out, or he quit without the logout countdown), he is told once as it comes into play: a banner after the "connected" one, and a chat line. |
 | `arp_h9_ck_notice` | `0` | With permanent death on (tools\central_debug, The dead): everybody in the server reads in red at the top of the screen whose character is dead for good and who or what killed it, and hears a short sound (sound\h9\ck\toll.wav). |
+| `arp_h9_cloning` | `0` | Cloning Insurance (ARP_Items, ARP_NPCs, ARP_H9Central; [docs\\ARP_CENTRAL.txt](ARP_CENTRAL), Cloning Insurance). |
+| `arp_h9_cloning_spot` | (empty) | Where a character it saved comes back: "&lt;map&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [&lt;yaw&gt;]", the place of a standing player on that map. |
 | `arp_h9_opendoor` | `0` | 1: arp_opendoor (typed in the console, or bound to a key) opens or shuts the door one looks at, locked or not. |
 | `arp_h9_webnote` | `0` | A player of the browser game is told once, when his character is in play, that roleplay and adventure are made for the full game (havoc9.org/downloads) and that the other modes play in the browser. |
 
@@ -1299,6 +1312,17 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 |---|---|---|
 | `arp_h9_homes` | `0` | Home storage (ARP_H9Homes). |
 | `arp_h9_homes_slots` | `48` | The cells of one container. |
+
+#### ARP_H9Lockpick
+
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Lockpick.sma`. Config: `arp.cfg`. 4 cvars.
+
+| Cvar | Default | What it does |
+|---|---|---|
+| `arp_h9_elockpick` | `0` | The Electronic Lockpick (ARP_H9Lockpick, [docs/APOLLO_RP.txt](APOLLO_RP)): an item that forces open any door one looks at, sold by black markets (npcs.ini). |
+| `arp_h9_elockpick_price` | `100000` | What it costs at every salesman who sells it, in credits. |
+| `arp_h9_elockpick_stars` | `4` | The stars, 1 to 5, the town's holder wants him with after it (with the bounty they take, ARP_H9Wanted); he keeps more when he has more. |
+| `arp_h9_elockpick_time` | `10` | The seconds the drilling takes. |
 
 #### ARP_H9Logout
 
@@ -1642,12 +1666,13 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ARP_NPCs
 
-`apollo-rp/base/addons/amxmodx/scripting/ARP_NPCs.sma`. Config: `arp.cfg`. 18 cvars.
+`apollo-rp/base/addons/amxmodx/scripting/ARP_NPCs.sma`. Config: `arp.cfg`. 19 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
 | `arp_ammofill_cost` | `50` | How much it costs to refill ammo at the gun shop |
 | `arp_h9_bank_window` | `0` | 1 live, at each use |
+| `arp_h9_cloning_price` | `250000` | What it costs at every salesman who sells it, in credits. |
 | `arp_h9_enlist` | `0` | 30 live, at each use |
 | `arp_h9_enlist_kit` | `GLOCK-20C;armor_leather#0;10mm Auto Ammo:3;First Aid Kit:3` | What is in it: items by their names, ";" between them, ":" and a number for more than one. |
 | `arp_h9_market` | `0` | 1 live, within 5 seconds |
@@ -1697,6 +1722,15 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `arp_h9_tax_minutes` | `15` | 15 live, at each toll |
 | `arp_h9_tax_percent` | `1.0` | 0.10 live, at each toll |
 | `arp_h9_tax_treasury` | `0` | 1 live, at each eviction |
+
+#### ARP_RobMod
+
+`apollo-rp/base/addons/amxmodx/scripting/ARP_RobMod.sma`. Config: `arp.cfg`. 2 cvars.
+
+| Cvar | Default | What it does |
+|---|---|---|
+| `arp_h9_rob_open` | `0` | Robberies open to all but the town's own (ARP_RobMod, [docs/APOLLO_RP.txt](APOLLO_RP)). |
+| `arp_h9_rob_stars` | `5` | The stars, 1 to 5, the town's holder wants a robber with (with the bounty they take, ARP_H9Wanted); he keeps more when he has more. |
 
 #### ARP_Siege
 
@@ -1791,16 +1825,27 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ARP_Uniforms
 
-`apollo-rp/base/addons/amxmodx/scripting/ARP_Uniforms.sma`. Config: `arp.cfg`. 6 cvars.
+`apollo-rp/base/addons/amxmodx/scripting/ARP_Uniforms.sma`. Config: `arp.cfg`. 17 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
+| `arp_h9_oxygen` | `0` | 1: a worn suit uses its air on a vacuum map, shown in the OXYGEN panel; with none left he chokes. |
+| `arp_h9_oxygen_fill` | `100` | minutes a full suit's air lasts on a vacuum map; the percent one Oxygen Tank fills; the Dock Master's price of a tank |
+| `arp_h9_oxygen_minutes` | `30` | minutes a full suit's air lasts on a vacuum map; the percent one Oxygen Tank fills; the Dock Master's price of a tank |
+| `arp_h9_oxygen_tank_price` | `2500` | minutes a full suit's air lasts on a vacuum map; the percent one Oxygen Tank fills; the Dock Master's price of a tank |
+| `arp_h9_spacesuit` | `0` | Space suits and the vacuum (ARP_Uniforms, [docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS), 12). |
+| `arp_h9_spacesuit_price` | `25000` | the Dock Master's price of a space suit |
 | `arp_h9_uniform_sounds` | `0` | 1: a uniform is heard going on and coming off (a rustle and a buckle, an unzip; sound/h9/uniform_on.wav, uniform_off.wav). |
 | `arp_h9_uniforms` | `0` | 1 live, within a second |
 | `arp_h9_uniforms_custom` | `0` | 1: custom clothing (the item of that name in uniforms.ini, sold by the hive's general stores): using it asks for a model's name, and that model is put on whatever the wearer's faction, as a uniform that comes off like the others. |
 | `arp_h9_uniforms_custom_block` | (empty) | more models custom clothing may not put on: names (folders of models/player) split by ";". |
 | `arp_h9_uniforms_disguise` | `0` | 1 live, within a second |
 | `arp_h9_uniforms_hide` | `1` | 1: a disguise also hides who wears it: people see the uniform's cover name and faction, and no job, until he hurts somebody, is searched or dies. |
+| `arp_h9_vacuum_damage` | `5` | the vacuum: the damage of each breath he does not get, and the seconds between them (at least 1) |
+| `arp_h9_vacuum_every` | `2` | the vacuum: the damage of each breath he does not get, and the seconds between them (at least 1) |
+| `arp_h9_vacuum_force` | `0` | 1: this map is a vacuum map whatever its name (a test). |
+| `arp_h9_vacuum_prefix` | `adv_space_` | a map whose name begins with this is a vacuum map. |
+| `arp_h9_vacuum_sounds` | `0` | 1: a choking player gasps (player/breathe2.wav, player/pain1-3.wav; read at map load for the precache). |
 
 #### ARP_Zones
 

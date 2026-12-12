@@ -266,7 +266,7 @@ A map has a port when it has bays and an NPC. No map file has to be changed for 
    arp_h9_ships_impound 25000       dollars for the release of an impounded ship. 0: the police cannot impound
 ```
 
-The transponder's price is in the Black Market's lines of npcs.ini:  sell "Smuggler's_Transponder 200000"
+The transponder's price is in the Black Market's lines of npcs.ini:  sell "Smuggler's\_Transponder 200000" SPACE SUITS. A port NPC with "suit" in its does line (does = dock, fuel, suit: the Dock Master of h9\_tsrp\_hive) has "Buy a space suit or oxygen": the Space Suit for arp\_h9\_spacesuit\_price (25000) and Oxygen Tanks, one or five, for arp\_h9\_oxygen\_tank\_price (2500) each, while arp\_h9\_spacesuit is 1 (the tanks while arp\_h9\_oxygen is 1). The items are ARP\_Uniforms'; docs\ARP\_UNIFORMS.txt, 12. VACUUM MAPS (docs\ARP\_UNIFORMS.txt, 12: adv\_space\_ maps and configs\arp\space\_maps.ini) are never the goal of "Join random adventure": an open server on one is left out, and the random adventure of this game never is one. They are picked by hand only, and the Adventures, Ports and Other servers lists mark them " (vacuum)".
 
 ## 6. COMMANDS
 

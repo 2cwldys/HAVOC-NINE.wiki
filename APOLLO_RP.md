@@ -93,6 +93,9 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
       MINISTER, AUTHORISED PERSONNEL, or KEYHOLDERS for a property that names no letter. With a price the hint "Say /buy to purchase" ends it. A door of no property says nothing.
     - AN NPC. Its name is the heading, then ROLE (SHOP, BANK, DOCTOR, GUN SHOP or ATM, from the handler its plugin gave it) and the hint "Press use (default e) to use". An NPC is not a property: it shows no owner
       and no affiliation, whether or not its npcs.ini block has a property line (that line only says which property a shop's sales add their profit to: section 11).
+    - A MONSTER OF MSSCRIPT'S (a mutant, a beast, any other of its NPCs that is not a salesman, a talker, a citizen or a soldier, all of which have their own plaque):
+      a SMALLER plaque (HUDK_PLAQUE_SMALL heading, 0.7 of a plaque and a font one step smaller): its name (Toxic Mutant), HEALTH of its most, and STANCE: HOSTILE in red
+      for an enemy of players, FRIENDLY as a badge for the rest. The game without panels gets "<name>" and its health as text.
     - A PLAYER (arp_hover_message, 1). His name, JOB (his rank) when he has one, and AFFILIATION from the access letters of his job: MIDDLE SEA REPUBLIC for a job with the police letter, the medical letter or g (a Cadet to the Lord
       Minister, the M- ranks too), INSURGENCY for a letter of arp_h9_insurgent_access (i: the Insurrection's ranks hold it), ADMINISTRATION for the admin letter alone (an
       Administrator), anyone else CIVILIAN (PROLETARIAN while team play runs). A player who is not alive is not described. A bot, a roaming citizen of tsrp_roambots, has no job: while team play runs (below) its team field gives
@@ -204,6 +207,9 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
      last lines sent. The HUD is a panel at the top left. cl_h9_arphud 0 gives him the text HUD (arp_hudstate says TEXT HUD
      within two seconds), arp_hud_panel 0 on the server gives everyone it, and each cl_h9_arphud_* set to 0 takes that part
      off. cl_h9_arphud_list says what the game holds and why. A player on any other client is a TEXT HUD in arp_hudstate.
+     On an adventure map (arp_h9_adventure_on) the panel is cut to what counts there: the character's name, Credits and Job
+     (ARP_HUD), and the lines of what he wears or uses (faction, uniform, cloak, items, wanted); no Location (ARP_Zones), no Held
+     by (ARP_SiegeDoors), no bank, salary or payday.
   3. With content: /items and /menu show their entries, each NPC opens its menu, as H9 panels with cl_h9_arpvgui 1 and as
      text menus with 0 (the other H9 panels unchanged), and h9_vgui 0 on the server gives text menus to everyone.
   3a. arp_menu (or say /menu) opens the ARP Client Menu: Inventory (runs say /items), My money and job (a chat
@@ -238,7 +244,7 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
 ## 7. WHERE THINGS ARE
 
 ```text
-  apollo-rp\ORIGIN.txt        what H9 changed, items 1 to 130
+  apollo-rp\ORIGIN.txt        what H9 changed, items 1 to 132
   reTS\cl_dll\h9_arphud.cpp   the client's panels for the HUD (client.dll.patch, 30)
   apollo-rp\ARP_IDS.txt       the account key: design, migration, limits, going back
   apollo-rp\H9.patch, H9-arpbotjobs.patch, H9-menus.patch, H9-arpfix.patch, H9-arpcontent.patch, H9-arphud.patch, H9-arpaudit.patch, H9-arpevents.patch, H9-arpjobs.patch,
@@ -434,6 +440,8 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
     money taken in a search (37)                     arp_h9_search_money (1); a game that   items only, as the search was
                                                      says _h9vgui 9
     Cuffs, Tape and Rope as items (38)               arp_h9_restraints (1), arp_h9_rope_length (150)   stock: none of them exists (the shops' lines say BAD ITEM ID)
+    Cloning Insurance, the item that spares one      arp_h9_cloning (1), arp_h9_cloning_price stock: no such item; the doctor's sell line names no item
+    permanent death (docs\ARP_CENTRAL.txt)           (250000), arp_h9_cloning_spot ("")
     the handcuff symbol over a cuffed head (39)      arp_h9_cuffsprite (1)                  none
     [ARP] chat lines as popups that fade (40)        arp_h9_toast (1; 2 both, 0 chat)       chat only, as stock
     the context menu of the use key on a player     arp_h9_ctxmenu (1; the plugin's own    0: the use key does what it did (the exchange of goods, the search of a
@@ -594,6 +602,12 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
     the bots (docs\ARP_CLOAK.txt)
     ARP_H9Cloak: the scanning device, which shows     arp_h9_scan (0; arp.cfg 1)             0: no such item; what players have stays saved
     up the cloaked near its user (docs\ARP_CLOAK.txt, 3)
+    ARP_H9Lockpick: the Electronic Lockpick, which   arp_h9_elockpick (0; arp.cfg 1),       0: no such item; what players have stays saved
+    forces open any door (docs\ARP_WANTED.txt)       arp_h9_elockpick_price (100000),
+                                                     arp_h9_elockpick_time (10),
+                                                     arp_h9_elockpick_stars (4)
+    ARP_RobMod: robberies open to all but the        arp_h9_rob_open (0; arp.cfg 1),        0: stock, rob.ini's mincops and flags
+    town's own faction (docs\ARP_WANTED.txt)        arp_h9_rob_stars (5)
     ARP_H9NpcVoices: the NPCs speak, with the lines  arp_h9_npcvoice (0; arp.cfg 1),        0: they say nothing
     of npc_lines.txt (docs\TEXT_TO_SPEECH.txt, 3f)   arp_h9_npcvoice_idle (150)
     ARP_H9Travel: characters and ships are saved     none: it works only when an exit of    nothing happens without the adventure plugin
@@ -653,7 +667,8 @@ THE SETTINGS BEHIND THESE SWITCHES. configs\arp\arp.cfg says above each what it 
     Salesmen: arp_h9_salesmen, arp_h9_salesmen_models, arp_h9_salesmen_respawn.
     Adventure: arp_h9_adventure, arp_h9_adventure_guns, arp_h9_adventure_teams.
     Talking: arp_h9_ooc_cooldown (5 in arp.cfg: seconds between two OOC messages of one player).
-    Central: arp_h9_central_grace, arp_h9_central_leavetime, arp_h9_central_names, arp_h9_central_notice, arp_h9_central_unsafe_notice, arp_h9_webnote, arp_h9_ck_notice, arp_h9_combatlog_bank, arp_h9_combatlog_skills, arp_h9_opendoor.
+    Central: arp_h9_central_grace, arp_h9_central_leavetime, arp_h9_central_names, arp_h9_central_notice, arp_h9_central_unsafe_notice, arp_h9_webnote, arp_h9_ck_notice, arp_h9_combatlog_bank, arp_h9_combatlog_skills, arp_h9_opendoor,
+                 arp_h9_cloning_price, arp_h9_cloning_spot.
     Bodies: arp_h9_botloot, arp_h9_botloot_chance, arp_h9_botloot_items, arp_h9_botloot_max, arp_h9_botloot_min, arp_h9_deathloot, arp_h9_deathloot_time.
     Containers: arp_h9_boxglow, arp_h9_trash_empty, arp_h9_trash_refill.
     Needs: arp_h9_fountain_drink, arp_h9_fountain_pause, arp_h9_starve_damage, arp_h9_starve_every, arp_h9_starve_noise_max, arp_h9_starve_noise_min.
@@ -670,6 +685,8 @@ THE SETTINGS BEHIND THESE SWITCHES. configs\arp\arp.cfg says above each what it 
     Faction AI: arp_h9_factionai_help, arp_h9_patrols, arp_h9_patrols_every, arp_h9_patrols_towns, arp_h9_factionai_follow_far, arp_h9_factionai_defend. Citizens on foot: arp_h9_civilians.
     Citizens and soldiers out of the water, over every town: arp_h9_npc_footing, arp_h9_npc_spread. NPCs over a counter: arp_h9_npc_reach. Faction buildings' doors shut by themselves: arp_h9_doors_autoclose.
     Uniforms: arp_h9_uniforms_custom, arp_h9_uniforms_custom_block, arp_h9_uniforms_hide, arp_h9_uniforms_only.
+    Space suits and the vacuum (docs\ARP_UNIFORMS.txt, 12): arp_h9_spacesuit (the switch, stock 0), arp_h9_spacesuit_price, arp_h9_vacuum_damage, arp_h9_vacuum_every,
+    arp_h9_vacuum_sounds, arp_h9_vacuum_prefix, arp_h9_vacuum_force, arp_h9_oxygen, arp_h9_oxygen_minutes, arp_h9_oxygen_fill, arp_h9_oxygen_tank_price.
     Players: arp_h9_doorlock, arp_h9_heal, arp_h9_heal_medic, arp_h9_panels.
 ```
 

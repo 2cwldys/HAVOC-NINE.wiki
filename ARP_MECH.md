@@ -201,3 +201,5 @@ Plugin order: after ARP_H9Stuck in plugins.ini (it is no chat listener). ARP_Cor
 - The rows in the HUD's needs panel: that is where the mech's health is until the client change of 9.
 - The weapons did not come back as he climbed out: they are in his inventory; using them takes them out.
 Not seen in a game yet.
+
+ON A VACUUM MAP ([docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS), 12) a mech is as good as a space suit: its pilot takes no vacuum damage, makes no choking sound and uses no air while he is inside it (H9Mech_Piloting). The moment he gets out, the vacuum's rules are his again.

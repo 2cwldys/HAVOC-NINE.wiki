@@ -81,11 +81,11 @@ What a player sees:
 - While the character is in play its name is the player's name on the server (arp_h9_central_names 1; 0, the plugin's own default: his own name stays): admin commands, the scoreboard and the console find him by it. A name he sets meanwhile is kept as his own for later; his own comes back when he puts the character away or takes another.
 - A player of the web client is told once, when his character has come into play, that roleplay and adventure are made for the full game and that the other modes play in the browser (a banner and a chat line; arp_h9_webnote 0: nobody is told). The page marks its players with h9_web 1 in their userinfo.
 - The character screen of the adventure plugin, on roleplay and adventure maps alike, with the characters of the central database. A server without that plugin has a text menu instead.
-- ts_character (or /characters) opens it again. Picking another character saves the one in play and lets it go first.
+- ts_character (or /characters, or "Character select" in the M menu) opens it again. Picking another character saves the one in play and lets it go first.
 - Each character's figure there wears the player model it wore in the world when it was last saved: its faction's model, a uniform, custom clothing, a player-made faction's model, or the adventure's look; never a mech it piloted. The adventure plugin keeps it with the character, and the database has it in the adventure part's summary ("look"). A character not seen in the world since this came in wears its plain look until it has been.
 - After a map change the character in play is loaded again without asking.
 - Where a character left a map is in its data as "spot:&lt;map&gt;", with the SHA-256 of the map's file: the next time it comes into play on that map, on any server with that file, it comes out there (arp_h9_logoff_spot; ARP_H9Gate). Places on other maps older than 7 days are taken out at a save. With arp_h9_autospawn 1 the player is brought into play as soon as the character he picks, or had in play, is loaded: no Fire to press.
-- A name and a gender are chosen when a character is made, and the gender stays.
+- A name and a gender are chosen when a character is made, and the gender stays. With the gender comes its base look, one of four figures on the screen: a man as proletarian_healthy (the first) or proletarian, a woman as prole_fem (the first) or prole_bfem (blonde). It is the character's plain look wherever one is used: the model it comes into play in, which Apollo RP then keeps as the player's own (a uniform taken off gives it back). The adventure plugin keeps it with the character (its quest H9BASE), and each save with an adventure part writes it into the data as "base" (0 or 1). A character made before the choice has none, and wears the first look of its gender, as before.
 What a map does not know stays in the database as it is: an item it does not have, a job it does not offer (the player is Unemployed there), and the guns, uniform, bounties, the time of the last free equipment (enlist) or the faction when the plugin that keeps them does not run. So a visit to an adventure map costs nobody their rank or their things.
 
 Ships are central too ([ARP_SHIPS.txt](ARP_SHIPS), section 2): the same ship, hold, crew and deed on every central server. So are the factions that players make ([ARP_FACTIONS.txt](ARP_FACTIONS), section 6). Home containers are still each server's own, as the property is.
@@ -201,6 +201,7 @@ Which switch do you want? All of them are lines in arp.cfg, and count after a ma
   no Apollo RP on adventure maps              arp_h9_adventure "0"
   no banner about the central database        arp_h9_central_notice "0"
   no notice of a permanent death              arp_h9_ck_notice "0"
+  no Cloning Insurance                        arp_h9_cloning "0"
   no penalty for leaving in a fight           arp_h9_combatlog "0"
   original Apollo RP, none of H9's additions  arp_h9 "0"   (central is off as well)
 ```
@@ -233,6 +234,18 @@ Off unless you turn it on: tools\central_debug, The dead. It is one switch for e
 ```
 
 Central admins (section 4) and H9's site admins are spared: their characters die as without permanent death.
+
+Cloning Insurance (arp_h9_cloning 1 in arp.cfg; 0: no such item). A doctor sells it for arp_h9_cloning_price credits (250000): on h9_tsrp_hive the Medical Division Cloning Officer, outside the Midgar Lab in Alexandria, by the console of its gate. While permanent death is on, a character that dies with one in its inventory is not buried: the death uses the policy up, and the character comes back as from any death (what it carried goes into the body as at any death on a roleplay map; on an adventure map nothing is taken). With permanent death off it stays where it is and covers the next death that would be permanent.
+
+```text
+  One to a character   the doctor does not sell a second one to a character that holds one.
+  Bound                inventory.ini marks it bound: it cannot be dropped, given, exchanged,
+                        sold to a salesman, put into any container (body, vault, ship, home,
+                        trash), taken out of one, or picked up. One death uses it up.
+  Where it comes back  arp_h9_cloning_spot "<map> <x> <y> <z> [<yaw>]" puts the character
+                        there on that map as it comes back. Empty (the default), or another map:
+                        where TS spawns it.
+```
 
 Everybody in the server is told: the name in red at the top of the screen for a few seconds, who killed it or what it died of, and a short sound (arp_h9_ck_notice 0: nobody is told).
 

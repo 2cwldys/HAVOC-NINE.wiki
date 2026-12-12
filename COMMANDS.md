@@ -1095,6 +1095,29 @@ ms_ability grenade|class|super
      config.cfg, userconfig.cfg or autoexec.cfg uses, and never changes a key
      the player bound (cl_ms_abilitybinds). In the Controls menu, under
      ADVENTURE.
+     ms_ability grenade (key J) is a quick throw on EVERY map: the grenade
+     leaves your left hand while your weapon stays raised and ready in
+     your right (its clip, rounds and attachments as they were; one throw
+     every 0.6 s at most). A TS grenade you carry in your weapon slots goes first, one
+     of them used up. When you carry none: on adventure and roleplay maps
+     one "M61 Grenade" of the Apollo RP inventory (12 s between such
+     throws), or a class's own grenade on an adventure map; on TS and match
+     maps "You carry no grenade." Using an "M61 Grenade" in the inventory
+     puts TS's grenade into your weapon slots, on adventure maps as on
+     roleplay maps. Every grenade is TS's own, thrown by hand or by J (its
+     3 s fuse and blast). On roleplay and adventure maps it hurts enemies
+     only (h9_grenade_enemiesonly): never you, a player of your team
+     (Apollo RP's job teams and player-made factions) or of your squad
+     (ARP_H9Tags); monsters there take the adventure grenade's damage
+     from it (fire, 140 within 64 units, none past 256). On TS and match
+     maps it is TS's grenade as ever (friendly fire as the server says,
+     the thrower hurt too). Your model
+     plays TS's throw; in your view your left arm comes up with the
+     grenade and tosses it, as the wrist comes up for an Apollo RP window
+     (cl_h9_quickthrow_view). reTS dlls\h9_quickthrow.cpp.
+     New players have J in the stock config; H9's client.dll gives J once
+     to a player who has no key for it and no config binding J
+     (cl_h9_freekeys 4).
 ```
 
 ```text
@@ -3039,6 +3062,15 @@ ITS CENTRAL ([docs\\ARP_CENTRAL.txt](ARP_CENTRAL)). arp_h9_central_notice  (cvar
    arp_h9_ck_notice  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        With permanent death on: everybody in the server reads for 6 seconds, in red at the top of the screen, whose character is dead for good and who or what killed it (a player
        and the weapon, a monster, a fall, drowning, a door, a lift, a laser, an explosion), and hears a short sound. 0: nobody is told. The sound needs a map change after a 0.
+   arp_h9_cloning  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; read from the file when the items are registered, so a change needs a map change)
+       Cloning Insurance (ARP_Items, ARP_NPCs, ARP_H9Central; docs\ARP_CENTRAL.txt). The item exists, and the salesmen whose npcs.ini block lists it sell it (on h9_tsrp_hive the
+       Medical Division Cloning Officer outside the Midgar Lab). With permanent death on, a character that dies holding one is not buried: the death uses it up and he comes
+       back as from any death. One to a character; inventory.ini marks it bound: it cannot be dropped, given, exchanged, sold, stored, taken from a container or picked up.
+       0: no such item.
+   arp_h9_cloning_price  (cvar, default 250000; configs\arp\arp.cfg)
+       What Cloning Insurance costs at every salesman who sells it, in credits. The number of his npcs.ini sell line is not used, and the market does not move it. Live.
+   arp_h9_cloning_spot  (cvar, default ""; configs\arp\arp.cfg)
+       "<map> <x> <y> <z> [<yaw>]": a character that Cloning Insurance saved comes back there, on that map (a standing player's origin). Empty, or another map: where TS spawns him. Live.
    arp_h9_combatlog  (cvar, plugin default 0; configs\arp\arp.cfg ships "30")
        Leaving in a fight (ARP_H9CombatLog). Who leaves the server, or changes to another character, within this many seconds of fighting another player is punished when the character is next in
        play on any central server. Damage between two real players counts, for both; a death ends it. 0: no penalty. Live.
@@ -3347,6 +3379,30 @@ ITS CLOAKING DEVICE ([docs\\ARP_CLOAK.txt](ARP_CLOAK)). /cloak  (chat), arp_cloa
        The seconds a scan shows somebody up.
    arp_h9_scan_wait  (cvar, default 30; configs\arp\arp.cfg)
        The seconds before the scanning device can scan again.
+```
+
+ITS ELECTRONIC LOCKPICK ([docs\\APOLLO_RP.txt](APOLLO_RP)). arp_h9_elockpick  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; read from the file when the items are registered, so a change needs a map change)
+
+```text
+       The Electronic Lockpick (ARP_H9Lockpick), sold by black markets. 1: an item that forces open any door you look at, of any kind: hold still while a bar
+       fills, sparks fly and it drills; moving away or being hurt stops it and you keep it. A full bar opens the door with a clang and uses the item up. In a
+       town it is a crime: the faction that holds it wants you with arp_h9_elockpick_stars stars. 0: no such item.
+   arp_h9_elockpick_price  (cvar, default 100000; configs\arp\arp.cfg)
+       What it costs at every salesman who sells it, in credits.
+   arp_h9_elockpick_time  (cvar, default 10; configs\arp\arp.cfg)
+       The seconds the drilling takes.
+   arp_h9_elockpick_stars  (cvar, default 4; configs\arp\arp.cfg)
+       The stars, 1 to 5, that the holder of the town wants you with after it, with the bounty they take; more stay. Outside every town nobody wants you for it.
+```
+
+ITS OPEN ROBBERIES ([docs\\ARP_WANTED.txt](ARP_WANTED)). arp_h9_rob_open  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       ARP_RobMod. 1: in a town a faction holds (ARP_Siege) its own members cannot rob a place there, and anyone else may, whatever his job and with no
+       police or members in the server. The robber is wanted with arp_h9_rob_stars stars at once, and every player gets a popup naming the place and the
+       zone it is in. 0: stock Apollo RP, rob.ini's mincops and flags decide.
+   arp_h9_rob_stars  (cvar, default 5; configs\arp\arp.cfg)
+       The stars, 1 to 5, that the holder of the town wants a robber with, with the bounty they take; more stay. Outside every town nobody wants you for it.
 ```
 
 ITS /SIT ([docs\\APOLLO_RP.txt](APOLLO_RP)). /sit  (chat), arp_sit  (your console)
@@ -3839,6 +3895,37 @@ ITS SIEGE ALARM. ARP_SiegeAlarm ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10) p
        Puts into msscript's cvar msscript_uniform_got the player model of the uniform that player wears, or keeps to put on again; "" for none or while
        arp_h9_uniforms is 0. The character screen's figure of the character being played wears that model (msscript_mm.dll item 32), and the look
        his character keeps for that screen waits while a uniform kept for him is not on him yet (msscript_mm.dll item 37).
+   arp_h9_spacesuit  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the Space Suit ([Space Suit] in uniforms.ini, space=1) can be worn and the Dock Master sells it, and a vacuum map chokes. Using the suit puts it on at once:
+       its model follows the wearer's look (proletarian -> proletarian_space, proletarian_healthy -> proletarian_h_space, prole_fem -> proletarian_fem_space,
+       prole_bfem -> proletarian_bf_space; a variant wears its base's suit, any other look the suit of his gender), and taking it off gives back the model he had.
+       It needs no faction and no team, and the force keeps it whatever its rule. A VACUUM MAP: a name that begins with arp_h9_vacuum_prefix, or one of
+       configs\arp\space_maps.ini. There a living player who wears no suit (or whose suit's air is gone) chokes until he dies; inside a mech he pilots he needs
+       none; bots do not choke. Random travel (the gate's and the ship's Join random) never goes to a vacuum map. 0: stock ARP. Read live. docs\ARP_UNIFORMS.txt, 12.
+   arp_h9_spacesuit_price  (cvar, plugin default 25000; configs\arp\arp.cfg ships 25000)
+       The Dock Master's price of a space suit. Read live.
+   arp_h9_vacuum_damage, arp_h9_vacuum_every  (cvars, plugin defaults 5 and 2; configs\arp\arp.cfg ships 5 and 2)
+       The vacuum: the damage of each breath a player without air does not get, and the seconds between them (at least 1). 5 every 2 s kills from 100 health
+       in 40 seconds. The game's own damage from within, as drowning: no armour or shielding stops it. Read live.
+   arp_h9_vacuum_sounds  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: a choking player gasps (player/breathe2.wav) with a pain sound (player/pain1-3.wav) at each breath. 0: silent. Read at map load for the precache.
+   arp_h9_vacuum_prefix  (cvar, plugin default "adv_space_"; configs\arp\arp.cfg ships "adv_space_")
+       A map whose name begins with this is a vacuum map; configs\arp\space_maps.ini names more (one map a line, * for any letters, ; a comment).
+       "" : only the list. Read live.
+   arp_h9_vacuum_force  (cvar, plugin default 0; configs\arp\arp.cfg ships 0)
+       1: this map is a vacuum map whatever its name, while arp_h9_spacesuit is 1. A test: set it on a rig map. Read live.
+   arp_h9_oxygen  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: a space suit worn on a vacuum map uses its air (arp_h9_oxygen_minutes), shown in the OXYGEN panel; with none left he chokes until he fills it with an
+       Oxygen Tank. The air is kept with the character (the table arp_h9_oxygen; "oxygen" in the central character's data). 0: the air never ends. Read live.
+   arp_h9_oxygen_minutes, arp_h9_oxygen_fill, arp_h9_oxygen_tank_price  (cvars, plugin defaults 30, 100, 2500; configs\arp\arp.cfg ships the same)
+       Minutes a full suit lasts on a vacuum map; the percent one Oxygen Tank fills; the Dock Master's price of a tank. Read live.
+   arp_oxygen, say /oxygen  (console and chat; a player)
+       His suit's air, and hides the OXYGEN panel or shows it again.
+   arp_h9_vacuum_status  (console command: the server's console or rcon)
+       Whether this map is a vacuum map and why (the prefix, space_maps.ini, arp_h9_vacuum_force), the vacuum's and the air's numbers, and each player's suit,
+       air and gender.
+   arp_h9_spacesuit_for <model> [male|female]  (console command: the server's console or rcon)
+       The space suit a player of that look wears, by uniforms.ini's map line (no gender: the look's own, "fem" in its name a woman, "bfem" a blond one).
    arp_h9_bot_jobs  (cvar, plugin default ""; configs\arp\arp.cfg ships "Soldier;Insurgent;Laborer")
        Bots have no job of their own, so their plaque says Unemployed. While Apollo RP's team play runs, a bot's plaque names the job this gives its team: three
        names split by ";" for the Middle Sea Republic, the Insurrection and the Proletarians. Display only: no job, access letter, pay or team changes. "" (or an
@@ -4418,6 +4505,10 @@ cl_h9_muzzlecrack_dist &lt;units&gt;  the distance at which the crack of a weapo
                                  upstream Xash3D does
  _h9_drop                        why the last join or game ended: set by the
                                  engine, read-only; the join screen shows it
+ _h9_disconnected                1 while the game has no server at all (no
+                                 game, no join, no map loading): set by the
+                                 engine, read-only; the menu plays its music
+                                 again with it after a game
  _h9idv                          1 while this game can answer the presence ID
                                  proof: set by the engine, sent to servers
  _h9idl                          1 in a game that answers its own listen
@@ -4664,6 +4755,14 @@ cl_h9_arphud_ooc_msglines &lt;1-4&gt; the most lines one message takes in it (2)
                                  panels; hidden while dead or spectating; 0
                                  hides it. ARP_H9Mech sends it. H9's
                                  client.dll; saved (docs\H9_VGUI.txt, 10)
+ cl_h9_arphud_oxygen 0|1         the OXYGEN panel (1): your space suit's air
+                                 while you wear one (and on a vacuum map
+                                 without one), a meter bar that drains (on a
+                                 vacuum map) and fills, centred at the top, with the "^" and
+                                 the "X" of the other panels (h9_hud_reopen
+                                 brings it back); 0 hides it. ARP_Uniforms
+                                 sends it (say /oxygen hides it there). H9's
+                                 client.dll; saved (docs\ARP_UNIFORMS.txt, 12)
  cl_h9_arphud_list               prints every one of these with its value, the
                                  key the game sends the server, how many H9ArpHud
                                  messages came and the last time, and for each of
@@ -4743,6 +4842,28 @@ cl_h9_arphud_ooc_msglines &lt;1-4&gt; the most lines one message takes in it (2)
                                  config binds i). The cursor is the player's
                                  until the window is closed: its X, ESC, or
                                  this key again
+ h9_grenade_enemiesonly 0|1      server: on roleplay and adventure maps
+                                 (msscript's), TS's grenade, thrown by hand
+                                 or by the key J, hurts enemies only (1,
+                                 default): never the thrower, a player of his
+                                 team (Apollo RP's job teams and player-made
+                                 factions) or of his squad (ARP_H9Tags'
+                                 groups). 0: TS's own blast there too,
+                                 everyone in reach as friendly fire says, the
+                                 thrower too. TS and match maps always have
+                                 TS's own. reTS
+ cl_h9_quickthrow_view 0|1       the key J's quick throw (ms_ability grenade)
+                                 in your view (1): your left arm comes up
+                                 with the grenade and tosses it beside your
+                                 raised weapon (the wrist's mechanism,
+                                 docs\CONTEXT_ANIMATIONS.txt). 0: no arm;
+                                 others see your model throw either way.
+                                 Saved. H9's client.dll
+ cl_h9_freekeys N                which newer commands have been given their
+                                 key where it was free: 1 ts_stats (P), 2
+                                 arp_storegun (O), 4 ms_ability grenade (J,
+                                 on any map). 0 gives them again; a key the
+                                 player bound is never changed. Saved
  cl_ms_abilitybinds 0|1          1 once H9's client.dll has given the ability
                                  keys their defaults (J, L, N for ms_ability
                                  grenade, class, super) where no config uses
@@ -4826,6 +4947,12 @@ cl_h9_arpinv_state [item name]  what this game has read of the inventory, the
                                  ts\gfx\h9\cursor_*.png; one that is missing
                                  is replaced by the system's. Live; saved with
                                  the player's config. The engine's
+                                 (engine-h9-cursor.patch)
+ cl_h9_chat_mouselook 0|1        the mouse turns the view while the say or
+                                 say_team line is open (1); the keys still
+                                 type and the player does not move. 0: the
+                                 view stays still while you type. Live; saved
+                                 with the player's config. The engine's
                                  (engine-h9-cursor.patch)
  h9_newrenderer 0|1              HAVOC 9's own renderer: light for each pixel,
                                  shadows, reflections and water (0, TS 3.0's
@@ -4945,13 +5072,19 @@ cl_h9_arpinv_state [item name]  what this game has read of the inventory, the
                                  (1); 2: the line alone; 0: neither. Roleplay
                                  and adventure maps with a sky, not the match
                                  modes. Saved
- cl_h9_weather_screen 0|1        what lands on your own screen while you stand
-                                 out under the open sky (1): rain drops that
-                                 sit, then run down (green in acid rain, with a
-                                 faint fizz), snowflakes that melt, sand grit
-                                 and a dusty haze. More looking up or into the
-                                 wind; none indoors, under water, in third
-                                 person or from a chase camera. 0: none. Saved.
+ cl_h9_weather_screen 0|1|2      what lands on the lens of your view while it
+                                 is out under the open sky, in first and third
+                                 person alike: 1 subtle, the default; 2 more;
+                                 0 none. Clear water that bends the picture
+                                 behind it (fine mist to a few beads that merge
+                                 and run down, leaving a wet streak; heavy rain
+                                 blurs the view a little), small
+                                 snowflakes that melt into water, a warm sand
+                                 haze with fine grains at the edges, acid rain
+                                 faintly green with an etched blur where it sat.
+                                 Seldom in the middle of the view; more looking
+                                 up or into the wind; under a roof it dries off.
+                                 Saved.
                                  H9's client.dll
  cl_h9_tts 0|1                   spoken chat (1): when a server has
                                  h9_texttospeech on (by default on roleplay and
@@ -7003,6 +7136,11 @@ GORE  (the game library; server.cfg or the server console)
  h9_gore_other_damage      30         the damage it needs
  h9_gore_head              15         a killing shot in the head bursts it
  h9_gore_head_damage       30         the damage it needs
+ h9_gore_fall              25         a fall that kills takes a leg off at the knee
+ h9_gore_fall_damage       100        the damage it needs (h9_realfall gives 100 at
+                                      15 m); a harder fall has more, and from twice
+                                      the damage both legs may go. Only on a death;
+                                      a body is not hurt by a fall
  h9_gore_droid             2          times every chance for a droid (oil, no blood).
                                       Mechs and turrets lose nothing
  h9_gore_corpse            50         percent of the chances above for a body on the
@@ -7023,11 +7161,12 @@ GORE  (the game library; server.cfg or the server console)
  h9_gore_drips             30         a player with this much health or less leaves
                                       drops of blood. 0: nobody does
  h9_gore_log               0          1: every decision in the server's console
- h9_corpse_dm              5          the seconds a dead player's body lies on a
+ h9_corpse_dm              10         the seconds a dead player's body lies on a
                                       map of TS's own deathmatch (its name
                                       begins ts_), fading over the last two
-                                      thirds; at least 1. Every other map keeps
-                                      TS's 10. mp.dll
+                                      thirds; at least 1. mp.dll
+ h9_corpse                 15         the same on every other map (TS's own
+                                      was 10); at least 1. mp.dll
  h9_ragdoll                1          1: the players' games may show the bodies as
                                       ragdolls (their cl_h9_ragdoll). 0: none on
                                       this server; bodies already falling stop
@@ -7061,14 +7200,18 @@ WEATHER  (h9_weather.amxx; h9_weather.cfg sets its cvars; [docs\\WEATHER.txt](WE
  h9_weather_matchfog       1.0        the same on the maps of the match modes
  h9_weather_breath         1          1: breath is seen in the cold. 0: never
  h9_weather_acid           0 [cfg 15] so many percent of the rain the season brings is
-                                      acid rain: green drops, a green fog, and 1
+                                      acid rain: green drops, a green fog, and
                                       damage now and then to whoever stands under the
                                       open sky in it (the world's, nobody credited).
                                       Not under a roof or a brush, not in water to the
                                       waist. 0: none comes by itself
- h9_weather_acid_interval  30         seconds between two burns of acid rain for one
-                                      player out in it, a third more or less (20 to
-                                      40). 0: it burns nobody
+ h9_weather_acid_interval  5          seconds between two burns of acid rain for one
+                                      player out in it, a third more or less; the
+                                      first a second or two after he steps out. 0: it
+                                      burns nobody
+ h9_weather_acid_damage    1          damage of one burn of acid rain. Kevlar does not
+                                      stop it. With h9_weather_debug 1 each burn goes
+                                      to the log with the health before and after
  h9_weather_force          ""         one weather all the time: clear, overcast, fog,
                                       drizzle, rain, storm, lightsnow, snow,
                                       blizzard, sandstorm, acidrain. "": none is forced

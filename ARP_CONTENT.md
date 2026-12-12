@@ -235,6 +235,7 @@
     3     ARP_H9Shielding (combat shielding in three colours, while arp_h9_shielding is 1)
     1     ARP_H9Turrets (the faction turret, while arp_h9_turrets is 1)
     1     ARP_H9Cloak (the cloaking device, while arp_h9_cloak is 1)
+    1     ARP_H9Lockpick (the Electronic Lockpick, while arp_h9_elockpick is 1)
   The full list, with the number arp_itemlist prints for each item, what using it does and which shops sell it, is docs\ARP_ITEMS.txt.
   The adventure's gear (ammo_special#0 and the like) is no registered item: ARP_Inventory makes it on demand, and docs\ARP_INVENTORY.txt, section 12, lists it. ARP_H9Ships
   also makes one deed item for each ship (Ship Deed H9-0001 ...) after the items above; they are not counted here.
@@ -273,7 +274,7 @@
     Flashlight 40, Bug Scanner 700
 
   Black Market (shop)
-    Flashbang 200, Combat Shielding (Blue) 150000, Cloaking Device 500000, Tazer 500, Lockpick 1000,
+    Flashbang 200, Combat Shielding (Blue) 150000, Cloaking Device 500000, Electronic Lockpick 100000 (arp_h9_elockpick_price), Tazer 500, Lockpick 1000,
     Electric Lockpick 2500, Chlorofoam 400, Tape 50, Rope 100, Bug 800, Spray Can 50, Permitted License 2000,
     Restricted License 10000, PPSh-41 4500, Laser Rifle 8000, Red Laser MG42 9500, 7.62x25mm Ammo 120,
     Plasma Cells Ammo 260, Red Energy Cells Ammo 260, 7.62mm Soviet Ammo 100, .50 BMG Ammo 220, 7.62mm NATO Ammo 120,
@@ -384,6 +385,7 @@
 
     Alexandria -- Midgar, off the arrival hall (floor -2360)
     Midgar Lab Medical Officer       doctor   ins_medic_fem                -744 -548 -2324   315      Midgar lab chamber, west end
+    Medical Division Cloning Officer doctor   RepuHeavyM                   -624 -696 -2324   270      outside the Midgar lab gate, left of its console, back to the gate (Cloning Insurance)
 
     Alexandria -- the lower level (floor -3384)
     ATM Terminal                     atm      Invisible                    -1953 800 -3348   0        before the ATM machine on the west wall (invisible; the machine is solid through propclip.ini)
@@ -392,6 +394,7 @@
     MSR Recruiting Officer           recruit  RepuTengu                    -1560 30 -3324    180      Alexandria, Detention Facility hall behind the north gate (al_armorygate), east side
     MSR Recruiting Officer           recruit  RepuTengu                    -1990 -500 -920   180      Paradise City, Ministry of Defense Facility office, behind pc_mdfacgate and pc_msrmdoffice1
     MSR Recruiting Officer           recruit  RepuTengu                    220 760 1052      180      Xenon City, Civil Protection post front hall behind the CP gate, east end
+    MSR Recruiting Officer           recruit  RepuTengu                    -1940 704 -3352   0        Alexandria lower level, in the street by the west wall between the ATM Terminal and the lift
     Insurrection Recruiter           recruit  ins_prole_helm               -1336 1852 -2724  0        Alexandria, Golgotha Hideout first room behind al_golgohideout, west end
     Insurrection Recruiter           recruit  ins_prole_helm               160 1596 -270     180      Paradise City, Org Headquarters ground floor lobby behind pc_orghqroma1
     Insurrection Recruiter           recruit  ins_prole_helm               -1625 360 607     0        Xenon City underground, Underground Hideout behind xe_ug_hideout, west wall

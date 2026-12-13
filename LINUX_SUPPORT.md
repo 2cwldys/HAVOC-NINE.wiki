@@ -124,6 +124,7 @@ CONTENTS
      autoconfig,
      deltabits, concolor,
      consolemusic,
+     gamemusic,
      chatinput, bigworld,
      cvarresync,
      phsbudget

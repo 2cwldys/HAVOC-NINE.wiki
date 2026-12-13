@@ -885,6 +885,7 @@ One switch holds all of them at their stock values: arp_h9 0 (arp.cfg ships 1; t
   arp_h9_search_money       1                      1                      live
   arp_h9_deathloot          1                      1                      live
   arp_h9_deathloot_time     150                    150                    live
+  arp_h9_deathloot_glow     0                      8                      live
   arp_h9_restraints         1                      1                      map change
   arp_h9_rope_length        150                    150                    live
   arp_h9_cuffsprite         1                      1                      0 live; 1 needs a map change

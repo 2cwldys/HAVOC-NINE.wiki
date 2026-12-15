@@ -45,6 +45,7 @@ One line for each tool, and where its guide is. Run a script without arguments, 
   tools\h9tts, h9kokoro64   the voices of text to speech                      docs\TEXT_TO_SPEECH.txt
   tools\playlauncher        the source of "Play HAVOC 9.exe", which starts the game
   scripts\devkey            the developer key: make-key on the PC, vps\install-key on the site   docs\CENTRAL_DEV_KEY.txt
+  scripts\ssh               SSH to the VPS: setup-pc on the PC (key in keys\), vps\add-key on the VPS, test   docs\ADD_AN_SSH_KEY.txt
 ```
 
 ## Checks, before a commit or a release

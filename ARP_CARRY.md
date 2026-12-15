@@ -20,8 +20,7 @@ WHAT YOU CAN CARRY (shipped numbers, every one a cvar):
    a Large Backpack                +20 kg
    a faction uniform worn          +5 kg    (ARP_Uniforms)
    the space suit worn             +10 kg   in place of the uniform's
-   Strength                        +1 kg a point of your msscript character's Strength, at most +20. On a roleplay map it is the Strength your
-                                   character had when it was last on an adventure map; a character never on one has none there
+   Strength                        +1 kg a point of your msscript character's Strength, at most +20
    on Spice                        +20 percent of all of the above, while the dose lasts (ARP_H9Mining)
 ```
 
@@ -92,7 +91,7 @@ In configs\arp\arp.cfg (the plugin's defaults are the same but for arp_h9_carry,
    arp_h9_carry_uniform         5       kg a faction uniform worn adds
    arp_h9_carry_suit            10      kg the space suit worn adds
    arp_h9_carry_spice           20      percent more of all of it on Spice
-   arp_h9_carry_strength        1       kg a point of Strength (on a roleplay map the Strength kept from the last adventure map)
+   arp_h9_carry_strength        1       kg a point of Strength, on every map
    arp_h9_carry_strength_max    20      the most Strength adds, kg
    arp_h9_carry_default         0.3     kg of an item weights.ini does not name
    arp_h9_carry_slow            50      the load (percent) from which he is slower
@@ -112,19 +111,7 @@ Every threshold falls evenly from its start to its value at a full load, and sta
 
 ## 5. HOW IT IS DONE
 
-The load. ARP_H9Carry adds up the weight of every item a player has (the forward ARP_H9_ItemCount keeps it up to date at every change, and it is counted afresh at spawn, when he is ready and every 30 seconds) and of the TS guns in his hands that no item stands for. Every quarter of a second it works out his capacity and his load and sets what the load does. Strength is asked of msscript every 10 seconds, only on an adventure map (arp_h9_adventure_on).
-
-The Strength kept. On a roleplay map msscript has no character in play, so the Strength an adventure map last said is kept with the character, as ARP_H9PiecePay keeps the cap of pay by work. A value counts only when msscript said it twice in a row (10 seconds apart) for the same character, and with ARP_H9Chars only once the record ARP has the player under is the msscript character's (H9Chars_Settled): one character never takes another's Strength.
-
-```text
-   a local character     the table arp_h9_strength (authid, strength) under the key ARP keeps his rows under (one key a character with arp_h9_chars 1;
-                         a map whose users table is not arp_users has its own table after it). Read when his character is ready (Player_Ready),
-                         written when ARP saves it (Player_Save) if it changed.
-   a central character   its data, the key "strength" (the points as text), read when the character is claimed and sent with every save from an adventure
-                         map (ARP_H9Central: H9Central_StrengthLoad, H9Central_StrengthGet, H9Central_StrengthDrop). A roleplay map leaves the key as it is.
-```
-
-A character with nothing kept (never on an adventure map, or the carry off there) gets 0. The same arp\_h9\_carry\_strength and \_max count on both kinds of map.
+The load. ARP_H9Carry adds up the weight of every item a player has (the forward ARP_H9_ItemCount keeps it up to date at every change, and it is counted afresh at spawn, when he is ready and every 30 seconds) and of the TS guns in his hands that no item stands for. Every quarter of a second it works out his capacity and his load and sets what the load does. Strength is asked of msscript every 10 seconds, on every map msscript plays a character on (adventure, roleplay, survival).
 
 Speed: ARP_SetUserSpeed with Speed_Mul, so it multiplies with hunger, cuffs and the others. Jumps: in PlayerPreThink a press of jump on the ground is noted, and in PlayerPostThink (after the game's movement gave the jump its speed) the upward speed is cut. Gravity, which the vacuum maps set, is not touched. Stunts: +alt1 is taken out of his commands (FM_CmdStart) unless he stands still on the ground without jump (bullet time); and the physics key h9ns 1 tells the game library to start no stunt at all: reTS's CTSStunt::HandleStunt and the wheel flip of CBasePlayer::Jump look at it (mp.dll change 69; an older mp.dll still starts a wheel flip and a stunt while jump is held). Falls: Ham TakeDamage with DMG_FALL, the damage multiplied. Noise: on the ground and moving at 90 or more, sound\h9\carry\rattle1-3.wav (modelling\make-carry-sounds.py) on CHAN_STATIC, about every step and a half.
 
@@ -141,12 +128,9 @@ include\ApolloRP_H9Carry.inc. The publics of ARP_H9Carry.amxx, by callfunc (each
    H9Carry_Load(id)            his load in thousandths of what he can carry (1000: full)
    H9Carry_Cut(id)             1 if the weight cut what was asked for him last, in this frame
    H9Carry_MarkCut(id)         says the weight refused him something worked out elsewhere (ARP_Inventory's trades and crafting)
-   H9Central_StrengthLoad(id,text), H9Central_StrengthGet(id,text[],len), H9Central_StrengthDrop(id)
-                               ARP_H9Central's: the central character's Strength kept (data key "strength"); Get answers 1 and the text, 0 for none, -1 to
-                               leave the key as it is (not an adventure map, or nothing said)
 ```
 
-The stocks h9_too_heavy(id) and h9_full_text(id,out,len) ("Too heavy to carry." or "Your inventory is full.") give a refusal its words. ARP_H9Carry calls H9_UniformWornKind of ARP_Uniforms (0 nothing, 1 a faction's uniform, 2 the space suit, 3 clothes of his own), H9_WeaponOfItem and H9_WeaponItem of ARP_TS, H9Guns_HeldItem of ARP_H9Guns, H9Mech_Piloting of ARP_H9Mech and H9Chars_Settled of ARP_H9Chars, and hears ARP_H9_SpiceOn / ARP_H9_SpiceOff of ARP_H9Mining. msscript's server command msscript_stat &lt;player index&gt; Strength answers in msscript_skill_got (msscript_mm.dll item 62): the stat, -1 no character, -2 not an adventure map, -4 no such stat.
+The stocks h9_too_heavy(id) and h9_full_text(id,out,len) ("Too heavy to carry." or "Your inventory is full.") give a refusal its words. ARP_H9Carry calls H9_UniformWornKind of ARP_Uniforms (0 nothing, 1 a faction's uniform, 2 the space suit, 3 clothes of his own), H9_WeaponOfItem and H9_WeaponItem of ARP_TS, H9Guns_HeldItem of ARP_H9Guns and H9Mech_Piloting of ARP_H9Mech, and hears ARP_H9_SpiceOn / ARP_H9_SpiceOff of ARP_H9Mining. msscript's server command msscript_stat &lt;player index&gt; Strength answers in msscript_skill_got (msscript_mm.dll item 62): the stat, -1 no character, -2 a map msscript plays no character on, -4 no such stat.
 
 ## 7. FILES
 
@@ -173,6 +157,6 @@ NONE OF THIS HAS BEEN SEEN IN A GAME YET.
 - Fall from a height at half load and at a full load: the second hurts about one and a half times as much. arp_falldamage 0: no fall damage at all.
 - At a full load: pick something up (it stays on the floor), buy at a shop (refused, money kept), take from a box, trade: "Too heavy to carry."
 - Buy a Large Backpack: 50 kg. A Small one besides: still 50. Put on a uniform: +5; the space suit: +10. A dose of Spice: +20 percent.
-- An adventure map with a strong character: + his Strength, at most 20. Stay 20 seconds, then go to a roleplay map with the same character: /carry still shows "Strength +N". Another character of yours (arp_h9_chars 1, or another central slot) never on an adventure map: no Strength.
+- A strong character, on a roleplay map and on an adventure map: + his Strength, at most 20.
 - Pilot a mech, drive a car, die: the row goes, nothing slows you.
 - arp_h9_carry 0 and a map change: no row, no backpacks, nothing refused for the weight.

@@ -52,7 +52,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [ARP_INVENTORY_WINDOW](ARP_INVENTORY_WINDOW): APOLLO RP INVENTORY AND EXCHANGE, THE WINDOW -- what the player sees and does (the plugin's rules an
 - [ARP_ITEMS](ARP_ITEMS): ARP ITEMS: THE CATALOGUE OF H9'S APOLLO RP
 - [ARP_MECH](ARP_MECH): THE MECH (APOLLO RP AND THE ADVENTURE) -- how it works
-- [ARP_MINING](ARP_MINING): ARP MINING -- the mining laser, its cells, the crystals it breaks, and Spice
+- [ARP_MINING](ARP_MINING): ARP MINING -- the mining laser, its cells, the crystals and the ore it breaks, and Spice
 - [ARP_SHIELDING](ARP_SHIELDING): COMBAT SHIELDING (APOLLO RP AND THE ADVENTURE) -- how it works
 - [ARP_SHIPS](ARP_SHIPS): PLAYER SHIPS IN APOLLO RP -- how it works
 - [ARP_SIEGE](ARP_SIEGE): ARP SIEGE AND TOWN CONTROL -- how it works

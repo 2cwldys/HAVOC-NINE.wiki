@@ -1,6 +1,6 @@
 # CRAFTING BENCHES
 
-ARP_H9Craft.sma, arp_h9_craft. A player puts things on a bench, waits, and gets something else: an item, a gun with its own grade, or an effect such as healing. There are three kinds of benches, every recipe is a few lines in a text file, and how good the result is depends on what went in and on the Crafting skill.
+ARP_H9Craft.sma, arp_h9_craft. A player puts things on a bench, waits, and gets something else: an item, a gun with its own grade, or an effect such as healing. There are four kinds of benches, every recipe is a few lines in a text file, and how good the result is depends on what went in and on the Crafting skill.
 
 ```text
   1. For players                     5. A new kind of bench              9. The window and older games
@@ -18,6 +18,7 @@ THE BENCHES
    Gun Bench        ammunition, parts of guns, guns. Sold nowhere: it is built at a Crafting Bench, out of a Crafting Bench.
    Medical Bench    antiseptic, first aid kits, treatment on the spot, and the very rare Clarity Serum (the cure of an addiction to Spice, of Abyss Ichor from the
                     asteroid's bosses; docs\ARP_MINING.txt, 6). Sold nowhere either, and built the same way.
+   Smelter          metal out of the asteroid's ore (docs\ARP_MINING.txt, 10). Sold nowhere: it is built at a Crafting Bench, of plain things.
 ```
 
 USING ONE. Walk up to a bench and press E. It does not matter whose it is: anybody can craft at any bench. The window of the bench opens beside your inventory.
@@ -37,18 +38,20 @@ YOUR OWN BENCH
 - It stays, also when you leave the server, and on a server with the central database it stands on this map on every server.
 - CTRL+E on your bench opens its menu: Craft, Turn it (a quarter each time), Pack it up.
 - One of each kind on a map. Packing it up gives the item back; there has to be room for it.
+- ABOARD A SHIP. Set down on a ship's deck, the bench belongs to the ship ([docs\\ARP_SHIPS.txt](ARP_SHIPS), 1): it is kept with the ship, where it stands in it, and stands wherever the ship rests, in any bay, on any map or server, in open space or over an adventure. It goes when the ship lifts off, is stashed or leaves, and comes back with it. Only the ship's owner and crew with "Hold and crates" set one down there; anybody crafts at it, and its owner turns it and packs it up as any other. It counts for "one of each kind" with the benches you have on the map where the ship stands, but not for the map's number of benches (arp_h9_craft_map). At most 8 aboard one ship. It may also be set down on a ship that stands on an adventure map. The ramp of a docked ship is no deck.
 DAMAGE AND REPAIR. Benches can be shot, stabbed and blown up, by anybody. Three magazines of a machine pistol break one.
 
 - A damaged bench looks it: shot holes and burns first, then burnt and splintered with its lamp out. Badly damaged it sparks and smokes. It still works.
 - Anybody can repair it: CTRL+E, "Repair it". From nothing that is 5000 credits and 20 seconds, less when less is broken. Paid when it is done; walking off, attacking, being hurt, or a hit on the bench stops it.
 - With nothing left it bursts. YOUR BENCH IS GONE FOR GOOD IF YOU ARE ON THE SERVER. If you are not, it only breaks down and stands there until somebody repairs it (E).
 - You are told when your bench is hit. What somebody was crafting there is not used up.
-- A damaged bench cannot be packed up. A map change leaves every bench whole.
-BUYING OR BUILDING a Crafting Bench. Building one takes 30 steel plates, 100 scrap metal, 20 waste oil, 10 spring sets, 6 ropes, 5 repair kits and 10000 credits, at skill 8: about 480 things out of the trash. Buying it costs 50000 and no work. The other two are only built:
+- A damaged bench cannot be packed up. A map change leaves every bench whole. A bench aboard a ship keeps its damage when the ship goes and comes back while the map runs. Destroyed for good, it is gone from the ship too.
+BUYING OR BUILDING a Crafting Bench. Building one takes 30 steel plates, 100 scrap metal, 20 waste oil, 10 spring sets, 6 ropes, 5 repair kits and 10000 credits, at skill 8: about 480 things out of the trash. Buying it costs 50000 and no work. The others are only built:
 
 ```text
    Gun Bench        a Crafting Bench, ship scrap, 20 steel plates, 10 spring sets, 3 repair kits, 15000 credits; skill 10. One try in five fails.
    Medical Bench    a Crafting Bench, 40 clean cloths, 12 steel plates, 30 broken bottles, 6 vodka, 10 first aid kits, 10000 credits; skill 9. One try in five fails.
+   Smelter          20 steel plates, 40 scrap metal, 10 waste oil, 2 repair kits, 8000 credits; skill 6. One try in seven or so fails (85 percent), and leaves 10 plates.
 ```
 
 A try that fails leaves the Crafting Bench and half of the main material.
@@ -74,6 +77,22 @@ CRYSTALS. The asteroid's crystals ([docs\\ARP_MINING.txt](ARP_MINING)) are a mat
 ```
 
 The guns and shields made of smuggled crystal (Pyrope, Voidstone) are made of contraband: carrying the crystals to the bench is the risk.
+
+ORE AND METAL. The asteroid's ore ([docs\\ARP_MINING.txt](ARP_MINING), 10) is smelted at a Smelter (crafting_smelter.ini). Each recipe takes 10 to 20 seconds, never fails and teaches a little: 3 Iron Ore make a Steel Plate, 2 Copper Ore Copper Wire, 2 Tin Ore Solder, 2 Silver Ore Silver Contacts (Crafting 2), 3 Titanium Ore a Titanium Plate (Crafting 4), 2 Iridium Ore an Iridium Ingot (Crafting 5). The metals are materials of crafting.ini's groups:
+
+```text
+   metal    Scrap Metal 0, Steel Plate 2, Titanium Plate 3.5, Ship Scrap 4, Iridium Ingot 4: every recipe that asks for metal (blades, armour, guns, the Mining Laser)
+            is better made of titanium or iridium. 4 is the top of the scale (Singular); a quality above it counts as 4
+   wire     Copper Wire 1, Silver Contacts 3
+   solder   Solder 1
+   Crafting Bench   Electronic Lockpick: 2 wire, solder, 2 metal, 2 dead batteries; skill 5, 80 percent, $5000 (the lockpick sells for $100000; the price keeps
+                    tools\check_crafting.mjs from calling it a way to print money).
+                    Scanning Device: 2 Silver Contacts, 2 wire, a Focusing Lens, solder, a steel plate, 4 dead batteries; skill 6, 75 percent, $7500 (it sells for $150000).
+                    Flashlight (wired) and Repair Kit (wired): the same things as [Flashlight] and [Repair Kit], with wire (and solder) in place of some junk, and
+                    they never fail. A flashlight and a repair kit have no grade, so "better" is that.
+```
+
+The combat shieldings are plain items with no grade, so there is no titanium rebuild of them: the "Rebuild:" recipes are for gear (a gun, an armour) alone.
 
 ## 2. FOR ADMINS
 
@@ -104,6 +123,7 @@ THE FILES, in configs\arp:
    crafting_craft.ini      the recipes of the Crafting Bench
    crafting_gun.ini        the recipes of the Gun Bench
    crafting_medical.ini    the recipes of the Medical Bench
+   crafting_smelter.ini    the recipes of the Smelter, and its metals' [items]
 ```
 
 A roleplay map's folder may have its own copy of any of them (configs\arp\maps\&lt;map&gt;\crafting_gun.ini), which is used instead there. [benches] and [items] always come from configs\arp.
@@ -182,7 +202,7 @@ AFTER A CHANGE
    arp_h9_craft_reload               on the server. New benches, new [items] and new sounds need a map change
 ```
 
-At most 64 recipes are read, of all files together (53 as shipped), and a bench's window shows at most 64.
+At most 96 recipes are read, of all files together (65 as shipped), and a bench's window shows at most 64.
 
 ## 4. GRADES, CONDITION AND CHANCE
 
@@ -198,8 +218,12 @@ The condition comes from the same things. An effect is stronger or weaker by the
 ## 5. A NEW KIND OF BENCH
 
 ```text
-  1. A line in [benches] of crafting.ini:   kitchen = Field Kitchen, models/arp/kitchen.mdl
+  1. A line in [benches] of crafting.ini:   kitchen = Field Kitchen, models/arp/kitchen.mdl, late
      The word is up to 15 small letters or digits. It must not change later: the benches that stand are remembered by it.
+     ", late" (the Smelter has it): the bench's item and the [items] of its own crafting_kitchen.ini are registered after every other plugin's items, from
+     ARP_H9Craft's plugin_precache, so that the new items take the last numbers and no item that was there before is renumbered (docs\ARP_ITEMS.txt, section 1).
+     Without it they are registered with the others of ARP_H9Craft, and every item of ARP_H9Stalls, ARP_H9Mining and ARP_H9Carry moves up. Its [items] belong in its
+     own file then, not in crafting.ini.
   2. The model. modelling\make-craftbench.mjs makes the three that there are and shows how: about 60 x 30 units, 40 high, the front toward +X. Without the file no
      such bench can stand, and the log says so. Its skins 1 and 2 are the damaged and the wrecked look; a model without them always looks whole.
   3. Its recipes: crafting_kitchen.ini.
@@ -240,7 +264,7 @@ What comes out of "gear" is marked in the item itself, so the mark goes wherever
 
 ## 8. THE CENTRAL DATABASE
 
-With the central characters ([docs\\ARP_CENTRAL.txt](ARP_CENTRAL)) the benches are on havoc9.org: a bench on a map stands on every server that plays it, and setting one down or packing it up is one step with the character's save, so it can neither be doubled nor lost. The site has limits of its own for all servers together: benchOwn (1, of each kind, for an account) and benchMap (48), on the Central settings page. A character that is deleted takes its benches along. A server without central keeps its benches in its own database.
+With the central characters ([docs\\ARP_CENTRAL.txt](ARP_CENTRAL)) the benches are on havoc9.org: a bench on a map stands on every server that plays it, and setting one down or packing it up is one step with the character's save, so it can neither be doubled nor lost. The site has limits of its own for all servers together: benchOwn (1, of each kind, for an account) and benchMap (48), on the Central settings page. A character that is deleted takes its benches along. A server without central keeps its benches in its own database. A bench aboard a ship is not one of those: it is part of the ship's record, as the hold is (central: "benches" of the ship, h9web arpships.js; a server's own books: the table arp_h9_ship_benches), and setting it down or packing it up is one step with the character's save. benchMap does not count it.
 
 The damage of a bench is each server's own and lasts until the map changes. A destroyed one is gone on every server: the game's server tells the site, and when the site does not answer the bench only breaks down.
 
@@ -266,6 +290,7 @@ include\ApolloRP_H9Craft.inc.  "effect = event party" calls in every plugin, onc
    H9XASH\ts\addons\amxmodx\scripting\ARP_H9Craft.sma                the plugin
    H9XASH\ts\addons\amxmodx\configs\arp\crafting*.ini               the recipes
    H9XASH\ts\models\arp\craftbench.mdl, gunbench.mdl, medbench.mdl  the models (modelling\make-craftbench.mjs)
+   H9XASH\ts\models\arp\smelter.mdl                                 the Smelter (modelling\make-smelter.mjs)
    h9web\modules\presence\arpbenches.js                             the benches of the central database
    reTS\cl_dll\h9_arpinv*                                           the window
    tools\check_crafting.mjs                                         the check

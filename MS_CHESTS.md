@@ -12,7 +12,7 @@ A chest is a scripted entity of msscript (a "monster" script under msscript\scri
 - With arp_h9_gear 1 (Apollo RP's inventory holds the character's gear) the window is Apollo RP's and taken items arrive as Apollo RP items, with their grade, perks and condition.
 - A chest is TAKE-ONLY: nothing can be put into it.
 - A store lives for the map: nothing a chest holds is saved across a map change.
-The bodies of dead monsters are searched in the same window (their loot: section 5).
+The bodies of dead monsters are searched in the same window (their loot: section 5), and so are a strike's end chest and its supply caches (section 6).
 
 ## 2. PLACING A CHEST
 
@@ -71,7 +71,16 @@ Any item script name of msscript\scripts\items\ (and scripts-classic\items\) can
 - BODIES. A killed monster's body holds its kill's loot, searched in the same window: health items (difficulty.cpp's table), fuel, grenades, food, ammo items off an adventure map, and the rolled gear of a kill (now and then off an adventure map, a strike boss's on one). Only what the body cannot hold lands on the ground beside it.
 - BOSS LOOT. msscript_boss_loot 1 (the default): the final boss's pieces (one for each player, rated for that player) are each that player's alone, and the mini-boss's piece its killer's; another player sees the cell empty. 0: anyone takes any piece.
 
-## 6. CVARS (msscript, the server's)
+## 6. THE STRIKE'S END CHEST AND SUPPLY CACHES
+
+Placed by the map's info_ms_strike_chest and info_ms_cache (src\plugin\strike.cpp, its keys at the top; [docs\\MSSCRIPT.txt](MSSCRIPT) section 7). They are no scripts: the plugin fills a store for each player and opens it in the same search window (chests.cpp MSChests_OfferPlain).
+
+- END CHEST. It appears when its boss dies; each player in the strike then has a share. USE opens the window on his own share: his rolls of gear (ST_CHEST_ROLLS, rolled for him as he first opens it, each in a cell of its own with its grade and perks) and the chest's key items with their counts (crystal_voidstone 1-2 ...). He takes what he wants, as from any chest; a rolled piece keeps its roll, with arp_h9_gear 1 as an Apollo RP item. What he leaves stays in his share while the chest stands (until the strike starts over or the map changes): he can come back for it. Another player never sees it. A player who had no share is told "This chest holds nothing for you", one whose share is empty "You took your share".
+- SUPPLY CACHE. A use tops up the player's guns at once (ammo 1) and opens the window on his share of its health items (health). What he leaves stays his while the cache stands. A cache of uses player (the default) is one share for each character; one of a number of uses gives a new share at each use, and once used up it stands until every share in it is empty.
+- Both are take-only. A game with no search window is given all that fits at once; the rest stays in the share.
+- The console says each take: "&lt;player&gt; takes a strike chest's &lt;piece&gt; (roll ...)", "&lt;player&gt; takes &lt;n&gt; &lt;item&gt; from a strike chest", "&lt;player&gt; takes &lt;n&gt; &lt;item&gt; from cache &lt;name&gt;".
+
+## 7. CVARS (msscript, the server's)
 
 ```text
  msscript_food 100          food and water in chests and bodies, in percent of the table's chance; 0: none

@@ -113,6 +113,8 @@ Anybody can make a map with easy money in it. So the central database is open on
 
 That is what the lists begin with. h9\_tsrp\_space is open space: without it nobody can fly a central ship there. The map's name says which list it is on, as it says which mode it plays: adv\_ at the start is adventure; rp\_ or tsrp\_ at the start, or \_rp\_ or \_tsrp\_ in it, is roleplay.
 
+Since then the site's migrations add the new adventure maps: adv_space_asteroid (43), adv_space_derelict_1 (44) and adv_space_safeasteroid (46). Test maps (adv_test, adv_signal_test) stay off. A MIGRATION COUNTS ONLY ONCE H9WEB IS DEPLOYED (deploy-vps.ps1; it runs at h9web's start). Until then the live list lacks the map: its server says "isn't on the central list" and plays on its local database, whatever the git copy says. So add a new map on the live site as well, as below; the migration's INSERT OR IGNORE leaves a map already there as it is. (2026-12-15: the site was at migration 39, so the derelict and the safe asteroid were added there by hand, as the asteroid had been on 12-14. The live list was then the 3 roleplay maps above and the 4 adventure maps adv_mars, adv_space_asteroid, adv_space_derelict_1 and adv_space_safeasteroid.)
+
 ADD A MAP, in one of two ways. It counts at the next call of a server, without a restart:
 
 ```text

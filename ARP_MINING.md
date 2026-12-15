@@ -22,7 +22,7 @@ A worn, riveted industrial cutter, red, held as the M60 is: weapon 45 of H9's re
 
 ```text
   The Dock Master of a spaceport whose does line has "mining" (configs\arp\maps\<map>\ports.ini; the hive's has it): Buy, "Mining laser $15000"
-  (arp_h9_ships_laser_price) and "Mining cells $250 a pack" (arp_h9_ships_cells_price), one or five packs. docs\ARP_SHIPS.txt.
+  (arp_h9_ships_laser_price) and "Mining cells $750 a pack" (arp_h9_ships_cells_price), one or five packs. docs\ARP_SHIPS.txt.
   The Crafting Bench: [Mining Laser] in configs\arp\crafting_craft.ini, of a barrel, an action, a Spring Set, metal and six Dead Batteries; skill 7,
   70 percent, $400. docs\ARP_CRAFTING.txt.
 ```

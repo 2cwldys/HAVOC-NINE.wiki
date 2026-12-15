@@ -161,10 +161,13 @@ MECH WARRIOR  (ts_mechwarrior.amxx, configs\ts_mechwarrior.cfg) The match as in 
                reserve as it uses the reserve up ("Ammo bay: +100 rounds" on its screen);
                .ammo and a resupply fill the bay once the reserve is full. 1.0 turns the bay
                off. In every mode that has a Mech, not only this one.
-  Effects      tsm_mw_thruster (1): a Mech that is stunting gets a thruster drawn at its back
-               and a thrust sound, so a jump reads as a jump. The stunt is the mod's own state,
-               the bits it reads to take a stunting player's damage down and to score a STUNT
-               kill, so the effect begins and ends exactly when the stunt does.
+  Effects      tsm_mw_thruster (1): a Mech that is stunting or rising in a super-jump gets a
+               thruster drawn at its back and a thrust sound, so a jump reads as a jump. The stunt
+               is the mod's own state, the bits it reads to take a stunting player's damage down
+               and to score a STUNT kill, so for a stunt the effect begins and ends exactly when the
+               stunt does. A super-jump is no stunt: it is a take-off at 250 units a second or more
+               upwards (a super-jump leaves at 400, a plain jump at 237), and burns until the Mech
+               lands or starts to fall, as Apollo RP's mechs do (ARP_H9Mech's MX_LEAP_UP).
                tsm_mw_landdust (1): a Mech landing from a fall raises a cloud of dust under it,
                wider the harder it came down. The game already shakes the screen on a
                super-jump landing and plays the fall sound, and draws no dust of its own, so
@@ -180,6 +183,14 @@ MECH WARRIOR  (ts_mechwarrior.amxx, configs\ts_mechwarrior.cfg) The match as in 
                trails black smoke and crackles as the Apollo RP mech does (arp_h9_mech_smoke),
                the more the less health he has. Both in every mode that plays the Mech, while
                the match mode is on (ts_mechwarrior.amxx draws them).
+  Destroyed    a machine's body (a Mech, a droid, a bot model) bursts as it dies in a match:
+               the explosion and the boom, and with tsm_machine_gibs (1, 0 none) its metal debris
+               (models/mechgibs.mdl, as Apollo RP's mech throws it). A Mech also throws out its
+               dead pilot (tsm_mech_pilot, 30: the seconds he lies; 0 none): his faction's
+               soldier, repuheavy_pack for the MSR, XCCPSoldier-wartorn for the Insurgents, a
+               Proletarian for a mech of no faction (include\h9_mechpilot.inc), thrown up and out
+               in one of TS's deaths, so every game with ragdolls (docs\RAGDOLLS.txt) lets him
+               fall and lie as a body. He is solid to nothing and has nothing on him.
   Laser rifle  does tsm_mech_laser_mult (1.15) times its damage to a Mech, before the Mech's
                armour takes its share: a marginal bonus, 1.0 turns it off. In every mode.
   Rocket       a Mech's second weapon (weapon 41 of the game library) has two fire modes, which
@@ -643,4 +654,4 @@ The points were PROPOSED from the map's own geometry (node tools/assault-spawns/
 
 ## 8. THE ASTEROID  (export-map\adv_space_asteroid, node build.mjs --mw)
 
-h9\_mw\_asteroid is the surface of the adventure map adv\_space\_asteroid without its buildings: no Cinder Station, no landing pads, no mine head or lift heads, no mine below, no crystals; the ground is whole where the mine's openings were. The crater, the crags, the boulders, the light masts of the landing ground and the lamp stakes along the old ways stay. Mech Warrior, 16 spawn points a side, 128 apart: side 1 on the flat landing ground in the south, facing north; side 2 in the old mine head's clearing in the north, facing south: some 10,000 units apart, with the crater between them. Mapconfig: tsm\_respawns 1, tsm\_roundtime 600, sv\_gravity 400 (the asteroid's half gravity, for the whole map; game.cfg sets 800 back at the start of every map, as a map config is not undone). It is not a vacuum map (that needs the adv\_space\_ name and Apollo RP): nobody needs air here. BSP2 and over the old size limit, as the adventure map: only H9's engine loads it. The bots' waypoints: export-map\adv\_space\_asteroid\waypoints.mjs, a grid laid on the asteroid's own ground (SMAK's walker lays too many on ground this open): 784 waypoints 384 apart, around the boulders, masts and stakes, over no hump, both sides joined.
+h9\_mw\_asteroid is the surface of the adventure map adv\_space\_asteroid without its buildings: no Cinder Station, no landing pads, no mine head or lift heads, no mine below, no crystals; the ground is whole where the mine's openings were. The crater, the crags, the boulders, the light masts of the landing ground and the lamp stakes along the old ways stay. Mech Warrior, 16 spawn points a side, 128 apart: side 1 on the flat landing ground in the south, facing north; side 2 in the old mine head's clearing in the north, facing south: some 10,000 units apart, with the crater between them. Mapconfig: tsm\_respawns 1, tsm\_roundtime 600, sv\_gravity 400 (the asteroid's half gravity, for the whole map; game.cfg sets 800 back at the start of every map, as a map config is not undone). Mechs alone (the owner, 2026-12-15): tsm\_mw\_officers 0 and tsm\_mw\_engineer 0, which ts\_mechwarrior.cfg sets back on the next map. With no Engineer a Mech's ammo bay is filled by .ammo alone. msscript\_mutants\_strong 50: half the mutants that come are of the strongest kinds (1,100 health or more: Brutes, Huge and Fire Demonwings, the stronger Ravenous kinds, Great Shamblers, Huge Mutants, the Alpha Ravager); game.cfg sets 0 back on the next map. It is not a vacuum map (that needs the adv\_space\_ name and Apollo RP): nobody needs air here. BSP2 and over the old size limit, as the adventure map: only H9's engine loads it. The bots' waypoints: export-map\adv\_space\_asteroid\waypoints.mjs, a grid laid on the asteroid's own ground (SMAK's walker lays too many on ground this open): 784 waypoints 384 apart, around the boulders, masts and stakes, over no hump, both sides joined.

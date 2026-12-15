@@ -1685,6 +1685,14 @@ msscript_monster_place &lt;monster&gt; [&lt;player index&gt;]
      same spot. One that dies or goes makes room there. 0: no limit.
 ```
 
+```text
+ msscript_mutants_strong <0 to 100>   (cvar, default 0)
+     Server cvar: that percent of the mutants that come are of the strongest
+     kinds (1,100 health or more), picked among them as often as they come
+     against each other; the rest come as before. h9_mw_asteroid's map config
+     sets 50; game.cfg sets 0 back on every map.
+```
+
 msscript_mutants_show
 
 ```text
@@ -3672,6 +3680,9 @@ ITS MECHS ([docs\\ARP_MECH.txt](ARP_MECH)). /mech  (chat), arp_mech  (your conso
        1: the power-on sequence as a pilot climbs in and the power-down as he climbs out, heard by all near. 0: none.
    arp_h9_mech_fx  (cvar, default 1; configs\arp\arp.cfg)
        1: the thruster flame while a pilot stunts or rises in a superjump, and the dust where he lands. 0: none.
+   arp_h9_mech_pilot  (cvar, default 30)
+       A mech destroyed with its pilot in it throws out a dead pilot, his faction's soldier (a Proletarian for the gunmetal mech), who falls as a
+       ragdoll and lies this many seconds. 0: none.
    arp_h9_mech_smoke  (cvar, default 100; configs\arp\arp.cfg)
        Under this much health a mech sparks, crackles and trails black smoke, standing or piloted, the more the less health it has. 0: never.
    arp_h9_mech_wear  (cvar, default 0; configs\arp\arp.cfg 66)
@@ -6615,6 +6626,11 @@ MECH WARRIOR  (ts_mechwarrior.amxx, configs\ts_mechwarrior.cfg)
                                       under it; 0 not
  tsm_mw_thruster_max       6          thrusters drawn in one pass, so a round
                                       of bot Mechs cannot flood it; 0 no cap
+ tsm_machine_gibs          1          a machine that dies in a match (a Mech,
+                                      a droid) throws metal debris; 0 not
+ tsm_mech_pilot            30         seconds a destroyed Mech's dead pilot (his
+                                      faction's soldier, a ragdoll) lies by the
+                                      wreck; 0 none. Every mode with the Mech
  tsm_mech_wear             66         under this percent of his class's health
                                       a Mech wears the damaged skin, under half
                                       of it the wrecked one; 0 always whole.

@@ -28,15 +28,15 @@ A member of the Republic or the Insurrection who kills innocents in a town his o
 
 TEAM KILLS (arp_h9_forgive; arp.cfg 1, the plugin's own default 0; ARP_H9Ranks). On a roleplay map, and on an adventure map (mining maps among them) with arp_h9_forgive_adventure 1 (the default), a player of the Republic, the Insurrection or a player-made faction killed by another player of the same side (not by himself or the world, neither of them a bot) is asked "&lt;killer&gt; killed you. Do you forgive them?", Yes or No (an H9 panel; the text menu on a game without H9's client or with its panels off). Yes: nothing happens, and the killer is told he was forgiven. No: his side wants the killer with five stars at once (arp_h9_forgive_stars), wherever he is and even with arp_h9_wanted_own 0, the bounty raised to five times arp_h9_wanted_attack as for a robbery (one who has more keeps it); and for the Republic and the Insurrection it is one unlawful kill, as an innocent is ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS), 1b). A player-made faction has no reputation ranks: only the stars. No answer within arp_h9_forgive_time seconds (60), or the victim leaves: arp_h9_forgive_timeout decides (0, the default: forgiven; 1: not). One question at a time: more team kills of the same victim wait their turn, each with its own answer (8 at most; one more is decided at once as an unanswered one). A victim whom his own side wants (stars over his head) is not asked. A killer who has left by the time of the answer gets nothing. The Proletarians are no side, and a team kill among them is not asked about. The usual arp_h9_wanted_kill bounty of a kill (with arp_h9_wanted_own 1) comes on top, as before.
 
-What is no crime: anything against a faction at war with yours, when at least one of the two is made by players ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)) the Republic's police cuffing, searching or jailing somebody anything of arp_h9_wanted_crime against somebody in custody: held by the Republic, or by a faction that has a bounty on him cuffing, tying, gagging or searching somebody on whom your own faction has a bounty opening a lock you have a key to, and the door of a property that is not locked shoving somebody, whatever side he is on killing a Proletarian bot outside the towns, in a town the Proletarians hold, or during a siege
+What is no crime: anything against a faction at war with yours, when at least one of the two is made by players ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)) the Republic's police cuffing, searching or jailing somebody anything of arp_h9_wanted_crime against somebody in custody: held by the Republic, or by a faction that has a bounty on him cuffing, tying, gagging or searching somebody on whom your own faction has a bounty opening a lock you have a key to, and the door of a property that is not locked shoving somebody, whatever side he is on killing a Proletarian bot outside the towns, in a town the Proletarians hold, or during a siege (on an adventure map the Republic minds it, with arp_h9_adventure_prole_stars 1: PROLETARIANS ON ADVENTURE MAPS below)
 
 /wanted says who has a bounty on you and what counts.
 
-MINING MAPS (arp_h9_mining_ffa; arp.cfg 1, the plugin's own default 0). A map of configs\arp\mining_maps.ini (adv_space_asteroid) is free for all: anyone may attack anyone there, Proletarians included. Who comes to one is told once in chat: "[ARP] A mining zone: no law here. Anyone can attack anyone." (and, when it is so, "Your own side still minds harm to your own side and killing innocents.").
+MINING MAPS (arp_h9_mining_ffa; arp.cfg 1, the plugin's own default 0). A map of configs\arp\mining_maps.ini (adv_space_asteroid) is free for all: anyone may attack anyone there, Proletarians included. Who comes to one is told once in chat: "[ARP] A mining zone: no law here. Anyone can attack anyone." (and, when it is so, "Your own side still minds harm to your own side and killing innocents." and "The Republic is still the law for the Proletarians: killing one puts its bounty on you.").
 
 ```text
-   free there      no bounty for hurting or killing a player or a bot of another side or a Proletarian, nor a citizen, a salesman or a
-                   soldier of msscript's (arp_h9_wanted_hit, _kill, _civil, _civil_people, the salesman's five stars); friends' sides can
+   free there      no bounty for hurting or killing a player or a bot of another side, nor a citizen, a salesman or a soldier of
+                   msscript's (arp_h9_wanted_hit, _kill, the salesman's five stars), nor for hurting a Proletarian; friends' sides can
                    hurt each other, and a prisoner in custody can be hurt by anybody
    kept there      within one side (the Republic, the Insurrection, one player-made faction; the Proletarians are none) a blow or a kill
                    is what it is on any map, with arp_h9_mining_ffa_teamkill 1 (the default): the bounty with the own side
@@ -49,11 +49,25 @@ MINING MAPS (arp_h9_mining_ffa; arp.cfg 1, the plugin's own default 0). A map of
                    cuffing, tying, gagging, taking in a search, robbery and picking or forcing locks (arp_h9_wanted_crime, the lockpicks'
                    stars); the patrols' and the law's searches, contraband, fines and seizures; bounties already on a player, paid for
                    killing him as ever
+                   killing a Proletarian: the Republic's bounty for whoever is not of the Republic, as on every adventure map, with
+                   arp_h9_adventure_prole_stars 1 (PROLETARIANS ON ADVENTURE MAPS below)
 ```
 
-The Specialists' own rule against team kills (three within thirty seconds kick the killer) does not hold on any roleplay or adventure map (H9's mp.dll, reTS\reference\DEVIATIONS.md), a mining map included. A team kill on an adventure map asks no question: arp_h9_forgive asks on roleplay maps alone, and adv_space_asteroid is an adventure map.
+The Specialists' own rule against team kills (three within thirty seconds kick the killer) does not hold on any roleplay or adventure map (H9's mp.dll, reTS\reference\DEVIATIONS.md), a mining map included. A team kill there is asked about as on a roleplay map while arp_h9_forgive_adventure is 1 (TEAM KILLS above).
 
-PROLETARIANS ON ADVENTURE MAPS (arp\_h9\_adventure\_prole\_kills; arp.cfg 1, the plugin's own default 0). An adventure map has no towns, so nobody there kills an innocent by the towns' rule. With 1, a member of the Republic or the Insurrection who kills a Proletarian player whom no side wants on an adventure map (adv\_, a mining map too, whatever arp\_h9\_mining\_ffa\_ranks says) has killed an innocent: reputation, a strike and in the end his rank, as arp\_h9\_ranks\_prole\_kills, \_innocent and \_strikes say. The kill itself is allowed and puts no bounty on him that it would not off this rule (none on a mining map).
+PROLETARIANS ON ADVENTURE MAPS. An adventure map (adv_, a mining map too, free for all or not) has no towns and so no town holder; there the REPUBLIC is the law for the Proletarians, as a town's holder is in the hive. Two switches, arp.cfg 1 for both, the plugin's own default 0:
+
+```text
+   arp_h9_adventure_prole_stars    who kills a Proletarian bot, or a Proletarian player whom nobody wants (with arp_h9_wanted_civil_people
+                                   1, as in a town), and is not of the Republic, has arp_h9_wanted_civil (750) with the Republic: one of the
+                                   Insurrection, of a player-made faction (one at war with the Republic too) or a Proletarian. A member of
+                                   the Republic gets no stars for it.
+   arp_h9_adventure_prole_kills    a member of the Republic or the Insurrection who kills a Proletarian player whom no side wants has killed
+                                   an innocent: reputation, a strike and in the end his rank, as arp_h9_ranks_prole_kills, _innocent and
+                                   _strikes say (docs\ARP_FACTIONS.txt, 1b), whatever arp_h9_mining_ffa_ranks says.
+```
+
+So a Republic killer loses rank and gets no stars, an Insurrection killer gets both, and anyone else gets the stars alone. Neither rule is a town's: nothing of it waits for a siege, a town or its holder.
 
 ## 2. WHAT IT DOES
 
@@ -142,6 +156,8 @@ In configs\arp\arp.cfg:
    arp_h9_mining_ffa_teamkill 1 1: within one side a blow or a kill keeps its rules there; 0: free too
    arp_h9_mining_ffa_ranks "msr"   the sides whose members still pay for innocents there: msr, ins, f, space between; "" none
    arp_h9_adventure_prole_kills 0  1: a Proletarian player killed on an adventure map by the Republic or the Insurrection is an innocent
+                                (section 1); arp.cfg has 1
+   arp_h9_adventure_prole_stars 0  1: on an adventure map the Republic puts arp_h9_wanted_civil on whoever else kills a Proletarian
                                 (section 1); arp.cfg has 1
 ```
 

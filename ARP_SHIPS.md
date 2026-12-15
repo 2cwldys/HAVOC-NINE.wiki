@@ -32,7 +32,7 @@ The plugin is ARP_H9Ships.amxx. The ships themselves (landing, take-off, doors, 
        A port          The ship is in a free bay there. Ports whose bays are all taken cannot be chosen.
        Open space      The ship is by itself among the stars. Hold, crates and fuel port work as in a bay.
        An adventure    No ship lands there. It waits in open space. "Return to ship" in /menu takes everybody back aboard, without fuel.
-                       Never a map with "test" in its name.
+                       Never a map with "test" in its name. An adventure that has bays and takes ships is a port instead (below).
        Join random     The terminal asks havoc9.org which adventure servers are open (as the gate does, docs\ARP_GATE.txt): one of them at
        adventure       random, a dedicated one first. None open, or no answer: an adventure map of this game at random, asked and flown as
                        "Fly to an adventure". With cruises (below) the ship flies there and waits over it, and the transporter takes everybody
@@ -239,7 +239,7 @@ A map has a port when it has bays and an NPC. No map file has to be changed for 
        angle = 90
 ```
 
-\* maps\&lt;map&gt;\_subbsp.txt lists the ships the map takes. The server console's h9\_dock\_show draws the bays. The entity, all its keys, the sizes and how to build a pad: SPACEDOCK\_MEASUREMENTS.txt. Other maps list this one as a port by themselves when it has bays and a maps\&lt;map&gt;\_subbsp.txt. Every adv\_ map is listed as an adventure. Open space is the map h9\_tsrp\_space: its info\_h9\_dock has the key "space" 1, so a ship there is sealed. The stars that pass by are func\_conveyor entities whose targetname begins with stars\_ (up to 8): ARP\_H9Ships shows them only while the ship flies. With the characters of havoc9.org, a player who starts that map and has no ship in open space is back in the main menu after 15 seconds and reads why. h9\_ship\_devtrip 1 leaves him there.
+\* maps\&lt;map&gt;\_subbsp.txt lists the ships the map takes. The server console's h9\_dock\_show draws the bays. The entity, all its keys, the sizes and how to build a pad: SPACEDOCK\_MEASUREMENTS.txt. Other maps list this one as a port by themselves when it has bays and a maps\&lt;map&gt;\_subbsp.txt. Every other adv\_ map is listed as an adventure. AN ADVENTURE WITH A LANDING DECK is a port like any other (the owner's plan, 2026-12-15): adv\_space\_asteroid has four bays on its landing deck and maps\adv\_space\_asteroid\_subbsp.txt, so a ship flies there, lands in a free bay (or orbits when they are all taken), and the crew walks out into the adventure; the Dock Master in Cinder Station is its port's NPC (configs\arp\maps\adv\_space\_asteroid\ports.ini). It is in the Ports list, not the Adventures one, marked "(vacuum)". Its gate still brings people from the hive's gate. The ship has air inside; outside it a suit is needed (docs\ARP\_UNIFORMS.txt, 12), which the Dock Master sells. Open space is the map h9\_tsrp\_space: its info\_h9\_dock has the key "space" 1, so a ship there is sealed. The stars that pass by are func\_conveyor entities whose targetname begins with stars\_ (up to 8): ARP\_H9Ships shows them only while the ship flies. With the characters of havoc9.org, a player who starts that map and has no ship in open space is back in the main menu after 15 seconds and reads why. h9\_ship\_devtrip 1 leaves him there.
 
 ## 5. SETTINGS (configs\arp\arp.cfg)
 

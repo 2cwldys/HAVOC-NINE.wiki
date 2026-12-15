@@ -592,7 +592,9 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
     credits for each attachment put on, on a         arp.cfg 150)
     roleplay map
     ARP_H9Homes: a storage container in every owned  arp_h9_homes (0; arp.cfg 1),           0: no containers; what is in them stays saved
-    property                                         arp_h9_homes_slots (48)
+    property                                         arp_h9_homes_slots (48),
+                                                     arp_h9_homes_glow (1)                  0: no violet field, glow or light on the
+                                                                                            containers (only owners and key holders see it)
     ARP_H9Vault: every character's own storage at    arp_h9_vault (0; arp.cfg 1),           0: not offered; what is in it stays saved
     the banks and ATMs                               arp_h9_vault_slots (32),               arp_h9_vault_cells 0: laid out anew at
                                                      arp_h9_vault_cells (0; arp.cfg 1)      each opening, the kinds in a row

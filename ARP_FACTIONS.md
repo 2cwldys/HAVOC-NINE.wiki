@@ -18,7 +18,7 @@ The Middle Sea Republic and the Insurrection are built in and stay as they are. 
        Promote and dismiss          only people of a lower rank than one's own
        Take money from the bank
        Use the faction's ships      see SHIPS
-       Leader's rooms in our towns  see TOWNS
+       Leader's rooms in our towns  see TOWNS; it is also the right to take back properties in those towns (/seize)
    The leader may do all of it.
 ```
 
@@ -107,6 +107,9 @@ With arp_h9_ranks 1 (ARP_H9Ranks.amxx) a member of either side rises by what he 
        Remove    as with the use key above: unemployed, his reputation is kept, and the recruiters do not take him back for 7 days.
    Each is asked once, both are told, and the server's log has it. Officers of the same rank cannot touch each other. An officer who is
    disguised or in cuffs cannot do it, and a member in disguise is not listed. Somebody who is not on the server cannot be promoted, demoted or removed.
+   The officers of the "officer" lines of ranks.ini, and they alone (not a rank that is an officer's by its pay, and never a rank a recruiter
+   gives, Sergeant I or Squad Leader and up included), take back the properties of a town their side holds: /seize (docs\ARP_SIEGE.txt,
+   section 6; arp_h9_town_seize). That needs no arp_h9_ranks switch, only ARP_H9Ranks in plugins.ini.
 ```
 
 * WHO IS NOT TAKEN IN: the recruiter, the list and the window say why and for how long. Dismissed, removed, or barred by the central database ("You are barred from the Middle Sea Republic."). A superior (arp_employ) or an administrator can still take in who was dismissed or removed.
@@ -124,7 +127,7 @@ With team play (arp_teamplay 1) all player-made factions share one team, the fou
 
 ## 3. TOWNS
 
-A faction takes a town as the built-in sides do: one of its members claims the console ([docs\\ARP_SIEGE.txt](ARP_SIEGE)). The town's plaques, doors and the "Held by:" line name the faction. Its members pass the town's doors; the leader's rooms open to ranks with that right. When a faction that holds a town ends, the town goes back to the Republic. By hand: arp_h9_siege_hand &lt;town&gt; f&lt;number&gt;, with the number of arp_h9_faction list.
+A faction takes a town as the built-in sides do: one of its members claims the console ([docs\\ARP_SIEGE.txt](ARP_SIEGE)). The town's plaques, doors and the "Held by:" line name the faction. Its members pass the town's doors; the leader's rooms open to ranks with that right. The leader and the ranks with the right "Leader's rooms in our towns" also take back the properties of its towns with /seize (arp_h9_town_seize; [docs\\ARP_SIEGE.txt](ARP_SIEGE), section 6). It is the same right on purpose: the faction window draws five rights, and a sixth would need a new game client. A leader who does not want a rank to take properties back takes the right from it. When a faction that holds a town ends, the town goes back to the Republic. By hand: arp_h9_siege_hand &lt;town&gt; f&lt;number&gt;, with the number of arp_h9_faction list.
 
 ## 4. SHIPS
 

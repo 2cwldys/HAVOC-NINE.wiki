@@ -3061,8 +3061,8 @@ ITS PATROLS' LAW ([docs\\ARP_WANTED.txt](ARP_WANTED)). arp_h9_law_fine  (cvar, d
        in his hands. The plugin's own default is 0.
    arp_h9_law_dealers  (cvar, default Black Market; configs\arp\arp.cfg)
        The dealers whose goods are contraband when no other shop sells them: a piece of their names.
-   arp_h9_law_contraband  (cvar, default Smuggler;M61 Grenade; configs\arp\arp.cfg)
-       More contraband: pieces of the names of items, ; between them.
+   arp_h9_law_contraband  (cvar, default Smuggler;M61 Grenade;Combat Shielding (Blue);Combat Shielding (Violet); configs\arp\arp.cfg)
+       More contraband: pieces of the names of items, ; between them. The smuggled crystals and Spice are contraband by ARP_H9Mining's word, not by this list.
    arp_h9_law_maps  (cvar, plugin default ""; configs\arp\arp.cfg ships "h9_tsrp_hive")
        The maps whose shops and black market dealers count on every map, ; between them, so that what only the hive's black market sells is contraband on a map without shops as
        well. "": only the shops of the map that is played. The plugin's own default is "".
@@ -3288,6 +3288,19 @@ MORE OF ITS CONTAINERS ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY)). arp_h9_homes 
        of the map (export-map\homespots.mjs writes it). 0: stock ARP. The plugin's own default is 0. Read when a map starts.
    arp_h9_homes_slots  (cvar, default 48; configs\arp\arp.cfg)
        The cells of one container.
+   arp_h9_homes_glow  (cvar, default 1; configs\arp\arp.cfg)
+       1: the owner and the key holders see their container in the adventure gate's violet field, with a purple glow and a small light; nobody else sees it. Live.
+   arp_h9_homes_unowned  (cvar, default 1; configs\arp\arp.cfg)
+       1: when nobody owns the property (a tax eviction, a CK, a seizure, a sale) and something is still in its container, the container stays, open to anyone, until it is empty.
+       0: it goes, and what is in it waits for the next owner. Live.
+   arp_h9_homes_raid  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       Break-ins. 1: whoever gets into the building (an open door, a lockpick) opens its container and takes from it as a key holder does; taking from it gives no stars (the
+       break-in already does). 0: only the owner and key holders. Live.
+   arp_h9_homes_raid_online  (cvar, default 1; configs\arp\arp.cfg)
+       1: a break-in only while the property's owner is on the server; else the container stays locked to all but key holders. 0: at any time. Live.
+   arp_h9_homes_raid_alarm  (cvar, default 0; configs\arp\arp.cfg)
+       1: ARP's robbery alarm sounds from the container when somebody without a key opens it, for whoever is near (once in 30 seconds a container); nobody is sent a message.
+       0: no alarm. Live.
    arp_h9_homes_list  (the server's console)
        The storage containers of the map's properties, their owners and how many stacks each holds.
    arp_h9_vault  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
@@ -3343,14 +3356,14 @@ ITS COMBAT SHIELDING ([docs\\ARP_SHIELDING.txt](ARP_SHIELDING)). /shield  (chat)
 ```text
        Switches your combat shielding on or off: off, or on with the strongest you carry.
    arp_h9_shielding  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
-       Combat shielding (ARP_H9Shielding). 1: the items Combat Shielding (Yellow), (Green) and (Blue) make a field around the player that takes damage before armour and health.
+       Combat shielding (ARP_H9Shielding). 1: the items Combat Shielding (Yellow), (Green), (Blue) and (Violet) make a field around the player that takes damage before armour and health.
        At nothing left the item is used up. 0: stock ARP. The items are registered when a map starts.
-   arp_h9_shielding_yellow, arp_h9_shielding_green, arp_h9_shielding_blue  (cvars, default 100, 200, 350; configs\arp\arp.cfg)
-       The points of damage a full one takes.
+   arp_h9_shielding_yellow, arp_h9_shielding_green, arp_h9_shielding_blue, arp_h9_shielding_violet  (cvars, default 100, 200, 350, 500; configs\arp\arp.cfg)
+       The points of damage a full one takes. Violet is made only at a Crafting Bench, of Voidstone Crystals.
    arp_h9_shielding_recharge  (cvar, default 5; configs\arp\arp.cfg)
-       The points a second that blue gains while it is on. 0: never. The other two never do.
+       The points a second that blue and violet gain while on. 0: never. The other two never do.
    arp_h9_shielding_delay  (cvar, default 12; configs\arp\arp.cfg)
-       The seconds without a hit before blue gains any.
+       The seconds without a hit before blue or violet gains any.
    arp_h9_shielding_fall  (cvar, default 0; configs\arp\arp.cfg)
        1: the damage of a fall is taken too.
    arp_h9_shielding_price  (cvar, default 20000; configs\arp\arp.cfg)
@@ -3593,6 +3606,33 @@ ITS MARKET STALLS ([docs\\ARP_STALLS.txt](ARP_STALLS)). arp_h9_stalls  (cvar, pl
        The stalls of this map: number, name, owner, place, town, and what is in each at what price.
    arp_h9_stall_remove [number]  (the same)
        Destroys the stall you look at, or the one with the number, with all that is in it. Nobody gets anything back.
+```
+
+ITS CRYSTALS AND SPICE ([docs\\ARP_MINING.txt](ARP_MINING)). arp_h9_mining  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; read when the items are registered, so a change needs a map change)
+
+```text
+       Mining (ARP_H9Mining). 1: the items Quartz, Azurite, Verdite, Aurite, Pyrope and Voidstone Crystal and Spice, which the Black Markets buy, and the
+       crystals and Spice nodes that stand where configs\arp\maps\<map>\crystals.ini puts them (the asteroid's), which only the Mining Laser breaks. Their kinds
+       are in configs\arp\crystals.ini. 0: none of it.
+   arp_h9_mining_keep  (cvar, default 15; configs\arp\arp.cfg)
+       The seconds the work on a crystal waits after the beam lets go, before it goes back.
+   arp_h9_mining_light  (cvar, default 1; configs\arp\arp.cfg)
+       1: the beam lights a crystal's surroundings in its colour. 0: only its glow.
+   arp_h9_spice_fine  (cvar, default 1000; configs\arp\arp.cfg)
+       A search's fine for each unit of Spice, the whole stack counted, in place of arp_h9_law_fine. A smuggled crystal's is its fine in crystals.ini (750).
+   arp_h9_spice_time  (cvar, default 120; configs\arp\arp.cfg)
+       The seconds a dose of Spice lasts. Another dose while one lasts starts the time again and adds nothing.
+   arp_h9_spice_health, arp_h9_spice_resist, arp_h9_spice_damage  (cvars, default 5, 5, 2; configs\arp\arp.cfg)
+       While on Spice: percent more health and most health; percent less damage taken; percent more damage dealt to players.
+   arp_h9_mining_list  (an admin of letter c, or the server's console)
+       The crystals of this map: number, kind, place, the work done on it, or when it grows back.
+   arp_h9_mining_regrow  (the same)
+       Every broken crystal of this map grows back now, and all work on them is undone.
+   arp_h9_mining_add <kind>  (an admin of letter c)
+       Puts a crystal (quartz, azurite, verdite, aurite, pyrope, voidstone) or a Spice node (spice) where you look, until the map changes. Only a kind the
+       map's crystals.ini has.
+   arp_h9_mining_reload  (server console)
+       Reads configs\arp\crystals.ini again. The places need a map change.
 ```
 
 ITS ELECTRONIC LOCKPICK ([docs\\APOLLO_RP.txt](APOLLO_RP)). arp_h9_elockpick  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; read from the file when the items are registered, so a change needs a map change)
@@ -3892,6 +3932,16 @@ ITS PROPERTY TAX. ARP_PropertyTax ([docs\\APOLLO_RP.txt](APOLLO_RP), section 11)
        h9_xe_ Xenon City; the jail's h9_jail is Alexandria's), every other map is one town (all). A database that cannot be written, a treasury that cannot hold the sum (it never passes 2000000000) and a property in no town
        leave the profit with the property. It needs arp_h9_tax_manual 1 and arp_h9_tax_evict 1: nothing is taken back without them. Nothing spends a treasury yet. 0: the profit stays with the property, as at any sale, and the
        table is never made. Read at every eviction.
+   arp_h9_town_seize  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       1: the officers of whoever holds a town (ARP_Siege) take back an owned property there with /seize, and it is for sale again as after a tax eviction (no owner, keys or keyholders, the price its
+       owner paid, the lock it had before its first sale); its profit goes to the town's treasury (arp_h9_tax_treasury) and the owner is told, at his next login when he is away (the table arp_h9_seizenote).
+       The officers: the Republic's and the Insurrection's "officer" lines of ranks.ini (never a rank a recruiter gives), the Proletarians' claimant of the town, a player-made faction's leader and
+       its ranks with "Leader's rooms in our towns". Never in a siege, never state property, never one's own. Needs arp_h9_tax 1. 0: /seize is chat like any other line. docs\ARP_SIEGE.txt, section 6.
+   arp_h9_town_seize_refund  (cvar, default 0; configs\arp\arp.cfg)
+       The per cent, 0 to 100, of a property's price that its ex-owner gets back in his bank when a town takes it back: new money, not the treasury's. 0: nothing.
+   /seize  (chat; with arp_h9_town_seize 0 it is chat like any other line)
+       Facing a door of an owned property in a town (within 200 units), for an officer of the town's holder: a menu with the property, its owner, the town, its holder, the price it is for sale at again
+       and any refund, 1. take it back, 0. cancel. Also "Take back this property" in /menu. Anyone else is told why not. arp_h9_tax_dump's line SEIZE says the switches and the count.
    /tax  (chat)
        A line (a popup) with the total each toll costs the player, how often, and when the next toll is; with arp_h9_tax_manual 1 a second line says what his properties owe and how long each has
        (the nearest to being taken back first), and the console lists each of his properties: what it costs a toll, what it owes, whether it pays automatically, and how long it has.
@@ -3958,7 +4008,7 @@ ITS PAY. ARP_PayScale ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8) pays every j
        1: the menu of the use key has "Remove from MSR" or "Remove from Insurgency" on a member of one's own side with a lower rank. It asks once. The removed one is unemployed, keeps his
        reputation, and is not taken back by a recruiter of that side for arp_h9_ranks_removed days (0: at once). Needs arp_h9_ranks 1 and arp_h9_ctxmenu 1. 0: no such entry. Live.
    arp_h9_ranks_officers  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
-       1: an officer of the Republic or the Insurrection (a rank above all that recruiters give, from the Captain and the Colonel on) promotes a member below him to any rank below his own, demotes or removes
+       1: an officer of the Republic or the Insurrection (a rank above all that recruiters give, from the Republic's Captain and the Insurrection's Raid Captain on) promotes a member below him to any rank below his own, demotes or removes
        him, wherever both are: "Promote and demote" in /menu, /members, or his side's line in the faction window. A removed one waits arp_h9_ranks_removed days. Needs arp_h9_ranks 1. 0: no such menu. Live.
    /members  (chat)
        An officer's list of the members below him who are on the server: promote, demote or remove.
@@ -3973,6 +4023,17 @@ ITS PAY. ARP_PayScale ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8) pays every j
    arp_h9_ranks_fine  (cvar, plugin default 0; configs\arp\arp.cfg ships "5")
        The percent of his bank that a demotion or a dismissal costs him (the innocents above; a faction of players' manager who demotes a member). It is paid into the treasury of a
        town his side holds (the one he stands in, else the first), or into the faction's bank; with no treasury it is gone. 0: no fine. Live.
+   arp_h9_forgive  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       ARP_H9Ranks. 1: on a roleplay map, a player of the Republic, the Insurrection or a player-made faction killed by another player of the same side (neither a bot) is asked "<killer> killed you.
+       Do you forgive them?" (an H9 panel, the text menu on any other game). Yes: nothing happens. No: the side wants the killer with arp_h9_forgive_stars stars and, in the Republic and the
+       Insurrection, it is one unlawful kill towards demotion, as an innocent is (with arp_h9_ranks 1). A player-made faction has no reputation ranks: only the stars. More team kills wait their turn.
+       A victim his own side wants is not asked. docs\ARP_WANTED.txt, section 1.
+   arp_h9_forgive_time  (cvar, default 60; configs\arp\arp.cfg)
+       The seconds the question waits, 10 to 600.
+   arp_h9_forgive_timeout  (cvar, default 0; configs\arp\arp.cfg)
+       No answer in time, or the victim left the server: 0 the killer is forgiven, 1 he is not.
+   arp_h9_forgive_stars  (cvar, default 5; configs\arp\arp.cfg)
+       The stars, 1 to 5, of a team kill that is not forgiven, with the bounty they take; more stay.
    /rank  (chat)
        Your rank, your reputation with your side and what the next rank needs.
    arp_h9_pay_percent  (cvar, plugin default 100; configs\arp\arp.cfg ships 100)

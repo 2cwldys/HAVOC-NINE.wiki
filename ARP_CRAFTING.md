@@ -54,6 +54,26 @@ A try that fails leaves the Crafting Bench and half of the main material.
 
 GUNS. A sawed-off shotgun is made from nothing: two barrels, an action, springs, a grip and metal, each in its place. Each of those parts is crafted too. Any other gun is REBUILT: two of a kind and good parts make one better gun. What was mounted on them stays on. A gun from a bench says "Bench-made" for good and sells for little (7).
 
+CRYSTALS. The asteroid's crystals ([docs\\ARP_MINING.txt](ARP_MINING)) are a material of their own, the group crystal: Quartz 0.5, Azurite 1, Verdite 2, Aurite 2.5, Pyrope 3, Voidstone 4, so the rarer one makes the better thing. Some recipes take only some colours: palecrystal (Quartz, Azurite), richcrystal (Aurite, Pyrope), firecrystal (Pyrope, Voidstone). All in crafting.ini.
+
+```text
+   Gun Bench        Focusing Lens: 2 crystal, 2 broken bottles, 2 dead batteries, a Repair Kit kept; skill 5. Flawless Lens: a Focusing Lens and 2 Pyrope or
+                    Voidstone, a steel plate; skill 9. Both are of the group lens (Focusing 2, Flawless 3.5).
+                    Laser Rifle: a lens, a rifled barrel, a fitted action, springs, metal, 3 crystal and 10 dead batteries; skill 10. [Rebuild: Laser Rifle]
+                    takes two laser rifles, a lens, a fitted action and 2 crystal.
+                    Red Laser MG42: a Flawless Lens, 3 Pyrope or Voidstone, two rifled barrels, a fitted action, springs, metal, 12 dead batteries; skill
+                    12. [Rebuild: Red Laser MG42]: two of them, a Flawless Lens, 2 Pyrope or Voidstone, an action.
+                    [Rebuild: Smart Pistol] and [Rebuild: Smart SMG]: two of them and 2 or 3 crystal for the sights.
+   Crafting Bench   the Mining Laser takes a lens. The four combat shieldings each need their own crystals, and nothing else will do (docs\ARP_SHIELDING.txt):
+                      Yellow   3 Quartz or Azurite, 6 dead batteries, 2 steel plates, a spring set; skill 5, $1000
+                      Green    3 Verdite, 8 dead batteries, 4 steel plates, 2 spring sets; skill 7, $2500
+                      Blue     3 Aurite or Pyrope, 10 dead batteries, 6 steel plates, 2 spring sets, a repair kit; skill 9, $6000. Still contraband
+                      Violet   3 Voidstone alone, 12 dead batteries, 8 steel plates, 3 spring sets, 2 repair kits; skill 11, $15000. Contraband; it
+                               recharges as blue does, 500 points. It is sold nowhere: this is the only way to have one
+```
+
+The guns and shields made of smuggled crystal (Pyrope, Voidstone) are made of contraband: carrying the crystals to the bench is the risk.
+
 ## 2. FOR ADMINS
 
 ```text
@@ -161,7 +181,7 @@ AFTER A CHANGE
    arp_h9_craft_reload               on the server. New benches, new [items] and new sounds need a map change
 ```
 
-At most 64 recipes are read, of all files together.
+At most 64 recipes are read, of all files together (53 as shipped), and a bench's window shows at most 64.
 
 ## 4. GRADES, CONDITION AND CHANCE
 

@@ -1,6 +1,6 @@
 # PAY BY WORK
 
-ARP_H9PiecePay.sma, arp_h9_piecepay. The jobs at the bottom, Unemployed and Laborer as shipped, earn no salary by the minute. Each payday pays them for the work they did since the last one instead: the things they found in the trash, the seconds they crafted at a bench, the benches they repaired. Standing about earns nothing, and a player away from his keys is not paid for what goes on around him.
+ARP_H9PiecePay.sma, arp_h9_piecepay. The jobs at the bottom, Unemployed and Laborer as shipped, earn no salary by the minute. Each payday pays them for the work they did since the last one instead: the things they found in the trash, the seconds they crafted at a bench, the benches they repaired, the crystals they mined. Standing about earns nothing, and a player away from his keys is not paid for what goes on around him.
 
 ```text
   1. For players            3. Settings                   5. For other plugins
@@ -17,6 +17,8 @@ WHAT IS WORK
    The trash       every thing taken out of a trash can or a dumpster (E at one: docs\ARP_INVENTORY.txt)
    Crafting        every second at a crafting bench, also when the try fails (docs\ARP_CRAFTING.txt)
    Repairs         every percent of a damaged bench repaired
+   Mining          every second of the Mining Laser's beam on a crystal that breaks, each miner his own seconds (docs\ARP_MINING.txt). Not Spice. Only on
+                   a roleplay map with crystals: the asteroid is an adventure map, where nothing is paid
 ```
 
 Not paid: work done more than two minutes after the last key, turn of the view, click in a window or pick in a menu (the chat says so, once a minute): a long CRAFT ALL is paid while you are at your keys. Nor anything past the most a payday pays (1500 as shipped: the chat says so too). On an adventure map nothing is paid, as there is no salary there.
@@ -50,6 +52,7 @@ As shipped:
    trash 5          $5 for each thing found. A can holds about three things: $15 a can
    craft 1 4        $1 for each 4 seconds at a bench: a recipe of 60 seconds pays $15, an hour of crafting $900
    repair 1         $1 for each percent of a bench repaired: $100 for a wrecked one (the repair itself costs $5000)
+   mine 1           $1 for each second of beam on a crystal that broke: a Quartz Crystal 4, a Voidstone 30 (the crystals sell besides)
 ```
 
 What is below a dollar is kept for the next time, so "craft 1 4" pays a recipe of 3 seconds nothing and the next one a dollar. A work that has no line is not paid; the log says so once. A line that starts with ; is a comment. The file is read when the map loads and by arp_h9_piecepay_reload.
@@ -89,7 +92,7 @@ A plugin whose players do work says so (include\ApolloRP_H9Piece.inc):
    native ARP_H9AddEarned(id, amount, const why[])
 ```
 
-Both answer the dollars added. The plugin's native filter has to let ARP_H9AddEarned through, so that it loads without ARP_H9PiecePay (ARP_H9Trash's and ARP_H9Craft's do). ARP_H9PiecePay decides the rest: the job, whether he is away, the rate and the cap. A new kind of work needs a line in piecepay.ini. Mining crystals, when they are made, are meant to be one more ("mine").
+Both answer the dollars added. The plugin's native filter has to let ARP_H9AddEarned through, so that it loads without ARP_H9PiecePay (ARP_H9Trash's and ARP_H9Craft's do). ARP_H9PiecePay decides the rest: the job, whether he is away, the rate and the cap. A new kind of work needs a line in piecepay.ini. ARP_H9Mining pays "mine", each miner's seconds of beam on a crystal that broke. On an adventure map ARP_Core pauses ARP_H9PiecePay while its library is still there, and a native of a paused plugin is an error: ARP_H9Mining asks whether ARP_H9PiecePay is running before it calls h9_piece_work.
 
 ARP_Core keeps what was earned with the minutes of salary (ARP_H9_AddEarned(id, amount) and ARP_H9_Earned(id), include\ApolloRP_H9Pay.inc) and pays it at the payday, when the character leaves and when the map ends. ARP_H9PiecePay answers the forward ARP_Salary with PLUGIN_HANDLED for a job paid by work, so it is listed in plugins.ini before ARP_PayScale and after ARP_HungerMod and ARP_JailMod. ARP_HUD asks its public H9Piece_Job(id) which line to show.
 
@@ -97,7 +100,7 @@ ARP_Core keeps what was earned with the minutes of salary (ARP_H9_AddEarned(id, 
 
 - As a Laborer: the HUD says "Earned: $0 (paid by work)". Wait a minute: nothing comes (no salary by the minute).
 - Search a trash can and take what is in it: Earned goes up by $5 for each thing.
-- Craft at a bench: $1 for each 4 seconds of the recipe, also when it fails. Repair a damaged bench: $1 a percent.
+- Craft at a bench: $1 for each 4 seconds of the recipe, also when it fails. Repair a damaged bench: $1 a percent. Break a crystal with the Mining Laser on a roleplay map that has crystals (configs\arp\maps\&lt;map&gt;\crystals.ini): $1 for each second of your beam on it.
 - Start CRAFT ALL on a long recipe and touch nothing for more than two minutes: what is made after that pays nothing, and the chat says why.
 - At the payday the chat says what goes into the bank, and the bank goes up by it. Leave before the payday: the bank has it at the next login.
 - As a Citizen or any other job: the salary as before, and the trash pays nothing.

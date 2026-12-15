@@ -1,17 +1,32 @@
 # COMBAT SHIELDING (APOLLO RP AND THE ADVENTURE) -- how it works
 
-Combat shielding is an item that puts a field of light around you. The field takes damage before your armour and your health do. There are three kinds. They are the same items on roleplay maps and on adventure maps, in the same inventory. The switch is arp_h9_shielding: 0 in the plugin (stock Apollo RP), 1 in configs\arp\arp.cfg.
+Combat shielding is an item that puts a field of light around you. The field takes damage before your armour and your health do. There are four kinds. They are the same items on roleplay maps and on adventure maps, in the same inventory. The switch is arp_h9_shielding: 0 in the plugin (stock Apollo RP), 1 in configs\arp\arp.cfg.
 
-## 1. THE THREE KINDS
+## 1. THE FOUR KINDS
 
 ```text
                               points   comes back   price     sold by
    Combat Shielding (Yellow)     100   no             5000    gun shops, to holders of the Permitted License
    Combat Shielding (Green)      200   no            20000    the recruiters of the Republic and of the Insurrection, to their own members
    Combat Shielding (Blue)       350   yes          150000    black markets. Illegal, except for members of the Middle Sea Republic
+   Combat Shielding (Violet)     500   yes               -    nobody: it is only made, of Voidstone. Illegal as blue is
 ```
 
 One point takes one point of damage. The prices do not go up and down with the market.
+
+MADE AT A CRAFTING BENCH (configs\arp\crafting_craft.ini, [docs\\ARP_CRAFTING.txt](ARP_CRAFTING)). Each colour needs its own crystals from the asteroid ([docs\\ARP_MINING.txt](ARP_MINING)), and nothing else will do:
+
+```text
+                              crystals                                 with                                                   skill  chance  price
+   Combat Shielding (Yellow)  3 Quartz or Azurite (palecrystal)        6 Dead Batteries, 2 Steel Plates, a Spring Set              5     80   1000
+   Combat Shielding (Green)   3 Verdite                                8 Dead Batteries, 4 Steel Plates, 2 Spring Sets             7     75   2500
+   Combat Shielding (Blue)    3 Aurite or Pyrope (richcrystal)         10 Dead Batteries, 6 Steel Plates, 2 Spring Sets, a          9     70   6000
+                                                                       Repair Kit
+   Combat Shielding (Violet)  3 Voidstone, alone                       12 Dead Batteries, 8 Steel Plates, 3 Spring Sets,          11     60  15000
+                                                                       2 Repair Kits
+```
+
+A blue one made is still contraband, and Pyrope is a smuggled crystal itself; Voidstone is too. A failed violet leaves one Voidstone Crystal.
 
 ## 2. USING IT
 
@@ -35,11 +50,11 @@ In the adventure it stands before the armour of the character, the cuts of his c
 
 A used one is an item of its own: "Combat Shielding (Blue) 60%". Its description has the points. They stay with it when you switch it off, log out, go to another server, drop it, sell it or give it away. Switching it off and on gives nothing back. What is left is kept in steps of 5 points, rounded down. The item is written at most once a second while the field is hit. Somebody who drops it or gives it away in the second after a hit is told to try again. Used ones do not stack.
 
-Only blue comes back. It must be on, and it must not have been hit for arp_h9_shielding_delay seconds (12). Then it gains arp_h9_shielding_recharge points a second (5), with a soft sound, until the next hit or until it is full: about 70 seconds from nothing to full. Switching it on starts the wait anew. In a fight that goes on it does not come back.
+Only blue and violet come back. It must be on, and it must not have been hit for arp_h9_shielding_delay seconds (12). Then it gains arp_h9_shielding_recharge points a second (5), with a soft sound, until the next hit or until it is full: about 70 seconds from nothing to full. Switching it on starts the wait anew. In a fight that goes on it does not come back.
 
 ## 4. THE LAW
 
-Blue is contraband, like the Smuggler's Transponder. A patrol that searches you takes it and fines you ([docs\\ARP_WANTED.txt](ARP_WANTED), 4). The used ones are named in arp_h9_law_contraband. Patrols stop nobody who is of the Republic or of the Insurrection, and nobody who passes for one of them. So a member of the Republic may carry and use blue. Somebody in a disguise of the Republic is not stopped either, as with every other contraband. Yellow and green are legal for everybody. A blow that a field takes is a crime like one that hurts: the bounty goes up, and a disguise is blown.
+Blue and violet are contraband, like the Smuggler's Transponder. A patrol that searches you takes it and fines you ([docs\\ARP_WANTED.txt](ARP_WANTED), 4). The used ones are named in arp_h9_law_contraband. Patrols stop nobody who is of the Republic or of the Insurrection, and nobody who passes for one of them. So a member of the Republic may carry and use blue or violet. Somebody in a disguise of the Republic is not stopped either, as with every other contraband. Yellow and green are legal for everybody. A blow that a field takes is a crime like one that hurts: the bounty goes up, and a disguise is blown.
 
 ## 5. FOR THE SERVER
 
@@ -49,7 +64,8 @@ Blue is contraband, like the Smuggler's Transponder. A patrol that searches you 
    arp_h9_shielding_yellow      100   points of a full one
    arp_h9_shielding_green       200
    arp_h9_shielding_blue        350
-   arp_h9_shielding_recharge    5     points a second that blue gains; 0: never
+   arp_h9_shielding_violet      500
+   arp_h9_shielding_recharge    5     points a second that blue and violet gain; 0: never
    arp_h9_shielding_delay       12    seconds without a hit before it does
    arp_h9_shielding_fall        0     1: falls are taken too
    arp_h9_shielding_price       20000 the green one at the recruiters. Yellow and blue have their prices in the map's npcs.ini
@@ -58,7 +74,7 @@ Blue is contraband, like the Smuggler's Transponder. A patrol that searches you 
 
 A shop of your own: addgun "Combat_Shielding_(Yellow) 5000 0" in a gun shop of the map's npcs.ini, sell "Combat_Shielding_(Blue) 150000" in any other. An admin gives one with arp_createitems "&lt;player&gt;" "Combat Shielding (Green)" 1.
 
-It needs the HAVOC 9 game library of this version (reTS). With another library using the item says that it does not work here. A player with an older HAVOC 9 game can join and wear one. He sees no fields and no bar; the chat tells him what is left when he switches it. When the server crashes in the middle of a fight, a field that was on can be lost with what had not been saved.
+It needs the HAVOC 9 game library of this version (reTS). With another library using the item says that it does not work here. Violet needs a library that knows it (the read-only cvar h9_shielding_violet; mp.dll of 2026-12-15): with an older one a violet field keeps its points but is drawn blue. A player with an older client.dll sees it blue too. A player with an older HAVOC 9 game can join and wear one. He sees no fields and no bar; the chat tells him what is left when he switches it. When the server crashes in the middle of a fight, a field that was on can be lost with what had not been saved.
 
 ## 6. HOW IT IS MADE
 
@@ -66,6 +82,7 @@ It needs the HAVOC 9 game library of this version (reTS). With another library u
    reTS\dlls\h9_shielding.cpp          counts the points while a field is on, and tells the clients (the user message H9Shld) and the plugin
    reTS\cl_dll\h9_shielding.cpp, h9_shielding_calc.h   draw the field, the hits, the break and the bar, in both renderers
    ARP_H9Shielding.sma                 the items: on and off, what is left, the sale at the recruiters
+   configs\arp\crafting_craft.ini      the four recipes, each of its crystals (ARP_H9Mining's items)
    ApolloRP_H9Gear.inc, H9Inv_Turn     turns an item into another in its cell of the inventory
    msscript, tsgame.cpp                asks the library before a monster's blow meets the character's armour
    modelling\make-shielding-sprites.py, make-shielding-sounds.py, make-shielding-props.mjs

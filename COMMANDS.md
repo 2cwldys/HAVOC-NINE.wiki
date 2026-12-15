@@ -1688,9 +1688,12 @@ msscript_monster_place &lt;monster&gt; [&lt;player index&gt;]
 ```text
  msscript_mutants_strong <0 to 100>   (cvar, default 0)
      Server cvar: that percent of the mutants that come are of the strongest
-     kinds (1,100 health or more), picked among them as often as they come
-     against each other; the rest come as before. h9_mw_asteroid's map config
-     sets 50; game.cfg sets 0 back on every map.
+     kinds; the rest come as before. The kinds and how often each comes are
+     the lines of ts\addons\msscript\mutants\strong.ini, or of
+     <map>.strong.ini beside it on that map (as shipped: every mutant of 600
+     health or more). Read as a map starts; msscript_mutants_show says which
+     list is in use. h9_mw_asteroid's map config sets 50; game.cfg sets 0
+     back on every map.
 ```
 
 msscript_mutants_show
@@ -3681,8 +3684,8 @@ ITS MECHS ([docs\\ARP_MECH.txt](ARP_MECH)). /mech  (chat), arp_mech  (your conso
    arp_h9_mech_fx  (cvar, default 1; configs\arp\arp.cfg)
        1: the thruster flame while a pilot stunts or rises in a superjump, and the dust where he lands. 0: none.
    arp_h9_mech_pilot  (cvar, default 30)
-       A mech destroyed with its pilot in it throws out a dead pilot, his faction's soldier (a Proletarian for the gunmetal mech), who falls as a
-       ragdoll and lies this many seconds. 0: none.
+       A mech destroyed with its pilot in it throws out a dead pilot in the model he wore as he climbed in (on H9's engine, when the server has
+       it; else his faction's soldier, a Proletarian for the gunmetal mech), who falls as a ragdoll and lies this many seconds. 0: none.
    arp_h9_mech_smoke  (cvar, default 100; configs\arp\arp.cfg)
        Under this much health a mech sparks, crackles and trails black smoke, standing or piloted, the more the less health it has. 0: never.
    arp_h9_mech_wear  (cvar, default 0; configs\arp\arp.cfg 66)

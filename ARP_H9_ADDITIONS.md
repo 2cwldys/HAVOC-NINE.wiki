@@ -589,6 +589,16 @@ CONTENTS
      Switch   h9_mininglaser (the game library has it), h9_customweapons; "mining" in a port's does line; arp_h9_ships_laser_price, arp_h9_ships_cells_price.
 ```
 
+4.22 MARKET STALLS  [[docs\\ARP_STALLS.txt](ARP_STALLS); ORIGIN 152; ARP_H9Stalls]
+
+```text
+     What     a stall that a player sets down in a town's market and fills with things at his own prices; whoever buys pays into the owner's bank, also when
+              he is away, less a sales tax to the town. Built at a Crafting Bench. It cannot be damaged.
+     You see  E at a stall: its name and what it sells, and how many to buy. E at your own: its window beside your inventory; CTRL+E: prices, name, turn, pack up.
+              The police can seize contraband from it; admins can pick it up or destroy it.
+     Switch   arp_h9_stalls (plugin 0, arp.cfg 1) and the arp_h9_stalls_ settings. The markets: configs\arp\maps\<map>\stalls.ini.
+```
+
 ## 5. TEAMS, DOORS AND THE WORLD
 
 5.1  TEAM PLAY BY JOB  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2 and 6 (check 8); [COMMANDS.txt](COMMANDS), arp_teamplay; ORIGIN 43]

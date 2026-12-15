@@ -45,8 +45,9 @@ The plugin is ARP_H9Ships.amxx. The ships themselves (landing, take-off, doors, 
 
 ```text
        a port          it lands: this game changes its map to the port, or the ship goes to the other server, as before
-       an orbit        it is in orbit of that server; its terminal's transporter beams you down (ARP_SHIPS section 2)
-       an adventure    it waits over it: "Transporter: beam down to <adventure>" at the terminal takes everybody down after BEAM_SECONDS
+       an orbit        it is in orbit of that server; its terminal's transporter, or its transporter pad, beams you down (ARP_SHIPS section 2)
+       an adventure    it waits over it: "Transporter: beam down to <adventure>" at the terminal, or "Beam down to <adventure>" at the
+                       transporter pad, takes everybody down after BEAM_SECONDS
        Join random     the same over the adventure server it found: everybody aboard connects to it, the player whose game this is last
    "Stop: drop out of the cruise" ends it where it is, with the same jolt: the ship waits in open space, and no fuel is used.
    From a port of this game the ship first takes off into open space (that map change pays the trip's fuel), and the course flies on
@@ -153,7 +154,8 @@ IN ORBIT OF A SERVER. A ship whose size fits no bay there, or that finds them al
 
 - "Go into orbit, and stay aboard" is for a ship that is in open space in a player's own game: the ship stays in that game.
 - "Go into orbit, and beam down" takes everybody aboard to that server by the transporter. The ship waits in orbit with nobody in it.
-- DOWN: the terminal, "Beam down to ...". One person goes alone. When it is the player in whose game the ship is, everybody goes along and the ship waits in orbit.
+- DOWN: the terminal, or E at the transporter pad's console, "Beam down to ...". One person goes alone. When it is the player in whose game the ship is, everybody goes along and the ship waits in orbit.
+- THE TRANSPORTER PAD (a ship with the marker ship_transporter; the cargo ship's is on the hold floor, port side). Whoever comes aboard arrives on it (its ship_boarding is there). Its console beams down to what the ship is in orbit of or waits over, as the terminal does; in open space there is nothing below, and in a bay the doors are the way out.
 - UP: "Return to ship" in /menu, from anywhere: stand still for 30 seconds. Or at the Dock Master, My ships, the ship, "Beam up": 5 seconds. Whoever moves stays and has to start again; somebody in cuffs or in jail cannot go. It needs the right "Come aboard" or a guest pass. The ship opens in the game of the first one up, as it was left, and whoever follows joins that game. Board your ship in the main menu does the same.
 - LANDING from the orbit costs no fuel, as soon as a bay is free. A trip to another server costs the fuel of a trip.
 - A ship in orbit or in open space can be recalled like one that is docked elsewhere.
@@ -196,7 +198,8 @@ A change is read when a map starts. A map can have its own list: configs\arp\map
    ship_fuel            the fuel port. A marker more than 80 units over the deck is taken down to a player's height: the use key reaches no farther
    ship_terminal        the cockpit's terminal, which flies the ship
    ship_cargo           where the hold is opened. Without one it is ship_terminal, and the ship cannot be flown.
-   ship_boarding        where people are put who come aboard from another map
+   ship_boarding        where people are put who come aboard from another map, or beam up (best on the transporter pad, in a room with air)
+   ship_transporter     optional: the console of the transporter pad; E there beams down to what the ship is in orbit of
    ship_crate_1, _2 ... up to 16 crates
 ```
 

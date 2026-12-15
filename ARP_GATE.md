@@ -14,8 +14,26 @@ ARP_H9Gate.sma, configs\arp\maps\&lt;map&gt;\gates.ini, arp_h9_gate. The way fro
 - YOUR SQUAD AND YOUR SHIP'S CREW come along by themselves, both ways: whoever of them is within 600 units as you step into the light is held in it with you, and everybody tagged to you from anywhere on the map. Whoever moves stays. Seven at most.
 - With arp_h9_gate 0 the gate is not there and E at its place does nothing.
 - THE WAY BACK. In your own game on an adventure map that you came to by the gate, /menu has "Return to the hive" (next to "Return to ship", which stays ARP_H9Ships'). It asks havoc9.org which roleplay servers are open and lists them with how many are on: the one you left first, marked. Pick one and stand still for arp_h9_ships_return seconds (30; 0 = at once) in the transporter's light, with the same bar as at the gate. Move, or die, and you stay. At the end your game leaves for that server (only a server havoc9.org authenticates: the client refuses any other address). If havoc9.org does not answer, the list holds the server you left and nothing else.
-- RETURN TO THE HIVE, AT A GATE. On a gate anywhere but on h9_tsrp_hive (the gate of adv_space_asteroid, say), for every player, not only in your own game. Pick it, confirm with "1. Beam back", and havoc9.org is asked which roleplay servers are open (POST /api/presence/arp/servers, as for /menu's list). Your game goes to the one on h9_tsrp_hive with the most players on it that has room for you and those going with you; of two as full, the one arp_h9_gate_home names. When havoc9.org lists none, or does not answer: the server arp_h9_gate_home names (an IPv4 address and port that havoc9.org authenticates; "" by default, as no official hive address is built in). When that is "" too: in your own game (you run it) the game changes to the hive map, everybody on it with you; on anybody else's server you are told that no hive server is open. The travel rules are those of /menu's way back: the hold of arp_h9_ships_return seconds in the transporter's light, no mech, your squad, crew and tagged players with you, and the client follows only an address havoc9.org authenticates. Its log line is "returns to", below.
-- THE ARRIVAL. Come back to the server that sent you out, and you stand at the gate's [arrive] spot, in the transporter's light, instead of the usual place. The server remembers who went through its gate for three days (datarp_h9_gate.txt, one line a character). A ship that brings you aboard comes first: you are where it puts you. Any other server places you as it always does. A central character that has been on another map since it left this one (this server's or another's, by the places its data keeps) comes out of the gate's [arrive] spot too, not where it stood here long ago (ARP_H9Central hands ARP_H9Gate "elsewhere"); back on the same map it stands where it left it, a ship still brings it aboard. A new character, or one that left this map dead or aboard, comes out of the gate as well. So does a character of the server's own database (no havoc9.org) with no place kept on this map, with arp_h9_logoff_spot 1.
+- RETURN TO THE HIVE, AT A GATE. On a gate anywhere but on h9_tsrp_hive (the gate of adv_space_asteroid, say), for every player, not only in your own game. Pick it, confirm with "1. Beam back", and havoc9.org is asked which roleplay servers are open (POST /api/presence/arp/servers, as for /menu's list). Where it goes, in this order:
+
+```text
+     1. the server on h9_tsrp_hive with the most players on it that has room for you and those going with you (of two as full, the one
+        arp_h9_gate_home names);
+     2. no hive with room: another open city (a map h9_tsrp_<name>, not h9_tsrp_space, never one with "test" in its name) with room, the busiest;
+     3. havoc9.org lists none, or does not answer: the server arp_h9_gate_home names (an IPv4 address and port that havoc9.org authenticates; "" by
+        default, as no official hive address is built in);
+     4. that is "" too: your game looks for itself (section 2b), in the same order 1 and 2, in the list havoc9.org gives your game. Meanwhile it says
+        "Looking for an open hive server..."; then "Beaming to <server name>" as you go;
+     5. none there either, or your game is older than client.dll item 151: in your own game (you run it) the game changes to the hive map, everybody
+        on it with you, and you are told "No hive server is open: loading the hive in your own game"; on anybody else's server you are told that no
+        hive server is open.
+   Step 3 and 4 matter on a map the site does not list as a port (adv_space_derelict_1, say): there the server's own question gets no list at all.
+   The travel rules are those of /menu's way back: the hold of arp_h9_ships_return seconds in the transporter's light, no mech, your squad, crew and
+   tagged players with you, and each client follows only an address havoc9.org authenticates. Its log line is "returns to", below.
+   cl_h9_gatetravel 0, or the browser game: your game says so and does not look; after HIVE_GIVE (20) seconds the gate says you stay.
+```
+
+* THE ARRIVAL. Come back to the server that sent you out, and you stand at the gate's [arrive] spot, in the transporter's light, instead of the usual place. The server remembers who went through its gate for three days (datarp_h9_gate.txt, one line a character). A ship that brings you aboard comes first: you are where it puts you. Any other server places you as it always does. A central character that has been on another map since it left this one (this server's or another's, by the places its data keeps) comes out of the gate's [arrive] spot too, not where it stood here long ago (ARP_H9Central hands ARP_H9Gate "elsewhere"); back on the same map it stands where it left it, a ship still brings it aboard. A new character, or one that left this map dead or aboard, comes out of the gate as well. So does a character of the server's own database (no havoc9.org) with no place kept on this map, with arp_h9_logoff_spot 1.
 
 ## 2. HOW IT GOES, FOR A SERVER AND A PLUGIN
 
@@ -37,6 +55,28 @@ ARP_H9Gate.sma, configs\arp\maps\&lt;map&gt;\gates.ini, arp_h9_gate. The way fro
 ```
 
 The character is saved and let go by the server he leaves, as for anybody who disconnects. It is a clean leave: as the light closes ARP_H9Gate tells ARP_H9Central so (H9Central_Leaving, [docs\\ARP_CENTRAL.txt](ARP_CENTRAL), 6).
+
+## 2b. RETURN TO THE HIVE, LOOKED FOR BY THE PLAYER'S GAME
+
+- The gate's "Return to the hive" found nothing in the server's own list (steps 1 to 3 of section 1) and the player's game says it can look itself: the userinfo key \_h9hive is 1 (reTS client.dll item 151 and later; an older game is never sent this and gets step 5 at once).
+- ARP_H9Gate sends H9Go with the word  "hive &lt;n&gt;"  (n: the player and those going with him, 1 to 64) and the title "the hive", tells him "Looking for an open hive server...", and waits HIVE_GIVE (20) seconds for an answer.
+- The client DLL (reTS cl\_dll\h9\_travel.cpp; h9go::HiveParse in h9\_travel\_calc.h) asks havoc9.org's list again (h9\_servers), and waits for it (6 seconds when none was read yet, 2 when one was). It asks each address the list authenticates (o and r of the engine's \_h9srv, 24 at most) for its details through the engine's NetAPI: map, players, slots, name (3 seconds). It picks as section 1 says, steps 1 and 2 (h9go::PickReturn), and answers with a client command:
+
+```text
+        h9_gate_hive "<address>" "<name>"   the server it picked
+        h9_gate_nohive                      none
+```
+
+4\. h9_gate_hive: the gate checks only that the address is a.b.c.d:port and holds him in the transporter's light as for any way back. At the end it
+
+```text
+    sends H9Go with that address to him and to each of those going with him; each game follows it only when its own list from havoc9.org
+    authenticates it ("Beaming to <name>" on the join screen; for his own game under cl_h9_gatetravel). The server never names an address with
+    "hive", and an address it hands on is no more trusted than any other.
+    h9_gate_nohive: section 1, step 5. An answer that comes when none is wanted (no "hive" was sent, or it came late) is ignored.
+```
+
+5\. The client follows a second "hive" only 20 seconds after the last (AGAIN), and never with cl_h9_gatetravel 0 or in the browser game.
 
 ## 3. gates.ini
 
@@ -62,7 +102,8 @@ Tags (people who follow you through) and "Join random" are in the game (section 
    arp_h9_gate 0              1: the gate works on a map that has a gates.ini. The plugin's default is 0 (stock Apollo RP); arp.cfg has 1
    arp_h9_gate_wait 10        seconds to stand still before the game leaves
    arp_h9_gate_home ""        the hive server of the gate's "Return to the hive" when havoc9.org lists none open: an IPv4 address and port (a.b.c.d:port)
-                              that havoc9.org authenticates. "": none (in a player's own game the game then changes to the hive map)
+                              that havoc9.org authenticates. "": none (the player's game then looks itself, section 2b; failing that, in a player's
+                              own game the game changes to the hive map)
    arp_h9_logoff_spot 0       1: a character that logs off alive comes back on the same map where it stood (7 days; the gate's
                               arrival and a ship come first), in the frame it comes into the world, never where it cannot stand. A
                               central character's place is in its data in the central database ("spot:<map>", with the SHA-256 of
@@ -72,7 +113,7 @@ Tags (people who follow you through) and "Join random" are in the game (section 
                               default is 0; arp.cfg has 1
 ```
 
-The way back from /menu needs no cvar of its own: it runs on adventure maps where arp_h9_gate is on, with the hold of arp_h9_ships_return ([ARP_SHIPS.txt](ARP_SHIPS)). Client: cl_h9_gatetravel 1 (0: your game stays when a gate sends you out). Saved. Engine: h9_adv_start &lt;adv_map&gt; [slot], restricted, run by the client DLL only.
+The way back from /menu needs no cvar of its own: it runs on adventure maps where arp\_h9\_gate is on, with the hold of arp\_h9\_ships\_return (ARP\_SHIPS.txt). Client: cl\_h9\_gatetravel 1 (0: your game stays when a gate sends you out). Saved. Client commands to the server: h9\_gate\_hive "&lt;address&gt;" "&lt;name&gt;" and h9\_gate\_nohive, the client DLL's answer to H9Go "hive" (section 2b). Userinfo: \_h9hive 1, set by the client DLL: it reads H9Go "hive". Engine: h9\_adv\_start &lt;adv\_map&gt; [slot], restricted, run by the client DLL only.
 
 ```text
          h9_follow_join [cancel], restricted, run by the client DLL when a gate takes the leader into his own game (H9Go "follow").
@@ -86,4 +127,6 @@ Tests: reTS\cl_dll\tests\h9travel_test.cpp (the words h9_travel.cpp reads: g++ -
    [ARP] gate: <player> goes to <map> (slot <n>)       he went through
    [ARP] gate: <player> returns to <name> (<address>)   he went back to a server (/menu's way back, or the gate's "Return to the hive")
    [ARP] gate: <player> returns to the hive: this game changes to h9_tsrp_hive   the gate's "Return to the hive" in his own game, with no hive server
+   [ARP] gate: <player>'s game looks for an open hive server   H9Go "hive" sent (section 2b)
+   [ARP] gate: <player>'s game picked <name> (<address>) for the hive   its answer, h9_gate_hive
 ```

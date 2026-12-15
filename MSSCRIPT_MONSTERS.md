@@ -1,6 +1,6 @@
 # THE MONSTERS OF HAVOC 9 -- what they do and their numbers
 
-Ninety-four monsters: the Mars outpost's machines and their boss, the Mutant, twelve kinds of mutants, the hive's seventeen further mutants with their toxic, acid and alpha kinds, the Lobber Mutant, four Crystal mutants and three more bosses for the asteroid (adv_space_asteroid). How to change one or add one is in [docs\\MSSCRIPT.txt](MSSCRIPT), sections 4 and 5.
+Ninety-four monsters: the Mars outpost's machines and their boss, the Mutant, twelve kinds of mutants, the hive's seventeen further mutants with their toxic, acid and alpha kinds, the Lobber Mutant, four Crystal mutants and three more bosses for the asteroid (adv_space_asteroid). How to change one or add one is in [docs\\MSSCRIPT.txt](MSSCRIPT), sections 4 and 5. The derelict ship (adv_space_derelict_1) uses plain mutants and a Huge Mutant as its boss, The Captain, with 4000 health (export-map\adv_space_derelict_1\strike.mjs).
 
 PLACING ONE. Every monster below can be brought into the game by an admin:
 

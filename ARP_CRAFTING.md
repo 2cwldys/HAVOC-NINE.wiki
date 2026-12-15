@@ -18,7 +18,7 @@ THE BENCHES
    Gun Bench        ammunition, parts of guns, guns. Sold nowhere: it is built at a Crafting Bench, out of a Crafting Bench.
    Medical Bench    antiseptic, first aid kits, treatment on the spot, and the very rare Clarity Serum (the cure of an addiction to Spice, of Abyss Ichor from the
                     asteroid's bosses; docs\ARP_MINING.txt, 6). Sold nowhere either, and built the same way.
-   Smelter          metal out of the asteroid's ore (docs\ARP_MINING.txt, 10). Sold nowhere: it is built at a Crafting Bench, of plain things.
+   Smelter          metal out of the asteroid's ore, burning Coal or Waste Oil (docs\ARP_MINING.txt, 10). Sold nowhere: it is built at a Crafting Bench, of plain things.
 ```
 
 USING ONE. Walk up to a bench and press E. It does not matter whose it is: anybody can craft at any bench. The window of the bench opens beside your inventory.
@@ -39,6 +39,7 @@ YOUR OWN BENCH
 - CTRL+E on your bench opens its menu: Craft, Turn it (a quarter each time), Pack it up.
 - One of each kind on a map. Packing it up gives the item back; there has to be room for it.
 - ABOARD A SHIP. Set down on a ship's deck, the bench belongs to the ship ([docs\\ARP_SHIPS.txt](ARP_SHIPS), 1): it is kept with the ship, where it stands in it, and stands wherever the ship rests, in any bay, on any map or server, in open space or over an adventure. It goes when the ship lifts off, is stashed or leaves, and comes back with it. Only the ship's owner and crew with "Hold and crates" set one down there; anybody crafts at it, and its owner turns it and packs it up as any other. It counts for "one of each kind" with the benches you have on the map where the ship stands, but not for the map's number of benches (arp_h9_craft_map). At most 8 aboard one ship. It may also be set down on a ship that stands on an adventure map. The ramp of a docked ship is no deck.
+- The ship's owner, and crew with "Manage the crew", pack up any bench aboard, also one that somebody else set down or whose owner's character is gone: CTRL+E on it, "Pack it up (ship's owner)" (at full health, as always). The item goes to the bench's owner if he is on this server and has room, else into a free cell of the ship's hold, else to the one who packs it up; with room nowhere nothing happens. Both are told where it went.
 DAMAGE AND REPAIR. Benches can be shot, stabbed and blown up, by anybody. Three magazines of a machine pistol break one.
 
 - A damaged bench looks it: shot holes and burns first, then burnt and splintered with its lamp out. Badly damaged it sparks and smokes. It still works.
@@ -78,7 +79,7 @@ CRYSTALS. The asteroid's crystals ([docs\\ARP_MINING.txt](ARP_MINING)) are a mat
 
 The guns and shields made of smuggled crystal (Pyrope, Voidstone) are made of contraband: carrying the crystals to the bench is the risk.
 
-ORE AND METAL. The asteroid's ore ([docs\\ARP_MINING.txt](ARP_MINING), 10) is smelted at a Smelter (crafting_smelter.ini). Each recipe takes 10 to 20 seconds, never fails and teaches a little: 3 Iron Ore make a Steel Plate, 2 Copper Ore Copper Wire, 2 Tin Ore Solder, 2 Silver Ore Silver Contacts (Crafting 2), 3 Titanium Ore a Titanium Plate (Crafting 4), 2 Iridium Ore an Iridium Ingot (Crafting 5). The metals are materials of crafting.ini's groups:
+ORE AND METAL. The asteroid's ore ([docs\\ARP_MINING.txt](ARP_MINING), 10) is smelted at a Smelter (crafting_smelter.ini). Each recipe takes 10 to 20 seconds, never fails and teaches a little, and burns fuel besides its ore: 1 Coal (ARP_H9Mining's commonest ore), or 2 Waste Oil in the recipe's "(oil)" twin, which takes half as long again (15 seconds for 10). A material group cannot say "1 of this or 2 of that", nor make the time depend on what went in (a recipe's count and time are its own), so coal and oil are two recipes of each metal: 12 in all, the window shows both. 3 Iron Ore make a Steel Plate, 2 Copper Ore Copper Wire, 2 Tin Ore Solder, 2 Silver Ore Silver Contacts (Crafting 2), 3 Titanium Ore a Titanium Plate (Crafting 4), 2 Iridium Ore an Iridium Ingot (Crafting 5). The metals are materials of crafting.ini's groups:
 
 ```text
    metal    Scrap Metal 0, Steel Plate 2, Titanium Plate 3.5, Ship Scrap 4, Iridium Ingot 4: every recipe that asks for metal (blades, armour, guns, the Mining Laser)
@@ -202,7 +203,7 @@ AFTER A CHANGE
    arp_h9_craft_reload               on the server. New benches, new [items] and new sounds need a map change
 ```
 
-At most 96 recipes are read, of all files together (65 as shipped), and a bench's window shows at most 64.
+At most 96 recipes are read, of all files together (71 as shipped), and a bench's window shows at most 64.
 
 ## 4. GRADES, CONDITION AND CHANCE
 

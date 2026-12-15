@@ -2861,6 +2861,9 @@ ITS SHIPS ([docs\\ARP_SHIPS.txt](ARP_SHIPS)). arp_h9_ships  (cvar, default 1; co
    arp_h9_ships_fuel_price  (cvar, default 250; configs\arp\arp.cfg)
    arp_h9_ships_fuel_unit  (cvar, default 10; configs\arp\arp.cfg)
        What a canister of ship fuel costs, in dollars, and how much it puts into a tank
+   arp_h9_ships_laser_price  (cvar, default 15000; configs\arp\arp.cfg)
+   arp_h9_ships_cells_price  (cvar, default 250; configs\arp\arp.cfg)
+       What the Dock Master of a port that sells mining gear (does = mining) asks for the Mining Laser, and for a pack of its Mining Cells
    arp_h9_ships_travel  (cvar, default 1; configs\arp\arp.cfg)
        The terminal in a ship's cockpit flies it to ports, open space and adventure maps, and the whole game changes its map for that. 0: no ship flies. 1: in a player's own
        game (not on a dedicated server). 2: on a dedicated server too.
@@ -4124,6 +4127,9 @@ ITS SIEGE ALARM. ARP_SiegeAlarm ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10) p
        "" : only the list. Read live.
    arp_h9_vacuum_force  (cvar, plugin default 0; configs\arp\arp.cfg ships 0)
        1: this map is a vacuum map whatever its name, while arp_h9_spacesuit is 1. A test: set it on a rig map. Read live.
+   arp_h9_vacuum_gravity  (cvar, plugin default 1; configs\arp\arp.cfg ships 0.5)
+       Out of the air on a vacuum map (not in a room with air, a ship or a mech), every living player, bots as well, has this times the gravity:
+       0.5 jumps twice as high and falls softer. 1 is off. Rounded to 1/32. Read once a second.
    arp_h9_oxygen  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
        1: a space suit worn on a vacuum map uses its air (arp_h9_oxygen_minutes), shown in the OXYGEN panel; with none left he chokes until he fills it with an
        Oxygen Tank. The air is kept with the character (the table arp_h9_oxygen; "oxygen" in the central character's data). 0: the air never ends. Read live.
@@ -5672,6 +5678,11 @@ THE GAME LIBRARY  (reTS's mp.dll registers this one; server.cfg sets it)
                                       two smart guns are in no buy menu and no
                                       match mode class: Apollo RP's dealers sell
                                       them and the adventure drops them
+ h9_mininglaser            1          the same for the mining laser (weapon 45),
+                                      the tool that breaks crystals. In no buy
+                                      menu and no match mode class: a spaceport's
+                                      Dock Master sells it and its Mining Cells,
+                                      the Crafting Bench makes it
  h9_mechrocket             1          present and 1 when the game library has the
                                       Mech rocket launcher (weapon 41), so a
                                       plugin can give a library without it

@@ -659,7 +659,7 @@ THE SETTINGS BEHIND THESE SWITCHES. configs\arp\arp.cfg says above each what it 
 
 ```text
     Ships: arp_h9_ships_announce, arp_h9_ships_autostash, arp_h9_ships_clear, arp_h9_ships_deed_fee, arp_h9_ships_flight, arp_h9_ships_fuel_price, arp_h9_ships_fuel_unit,
-    arp_h9_ships_impound, arp_h9_ships_near, arp_h9_ships_recall_fee, arp_h9_ships_recall_wait, arp_h9_ships_return, arp_h9_ships_room_wait, arp_h9_ships_scuttle, arp_h9_ships_scuttle_pct,
+    arp_h9_ships_laser_price and arp_h9_ships_cells_price (the Dock Master's mining gear), arp_h9_ships_impound, arp_h9_ships_near, arp_h9_ships_recall_fee, arp_h9_ships_recall_wait, arp_h9_ships_return, arp_h9_ships_room_wait, arp_h9_ships_scuttle, arp_h9_ships_scuttle_pct,
     arp_h9_ships_scuttle_scrap, arp_h9_ships_smuggle, arp_h9_ships_travel, arp_h9_ships_trip_fuel, arp_h9_ships_trip_wait, arp_h9_ships_cruise,
     arp_h9_ships_ambience, arp_h9_ships_flight_sounds (the sounds of a take-off and a landing), arp_h9_ships_sound_reach (how far the engines are heard), arp_h9_ships_shake (how hard they shake the ship), arp_h9_ships_from_sky (landings through the sky), arp_h9_ships_ramp (the ramp slides out after touchdown), arp_h9_ships_space_fuel (the fuel to open space), arp_h9_ships_stash_space
     (the Dock Master stashes a ship in space), arp_h9_ships_own_game (the terminal names the player's own game), arp_h9_ships_keep_course (the central books keep
@@ -694,7 +694,7 @@ THE SETTINGS BEHIND THESE SWITCHES. configs\arp\arp.cfg says above each what it 
     Citizens and soldiers out of the water, over every town: arp_h9_npc_footing, arp_h9_npc_spread. NPCs over a counter: arp_h9_npc_reach. Faction buildings' doors shut by themselves: arp_h9_doors_autoclose.
     Uniforms: arp_h9_uniforms_custom, arp_h9_uniforms_custom_block, arp_h9_uniforms_hide, arp_h9_uniforms_only.
     Space suits and the vacuum (docs\ARP_UNIFORMS.txt, 12): arp_h9_spacesuit (the switch, stock 0), arp_h9_spacesuit_price, arp_h9_vacuum_damage, arp_h9_vacuum_every,
-    arp_h9_vacuum_sounds, arp_h9_vacuum_prefix, arp_h9_vacuum_force, arp_h9_oxygen, arp_h9_oxygen_minutes, arp_h9_oxygen_fill, arp_h9_oxygen_tank_price.
+    arp_h9_vacuum_sounds, arp_h9_vacuum_prefix, arp_h9_vacuum_force, arp_h9_vacuum_gravity, arp_h9_oxygen, arp_h9_oxygen_minutes, arp_h9_oxygen_fill, arp_h9_oxygen_tank_price.
     Players: arp_h9_doorlock, arp_h9_heal, arp_h9_heal_medic, arp_h9_panels.
 ```
 

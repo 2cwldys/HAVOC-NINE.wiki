@@ -580,6 +580,15 @@ CONTENTS
      Switch   arp_h9_craft (plugin 0, arp.cfg 1) and the arp_h9_craft_ settings. The recipes: configs\arp\crafting_craft.ini, crafting_gun.ini, crafting_medical.ini.
 ```
 
+4.21 THE MINING LASER  [[docs\\ARP_MINING.txt](ARP_MINING); ORIGIN 151; ARP_TS, ARP_H9Ships]
+
+```text
+     What     weapon 45, a red industrial cutter held as the M60 is, and its Mining Cells: a tool that breaks crystals and barely hurts anyone.
+     You see  the Dock Master's Buy page: Ships, ship fuel, the space suit, oxygen tanks, the mining laser and its cells, each with its price, how many after
+              the pick. The laser fires the red laser MG42's red bolts. No buy menu of the game has it; the Crafting Bench makes it too.
+     Switch   h9_mininglaser (the game library has it), h9_customweapons; "mining" in a port's does line; arp_h9_ships_laser_price, arp_h9_ships_cells_price.
+```
+
 ## 5. TEAMS, DOORS AND THE WORLD
 
 5.1  TEAM PLAY BY JOB  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2 and 6 (check 8); [COMMANDS.txt](COMMANDS), arp_teamplay; ORIGIN 43]

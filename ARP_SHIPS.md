@@ -227,7 +227,7 @@ A map has a port when it has bays and an NPC. No map file has to be changed for 
        model = models/player/agent/agent.mdl    leave it out for a place without a body
        origin = 2200 -90 36         36 above the floor
        angle = 180
-       does = dock, fuel            sell, dock, fuel. All three when the line is missing.
+       does = dock, fuel            sell, dock, fuel, suit, mining. sell, dock and fuel when the line is missing.
        kinds = Cargo Ship           what he sells. Everything when the line is missing.
        bays = 1, 2                  the bays he reaches. All when the line is missing.
 ```
@@ -259,6 +259,8 @@ A map has a port when it has bays and an NPC. No map file has to be changed for 
    arp_h9_ships_near 3000           how near that is, in units from a port NPC or a bay
    arp_h9_ships_fuel_price 250      dollars for a canister
    arp_h9_ships_fuel_unit 10        fuel in a canister
+   arp_h9_ships_laser_price 15000   dollars for the Mining Laser, where the Dock Master sells mining gear
+   arp_h9_ships_cells_price 250     dollars for a pack of its Mining Cells
    arp_h9_ships_travel 1            ships fly: 0 nowhere, 1 in a player's own game, 2 on a dedicated server too. Between central servers: 1 or 2
    arp_h9_ships_trip_fuel 20        fuel for a trip
    arp_h9_ships_trip_wait 10        seconds from "Leave" to the departure
@@ -270,7 +272,18 @@ A map has a port when it has bays and an NPC. No map file has to be changed for 
    arp_h9_ships_impound 25000       dollars for the release of an impounded ship. 0: the police cannot impound
 ```
 
-The transponder's price is in the Black Market's lines of npcs.ini:  sell "Smuggler's\_Transponder 200000" SPACE SUITS. A port NPC with "suit" in its does line (does = dock, fuel, suit: the Dock Master of h9\_tsrp\_hive) has "Buy a space suit or oxygen": the Space Suit for arp\_h9\_spacesuit\_price (25000) and Oxygen Tanks, one or five, for arp\_h9\_oxygen\_tank\_price (2500) each, while arp\_h9\_spacesuit is 1 (the tanks while arp\_h9\_oxygen is 1). The items are ARP\_Uniforms'; docs\ARP\_UNIFORMS.txt, 12. VACUUM MAPS (docs\ARP\_UNIFORMS.txt, 12: adv\_space\_ maps and configs\arp\space\_maps.ini) are never the goal of "Join random adventure": an open server on one is left out, and the random adventure of this game never is one. They are picked by hand only, and the Adventures, Ports and Other servers lists mark them " (vacuum)". AIR IN A SHIP. On a vacuum map a ship that has landed has air inside (ARP\_H9Air, docs\ARP\_AIR.txt, 3b): nobody chokes in it, suit or not. Its ways out are airlocks that cycle, only while it stands in a bay; on the cargo ship the starboard lock and the stern (the door to the pad, and an inner door behind it). In open space and in flight nothing cycles and the outer doors stay shut. On a map that is not a vacuum map they are plain doors. A new ship gets it from marks: func\_illusionary entities whose netnames end in h9\_air (rooms) and h9\_airlock (locks).
+The transponder's price is in the Black Market's lines of npcs.ini:  sell "Smuggler's_Transponder 200000" THE DOCK MASTER'S MENU. Buy, My ships, and the services (the transponder, the inspection). Buy is one short page of what his port sells, a row an item and its price; how many is asked after the pick:
+
+```text
+       Ships                        the kinds he sells (sell)
+       Ship fuel  $250 a canister   1, 5, 10 or 20 canisters (fuel)
+       Space suit  $25000           at once (suit)
+       Oxygen tank  $2500           1 or 5 (suit)
+       Mining laser  $15000         at once (mining)
+       Mining cells  $250 a pack    1 or 5 packs (mining)
+```
+
+Only what his does line has is there. SPACE SUITS. A port NPC with "suit" in its does line (does = dock, fuel, suit, mining: the Dock Master of h9\_tsrp\_hive) sells the Space Suit for arp\_h9\_spacesuit\_price (25000) and Oxygen Tanks, one or five, for arp\_h9\_oxygen\_tank\_price (2500) each, while arp\_h9\_spacesuit is 1 (the tanks while arp\_h9\_oxygen is 1). The items are ARP\_Uniforms'; docs\ARP\_UNIFORMS.txt, 12. MINING GEAR. A port NPC with "mining" in its does line sells ARP\_TS' Mining Laser (weapon 45) for arp\_h9\_ships\_laser\_price and packs of its Mining Cells for arp\_h9\_ships\_cells\_price, where the game library has the laser (the cvar h9\_mininglaser). docs\ARP\_MINING.txt. VACUUM MAPS (docs\ARP\_UNIFORMS.txt, 12: adv\_space\_ maps and configs\arp\space\_maps.ini) are never the goal of "Join random adventure": an open server on one is left out, and the random adventure of this game never is one. They are picked by hand only, and the Adventures, Ports and Other servers lists mark them " (vacuum)". AIR IN A SHIP. On a vacuum map a ship that has landed has air inside (ARP\_H9Air, docs\ARP\_AIR.txt, 3b): nobody chokes in it, suit or not. Its ways out are airlocks that cycle, only while it stands in a bay; on the cargo ship the starboard lock and the stern (the door to the pad, and an inner door behind it). In open space and in flight nothing cycles and the outer doors stay shut. On a map that is not a vacuum map they are plain doors. A new ship gets it from marks: func\_illusionary entities whose netnames end in h9\_air (rooms) and h9\_airlock (locks).
 
 ## 6. COMMANDS
 

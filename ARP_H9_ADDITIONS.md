@@ -599,6 +599,15 @@ CONTENTS
      Switch   arp_h9_stalls (plugin 0, arp.cfg 1) and the arp_h9_stalls_ settings. The markets: configs\arp\maps\<map>\stalls.ini.
 ```
 
+4.23 PAY BY WORK  [[docs\\ARP_FACTORY_PAY.txt](ARP_FACTORY_PAY); ORIGIN 153; ARP_H9PiecePay, ARP_Core, ARP_HUD]
+
+```text
+     What     Unemployed and Laborer earn no salary by the minute: each payday pays them for the work they did, the trash searched, the seconds crafted, the benches
+              repaired. Nothing while they are away from their keys, and at most 1500 a payday.
+     You see  "Earned: $120 (paid by work)" on the HUD in the place of the salary, and at the payday the chat says what goes into the bank.
+     Switch   arp_h9_piecepay (plugin 0, arp.cfg 1), arp_h9_piecepay_jobs, _afk, _cap. The rates: configs\arp\piecepay.ini.
+```
+
 ## 5. TEAMS, DOORS AND THE WORLD
 
 5.1  TEAM PLAY BY JOB  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2 and 6 (check 8); [COMMANDS.txt](COMMANDS), arp_teamplay; ORIGIN 43]

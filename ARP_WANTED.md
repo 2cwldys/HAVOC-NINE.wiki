@@ -26,11 +26,34 @@ The five of arp_h9_wanted_crime count once a minute for the same victim. Gagging
 
 A member of the Republic or the Insurrection who kills innocents in a town his own side holds gets no bounty from it: he loses his rank, and at last his place ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS), 1b).
 
-TEAM KILLS (arp_h9_forgive; arp.cfg 1, the plugin's own default 0; ARP_H9Ranks). On a roleplay map, a player of the Republic, the Insurrection or a player-made faction killed by another player of the same side (not by himself or the world, neither of them a bot) is asked "&lt;killer&gt; killed you. Do you forgive them?", Yes or No (an H9 panel; the text menu on a game without H9's client or with its panels off). Yes: nothing happens, and the killer is told he was forgiven. No: his side wants the killer with five stars at once (arp_h9_forgive_stars), wherever he is and even with arp_h9_wanted_own 0, the bounty raised to five times arp_h9_wanted_attack as for a robbery (one who has more keeps it); and for the Republic and the Insurrection it is one unlawful kill, as an innocent is ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS), 1b). A player-made faction has no reputation ranks: only the stars. No answer within arp_h9_forgive_time seconds (60), or the victim leaves: arp_h9_forgive_timeout decides (0, the default: forgiven; 1: not). One question at a time: more team kills of the same victim wait their turn, each with its own answer (8 at most; one more is decided at once as an unanswered one). A victim whom his own side wants (stars over his head) is not asked. A killer who has left by the time of the answer gets nothing. The Proletarians are no side, and a team kill among them is not asked about. The usual arp_h9_wanted_kill bounty of a kill (with arp_h9_wanted_own 1) comes on top, as before.
+TEAM KILLS (arp_h9_forgive; arp.cfg 1, the plugin's own default 0; ARP_H9Ranks). On a roleplay map, and on an adventure map (mining maps among them) with arp_h9_forgive_adventure 1 (the default), a player of the Republic, the Insurrection or a player-made faction killed by another player of the same side (not by himself or the world, neither of them a bot) is asked "&lt;killer&gt; killed you. Do you forgive them?", Yes or No (an H9 panel; the text menu on a game without H9's client or with its panels off). Yes: nothing happens, and the killer is told he was forgiven. No: his side wants the killer with five stars at once (arp_h9_forgive_stars), wherever he is and even with arp_h9_wanted_own 0, the bounty raised to five times arp_h9_wanted_attack as for a robbery (one who has more keeps it); and for the Republic and the Insurrection it is one unlawful kill, as an innocent is ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS), 1b). A player-made faction has no reputation ranks: only the stars. No answer within arp_h9_forgive_time seconds (60), or the victim leaves: arp_h9_forgive_timeout decides (0, the default: forgiven; 1: not). One question at a time: more team kills of the same victim wait their turn, each with its own answer (8 at most; one more is decided at once as an unanswered one). A victim whom his own side wants (stars over his head) is not asked. A killer who has left by the time of the answer gets nothing. The Proletarians are no side, and a team kill among them is not asked about. The usual arp_h9_wanted_kill bounty of a kill (with arp_h9_wanted_own 1) comes on top, as before.
 
 What is no crime: anything against a faction at war with yours, when at least one of the two is made by players ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)) the Republic's police cuffing, searching or jailing somebody anything of arp_h9_wanted_crime against somebody in custody: held by the Republic, or by a faction that has a bounty on him cuffing, tying, gagging or searching somebody on whom your own faction has a bounty opening a lock you have a key to, and the door of a property that is not locked shoving somebody, whatever side he is on killing a Proletarian bot outside the towns, in a town the Proletarians hold, or during a siege
 
 /wanted says who has a bounty on you and what counts.
+
+MINING MAPS (arp_h9_mining_ffa; arp.cfg 1, the plugin's own default 0). A map of configs\arp\mining_maps.ini (adv_space_asteroid) is free for all: anyone may attack anyone there, Proletarians included. Who comes to one is told once in chat: "[ARP] A mining zone: no law here. Anyone can attack anyone." (and, when it is so, "Your own side still minds harm to your own side and killing innocents.").
+
+```text
+   free there      no bounty for hurting or killing a player or a bot of another side or a Proletarian, nor a citizen, a salesman or a
+                   soldier of msscript's (arp_h9_wanted_hit, _kill, _civil, _civil_people, the salesman's five stars); friends' sides can
+                   hurt each other, and a prisoner in custody can be hurt by anybody
+   kept there      within one side (the Republic, the Insurrection, one player-made faction; the Proletarians are none) a blow or a kill
+                   is what it is on any map, with arp_h9_mining_ffa_teamkill 1 (the default): the bounty with the own side
+                   (arp_h9_wanted_own), and the team kill question with its stars and, for the Republic and the Insurrection, its
+                   unlawful kill; 0 makes these free too
+                   killing an innocent (a citizen or a salesman of msscript's, a Proletarian in a town the side holds) costs a member of a
+                   side named in arp_h9_mining_ffa_ranks reputation, a strike and in the end his rank, as anywhere (docs\ARP_FACTIONS.txt,
+                   1b); the default "msr" is the Republic alone, so a member of the Insurrection or a player-made faction kills them freely
+                   there; "msr ins" adds the Insurrection; f a player-made faction, which has no reputation to lose
+                   cuffing, tying, gagging, taking in a search, robbery and picking or forcing locks (arp_h9_wanted_crime, the lockpicks'
+                   stars); the patrols' and the law's searches, contraband, fines and seizures; bounties already on a player, paid for
+                   killing him as ever
+```
+
+The Specialists' own rule against team kills (three within thirty seconds kick the killer) does not hold on any roleplay or adventure map (H9's mp.dll, reTS\reference\DEVIATIONS.md), a mining map included. A team kill on an adventure map asks no question: arp_h9_forgive asks on roleplay maps alone, and adv_space_asteroid is an adventure map.
+
+PROLETARIANS ON ADVENTURE MAPS (arp\_h9\_adventure\_prole\_kills; arp.cfg 1, the plugin's own default 0). An adventure map has no towns, so nobody there kills an innocent by the towns' rule. With 1, a member of the Republic or the Insurrection who kills a Proletarian player whom no side wants on an adventure map (adv\_, a mining map too, whatever arp\_h9\_mining\_ffa\_ranks says) has killed an innocent: reputation, a strike and in the end his rank, as arp\_h9\_ranks\_prole\_kills, \_innocent and \_strikes say. The kill itself is allowed and puts no bounty on him that it would not off this rule (none on a mining map).
 
 ## 2. WHAT IT DOES
 
@@ -50,7 +73,7 @@ What is no crime: anything against a faction at war with yours, when at least on
 - From arp_h9_wanted_attack (1000) on, the bots of the Republic or the Insurrection attack you on sight. A player-made faction has no bots. They do not stop, search or cuff you any more then, whatever you do: they shoot. A search that is under way when your bounty gets that high ends at once.
 - At five stars with the Republic or the Insurrection its soldiers hunt you (arp_h9_hunters): they appear near you, out of sight, run to you and fight until you are dead. You are told once. They come in waves: kill the whole wave and you are told, the soldiers that came for it leave, and the next wave comes arp_h9_hunters_again seconds later. It ends when you die, are cuffed or jailed, put on a disguise, or have fewer than five stars.
 - A disguise hides you from all of this.
-- While you are cuffed or in jail no bot attacks you, and the faction that holds you, or has a bounty on you, cannot hurt you.
+- While you are cuffed or in jail no bot attacks you, and the faction that holds you, or has a bounty on you, cannot hurt you (it can on a mining map free for all, section 1).
 
 ## 3. HOW IT GOES AWAY
 
@@ -115,6 +138,16 @@ In configs\arp\arp.cfg:
    arp_h9_forgive_time 60       the seconds the question waits, 10 to 600
    arp_h9_forgive_timeout 0     no answer, or the victim left: 0 forgiven, 1 not forgiven
    arp_h9_forgive_stars 5       the stars a team kill that is not forgiven costs, 1 to 5
+   arp_h9_mining_ffa 0          1: the maps of configs\arp\mining_maps.ini are free for all (section 1, MINING MAPS); arp.cfg has 1
+   arp_h9_mining_ffa_teamkill 1 1: within one side a blow or a kill keeps its rules there; 0: free too
+   arp_h9_mining_ffa_ranks "msr"   the sides whose members still pay for innocents there: msr, ins, f, space between; "" none
+   arp_h9_adventure_prole_kills 0  1: a Proletarian player killed on an adventure map by the Republic or the Insurrection is an innocent
+                                (section 1); arp.cfg has 1
+```
+
+configs\arp\mining_maps.ini: one map's name a line, without .bsp; * for any letters; letter case does not matter; ; a comment. It is read once a map. Keep the three copies alike (apollo-rp\base, ts\ and H9XASH\ts\addons\amxmodx\configs\arp).
+
+```text
    arp_h9_law_fine 500          the fine for each thing
    arp_h9_law_take 0            1: the search takes what it fines for; arp.cfg has 1
    arp_h9_law_dealers "Black Market"                  the dealers whose goods are contraband: a piece of their names
@@ -140,6 +173,15 @@ include\ApolloRP_H9Wanted.inc:
 ```
 
 The first two answer 1 when a bounty went up, and 0 without ARP_H9Wanted. Cuffing is heard of by itself (the event Player_Cuffed).
+
+include\ApolloRP_H9MiningMaps.inc, the one check of a mining map (ARP_H9Wanted, which makes the three arp_h9_mining_ffa cvars, and ARP_H9Ranks):
+
+```text
+   h9_mining_map()                    whether this map is in configs\arp\mining_maps.ini; h9_mining_listed(map) for any map
+   h9_mining_ffa()                    whether it is free for all: arp_h9_mining_ffa 1 and a mining map
+   h9_mining_free(side_by, side_victim)  whether a blow between these sides is free here (not within one side with _teamkill 1)
+   h9_mining_ranks_keep(side)         whether a member of this side still pays for an innocent here (arp_h9_mining_ffa_ranks)
+```
 
 Public functions, by callfunc:
 

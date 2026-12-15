@@ -55,7 +55,10 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
     words as the second HUD's text, flush right at the top of the screen, in its colour (arp_hud2_r, _g, _b): hunger no
     longer stands among the lines at the left. Nothing is shown of a need that is off, for a dead or spectating player or
     before the character has loaded, and cl_h9_arphud_needs 0 hides the panel. The panel is made for more than one
-    need. ARP_HungerMod keeps two, Hunger and Thirst (arp_hunger_enabled, arp_thirst_enabled, both 1 in the shipped arp.cfg); a plugin that
+    need. SPICE (ARP_H9Mining, arp_h9_spice_addiction 1; docs\ARP_MINING.txt, 6): once a character has any addiction to Spice the panel has a row
+    "Spice" with it (0 to 100, the same bar), and under it the red row "Craving Spice" from three quarters of the way to withdrawal, or "Spice
+    withdrawal" while it lasts; the text HUD the same lines. It is kept in a table of its own, arp_h9_spice (authid, addiction, craving), under the
+    same key as thirst, and a central character's in its central data; only a cure (a doctor, or a Clarity Serum) takes it away. ARP_HungerMod keeps two, Hunger and Thirst (arp_hunger_enabled, arp_thirst_enabled, both 1 in the shipped arp.cfg); a plugin that
     has another need adds its line to the second HUD from its HUD_Render handler with ARP_AddNeedItem(id, "Label", value) (include\ApolloRP_HUD.inc: the line kind HUDK_NEED,
     the text "<label>: <0 to 100>%"), and every panel shows one more row, with the same bar and colours, and the text
     HUD one more line. A line of that kind whose text is not in that form is drawn as text.
@@ -123,8 +126,8 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
     team with the fewest players (mp_defaultteam stays 0: any other value puts a player back on the first team at every spawn), and he is put on his own team as soon as his character is loaded,
     and moved when his job changes (arp_setjob, arp_employ accepted, arp_fire): TS takes a player who changes team out of play for 5 seconds (respawntime in server.cfg) and he presses fire to
     come back at a spawn point with the hands TS gives, so a promotion into or out of the Ministry or the Insurrection costs a respawn and a change between jobs of one team costs nothing; a
-    join costs nothing. Friendly fire is on (mp_friendlyfire 1), so a player can hurt one of his own team, and TS counts a kill of a teammate as a team kill: three within thirty seconds kick
-    the killer (banfortk 0) or ban him for banfortk minutes. TS writes no player model (mp_teammodels_force 0): each player keeps the one he chose. The roaming citizens (tsrp_roambots) are
+    join costs nothing. Friendly fire is on (mp_friendlyfire 1), so a player can hurt one of his own team, and TS counts a kill of a teammate as a team kill, but H9's game library never kicks or bans for it on a roleplay or an
+    adventure map (H9_StoryMap; a match still does: three within thirty seconds kick, or ban for banfortk minutes); ARP_H9Ranks asks the victim instead (arp_h9_forgive). TS writes no player model (mp_teammodels_force 0): each player keeps the one he chose. The roaming citizens (tsrp_roambots) are
     Proletarians, and Insurrection while an admin's .insurgency lasts; an insurgent citizen sets itself on every player who is not on the Insurrection team (and, once the Republic has guards,
     on every guard) and never on a player of the Insurrection team, and a citizen that a player of any team hurts still fights back.
     The teams are set up as the map loads, from two files and nowhere else: arp_teamplay "1" in configs\arp\arp.cfg (every roleplay map) or a line arp_teamplay 1 in a map's own mapconfig,
@@ -659,7 +662,7 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
     (docs\ARP_FACTORY_PAY.txt)
     ARP_H9Mining: the asteroid's crystals, which     arp_h9_mining (0; arp.cfg 1),           0: no crystals, no Spice
     only the Mining Laser breaks, and Spice          arp_h9_spice_fine (1000)                a search's fine for each Spice
-    (docs\ARP_MINING.txt)
+    (docs\ARP_MINING.txt)                           arp_h9_spice_addiction (0; arp.cfg 1)   0: Spice is not addictive
     ARP_H9Tags: players tagged to a leader go with   arp_h9_tags (0; arp.cfg 1),             0: no tags
     him through gates and transporters              arp_h9_tags_max (7),                    players tagged to one leader
     (docs\ARP_TAGS.txt)                             arp_h9_tags_ask (30)                    seconds the question waits
@@ -714,7 +717,9 @@ THE SETTINGS BEHIND THESE SWITCHES. configs\arp\arp.cfg says above each what it 
     Needs: arp_h9_fountain_drink, arp_h9_fountain_pause, arp_h9_starve_damage, arp_h9_starve_every, arp_h9_starve_noise_max, arp_h9_starve_noise_min.
     Combat shielding: arp_h9_shielding_blue, arp_h9_shielding_delay, arp_h9_shielding_fall, arp_h9_shielding_green, arp_h9_shielding_price, arp_h9_shielding_recharge,
     arp_h9_shielding_violet, arp_h9_shielding_yellow.
-    Mining: arp_h9_mining_keep, arp_h9_mining_light, arp_h9_spice_damage, arp_h9_spice_fine, arp_h9_spice_health, arp_h9_spice_resist, arp_h9_spice_time; docs\ARP_MINING.txt.
+    Mining: arp_h9_mining_keep, arp_h9_mining_light, arp_h9_spice_damage, arp_h9_spice_fine, arp_h9_spice_health, arp_h9_spice_resist, arp_h9_spice_time, arp_h9_spice_haze;
+    Spice addiction: arp_h9_spice_addict_dose, arp_h9_spice_addict_min, arp_h9_spice_afk, arp_h9_spice_crave_time, arp_h9_spice_cure_got, arp_h9_spice_cure_price, arp_h9_spice_fit_max,
+    arp_h9_spice_fit_min, arp_h9_spice_growl_max, arp_h9_spice_growl_min, arp_h9_spice_growl_volume, arp_h9_spice_withdraw_health, arp_h9_spice_withdraw_hunger; docs\ARP_MINING.txt.
     Cloaking device: arp_h9_cloak_opacity, arp_h9_cloak_time, arp_h9_cloak_wait.
     Scanning device: arp_h9_scan_radius, arp_h9_scan_time, arp_h9_scan_wait.
     /stuck: arp_h9_stuck_combat, arp_h9_stuck_cooldown, arp_h9_stuck_time.

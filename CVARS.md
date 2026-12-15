@@ -167,6 +167,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `_h9qt` | `1` | the server sends H9QThrow only to a game that says 1 | client library |
 | `_h9race` | `0` | the userinfo key through which the server learns whether this game draws the race HUD (set from cl_h9_racehud) | client library |
 | `_h9rank` | (empty) | 2, the message this game reads, or empty, which takes no room in the userinfo | client library |
+| `_h9rage` | `1` | the server sends H9Rage (Spice's red rage haze) only to a game that says it knows it | client library |
 | `_h9wx` | `1` | the server sends H9Weather only to a game that says it knows it | client library |
 | `cl_h9_aimplaque` | `1` | the teammate under the crosshair as a plaque (his name, class, health and armour over a bar), with TS's own green name left out, on a server that sends it (tsm_hover_plaque; 1); 0 | client library |
 | `cl_h9_arphud` | `1` | Apollo RP's HUD as panels (1); 0: the server's text HUD instead, all of it, and the panels' other switches do nothing. | client library |
@@ -200,6 +201,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_gore_headgibs` | `8` | the gibs a burst head throws besides its own pieces (8): a skull, bones and meat. | client library |
 | `cl_h9_gore_log` | `0` | each of its messages in the console (0) | client library |
 | `cl_h9_implantfx` | `1` | how strong the implants' screen effects are for you (the Sandevistan's green tint and the trail at the screen's edges): 1 full, 0 off, between them fainter | client library |
+| `cl_h9_rage` | `1` | how strong Spice's red rage haze and the flicker of its withdrawal are for you: 1 full, 0 off, between them fainter | client library |
 | `cl_h9_implantpose` | `1` | H9: the left hand's gesture when an implant is used, mine and the others' (0 off) | client library |
 | `cl_h9_keys_rally` | `rally` | The key layout while driving: the file ts\h9\keys\&lt;name&gt;.txt. | client library |
 | `cl_h9_linkicons` | `1` | the scoreboard's link icons (1): a green chain on a proven havoc9.org account, a red broken one on anyone else, H9's grey helmet on a bot; 0 leaves them out. | client library |
@@ -1413,7 +1415,7 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ARP_H9Mining
 
-`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Mining.sma`. Config: `arp.cfg`, and the kinds in `crystals.ini`, the places in `maps/<map>/crystals.ini` ([docs\\ARP_MINING.txt](ARP_MINING)). 8 cvars.
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Mining.sma`. Config: `arp.cfg`, and the kinds in `crystals.ini`, the places in `maps/<map>/crystals.ini` ([docs\\ARP_MINING.txt](ARP_MINING)). 23 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
@@ -1424,6 +1426,21 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `arp_h9_spice_fine` | `1000` | a search's fine for each unit of Spice, the whole stack counted, in place of arp_h9_law_fine |
 | `arp_h9_spice_health` | `5` | percent more health and most health while on Spice |
 | `arp_h9_spice_resist` | `5` | percent less damage taken while on Spice |
+| `arp_h9_spice_haze` | `70` | the alpha (0 to 160) of the red rage haze of a dose; withdrawal's flicker is half as strong again |
+| `arp_h9_spice_addiction` | `0` | 1: Spice is addictive: addiction, craving, withdrawal, the cure. arp.cfg ships 1. Its sounds need a map change. |
+| `arp_h9_spice_addict_dose` | `10` | addiction (0 to 100) a dose adds |
+| `arp_h9_spice_addict_min` | `20` | the addiction from which a craving builds |
+| `arp_h9_spice_crave_time` | `1800` | seconds of play without a dose before withdrawal at addiction 100; longer at less (50: twice) |
+| `arp_h9_spice_afk` | `120` | seconds without a key or a turn of the view after which a player is away and no craving builds |
+| `arp_h9_spice_withdraw_health` | `10` | withdrawal: percent less most health |
+| `arp_h9_spice_withdraw_hunger` | `150` | withdrawal: hunger grows at this percent of its rate |
+| `arp_h9_spice_fit_min` | `45` | withdrawal: the fewest seconds between two fits (a red flicker and a jolt of the screen) |
+| `arp_h9_spice_fit_max` | `120` | ... and the most |
+| `arp_h9_spice_growl_min` | `30` | withdrawal: the fewest seconds between two growls the players near him hear |
+| `arp_h9_spice_growl_max` | `90` | ... and the most |
+| `arp_h9_spice_growl_volume` | `80` | how loud a growl is, percent |
+| `arp_h9_spice_cure_price` | `25000` | what a doctor (an NPC's, the Cloning Officer, the adventure's field doctor) takes to cure the addiction |
+| `arp_h9_spice_cure_got` | `0` | the answer of arp_h9_spice_cure for msscript, not a setting |
 | `arp_h9_spice_time` | `120` | seconds a dose of Spice lasts; another dose starts it again |
 
 #### ARP_H9NpcVoices
@@ -1453,6 +1470,7 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | Cvar | Default | What it does |
 |---|---|---|
 | `arp_h9_forgive` | `0` | 1: the victim of a team kill is asked whether he forgives it (section 1); arp.cfg has 1 |
+| `arp_h9_forgive_adventure` | `1` | 1: the team-kill question is asked on adventure maps too, mining maps among them; 0: on roleplay maps alone |
 | `arp_h9_forgive_stars` | `5` | the stars a team kill that is not forgiven costs, 1 to 5 |
 | `arp_h9_forgive_time` | `60` | the seconds the question waits, 10 to 600 |
 | `arp_h9_forgive_timeout` | `0` | no answer, or the victim left: 0 forgiven, 1 not forgiven |
@@ -1652,10 +1670,11 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ARP_H9Wanted
 
-`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Wanted.sma`. Config: `arp.cfg`. 35 cvars.
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Wanted.sma`. Config: `arp.cfg`. 39 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
+| `arp_h9_adventure_prole_kills` | `0` | 1: a Proletarian player killed on an adventure map by the Republic or the Insurrection is an innocent (section 1); arp.cfg has 1 |
 | `arp_h9_follow` | `0` | 1: .follow, .unfollow and .unstick command the soldiers of one's own faction; arp.cfg has 1 |
 | `arp_h9_hunters` | `0` | how many soldiers at once hunt a player at five stars; 0: none; arp.cfg has 3 |
 | `arp_h9_hunters_again` | `300` | seconds from a beaten wave to the next one |
@@ -1672,6 +1691,9 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `arp_h9_law_maps` | (empty) | the maps whose shops and dealers count on every map, ; between them; arp.cfg has "h9_tsrp_hive" |
 | `arp_h9_law_player_seize` | `0` | 1: a search by a member of the side that holds the town fines and takes what a patrol's would, as it opens. |
 | `arp_h9_law_take` | `0` | 1: the search takes what it fines for; arp.cfg has 1 |
+| `arp_h9_mining_ffa` | `0` | 1: the maps of configs\arp\mining_maps.ini are free for all (section 1, MINING MAPS); arp.cfg has 1 |
+| `arp_h9_mining_ffa_ranks` | `msr` | the sides whose members still pay for innocents there: msr, ins, f, space between; "" none |
+| `arp_h9_mining_ffa_teamkill` | `1` | 1: on a mining map a blow or a kill within one side (the Republic, the Insurrection, one faction of players) keeps its rules: the bounty with the own side, and the question whether the victim forgives a team kill ... |
 | `arp_h9_town_law` | `0` | 1: the faction that holds a town is the law there (section 1); arp.cfg has 1 |
 | `arp_h9_wanted` | `0` | 1: the factions keep bounties |
 | `arp_h9_wanted_again` | `7` | the days until the same killer is paid for the same player again; 0: every time |

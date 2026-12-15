@@ -3631,6 +3631,34 @@ ITS CRYSTALS AND SPICE ([docs\\ARP_MINING.txt](ARP_MINING)). arp_h9_mining  (cva
        The seconds a dose of Spice lasts. Another dose while one lasts starts the time again and adds nothing.
    arp_h9_spice_health, arp_h9_spice_resist, arp_h9_spice_damage  (cvars, default 5, 5, 2; configs\arp\arp.cfg)
        While on Spice: percent more health and most health; percent less damage taken; percent more damage dealt to players.
+   arp_h9_spice_haze  (cvar, default 70; configs\arp\arp.cfg)
+       The alpha (0 to 160) of the red rage haze over the screen of a player on Spice. Withdrawal's flicker is half as strong again. A game with H9's
+       client.dll (item 149) builds the haze in, holds it and fades it out; any other gets a ScreenFade that stays.
+   arp_h9_spice_addiction  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; its sounds need a map change)
+       1: Spice is addictive. Each dose adds arp_h9_spice_addict_dose to the character's addiction (0 to 100, kept with the character, the row "Spice" of the
+       Needs panel); from arp_h9_spice_addict_min a craving builds while he plays, and past its threshold comes withdrawal. 0: no addiction, no withdrawal, no
+       cure.
+   arp_h9_spice_addict_dose, arp_h9_spice_addict_min  (cvars, default 10, 20; configs\arp\arp.cfg)
+       The addiction a dose adds; the addiction from which a craving builds.
+   arp_h9_spice_crave_time  (cvar, default 1800; configs\arp\arp.cfg)
+       The seconds of play without a dose before withdrawal, at addiction 100; as much longer as the addiction is lower (50: twice, 20: five times).
+   arp_h9_spice_afk  (cvar, default 120; configs\arp\arp.cfg)
+       The seconds without a key, a turn of the view, a menu or a chat line after which a player is away: no craving builds while he is.
+   arp_h9_spice_withdraw_health, arp_h9_spice_withdraw_hunger  (cvars, default 10, 150; configs\arp\arp.cfg)
+       In withdrawal: percent less most health; hunger grows at this percent of its rate (roleplay maps, with arp_hunger_enabled 1).
+   arp_h9_spice_fit_min, arp_h9_spice_fit_max  (cvars, default 45, 120; configs\arp\arp.cfg)
+       In withdrawal: the seconds between two fits, a red flicker and a jolt of the screen, at random between the two.
+   arp_h9_spice_growl_min, arp_h9_spice_growl_max, arp_h9_spice_growl_volume  (cvars, default 30, 90, 80; configs\arp\arp.cfg)
+       In withdrawal: the seconds between two growls that the players near him hear, at random between the two; how loud, percent.
+   arp_h9_spice_cure_price  (cvar, default 25000; configs\arp\arp.cfg)
+       What a doctor takes from the wallet to cure the addiction: a doctor NPC's "Cure addiction", the Cloning Officer's, the adventure's field doctor's.
+   arp_h9_spice_cure_got  (cvar, default 0; not a setting)
+       The answer of arp_h9_spice_cure.
+   arp_h9_spice_addict <player> [addiction] [craving seconds]  (an admin of letter c, or the server's console)
+       Says a player's addiction, craving, threshold, withdrawal, whether he is playing or away and where it is kept; with numbers, sets them.
+   arp_h9_spice_cure <entindex> [ask]  (server console)
+       msscript's field doctor cures a player's addiction for arp_h9_spice_cure_price from his wallet; with ask, it asks his addiction. The answer is in
+       arp_h9_spice_cure_got: 1 cured, 0 nothing to cure, -1 he cannot pay, -2 no addiction on this server, -3 no such player (with ask: the addiction).
    arp_h9_mining_list  (an admin of letter c, or the server's console)
        The crystals of this map: number, kind, place, the work done on it, or when it grows back.
    arp_h9_mining_regrow  (the same)
@@ -4039,8 +4067,24 @@ ITS PAY. ARP_PayScale ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8) pays every j
        The seconds the question waits, 10 to 600.
    arp_h9_forgive_timeout  (cvar, default 0; configs\arp\arp.cfg)
        No answer in time, or the victim left the server: 0 the killer is forgiven, 1 he is not.
+   arp_h9_forgive_adventure  (cvar, default 1)
+       1: the question is asked on adventure maps (adv_) too, mining maps among them, where the sides of team play are (arp_h9_adventure_teams). 0: on roleplay maps alone.
    arp_h9_forgive_stars  (cvar, default 5; configs\arp\arp.cfg)
        The stars, 1 to 5, of a team kill that is not forgiven, with the bounty they take; more stay.
+   arp_h9_mining_ffa  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       ARP_H9Wanted and ARP_H9Ranks. 1: a map of configs\arp\mining_maps.ini (adv_space_asteroid; one map a line, * for any letters, ; a comment) is free for all: nobody is wanted
+       for hurting or killing a player or a bot of another side, a Proletarian, or msscript's citizens, salesmen and soldiers there; friends' sides and prisoners in custody can be hurt.
+       Who comes is told once: "[ARP] A mining zone: no law here. Anyone can attack anyone." Crimes other than hurting and killing, searches, contraband and fines stay as anywhere.
+       0: the law holds there as on any map. docs\ARP_WANTED.txt, section 1, MINING MAPS.
+   arp_h9_mining_ffa_teamkill  (cvar, default 1; configs\arp\arp.cfg)
+       1: on a mining map a blow or a kill within one side (the Republic, the Insurrection, one faction of players) keeps its rules: the bounty with the own side and the question
+       of arp_h9_forgive, with its stars and, in the Republic and the Insurrection, its unlawful kill. 0: those are free there too.
+   arp_h9_mining_ffa_ranks  (cvar, default "msr"; configs\arp\arp.cfg)
+       The sides whose members still lose reputation and, in the end, their rank for an innocent on a mining map (a Proletarian in a town the side holds, a citizen or salesman of
+       msscript's): msr the Republic, ins the Insurrection, f a faction of players (which has no reputation), space between; "" none. Live.
+   arp_h9_adventure_prole_kills  (cvar, plugin default 0; configs\arp\arp.cfg ships 1)
+       ARP_H9Wanted. 1: on an adventure map (adv_, a mining map too) a member of the Republic or the Insurrection who kills a Proletarian player whom no side wants has killed an
+       innocent: reputation, a strike, a demotion, as arp_h9_ranks_prole_kills, arp_h9_ranks_innocent and arp_h9_ranks_strikes say. The kill is allowed. 0: nothing. Live.
    /rank  (chat)
        Your rank, your reputation with your side and what the next rank needs.
    arp_h9_pay_percent  (cvar, plugin default 100; configs\arp\arp.cfg ships 100)
@@ -5271,6 +5315,18 @@ cl_h9_implantfx_test &lt;seconds&gt; &lt;rate&gt; [entindex]
                                  person) and, given an entindex, those of that
                                  player or bot. Others see nothing. H9's
                                  client.dll
+ cl_h9_rage <0-1>                how strong Spice's red rage haze and the
+                                 flicker of its withdrawal are for you (1). 0
+                                 off, between 0 and 1 fainter. Saved. H9's
+                                 client.dll
+```
+
+cl_h9_rage_test &lt;seconds&gt;|fit|0 runs Spice's haze on your own game with no
+
+```text
+                                 server: a dose of that many seconds (20), a
+                                 withdrawal's flicker (fit), or the fade out
+                                 now (0). H9's client.dll
  cl_h9_implantpose 0|1           1 (default): when you use an implant your left
                                  hand makes a short gesture (about half a
                                  second) while the weapon stays in the right:

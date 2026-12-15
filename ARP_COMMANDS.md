@@ -260,7 +260,12 @@ CONTENTS
                 property there with /seize; docs\ARP_SIEGE.txt 6), arp_h9_town_seize_refund 0 (the per cent of its price the ex-owner gets back).
    Team kills   arp_h9_forgive 1 (plugin 0: who is killed by a player of his own side is asked "Do you forgive them?"; No gives the killer arp_h9_forgive_stars 5 stars
                 with that side and, in the Republic and the Insurrection, an unlawful kill towards demotion; docs\ARP_WANTED.txt 1), arp_h9_forgive_time 60 (seconds to
-                answer), arp_h9_forgive_timeout 0 (no answer or the victim left: 0 forgiven, 1 not).
+                answer), arp_h9_forgive_timeout 0 (no answer or the victim left: 0 forgiven, 1 not), arp_h9_forgive_adventure 1 (1: asked on adventure maps too, mining maps among them).
+   Mining maps  arp_h9_mining_ffa 1 (plugin 0: a map of configs\arp\mining_maps.ini, adv_space_asteroid, is free for all: no bounty for hurting or killing a player or bot of another side,
+                a Proletarian, or msscript's citizens, salesmen and soldiers; friends' sides and prisoners can be hurt; who comes is told once), arp_h9_mining_ffa_teamkill 1 (within one
+                side a blow or a kill keeps its rules there: the bounty with the own side and the forgiveness question; 0 free too), arp_h9_mining_ffa_ranks "msr" (the sides whose members
+                still lose reputation and rank for innocents there: msr, ins, f, space between), arp_h9_adventure_prole_kills 1 (plugin 0: a member of the Republic or the Insurrection who
+                kills a Proletarian player whom no side wants on an adventure map has killed an innocent; ARP_H9Wanted). docs\ARP_WANTED.txt 1.
    Uniforms     arp_h9_uniforms 1 (the plugin's own default is 0, which is stock ARP: the items do nothing): the uniform items of configs\arp\uniforms.ini put one of their faction's models
                 on through ARP_ForceModel (needs arp_h9_forcemodel 1); arp_h9_uniforms_disguise 1 (plugin 0) lets any faction wear a uniform marked anyone
                 (the smugglers' copies the Black Market sells). docs\ARP_UNIFORMS.txt.
@@ -421,8 +426,13 @@ CONTENTS
    Mining       arp_h9_mining 1 (plugin 0): the crystals (Quartz to Voidstone) and Spice (ARP_H9Mining): items the Black Markets buy, and crystals where a map's
                 configs\arp\maps\<map>\crystals.ini puts them, which only the Mining Laser breaks. arp_h9_mining_keep 15 (seconds the work waits after the beam lets go),
                 arp_h9_mining_light 1; Spice: arp_h9_spice_fine 1000 (a search's fine for each unit), arp_h9_spice_time 120, arp_h9_spice_health 5, arp_h9_spice_resist 5,
-                arp_h9_spice_damage 2 (percent). Admins (letter c): arp_h9_mining_list, arp_h9_mining_regrow, arp_h9_mining_add <kind>; the server's console:
-                arp_h9_mining_reload. The kinds: configs\arp\crystals.ini. docs\ARP_MINING.txt.
+                arp_h9_spice_damage 2 (percent), arp_h9_spice_haze 70 (the red rage haze's alpha). Admins (letter c): arp_h9_mining_list, arp_h9_mining_regrow,
+                arp_h9_mining_add <kind>, arp_h9_spice_addict <player> [addiction] [craving]; the server's console: arp_h9_mining_reload, arp_h9_spice_cure <entindex> [ask]
+                (msscript's field doctor). The kinds: configs\arp\crystals.ini. docs\ARP_MINING.txt.
+   Spice        arp_h9_spice_addiction 1 (plugin 0): Spice is addictive: arp_h9_spice_addict_dose 10, arp_h9_spice_addict_min 20, arp_h9_spice_crave_time 1800,
+   addiction    arp_h9_spice_afk 120; withdrawal: arp_h9_spice_withdraw_health 10, arp_h9_spice_withdraw_hunger 150, arp_h9_spice_fit_min 45, arp_h9_spice_fit_max 120,
+                arp_h9_spice_growl_min 30, arp_h9_spice_growl_max 90, arp_h9_spice_growl_volume 80; arp_h9_spice_cure_price 25000 (a doctor's cure), arp_h9_spice_cure_got (the
+                answer of arp_h9_spice_cure). docs\ARP_MINING.txt, 6.
    Lockpick     arp_h9_elockpick 1 (The Electronic Lockpick (ARP_H9Lockpick), sold by black markets. 1: an item that forces open any door one looks at: a bar fills while
                 it drills, moving away or being hurt stops it and he keeps it, a full bar opens the door and uses it up; a change needs a map change); arp_h9_elockpick_price
                 100000 (its price at every salesman who sells it); arp_h9_elockpick_time 10 (the seconds of drilling); arp_h9_elockpick_stars 4 (the stars the holder of the

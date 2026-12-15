@@ -16,7 +16,8 @@ THE BENCHES
 ```text
    Crafting Bench   materials, everyday things, plain blades and armour, and the other benches. The Scrap Dealer sells it for 50000.
    Gun Bench        ammunition, parts of guns, guns. Sold nowhere: it is built at a Crafting Bench, out of a Crafting Bench.
-   Medical Bench    antiseptic, first aid kits, and treatment on the spot. Sold nowhere either, and built the same way.
+   Medical Bench    antiseptic, first aid kits, treatment on the spot, and the very rare Clarity Serum (the cure of an addiction to Spice, of Abyss Ichor from the
+                    asteroid's bosses; docs\ARP_MINING.txt, 6). Sold nowhere either, and built the same way.
 ```
 
 USING ONE. Walk up to a bench and press E. It does not matter whose it is: anybody can craft at any bench. The window of the bench opens beside your inventory.

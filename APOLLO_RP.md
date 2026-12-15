@@ -207,15 +207,19 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
      last lines sent. The HUD is a panel at the top left. cl_h9_arphud 0 gives him the text HUD (arp_hudstate says TEXT HUD
      within two seconds), arp_hud_panel 0 on the server gives everyone it, and each cl_h9_arphud_* set to 0 takes that part
      off. cl_h9_arphud_list says what the game holds and why. A player on any other client is a TEXT HUD in arp_hudstate.
-     On an adventure map (arp_h9_adventure_on) the panel is cut to what counts there: the character's name, Credits and Job
-     (ARP_HUD), and the lines of what he wears or uses (faction, uniform, cloak, items, wanted); no Location (ARP_Zones), no Held
-     by (ARP_SiegeDoors), no bank, salary or payday.
+     On an adventure map (arp_h9_adventure_on) the panel is cut to what counts there: the character's name, Credits, Bank and
+     Job (ARP_HUD), and the lines of what he wears or uses (faction, uniform, cloak, items, wanted); no Location (ARP_Zones), no Held
+     by (ARP_SiegeDoors), no salary or payday, as an adventure pays none. The needs and the OOC box are there too, as on a
+     roleplay map; the needs do not grow there.
   3. With content: /items and /menu show their entries, each NPC opens its menu, as H9 panels with cl_h9_arpvgui 1 and as
      text menus with 0 (the other H9 panels unchanged), and h9_vgui 0 on the server gives text menus to everyone.
   3a. arp_menu (or say /menu) opens the ARP Client Menu: Inventory (runs say /items), My money and job (a chat
-     line with wallet, bank, job, salary and the payday), Jobs on this map (arp_joblist; not on an adventure map), Weapon
+     line with wallet, bank, job, salary and the payday), Jobs on this map (arp_joblist; on an adventure map it
+     is Objectives instead: the objectives' window, also after its X closed it), Weapon
      attachments (the /attachment menu of the weapon in your hands, while h9_attachments is on), Your mech (while you pilot one: its menu, with
-     Climb out; docs\ARP_MECH.txt), HUD options (for a game that draws the HUD as panels, the H9 client: 1. Show closed HUD panels
+     Climb out; docs\ARP_MECH.txt), Promote and demote (for an officer of the Republic or the Insurrection, with arp_h9_ranks_officers 1:
+     the list of the members below him; docs\ARP_FACTIONS.txt, 1b), HUD options (for a game that draws the HUD as panels, the H9 client:
+     1. Show closed HUD panels
      (h9_hud_reopen), 2. HUD bigger, 3. HUD smaller, 4. HUD size back to normal (h9_hud_scale up, down, reset: cl_h9_vgui_scale by a
      tenth within 0.5 to 2.0, or 1.0; the menu comes back after each), 5. HUD panels on/off (h9_hud_toggle: cl_h9_arphud), 0. Close;
      docs\H9_VGUI.txt section 10) and Commands (arp_help). Leaving the
@@ -520,6 +524,8 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
     their recruiters (docs\ARP_FACTIONS.txt, 1b; 94)
     a higher rank removes a lower one from his       arp_h9_ranks_remove (0; arp.cfg 1),   0: no such entry in the use key's menu; a time
     side with the use key's menu (ARP_H9Ranks)       arp_h9_ranks_removed (7 days)         that runs already goes on
+    an officer promotes, demotes and removes the     arp_h9_ranks_officers (0; arp.cfg 1)  0: no such menu
+    members below him: /menu, /members
     what a job is paid: a percent for every          arp_h9_pay_percent (100), the map's   100 and no pay.ini: stock, every job is paid
     salary, a line of pay.ini for a job (49)         pay.ini (a file)                      what its row says; not listed in plugins.ini:
                                                                                            the same
@@ -620,6 +626,8 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
     adventure matches (docs\ARP_GATE.txt)           arp_h9_gate_wait (10)                   the seconds to stand still
                                                     arp_h9_logoff_spot (0; arp.cfg 1)       0: no return to the log-off place
                                                     arp_h9_autospawn (0; arp.cfg 1)         0: Fire to play, as in TS
+    ARP_H9Craft: crafting benches, with recipes in   arp_h9_craft (0; arp.cfg 1),            0: no benches
+    text files (docs\ARP_CRAFTING.txt)              arp_h9_craft_resale (15)                percent paid for gear from a bench
     ARP_H9Tags: players tagged to a leader go with   arp_h9_tags (0; arp.cfg 1),             0: no tags
     him through gates and transporters              arp_h9_tags_max (7),                    players tagged to one leader
     (docs\ARP_TAGS.txt)                             arp_h9_tags_ask (30)                    seconds the question waits
@@ -657,7 +665,7 @@ THE SETTINGS BEHIND THESE SWITCHES. configs\arp\arp.cfg says above each what it 
     (the Dock Master stashes a ship in space), arp_h9_ships_own_game (the terminal names the player's own game), arp_h9_ships_keep_course (the central books keep
     where a ship in space waits or goes), arp_h9_ships_password (a ship's own game has a password); docs\ARP_SHIPS.txt.
     Factions and banks: arp_h9_bank_window, arp_h9_faction_models, arp_h9_faction_window, arp_h9_factions_fee, arp_h9_factions_pay, arp_h9_factions_relations.
-    Ranks: arp_h9_ranks_again, arp_h9_ranks_days, arp_h9_ranks_enemy, arp_h9_ranks_fine, arp_h9_ranks_boss, arp_h9_ranks_innocent, arp_h9_ranks_mutant, arp_h9_ranks_prole_kills, arp_h9_ranks_remove, arp_h9_ranks_removed, arp_h9_ranks_soldier, arp_h9_ranks_strikes,
+    Ranks: arp_h9_kill_xp, arp_h9_kill_xp_again, arp_h9_kill_xp_level, arp_h9_ranks_again, arp_h9_ranks_days, arp_h9_ranks_enemy, arp_h9_ranks_fine, arp_h9_ranks_boss, arp_h9_ranks_innocent, arp_h9_ranks_mutant, arp_h9_ranks_mutant_kills, arp_h9_ranks_officers, arp_h9_ranks_prole_kills, arp_h9_ranks_remove, arp_h9_ranks_removed, arp_h9_ranks_soldier, arp_h9_ranks_strikes,
     arp_h9_ranks_wanted, arp_h9_ranks_window.
     Bounties: arp_h9_wanted_again, arp_h9_wanted_attack, arp_h9_wanted_civil, arp_h9_wanted_civil_people, arp_h9_wanted_crime, arp_h9_wanted_hit, arp_h9_wanted_kill, arp_h9_wanted_max, arp_h9_wanted_own,
     arp_h9_wanted_pay, arp_h9_wanted_payee, arp_h9_wanted_payoff, arp_h9_wanted_payoff_pct, arp_h9_wanted_reward, arp_h9_wanted_sink.
@@ -825,7 +833,7 @@ THE SETTINGS BEHIND THESE SWITCHES. configs\arp\arp.cfg says above each what it 
 ```text
   ARP_PropClip (ORIGIN item 48) puts an invisible solid box on each prop that has no collision of its own. On a Specialists map a ts_model is a studio-model prop (a bookshelf, a couch, a crate). The game
   library spawns it with a box of size 0 (reTS\dlls\TS_entities.cpp, CTSModel::Spawn), and the engine's player movement takes up only a solid that has a size and a model, so players and bots walk through every
-  ts_model of every map. The maps of The Specialists put invisible clip brushes round the props that must be solid; h9_tsrp_hive has none round the bookshelves of the Lord Minister's throne room. The map is
+  ts_model of every map. The maps of The Specialists put invisible clip brushes round the props that must be solid; h9_tsrp_hive has none round the bookshelves of the throne room (letter g: the Lord Commander's and the Lord Minister's). The map is
   not recompiled and the game library is not changed (that would make every ts_model of every map solid): the boxes are made at run time, from a file.
 
   * WHAT A BOX IS. An info_target (renamed arp_propclip) with SOLID_BBOX and MOVETYPE_NONE that carries the prop's own model, at the prop's own origin and angles, and the box as its size. The engine puts an

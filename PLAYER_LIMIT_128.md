@@ -69,6 +69,7 @@ Contents 1  Corrections to the starting brief 2  The plan: built for 128, run at
 - Metamod and AMX Mod X: MAX_PLAYERS 128, and amxconst.inc for the plugins;
 - the plugins: their tables sized from it;
 - RCBot: MAX_PLAYERS 128;
+- EntMod and HookMod: ENT_MAXPLAYERS and HOOK_MAXPLAYERS 129 (128 players). EntMod's table of saved entities grows to the engine's maxEntities: its old 1024 places were overrun by the hive's 2,300 and more entities, and the server crashed ([docs\\BUILDING.txt](BUILDING), 6b);
 - delta.lst: iuser2 at 8 bits;
 - the wire: slot numbers as whole bytes.
 Building for 128 costs almost nothing at run time. The large costs (memory, bandwidth, CPU) follow the run-time maxplayers, not the build constant, and the wire format only changes on a server with more than 32 slots. And it means every binary is rebuilt and every client rolled out once, not again on the way to 128.

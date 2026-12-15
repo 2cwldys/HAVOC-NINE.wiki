@@ -179,7 +179,7 @@ CONTENTS
 ```
 
 - THE ORDER OF A SYNC
----------------------- One heavy job at a time: build-linux.cmd and tools\webclient-sync.mjs each take D:\temp\HEAVY-JOB.lock and refuse while it exists.
+---------------------- One heavy job at a time: build-linux.cmd and tools\webclient-sync.mjs each take the heavy-job lock and refuse while it is held; map builds take the same file. It is H9_HEAVY_LOCK if set, else D:\temp\HEAVY-JOB.lock where there is a D: drive, else HEAVY-JOB.lock in the temp folder ([docs\\BUILDING.txt](BUILDING), 10).
 
 ```text
      1. build.bat / xash.bat / the reTS build   (the Windows side, as usual)

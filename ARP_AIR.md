@@ -1,0 +1,87 @@
+# AIR AND AIRLOCKS
+
+ARP_H9Air.sma, arp_h9_air. Rooms where there is air on a vacuum map, and airlocks that cycle, on any map that has configs\arp\maps\&lt;map&gt;\air.ini, and inside ships (and anything else marked in a map) on a vacuum map.
+
+```text
+  1. For players       2. For mappers: air.ini       3. For SMAK-built maps       3b. Ships: marks in the map       4. Settings
+  5. What to look at in a game
+```
+
+## 1. FOR PLAYERS
+
+- On a vacuum map ([docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS), 12) you need a space suit and its air outside. In a room with air you do not: you breathe, and your suit's air is not used. The Cinder Station on adv_space_asteroid is such a room: the hall, the Dock Master's room and the gate's room.
+- AN AIRLOCK has an outer door, to the vacuum, and an inner door, to the air. Both are never open at once. Walk into a door, or press E on it. The lock shuts the other door, pumps the air out or in (a hiss, a few seconds), and opens the door you asked for. The light over each door says what it does: GREEN it opens at once, RED it needs a cycle first, AMBER the lock is working.
+- Nobody may stand in a doorway that has to shut: the lock waits and says "Stand clear".
+- While the lock works for one side it refuses the other side: wait until it is done, then ask again.
+- In the airlock itself there is air while it was last filled and its outer door is shut.
+- A SHIP that has landed on a vacuum map has air inside: nobody chokes in it, with or without a suit. Its two ways out are airlocks: the starboard lock, and the stern, where the door to the pad has an inner door behind it. A suit and air are needed only once outside.
+
+## 2. FOR MAPPERS: air.ini
+
+configs\arp\maps\&lt;map&gt;\air.ini. Lines that start with ; # or // are notes.
+
+```text
+   [room]                           a part of the map that always has air; as many [room] sections as you like
+   box = x0 y0 z0 x1 y1 z1          up to 64 boxes in all. A player's origin (the middle of his body) inside one breathes
+
+   [lock south]                     an airlock, by a name of your own; up to 16
+   box = x0 y0 z0 x1 y1 z1          its inside, from the outer door to a little past the inner one
+   outer = south_outer              the outer door: every func_door whose netname or targetname this is (up to 8 leaves)
+   inner = south_inner              the inner door
+   outer_lights = south_outer_lights    optional: env_sprite entities by the outer door, coloured by the lock
+   inner_lights = south_inner_lights
+   cycle = 4                        optional: the seconds it pumps, in place of arp_h9_air_cycle
+```
+
+THE DOORS. Give each leaf spawnflags 32 (toggle) and wait -1, and name it by NETNAME. Then, with the plugin off or missing, the doors open when walked into as plain doors, and nobody is shut in. Named by targetname they work as well with the plugin, but stay shut without it. THE LIGHTS: env_sprite (sprites/glow04.spr, rendermode 5) over each door, on both faces. Check it on the server: arp_h9_air_status lists the rooms and the locks, the leaves and lights found, and what each lock does. A lock whose doors are not found is left out, and the log says so.
+
+## 3. FOR SMAK-BUILT MAPS
+
+export-map\airlock.mjs makes an airlock: its two doors of two leaves each, the lights, a pump, a pipe and a vent, signs by the doors if the map has them, and its [lock] section; airIni() writes the whole air.ini. The walls round it, with a doorway for each door, are the map's own.
+
+```text
+   import { airlock, airIni } from "../airlock.mjs";
+   const lock = airlock({ name: "south", axis: "y", outer: -3256, inner: -3064, across: [-80, 80], floor: 0, height: 128,
+                          chamber: [-128, -3248, 0, 128, -3072, 144], look: { signs: { outer: "~as_vacuum", inner: "~as_air" } } });
+   (lock.brushes into a func_detail, lock.entities among the entities)
+   writeFileSync("air.ini", airIni({ map, rooms: [[x0, y0, z0, x1, y1, z1]], locks: [lock] }));
+```
+
+export-map\adv_space_asteroid\build.mjs uses it for the station's two locks and writes out\air.ini.
+
+## 3b. SHIPS: MARKS IN THE MAP
+
+What is not always in the same place cannot be in air.ini: a ship lands in a bay of a map (ARP\_H9Ships, reTS's h9\_subbsp), its entities come and go with it, and their names get h9ship&lt;number&gt;\_ in front. For those the plugin looks every 2 seconds for marks, func\_illusionary entities:
+
+```text
+   netname ending in h9_air         a room with air: the entity's box (its bounds). message, optional: the ends of the netnames of doors near it that
+                                    must be shut for it to have air (while one is open the room is as airless as outside)
+   netname ending in h9_airlock     an airlock: the entity's box. message: "<outer> <inner>", the ends of the netnames of its doors' leaves near it
+                                    (func_door); env_sprite entities named <outer>_lights and <inner>_lights near it are its lights
+```
+
+Marks count on vacuum maps only. Elsewhere a ship's doors are plain doors, and nothing cycles. On a vacuum map a marked airlock's doors are made to stay where they are put (spawnflags 32), and the lock starts from where they stand. A ship's door is shut at its ship's origin (reTS places it there and moves it with the ship), a map's door at 0 0 0. The plugin hides every mark; give them rendermode 2 and renderamt 0 as well, so that they are never seen without it. A mark that goes (the ship takes off) takes its lock with it; a mark with h9_when docked is there only while the ship stands in a bay. A cheap mark: two small cubes in opposite corners of the room, a unit off its walls. The entity's bounds are the room; it adds almost no faces.
+
+The cargo ship (export-map\h9_tsrp_cargoship\ship.mjs) has seven ship_h9_air rooms (every room but the two locks), the lock ship_lock_h9_airlock (doors ship_lock_outer, the hull door airlock_outer, and ship_lock_inner) and, while it is docked, ship_stern_h9_airlock (ship_stern_outer, the stern door to the pad, and ship_stern_inner, the door at the end of the way out). It has no lights: a sprite spawned with a ship that lands in a running game must already be loaded, and glow04 may not be.
+
+## 4. SETTINGS
+
+configs\arp\arp.cfg:
+
+```text
+   arp_h9_air          1    the switch (the plugin's own default is 0): 0 no air anywhere on a vacuum map, and the locks' doors are plain doors
+   arp_h9_air_cycle    4    the seconds a lock pumps
+```
+
+It runs on adventure maps as well (ARP_Core's list of the plugins kept there).
+
+## 5. WHAT TO LOOK AT IN A GAME
+
+Not yet seen in a game (2026-12-14). On adv_space_asteroid, with a suit and without:
+
+- The hall, the Dock Master's room, the gate's room: no choking without a suit, the suit's air stays.
+- Out by the south lock: inner door at once; then the outer one: the inner shuts, amber, a hiss, the outer opens, choking starts only then.
+- In again: the outer shuts, it fills, the inner opens; the choking stops once it is filled.
+- Somebody in the open doorway: "Stand clear", nothing moves until he steps out. A request from the other side while it pumps is refused.
+- arp_h9_air 0: the doors open when walked into, as before.
+- A cargo ship landed on a vacuum map: no choking inside; arp_h9_air_status lists its marked rooms and its two locks. Out by the stern: the inner door, then the stern door, cycled. On the hive (no vacuum) the same doors open as plain doors.

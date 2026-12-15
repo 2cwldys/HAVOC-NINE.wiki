@@ -70,8 +70,8 @@ What a central server creates is watched: a server whose saves create more than 
   arp_central_skill <user> <skill or all> <0-100>
                                                 set a skill of his character (adventure maps). Skills: sidearms,
                                                 primaries, specials, heavy, energy, swordsmanship, smallarms,
-                                                bluntarms, axehandling, othermelee, martialarts; the start of a
-                                                name is enough
+                                                bluntarms, axehandling, othermelee, martialarts, crafting; the
+                                                start of a name is enough
 ```
 
 Each use of these two goes into the server's AMX log with both accounts.

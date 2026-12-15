@@ -24,6 +24,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [NEW_RENDERER](NEW_RENDERER): THE NEW RENDERER  (h9_newrenderer)
 - [PLAYER_LIMIT_128](PLAYER_LIMIT_128): PLAYER LIMIT 128: BUILT FOR 128 SLOTS, RUN AT 64
 - [RADIO](RADIO): INTERNET RADIO ON THE MUSIC CHANNEL
+- [RAGDOLLS](RAGDOLLS)
 - [TEXT_TO_SPEECH](TEXT_TO_SPEECH): TEXT TO SPEECH: WHAT PLAYERS SAY IN CHAT, SPOKEN TO THE PLAYERS NEAR THEM
 - [WEAPON_DAMAGES](WEAPON_DAMAGES): WEAPON DAMAGES -- the damage of every weapon, as the game builds it
 - [WEATHER](WEATHER): WEATHER -- how it works, and what a map can do with it
@@ -32,11 +33,13 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 
 - [APOLLO_RP](APOLLO_RP): APOLLO RP ON HAVOC 9 -- what it is, what a player sees, what it needs
 - [ARP_ADMINS](ARP_ADMINS): GIVING APOLLO RP ADMIN TO A PLAYER (BY HIS XASH PLAYER ID OR HIS HAVOC9.ORG ACCOUNT)
+- [ARP_AIR](ARP_AIR): AIR AND AIRLOCKS
 - [ARP_CENTRAL](ARP_CENTRAL): The central roleplay database: what it is and how to set it up
 - [ARP_CENTRAL_ADM_COMMANDS](ARP_CENTRAL_ADM_COMMANDS): HAVOC 9: the admin commands of Apollo RP on a central server
 - [ARP_CLOAK](ARP_CLOAK): THE CLOAKING DEVICE (APOLLO RP AND THE ADVENTURE) -- how it works
 - [ARP_COMMANDS](ARP_COMMANDS): APOLLO RP: EVERY COMMAND AND WHAT IT DOES
 - [ARP_CONTENT](ARP_CONTENT): ARP CONTENT ON HAVOC 9 -- the jobs, items, shops and NPCs of h9_tsrp_hive and h9_tsrp_newbyzantium
+- [ARP_CRAFTING](ARP_CRAFTING): CRAFTING BENCHES
 - [ARP_FACTIONS](ARP_FACTIONS): FACTIONS THAT PLAYERS MAKE (APOLLO RP) -- how they work
 - [ARP_GATE](ARP_GATE): THE ADVENTURE GATE
 - [ARP_GUARDS](ARP_GUARDS): FACTION GUARDS AND HUNTERS (APOLLO RP + MSSCRIPT) -- how they work
@@ -54,6 +57,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [ARP_SPACE_ADVENTURE_PLAN](ARP_SPACE_ADVENTURE_PLAN): ARP in space, and adventure mode: the plan
 - [ARP_TAGS](ARP_TAGS): TAGS
 - [ARP_TAX_CHECKS](ARP_TAX_CHECKS): THE ARP PROPERTY TAX -- TO CHECK (docs\APOLLO_RP.txt 11 says what it is, 10 the table of switches)
+- [ARP_TRANSPORTERS](ARP_TRANSPORTERS): TRANSPORTER PADS
 - [ARP_UNIFORMS](ARP_UNIFORMS): ARP UNIFORMS -- uniform items that put a faction's model on
 - [ARP_WANTED](ARP_WANTED): BOUNTIES AND THE LAW (APOLLO RP) -- how they work
 - [CENTRAL_DEV_KEY](CENTRAL_DEV_KEY): HAVOC 9 DEVELOPER KEY -- central services on a work-in-progress build
@@ -61,9 +65,11 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 
 ## Adventure (msscript)
 
+- [IMPLANTS](IMPLANTS): IMPLANTS -- the player's page
 - [MS_CHESTS](MS_CHESTS): MSSCRIPT CHESTS -- what a chest is, where it stands, and how its loot is decided
 - [MSSCRIPT](MSSCRIPT): MSSCRIPT -- the script system, and how to add to it
 - [MSSCRIPT_MONSTERS](MSSCRIPT_MONSTERS): THE MONSTERS OF HAVOC 9 -- what they do and their numbers
+- [SMART_WEAPONS](SMART_WEAPONS)
 
 ## Online, havoc9.org and hosting
 
@@ -95,6 +101,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [FLOATED_PRECACHES](FLOATED_PRECACHES): TS MATCH MODE -- FLOATED PRECACHES
 - [H9_UPSCALE](H9_UPSCALE): H9_UPSCALE -- the 3D scene upscaled with AMD FidelityFX Super Resolution 1.0
 - [HD_TEXTURES](HD_TEXTURES): HD TEXTURES (AI upscaled, materials/)
+- [LOADING_PICTURES](LOADING_PICTURES): LOADING PICTURES: A PICTURE FOR EACH MAP
 - [MAP_ENTITIES](MAP_ENTITIES): TS MATCH MODE -- MAP ENTITIES
 - [MODEL_GENERATOR](MODEL_GENERATOR): MODEL GENERATOR: A PLAYERMODEL FROM AN IMAGE GENERATOR'S PICTURES ALONE
 - [SMAK_MAX_THREADS](SMAK_MAX_THREADS): MAP COMPILE THREADS: TURNING THEM DOWN ON A WEAKER OR OLDER PC
@@ -119,7 +126,3 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [STATUS_CHECK](STATUS_CHECK): THE STATUS CHECK -- every check this repository has, in one run, before a commit
 - [TESTFLOW](TESTFLOW): TESTFLOW -- what to check in the game after the build of 2026-11-13
 - [TOOLS](TOOLS): THE TOOLS FOLDER: WHAT IS IN IT
-
-## Everything else
-
-- [RAGDOLLS](RAGDOLLS)

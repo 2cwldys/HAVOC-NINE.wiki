@@ -111,8 +111,8 @@
   21     Major                 80  abe     Officer               e
   22     Guardian              90  abf     High command          f
   23     Legate               100  abf     High command          f
-  24     Lord Commander       120  abf     High command          f
-  25     Lord Minister        150  abg     Head of the Ministry  (an admin only)
+  24     Lord Commander       167  abfg    Head of the Ministry  f
+  25     Lord Minister        120  abg     Second to him         (an admin only)
   26     Administrator          0  z       ARP administration    (an admin only)
   27     Recruit               15  ij      Junior                j
   28     Rebel 1               20  ij      Junior                j
@@ -149,12 +149,13 @@
     a  police     arp_police_access. Cuffs, the jail menu and panels, the door breakers (Steel Axe, Door C2), /com; a cop cannot be tazered or cuffed.
     b  medical    arp_medical_access. Counted as medical by ARP_IsMed (the /911 call reaches it).
     z  ARP admin  arp_admin_access. Every (ADMIN) command and arp_config. Only the Administrator job has it; no rank does.
-    g  Lord Minister's own: no job right holds it, so only an admin can offer the job (section 4).
+    g  the Lord Commander's and the Lord Minister's own (the Throne Room, the Commander's Office): no job right holds it, so only an admin can offer the Lord Minister with a command (section 4).
     c d e f       hiring tiers. They open no door and give no power; they say who may offer or take away the job (section 4).
     i             the Insurrection (arp_h9_insurgent_access, i). Every Insurrection job holds it. A player whose job has it is on the Insurrection team of ARP's team play
                   (arp_teamplay 1) and shows as Insurgency on the look-at plaque. No job right holds it.
     j k l m       the Insurrection's hiring tiers, as c d e f are the Ministry's: j the junior ranks, k the NCOs, l the officers, m the high command.
-    n             the Liberator's own, as g is the Lord Minister's: no job right holds it, so only an admin can offer the job (section 4).
+    n             the Liberator's own, as g is the Lord Commander's and the Lord Minister's: no job right holds it, so only an admin can offer the job
+                  (section 4).
     o             the Proletarians' security (Labor Protection, jobs 41 to 48 of the hive). No job right holds it (a right of o would offer every one of the eight). None of o, p, q, r
                   is the police, medical or insurgent letter, so a holder stays on the Proletarians' team: never put one of them into arp_police_access, arp_medical_access or
                   arp_h9_insurgent_access (the holders would change team).
@@ -221,12 +222,12 @@
 
 ```text
   An item is a kind of thing a character can carry: /items lists them with a count, and a handler in the plugin that registered it says
-  what using it does. There are 123, all registered in code, none by this content:
+  what using it does. There are 125, all registered in code, none by this content:
     9     ARP_HungerMod (food, and the Water Bottle while arp_h9_water is 1)
     33    ARP_Items (licences, smokes, lighters, tools, drinks, drugs, door breakers, cards, the tazer, chlorofoam, Tape and Rope)
     1     ARP_JailMod (Cuffs)
     7     ARP_TalkArea (phones, subscriptions, bugs)
-    50    ARP_TS (34 guns, three of them H9's own, and 16 ammunition kinds)
+    52    ARP_TS (36 guns, five of them H9's own, and 16 ammunition kinds)
     3     ARP_H9Ships (ship fuel, the smuggler's transponder and ship scrap, while arp_h9_ships is 1)
     1     ARP_Inventory (the Repair Kit, while arp_h9_gear is 1)
     1     ARP_Siege (the Writ of Cassus Belli, while arp_h9_siege_writ is 1)
@@ -325,6 +326,8 @@
   of a BANK kiosk, under the floating BANK sign (section 6).
 
   The recruiting offices (MSR Recruiting Office, Insurrection Recruiting Office; the hive only) sell their members, besides the job, Writ of Cassus Belli $100000, Faction Turret $10000, Combat Shielding (Green) $20000: paid from the wallet, then the bank.
+
+  The Scrap Dealer sells the Crafting Bench $50000. The Gun Bench and the Medical Bench are only built (docs\ARP_CRAFTING.txt).
 
   Not sold by any NPC: Crack, Heroin, PCP, Mushroom, Cocaine, Acid, Assassin Knife, MSR Uniform, Insurgent Uniform, Ship Fuel (a spaceport's fuel
     counter sells it), Ship Scrap, Scrap Metal, Waste Oil, Empty Can, Broken Bottle, Old Newspaper, Dirty Rag, Rotten Food, Dead Battery (the Scrap
@@ -685,7 +688,7 @@
   add a quarter of each sale to it, and /profit pays it to the owner; nine of the hive's shops name one: section 6).
 
   AFFILIATION is read from the access letters, and is documented here because the plaque asks for it: the police letter (arp_police_access, a) or g
-  (the Lord Minister's own, which only that job holds) is the MINISTRY OF DEFENSE; the medical letter (arp_medical_access, b) is the MEDICAL
+  (the Lord Commander's and the Lord Minister's own, which only those two jobs hold) is the MINISTRY OF DEFENSE; the medical letter (arp_medical_access, b) is the MEDICAL
   DIVISION; a property with both says both ("Ministry of Defense / Medical Division"); the admin letter alone is ADMINISTRATION; no letter is
   CIVILIAN (PROLETARIAN while arp_teamplay's team play runs). The plaque of a player reads the same letters from his job (docs\ARP_CONTENT.txt, section 3: a Cadet to a Lord Commander are Ministry of
   Defense, the M- ranks Medical Division, a Merchant Civilian). The c d e f letters are hiring tiers and open no door, so no property uses them.
@@ -719,10 +722,10 @@
 
   PRICES are one geometric scale, the scale of the first file (round(1200 * 2^tier), to two significant figures) times 6, to two significant figures again (PRICE_MULTIPLIER in tools\gen_prices.py),
   tier 0 to 5: 7,200  14,000  29,000  58,000  110,000  230,000. Every tier is twice the one before, within the rounding. The base, 7,200, is 12 hours of a Citizen's pay (docs\ARP_CONTENT.txt,
-  section 3: a Citizen 10 a minute, paid every 60 seconds, so 600 an hour; a Merchant's hour is 1,200) and is what the smallest property costs. The dearest, 230,000, is 25.6 hours of a Lord
-  Minister's pay (150 a minute, 9,000 an hour) and 38.3 of a Legate's (100 a minute): a rank that has served a while can buy it; a Citizen needs 383 hours of pay. The property tax costs the owner
+  section 3: a Citizen 10 a minute, paid every 60 seconds, so 600 an hour; a Merchant's hour is 1,200) and is what the smallest property costs. The dearest, 230,000, is 23 hours of a Lord
+  Commander's pay (167 a minute, 10,020 an hour) and 38.3 of a Legate's (100 a minute): a rank that has served a while can buy it; a Citizen needs 383 hours of pay. The property tax costs the owner
   0.1 percent of the price every 15 minutes (0.4 percent an hour, arp_h9_tax_percent; he pays it by hand with /renew, or it is taken from his bank with arp_h9_tax_manual 0): tier 0 costs 32 an hour
-  (5 percent of a Citizen's pay), tier 3 (58,000) 232 (19 percent of a Merchant's), tier 5 920 (10 percent of a Lord Minister's). A property's tier is its kind's base plus a step for its floor area,
+  (5 percent of a Citizen's pay), tier 3 (58,000) 232 (19 percent of a Merchant's), tier 5 920 (9 percent of a Lord Commander's). A property's tier is its kind's base plus a step for its floor area,
   plus 1 when it has four or more doors, at most 5:
     kind base:   stall (a storage unit, a stash) 0 and pod 0 (a pod or a stall is tier 0 whatever its size: one small room);  a flat, a house, an apartment 1;
                  a workroom (an office, a hideout, a vault, a plant) 1;  a luxury residence 2;  a shop, a cafe, a bar, a club, a restaurant, a distillery 2
@@ -842,7 +845,7 @@
 
   103 of the 130 properties are for sale until somebody has one: tier 0 14, tier 1 16, tier 2 36, tier 3 21, tier 4 6, tier 5 10 (the 6 rectangular pods count in tier 0 and the Cult Gate in tier 1,
   the tiers their kinds give them, but the owner priced them by hand: 14,000 each and 30,000, marked * in the table). The other 27 are state property, which nobody can buy: no owner, price 0. 19 are
-  sealed to a letter: the guard posts and the Lord Minister's throne room (the Ministry's and Civil Protection's posts, armouries, barracks, control room, cells and detention blocks), the Ministry
+  sealed to a letter: the guard posts and the throne room of the Lord Commander and the Lord Minister (the Ministry's and Civil Protection's posts, armouries, barracks, control room, cells and detention blocks), the Ministry
   of Defense's own buildings of Xenon City and Alexandria (the cyber lab, the data center, generator station 5, the lab control room, the Aurora laboratories, map room and annex) and the MSR gate; 8
   stand open to everyone, so that no owner's lock can ever shut them (Paradise Bank, Tartec, Underground Public Gate, Underground Commercial Gate, Xenon Elevator, Xenon Level Doors, Maintenance Core
   Controls and Paradise Starport Gate: the ways through that a whole city uses). A shop front stays open to anyone until it is bought, and a property sealed to the Medical Division keeps that letter
@@ -857,7 +860,7 @@
   h9_tsrp_hive: 130 properties, 225 door names (232 entities; the jails' four wall panels, al_jail1act to 4act, are h9_jail's and are not in the file)
   103 are for sale until somebody has one: 10 stand open to anyone until then (the public fronts of the shops and the clinic's gate), 3 are sealed to the Medical Division and keyholders (its letter
   keeps opening the doors after a sale), and 90 are homes and businesses sealed until bought.
-  The other 27 are state property: 19 sealed to the Ministry's guards (the police letter a, or the Lord Minister's g) and 8 open to everyone.
+  The other 27 are state property: 19 sealed to the Ministry's guards (the police letter a, or the Lord Commander's and the Lord Minister's g) and 8 open to everyone.
 
   property                  plaque heading                 doors (targetnames)                                                         price   locked  access
   ------------------------  -----------------------------  --------------------------------------------------------------------------  ------  ------  ------
@@ -1034,7 +1037,7 @@
     h9_al_midgar_lab: the lab gate (the console al_labentbutton opens it; Midgar Lab Medical Officer inside); also the console itself,
     al_labentbutton, a use-only door brush whose target is al_midgar.lab.gate.one.
     h9_al_detention: the prison gate and the armoury gate of the detention block (the cells' wall panels are h9_jail).
-    h9_al_throne_room: the throne room: the Lord Minister's own letter g.
+    h9_al_throne_room: the throne room: the Lord Commander's and the Lord Minister's own letter g.
     h9_al_steakhouse: the steak house of the lower level, entrance and exit: a place to run.
     h9_al_golgotha1: an apartment of the Golgotha block.
     h9_al_golgotha2: an apartment of the Golgotha block.
@@ -1241,7 +1244,7 @@
   h9_nb_commander         Commander's Office           3: commander_office, ...          yes     g
 
   Every New Byzantium row is state property (no owner, price 0), locked, access a (the Ministry of Defense), except the commander's office, which is
-  access g (the Lord Minister's own). The precinct rows hold the front desk, the core door and the cells of the post (cardinal precincts three cells,
+  access g (the Lord Commander's and the Lord Minister's own). The precinct rows hold the front desk, the core door and the cells of the post (cardinal precincts three cells,
   corner precincts two), the sewer, ward and Mese checkpoints their door, wing and cell; the gates gate_sewer_*, gate_mese_* and outlands_gate start
   open and are the city's ways through, so they have no property. The headquarters is the one inside the Nexus (hq_*, jail_hq_door and its twelve
   cells, the commander's three doors).

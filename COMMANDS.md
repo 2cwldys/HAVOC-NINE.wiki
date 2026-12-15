@@ -1120,6 +1120,33 @@ ms_ability grenade|class|super
      (cl_h9_freekeys 4).
 ```
 
+ms_implant use 1|2 ms_implant install &lt;cell&gt; ms_implant remove &lt;slot&gt;
+
+```text
+     Player command on adventure and roleplay maps, msscript
+     (msscript\src\plugin\implants.cpp; design: msscript\design\implants.md).
+     use 1 and use 2 use the first and the second active implant
+     installed, in slot order (operating system, optics, arms, legs,
+     nervous system, circulatory system, skeleton), once it is ready: each
+     use adds its neural load, and at 100% the player overloads (stunned to
+     a crawl for 3 s, 15 health lost past the shield, never the last point,
+     every active locked for 8 s, the load back to 50%). The load drains 4%
+     a second from 2 s after the last use. Actives are refused on roleplay
+     maps unless msscript_implant_rp_actives is 1, and while the installed
+     implants take more capacity than the character has (10 + level / 2).
+     Keys: MOUSE4 and MOUSE5, given once by H9's client.dll where the key is
+     free (cl_ms_implantbinds); in the Controls menu, under ADVENTURE.
+     install and remove are sent by the inventory window (drag onto a body
+     slot, or use an implant): install puts the implant of that inventory
+     cell into its slot, the one already there going back to the cells;
+     remove takes a slot's implant out (slot 0 to 6, or its name: os,
+     optics, arms, legs, nervous, circulatory, skeleton). Both are refused
+     unless a doctor's install mode is open for you (the Cloning Officer, a
+     field doctor, msscript_implant doctor) or msscript_implant_anywhere is
+     1. An installed implant cannot be dropped until it is removed. A
+     refusal says why in the event log.
+```
+
 ```text
  ts_character   (also ms_character; /character or !character in chat)
      Player command on an adventure (adv_) map, msscript
@@ -1159,6 +1186,70 @@ msscript_shield [status|test|break &lt;player|all&gt;|fill &lt;player|all&gt;]
      a clock of their own, PASS or FAIL a line (it needs no map). break:
      empties a player's shield (the health untouched), as a blow would.
      fill: fills it.
+```
+
+msscript_implant [status|test|give|install &lt;player&gt; &lt;script&gt; [&lt;tier&gt;]|doctor &lt;player&gt; &lt;0|1&gt;|load &lt;player&gt; &lt;n&gt;]
+
+```text
+     Server console, msscript's implants (msscript\src\plugin\implants.cpp;
+     the rules and their numbers are msscript\src\character\implants.cpp).
+     status, the default: each player's capacity used and the most, the
+     neural load, overloads, the doctor's mode, whether the client reads
+     MSImp (_msimp), and each implant carried, installed or not. test: the
+     rules checked with no map (slots, capacity by level, cost by tier,
+     the rolls' duration and load, the load's drain and overload), PASS or
+     FAIL a line; node msscript\test\hitmath.mjs runs the same checks in the
+     harness. give: a rolled copy of an implant script (implant_scanner)
+     into a player's inventory, of that tier (0 Worn to 4 Singular) or one
+     rolled by the player's power. install: the same, installed at once
+     with no doctor (for tests). <player> is a slot, #userid or part of a
+     name. doctor: opens (1) or closes (0) a
+     doctor's install mode for a player, as an NPC doctor would. load: sets
+     a player's neural load; 100 or more overloads him.
+```
+
+msscript_implant_open &lt;player&gt;
+
+```text
+     Server console, for Apollo RP's plugin (ARP_NPCs, the Cloning Officer's
+     Implants entry; msscript\src\plugin\implants.cpp). Opens a player's
+     install mode as msscript_implant doctor does (it closes when he walks 160
+     units away) and answers in the cvar msscript_implant_got: "0" it has just
+     opened, "2" it was open already, "1 <text>" it cannot be opened (no
+     character, dead).
+```
+
+```text
+ msscript_implant_got   (cvar, empty)
+     Server cvar: the answer to msscript_implant_open, for Apollo RP's plugin;
+     not a setting.
+```
+
+```text
+ msscript_implant_anywhere <0|1>   (cvar, default 0)
+     Server cvar: 1, a player installs and removes implants anywhere, with no
+     doctor (for tests). 0: only while a doctor's install mode is open
+     (msscript\src\plugin\implants.cpp).
+```
+
+```text
+ msscript_implant_rp_actives <0|1>   (cvar, default 0)
+     Server cvar: 1, active implants (ms_implant use) work on roleplay maps
+     too. 0: they are refused there; passive implants work everywhere
+     (msscript\src\plugin\implants.cpp).
+```
+
+msscript_doctors
+
+```text
+     Server console, on an adventure (adv_) map: lists the field doctors, the
+     map's info_ms_doctor entities (read from its BSP, and from
+     maps\<map>_doctors.txt in the entity lump's own text form): where each
+     stands, his fee and model, and whether he stands now. A player who uses a
+     doctor (the use key, looking at him) has the implant install mode opened;
+     a fee, if the entity has one, is taken from the character's credits each
+     time it opens, and using the doctor again closes it (msscript\src\plugin\
+     doctor.cpp, msscript\scripts\h9\doctor.script).
 ```
 
 msscript_element [status|test|hit &lt;player&gt; &lt;monster&gt; &lt;how&gt; [&lt;damage&gt;]]
@@ -1277,6 +1368,34 @@ msscript_difficulty_show [&lt;players&gt;]
      Server cvar: a player's slow motion or slow pause also slows the
      monsters he sees and what they throw, to the rate it slows other players
      to (msscript\src\host\slowmo.cpp). 0: monsters keep their own speed.
+     A slowed monster's script timers (repeatdelay, callevent's delays)
+     slow with it, so its attacks keep pace with its animation.
+```
+
+msscript_sandevistan &lt;player&gt; [&lt;seconds&gt;] [&lt;rate&gt;] msscript_sandevistan stop &lt;player&gt; msscript_sandevistan status
+
+```text
+     Server console, a test tool (msscript\src\plugin\sandevistan.cpp): the
+     Sandevistan implant's slow (the Chrono Core, ms_implant use) started on
+     a player (index or part of the name) with no item, for that many
+     seconds (default 4, at most 30) with the others at that rate (default
+     0.2). The player stays at full speed; the monsters he sees and what they
+     throw, and the enemy players he sees (msscript_sandevistan_players), go
+     to the rate until it ends, and their bullets crawl as under slow pause
+     at 0.25 or under. A player who runs it is nobody's victim; of two
+     users, a monster takes the stronger slow. It ends on time, on death, on
+     an overload's stun, when the player leaves and at the map's end. stop
+     ends it now. status: who runs it and for how long, each player's rate,
+     and every slowed monster with its rate and who slows it.
+```
+
+```text
+ msscript_sandevistan_players <0|1|2>   (cvar, default 1)
+     Server cvar: the players the Sandevistan slows, 1 those of another team
+     in a team game and nobody in a free-for-all, 2 every other player, 0
+     none (msscript\src\plugin\sandevistan.cpp). At 1 a player's team is his
+     team key; in a free-for-all the adventure's players are on one side. 2
+     is for tests with bots. Never the user or another user.
 ```
 
 ```text
@@ -2701,9 +2820,9 @@ ITS PROP COLLISION. ARP_PropClip ([docs\\APOLLO_RP.txt](APOLLO_RP), section 12) 
    arp_h9_opendoor  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        1: arp_opendoor works, and tsm_opendoor says so and does nothing on these maps. 0: only tsm_opendoor, as in the match modes.
    arp_central_skill <player> <skill or all> <0-100>  (console; a central admin in the game)
-       Sets a skill of a player's adventure character: sidearms, primaries, specials, heavy, energy, swordsmanship, smallarms, bluntarms, axehandling, othermelee or
-       martialarts; the start of a name is enough. Saved with the character, no career XP, and written to the log. For the same admins as arp_central_model. Central servers
-       only; any other has the server console's msscript_skill.
+       Sets a skill of a player's adventure character: sidearms, primaries, specials, heavy, energy, swordsmanship, smallarms, bluntarms, axehandling, othermelee,
+       martialarts or crafting (the skill of the crafting benches, docs\ARP_CRAFTING.txt); the start of a name is enough. Saved with the character, no
+       career XP, and written to the log. For the same admins as arp_central_model. Central servers only; any other has the server console's msscript_skill.
    arp_h9_propclip_auto  (cvar, plugin default ""; configs\arp\arp.cfg ships "bench;atm;station_art;tablechair;cafe_bar")
        Words, split by ";": every ts_model prop whose model name holds one gets a solid box the size of its model, on any map, without a line in propclip.ini. Needs
        arp_h9_propclip 1.
@@ -3029,7 +3148,9 @@ ITS ADVENTURE ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY)). arp_h9_adventure  (cva
 
 ```text
        Apollo RP on adventure maps (adv_...), 1: the character has his wallet, bank, items, trading and ships there too. No pay, property, hunger, jail or siege, and a death
-       takes nothing. 0: Apollo RP stands down there, as on every map that is not a roleplay map. Read when a map starts. The plugin's own default is 0.
+       takes nothing. The menus and windows are there (/menu, /items, /squad, /faction, /ship, /stuck, /sit, /me), the red mark over an enemy, the wanted stars, the arrows over a squad, the wait before a disconnect, faction turrets
+       and the crafting materials too; a crafting bench is not set down there. 0: Apollo RP stands down there, as on every map that is not a roleplay map. Read when a map starts. The
+       plugin's own default is 0.
    arp_h9_adventure_teams  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        1: the teams of roleplay maps play on adventure maps too: the Republic, the Insurrection, the Proletarians and the player-made factions, friendly fire included, with
        their bounties. 0: no teams there. Needs arp_teamplay 1. Read when a map starts. The plugin's own default is 0.
@@ -3051,8 +3172,8 @@ ITS CENTRAL ([docs\\ARP_CENTRAL.txt](ARP_CENTRAL)). arp_h9_central_notice  (cvar
    arp_h9_central_unsafe_notice  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        When the last session of the character a player brings into play ended unsafely (his game crashed or timed out, he quit or joined another server without waiting
        out the logout countdown, or his server went on without him and never let the character go), he is told once: an orange banner for 12 seconds after the
-       "connected" one, and a chat line. Leaving by the countdown, the character screen, or a plain disconnect on a server without a countdown is clean; a kick, a map
-       change, or a server that stops or crashes is never counted. 0: nobody is told (havoc9.org still clears the mark).
+       "connected" one, and a chat line. Leaving by the countdown, the character screen, or a plain disconnect on a server without a countdown is clean, and so is any
+       leave, a crash too, aboard a ship the player may board (its owner, crew and guests) or in open space, and through a city's gate; a kick, a map change, or a server that stops or crashes is never counted. 0: nobody is told (havoc9.org still clears the mark).
    arp_h9_central_names  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        While a central character is in play its name is the player's name on the server: admin commands (amx_kick, amx_ban ...), the scoreboard
        and the console find him by it. A name he sets meanwhile is kept as his own for later and the character's stays; the engine's "(1)<name>"
@@ -3069,6 +3190,10 @@ ITS CENTRAL ([docs\\ARP_CENTRAL.txt](ARP_CENTRAL)). arp_h9_central_notice  (cvar
        0: no such item.
    arp_h9_cloning_price  (cvar, default 250000; configs\arp\arp.cfg)
        What Cloning Insurance costs at every salesman who sells it, in credits. The number of his npcs.ini sell line is not used, and the market does not move it. Live.
+   arp_h9_implant_price  (cvar, default 5000; configs\arp\arp.cfg)
+       What a visit to the Implants entry of a doctor whose npcs.ini block has the line  implants "1"  (on h9_tsrp_hive the Medical Division Cloning Officer) costs, in credits (ARP_NPCs).
+       Charged once when his install mode opens (msscript_implant_open), not for each implant, and not again while the mode is still open; msscript closes it when the player walks 160 units
+       away. 0: free. Live.
    arp_h9_cloning_spot  (cvar, default ""; configs\arp\arp.cfg)
        "<map> <x> <y> <z> [<yaw>]": a character that Cloning Insurance saved comes back there, on that map (a standing player's origin). Empty, or another map: where TS spawns him. Live.
    arp_h9_combatlog  (cvar, plugin default 0; configs\arp\arp.cfg ships "30")
@@ -3384,6 +3509,52 @@ ITS CLOAKING DEVICE ([docs\\ARP_CLOAK.txt](ARP_CLOAK)). /cloak  (chat), arp_cloa
        The seconds before the scanning device can scan again.
 ```
 
+ITS CRAFTING BENCHES ([docs\\ARP_CRAFTING.txt](ARP_CRAFTING): the recipes and how to write them). arp_h9_craft  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; read from the file when the items are registered, so a change needs a map change)
+
+```text
+       Crafting (ARP_H9Craft). 1: the Crafting Bench, Gun Bench and Medical Bench are items that stand where they are set down; E at one opens its window, and anybody
+       can make things there. The recipes are in configs\arp\crafting_craft.ini, crafting_gun.ini and crafting_medical.ini. 0: no benches.
+   arp_h9_craft_own  (cvar, default 1; configs\arp\arp.cfg)
+       Benches of each kind one character may have on a map.
+   arp_h9_craft_map  (cvar, default 24; configs\arp\arp.cfg)
+       Benches on a map in all.
+   arp_h9_craft_apart  (cvar, default 128; configs\arp\arp.cfg)
+       The least units between two benches.
+   arp_h9_craft_reach  (cvar, default 110; configs\arp\arp.cfg)
+       How far from the bench somebody may be who crafts at it.
+   arp_h9_craft_skill_bonus  (cvar, default 1; configs\arp\arp.cfg)
+       Percent more chance for each Crafting level above what a recipe asks.
+   arp_h9_craft_skill_grade  (cvar, default 5; configs\arp\arp.cfg)
+       Hundredths of a grade more for each such level, for guns, armour and implants.
+   arp_h9_craft_best  (cvar, default 3; configs\arp\arp.cfg)
+       The best grade a bench makes out of worse things: 0 Worn, 1 Sound, 2 Fine, 3 Prized, 4 Singular.
+   arp_h9_craft_xp_fade  (cvar, default 15; configs\arp\arp.cfg)
+       Percent less experience for each such level, down to a tenth. 0: always the same.
+   arp_h9_craft_resale  (cvar, default 15; configs\arp\arp.cfg)
+       What a salesman pays for gear made at a bench, in percent of what he pays for the same gear found. 100: no difference.
+   arp_h9_craft_health  (cvar, default 1000; configs\arp\arp.cfg)
+       Benches can be shot and blown up: the damage that breaks a whole one. 0: nothing hurts a bench.
+   arp_h9_craft_wear, arp_h9_craft_smoke  (cvars, defaults 66 and 33; configs\arp\arp.cfg)
+       Percent of a bench left: under the first it looks damaged and under half of that wrecked, under the second it sparks and smokes.
+   arp_h9_craft_destroy  (cvar, default 1; configs\arp\arp.cfg)
+       A player's bench with nothing left. 1: gone for good when its owner is on the server, else out of order until somebody repairs it. 0: always out of order.
+       2: always gone. A bench an admin put up is never gone.
+   arp_h9_craft_repair_price, arp_h9_craft_repair_time  (cvars, defaults 5000 and 20; configs\arp\arp.cfg)
+       What repairing a bench from nothing costs, and the seconds it takes. A less damaged one costs and takes less.
+   arp_h9_bench_add [craft|gun|medical]  (an admin of letter z, or the server's console)
+       Puts up a bench before you that is nobody's, for good. Without a word: the Crafting Bench.
+   arp_h9_bench_turn [number], arp_h9_bench_remove [number]  (the same)
+       Turns the bench you look at (or the one with the number) by a quarter, or takes it away: anybody's. A player does not get a removed one back.
+   arp_h9_bench_list  (the same)
+       The benches of this map: number, kind, place, owner.
+   arp_h9_craft_reload, arp_h9_craft_list  (server console)
+       Reads the recipes again; prints them as they were read.
+   msscript_kill_xp <killer index> <victim index> <base> <per level> [weapon]  (server console, msscript's)
+       Gives a character the experience for killing a player, in the skill of the weapon; ARP_H9Ranks asks with it (arp_h9_kill_xp).
+   msscript_craft <player index> <experience>  (server console, msscript's)
+       Gives the Crafting skill experience (0: none) and answers level x 1000 + percent into the next; ARP_H9Craft asks with it.
+```
+
 ITS ELECTRONIC LOCKPICK ([docs\\APOLLO_RP.txt](APOLLO_RP)). arp_h9_elockpick  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; read from the file when the items are registered, so a change needs a map change)
 
 ```text
@@ -3437,6 +3608,26 @@ ITS /STUCK ([docs\\APOLLO_RP.txt](APOLLO_RP)). /stuck  (chat), arp_stuck  (your 
        The seconds after it took him away before /stuck works for him again, kept over a reconnect. A try that was called off or found no free place does not count.
    arp_h9_stuck_spots  (the server's console)
        The places of this map, from stuck.ini and the spawn points, and whether each is free now.
+```
+
+ITS AIR AND AIRLOCKS ([docs\\ARP_AIR.txt](ARP_AIR)). arp_h9_air  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       1: the rooms and airlocks of configs\arp\maps\<map>\air.ini (ARP_H9Air). On a vacuum map nobody chokes or uses his suit's air in a room, nor in an airlock that was
+       filled and has its outer door shut. An airlock never has both doors open: walking into a door, or E on it, shuts the other, pumps, and opens it. 0: none of it.
+   arp_h9_air_cycle  (cvar, default 4; configs\arp\arp.cfg)
+       The seconds an airlock pumps; a lock's own "cycle" in air.ini goes before it.
+   arp_h9_air_status  (the server's console)
+       The room boxes and airlocks of this map: each door's leaves and lights, and what the lock does now.
+```
+
+ITS TRANSPORTER PADS ([docs\\ARP_TRANSPORTERS.txt](ARP_TRANSPORTERS)). arp_h9_transporter  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+
+```text
+       1: the transporter pads of configs\arp\maps\<map>\transporters.ini (ARP_H9Transporter). E on a pad's console: whoever pressed it and everybody on the pad
+       hold still for its seconds (3) in the transporter's light and go to the other end, on the same map. Who moves meanwhile stays. 0: the consoles do nothing.
+   arp_h9_transporter_status  (the server's console)
+       The transporters of this map: the console found, the pad, the places to arrive, and whether it is taking riders now.
 ```
 
 ITS MECHS ([docs\\ARP_MECH.txt](ARP_MECH)). /mech  (chat), arp_mech  (your console)
@@ -3688,6 +3879,13 @@ ITS PAY. ARP_PayScale ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8) pays every j
        jobs of configs\arp\ranks.ini it opens. Killing innocents in a town of one's own side costs reputation, then the rank, then the place. 0: no such entry. docs\ARP_FACTIONS.txt, 1b.
    arp_h9_ranks_wanted  (cvar, default 5)  arp_h9_ranks_enemy  (cvar, default 5)  arp_h9_ranks_soldier  (cvar, default 1)
        The reputation for killing a player the side wants, a player of a faction it is at war with, and a soldier (bot) of one. 0: none.
+   arp_h9_kill_xp  (cvar, plugin default 0; configs\arp\arp.cfg ships "300")  arp_h9_kill_xp_level  (cvar, default 50)
+       The experience for killing another player, on roleplay and adventure maps, in the skill of the weapon: so much, and so much more for each level of his.
+       None for your own faction, its friends, your own squad and bots. Live.
+   arp_h9_kill_xp_again  (cvar, default 30)
+       The minutes in which the same player gives it once. Live.
+   arp_h9_ranks_mutant_kills  (cvar, plugin default 1; configs\arp\arp.cfg ships "25")
+       How many mutants a player kills for the reputation of arp_h9_ranks_mutant; the count starts again on every map. Bosses give theirs at once. Live.
    arp_h9_ranks_mutant  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")  arp_h9_ranks_boss  (cvar, plugin default 0; ships "10")
        The reputation with his own side for killing a mutant (one of msscript's monsters that are enemies of players), and for a boss: a
        mini-boss gives it to its killer, the final boss to everyone in play. A Proletarian gets none. 0: none.
@@ -3701,6 +3899,11 @@ ITS PAY. ARP_PayScale ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8) pays every j
    arp_h9_ranks_remove  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")  arp_h9_ranks_removed  (cvar, default 7)
        1: the menu of the use key has "Remove from MSR" or "Remove from Insurgency" on a member of one's own side with a lower rank. It asks once. The removed one is unemployed, keeps his
        reputation, and is not taken back by a recruiter of that side for arp_h9_ranks_removed days (0: at once). Needs arp_h9_ranks 1 and arp_h9_ctxmenu 1. 0: no such entry. Live.
+   arp_h9_ranks_officers  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
+       1: an officer of the Republic or the Insurrection (a rank above all that recruiters give, from the Captain and the Colonel on) promotes a member below him to any rank below his own, demotes or removes
+       him, wherever both are: "Promote and demote" in /menu, /members, or his side's line in the faction window. A removed one waits arp_h9_ranks_removed days. Needs arp_h9_ranks 1. 0: no such menu. Live.
+   /members  (chat)
+       An officer's list of the members below him who are on the server: promote, demote or remove.
    arp_h9_ranks_innocent  (cvar, default 5)  arp_h9_ranks_strikes  (cvar, default 3)  arp_h9_ranks_days  (cvar, default 3)
        The reputation an innocent costs; how many innocents cost a rank, from the lowest one the place (0: none is lost); the days a dismissed member is not taken back, and the days
        without another innocent after which the count begins again. Those days do not hold for a central admin, nor for anybody on a server
@@ -4876,6 +5079,12 @@ cl_h9_arphud_ooc_msglines &lt;1-4&gt; the most lines one message takes in it (2)
                                  them; set 0 to have it done again at the next
                                  adventure map. A key the player bound is never
                                  changed. Saved
+ cl_ms_implantbinds 0|1          1 once H9's client.dll has given the implant
+                                 keys their defaults (MOUSE4, MOUSE5 for
+                                 ms_implant use 1, use 2) where no config uses
+                                 them; set 0 to have it done again at the next
+                                 adventure map that shows you implants. A key
+                                 the player bound is never changed. Saved
  cl_ms_objectives 0|1|2          an adventure map's objectives in H9's
                                  client.dll. 1 (default): a panel at the right
                                  with a bar for a count, and a popup at the top
@@ -4884,6 +5093,46 @@ cl_h9_arphud_ooc_msglines &lt;1-4&gt; the most lines one message takes in it (2)
                                  shows only for 12 seconds after a change or
                                  the command objective. 0: the server's plain
                                  text (also with cl_h9_vgui 0). Saved
+ cl_h9_implantfx <0-1>           how strong the implants' screen effects are
+                                 for you (1): while your Sandevistan runs, the
+                                 green tint and the trail at the screen's
+                                 edges (the trail needs OpenGL: not in the
+                                 browser client). 0 off, between 0 and 1
+                                 fainter. The world's sounds pitched down and
+                                 the green afterimages of a player running it
+                                 stay either way. Saved. H9's client.dll
+```
+
+cl_h9_implantfx_test &lt;seconds&gt; &lt;rate&gt; [entindex]
+
+```text
+                                 runs the Sandevistan's effects on your own
+                                 game with no server: the tint, the trail and
+                                 the world's sounds pitched down for that many
+                                 seconds (5) with the world at rate percent
+                                 (30), your own afterimages (seen in third
+                                 person) and, given an entindex, those of that
+                                 player or bot. Others see nothing. H9's
+                                 client.dll
+ cl_h9_implantpose 0|1           1 (default): when you use an implant your left
+                                 hand makes a short gesture (about half a
+                                 second) while the weapon stays in the right:
+                                 two fingers to the temple (operating system,
+                                 optics), the palm out (legs, nervous system),
+                                 a fist (arms), the hand to the chest
+                                 (circulatory, skeleton). In your view and on
+                                 your model in third person; others see it on
+                                 a player whose Sandevistan starts. 0: no
+                                 gesture, yours or theirs. Saved. H9's
+                                 client.dll
+```
+
+cl_h9_implantpose_test [slot 0-6|temple|palm|fist|chest] [entindex]
+
+```text
+                                 plays one gesture now with no server, yours
+                                 or that player's (seen in third person).
+                                 Others see nothing. H9's client.dll
  h9_keys                         shows the keys of the mode you play (adventure
                                  or roleplay) at the left for 12 seconds, as
                                  you have them bound; again takes them away
@@ -5402,6 +5651,11 @@ THE GAME LIBRARY  (reTS's mp.dll registers this one; server.cfg sets it)
                                       set by the library
  h9_laserrifle             1          the same for the laser rifle (weapon 40)
  h9_mg42                   1          the same for the red laser MG42 (weapon 42)
+ h9_smartpistol            1          the same for the smart pistol (weapon 43)
+ h9_smartsmg               1          the same for the smart SMG (weapon 44). The
+                                      two smart guns are in no buy menu and no
+                                      match mode class: Apollo RP's dealers sell
+                                      them and the adventure drops them
  h9_mechrocket             1          present and 1 when the game library has the
                                       Mech rocket launcher (weapon 41), so a
                                       plugin can give a library without it
@@ -6105,6 +6359,9 @@ tsm_rp_hands_prolehealthy proletarian_healthy  the same for the pale hand of
  tsm_obj_msg_1             (empty)    side 1's round-start banner
  tsm_obj_msg_2             (empty)    side 2's
  tsm_alarm                 1          the siren from the first attack on
+                                      (a charge set on an objective, or a door a Breacher
+                                      forces; a forced door starts it only on a map with
+                                      siege objectives)
  tsm_alarm_vol             0.3        its volume, 0.0 to 1.0
  tsm_alarm_every           20         an H9 game's warning line pops up under the round
                                       timer and fades away; seconds between pops, 0 keeps it up

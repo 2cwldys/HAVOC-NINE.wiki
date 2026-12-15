@@ -159,6 +159,9 @@ CONTENTS
      Remove   the use key on a member of your own faction with a lower rank: "Remove from MSR" or "Remove from Insurgency". He loses his place, not his reputation, and the
               faction's recruiters do not take him back for 7 days (docs\ARP_FACTIONS.txt, 1b).
      Switch   arp_h9_ranks_remove (plugin 0, arp.cfg 1; 0 = no such entry; live) and arp_h9_ranks_removed (7 days).
+     Officers from the Captain and the Colonel on: the faction window's line of your side ("MEMBERS  >"), "Promote and demote" in /menu, or /members lists the members below you who are on the server. Promote to any
+              rank below your own, demote to any lower one, or remove for 7 days (docs\ARP_FACTIONS.txt, 1b).
+     Switch   arp_h9_ranks_officers (plugin 0, arp.cfg 1; 0 = no such menu; live).
 ```
 
 ## 2. MONEY AND PROPERTY
@@ -567,6 +570,16 @@ CONTENTS
      Switch   arp_h9_vault (plugin 0, arp.cfg 1), arp_h9_vault_slots (32), arp_h9_vault_cells (plugin 0, arp.cfg 1).
 ```
 
+4.20 CRAFTING BENCHES  [[docs\\ARP_CRAFTING.txt](ARP_CRAFTING); ORIGIN 135; ARP_H9Craft]
+
+```text
+     What     things are made at benches that players and admins set down: a Crafting Bench (the Scrap Dealer sells it), a Gun Bench and a Medical Bench (built).
+     You see  E at a bench opens its window beside your inventory: nine places, the recipes, what is missing, the chance. A bar, sounds and sparks, and the thing is made.
+              Nothing is used up before the bar is full. The skill Crafting grows with it. A gun from a bench says "Bench-made" and sells for little.
+              A bench can be shot to pieces and repaired: damaged and wrecked it looks it.
+     Switch   arp_h9_craft (plugin 0, arp.cfg 1) and the arp_h9_craft_ settings. The recipes: configs\arp\crafting_craft.ini, crafting_gun.ini, crafting_medical.ini.
+```
+
 ## 5. TEAMS, DOORS AND THE WORLD
 
 5.1  TEAM PLAY BY JOB  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2 and 6 (check 8); [COMMANDS.txt](COMMANDS), arp_teamplay; ORIGIN 43]
@@ -636,7 +649,7 @@ CONTENTS
 ```text
      What     an invisible solid box is put on props that the map left walk-through. It is the plugin ARP_PropClip,
               which is H9's own.
-     You see  the hive's two bookshelves of the Lord Minister's throne room and two bookcases stop players, bots and
+     You see  the hive's two bookshelves of the throne room (the Lord Commander's and the Lord Minister's) and two bookcases stop players, bots and
               most bullets. A shelf is not sure cover: some shots go through.
      Switch   arp_h9_propclip (plugin 0, arp.cfg 1; 0 = stock; live, looked at every second) and the map's
               propclip.ini (a file). tools\propclip_tool.py makes its lines and checks them against the map.
@@ -845,6 +858,9 @@ One switch holds all of them at their stock values: arp_h9 0 (arp.cfg ships 1; t
   arp_h9_ranks_wanted       5                      5                      live
   arp_h9_ranks_enemy        5                      5                      live
   arp_h9_ranks_soldier      1                      1                      live
+  arp_h9_ranks_mutant       0                      1                      live
+  arp_h9_ranks_mutant_kills 1                      25                     live; the count starts again on every map
+  arp_h9_ranks_boss         0                      10                     live
   arp_h9_ranks_again        1440                   1440                   live
   arp_h9_ranks_innocent     5                      5                      live
   arp_h9_ranks_prole_kills  1                      1                      live
@@ -853,6 +869,10 @@ One switch holds all of them at their stock values: arp_h9 0 (arp.cfg ships 1; t
   arp_h9_ranks_window       0                      1                      live, at each use
   arp_h9_ranks_remove       0                      1                      live
   arp_h9_ranks_removed      7                      7                      live, for the next removal
+  arp_h9_ranks_officers     0                      1                      live
+  arp_h9_kill_xp            0                      300                    live
+  arp_h9_kill_xp_level      50                     50                     live
+  arp_h9_kill_xp_again      30                     30                     live
   arp_h9_siege_writ         0                      1                      0 live; 1 from the next map (ARP_SIEGE.txt 15)
   arp_h9_siege_writ_cost    100000                 100000                 live
   arp_h9_siege_writ_minutes 30                     30                     live, for the next writ

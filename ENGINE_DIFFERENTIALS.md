@@ -266,7 +266,7 @@ Where the sources are:
 ```text
   TSM\decompile_dll\                the binary-patch builders (build_patch_*.py)
                                     and the original DLLs they start from
-  TSM\xash3d-h9-patches\patches\    H9's 61 engine patches (freevgui-h9-scheme, engine-h9-cloak,
+  TSM\xash3d-h9-patches\patches\    H9's 90 engine patches (freevgui-h9-scheme, engine-h9-cloak,
                                     engine-h9-cmdbuf, engine-h9-chatmouse,
                                     engine-h9-suddendeath, engine-h9-xray,
                                     mainui-h9-gamestartup and the rest);
@@ -281,7 +281,7 @@ Where the sources are:
 
 The Xash engine source is not vendored in this repo. It is the upstream xash3d-fwgs git submodule (https://github.com/FWGS/xash3d-fwgs), pinned to pristine FWGS at base commit e8d773ea. .gitmodules marks it ignore=dirty, so the patching of its working tree at build time never shows as changes to commit.
 
-Every H9 engine change lives as a patch in xash3d-h9-patches\patches\ (61 of them). xash3d-h9-patches\xash.bat's :engine routine applies them, in order, to whatever xash3d-fwgs sits beside it; the webassembly-patch\*.patch (the browser-build parts) go on first. The set is complete: applying it to the pristine submodule reproduces the H9 engine source byte-for-byte, and each H9XASH\*.dll.patch independently holds the full diff for its own binary.
+Every H9 engine change lives as a patch in xash3d-h9-patches\patches\ (90 of them). xash3d-h9-patches\xash.bat's :engine routine applies them, in order, to whatever xash3d-fwgs sits beside it; the webassembly-patch\*.patch (the browser-build parts) go on first. The set is complete: applying it to the pristine submodule reproduces the H9 engine source byte-for-byte, and each H9XASH\*.dll.patch independently holds the full diff for its own binary.
 
 It is the same engine built either way. The maintainer's dev tree (TSM\xash3d-fwgs) is a full clone with the changes already in-tree, so xash.bat reports the patches as "in place" and skips them. A fresh clone of this repo uses the pristine submodule plus the patches. To build from a fresh clone:
 

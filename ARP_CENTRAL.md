@@ -9,12 +9,14 @@ One database for every HAVOC 9 roleplay and adventure server. A character, with 
   h9web\modules\presence\arpmaps.js       the maps it is open on (section "The central maps")
   h9web\modules\presence\arpbars.js       who may not serve the Republic or the Insurrection
                                           (section "Faction bars")
+  h9web\modules\presence\arpbenches.js    the crafting benches on the maps (docs\ARP_CRAFTING.txt, 8)
   h9web\modules\presence\arpsettings.js   its settings file, read live
   h9web\modules\presence\migrations.js    the tables (version 16: arp_characters,
                                           arp_containers, arp_items, arp_admins,
                                           arp_log, arp_servers, arp_flow; version 18:
                                           the levels in arp_flow; version 30: arp_maps
-                                          and arp_stays; version 31: arp_bars)
+                                          and arp_stays; version 31: arp_bars; version 40:
+                                          arp_benches)
   h9web\test\arp.test.js                  its tests (the maps': arpmaps.test.js, the bars':
                                           arpbars.test.js)
   tools\central_debug\                    a window to look at it and fix a character, and
@@ -57,7 +59,7 @@ The site refuses to start on a database newer than its code. To go back to an ol
 
 The line is in ts\addons\amxmodx\configs\arp\arp.cfg and counts from the next map on. "Turning it off" below has the steps, and what happens to characters and ships.
 
-It also needs to be enrolled with havoc9.org and authenticated ([H9_PRESENCE.txt](H9_PRESENCE)). A server that is not authenticated uses its local database for that map. For central, what the server runs must be the official plugin list on every map, a roleplay map too: a plugin that is missing, changed or added keeps it on its local database. And the map has to be on the central list ("The central maps" below).
+It also needs to be enrolled with havoc9.org and authenticated ([H9_PRESENCE.txt](H9_PRESENCE)). A server that is not authenticated uses its local database for that map. For central, what the server runs must be the official plugin list on every map, a roleplay map too: a plugin that is missing, changed or added keeps it on its local database, and so does a changed recipe file of the crafting benches (configs\arp\crafting*.ini). And the map has to be on the central list ("The central maps" below).
 
 ```text
   arp_h9_central_grace 300   seconds havoc9.org may refuse this server in the middle of a
@@ -296,7 +298,7 @@ The model is a folder of models\player on that server. It goes over the player's
                                                  set a skill of a player's character
 ```
 
-On adventure maps only. The skills are sidearms, primaries, specials, heavy, energy, swordsmanship, smallarms, bluntarms, axehandling, othermelee and martialarts; the start of a name is enough. It is saved with the character, gives no career XP, and is logged the same way. A server without the central database has the server console's msscript_skill &lt;player index&gt; &lt;skill or all&gt; &lt;0-100&gt;.
+On adventure maps only. The skills are sidearms, primaries, specials, heavy, energy, swordsmanship, smallarms, bluntarms, axehandling, othermelee, martialarts and crafting (the skill of the crafting benches, [ARP_CRAFTING.txt](ARP_CRAFTING)); the start of a name is enough. It is saved with the character, gives no career XP, and is logged the same way. A server without the central database has the server console's msscript_skill &lt;player index&gt; &lt;skill or all&gt; &lt;0-100&gt;.
 
 ## 5. How it is kept safe
 
@@ -330,8 +332,11 @@ How the player left. The last save of a player who leaves says whether he left t
                        arp_h9_logout_wait); another character taken at the character screen,
                        or "Leave the world"; an ordinary disconnect on a server without a
                        countdown (arp_h9_logout_wait 0, ARP_H9Logout not running), or from a
-                       game that has no countdown
-  unsafe, a mark       his game went silent for 10 seconds or more before the server let him
+                       game that has no countdown; any leave at all, a crash and a closed game
+                       too, while he is aboard a ship he may board (its owner, its crew, its
+                       guests), and everywhere in open space; a city's gate, out and
+                       back, and a ship that takes him to another server
+  unsafe, a mark       anywhere else: his game went silent for 10 seconds or more before the server let him
                        go (a crash, a lost connection: the timeout); he quit the game, typed
                        disconnect, or joined another server without waiting out the countdown
                        on a server that has one
@@ -344,6 +349,21 @@ The database marks a character as well when its server went on without the playe
 
 Without a reason for a leave from Xash3D (AMX Mod X's client_disconnected says nothing on it), ARP_H9Central reads the command the engine runs as it drops the player: "disconnect" comes from his game, "kick" from the server. ARP_H9Logout calls H9Central_CleanExit (callfunc) just before its countdown lets him go.
 
+The plugins that send a player off tell ARP_H9Central so, with callfunc:
+
+```text
+  H9Central_Leaving(id, seconds)   he leaves within so many seconds, and it is not his doing, so
+                                   it is a clean leave; 0: he stays after all. ARP_H9Gate calls
+                                   it for the gate and the way back, ARP_H9Ships for a ship that
+                                   takes him to another server, ARP_H9Logout for the last
+                                   moments of its countdown.
+  H9Ships_OnShip(id)               ARP_H9Ships' answer, which ARP_H9Central asks: 1 for anybody
+                                   in open space and for who stands in a docked ship he may
+                                   board. Every leave from there is clean.
+```
+
+The host of a local game (the player whose own PC runs it) takes his last save down with him when he closes it. So havoc9.org holds a mark on his character from his claim on (h9web host_held), and his next claim counts it as an unsafe leave unless his last save let it go. Each save of his that is no release says "hold": true while leaving would be unsafe, false while it is safe (aboard a ship, in open space, on his way through a gate, at the end of the logout countdown). ARP_H9Central sends a save at once when that changes, so the mark is off before his game closes. It needs the site of 2026-12-14 or later (section 7).
+
 ## 7. Before a release
 
 ```text
@@ -351,7 +371,11 @@ Without a reason for a leave from Xash3D (AMX Mod X's client_disconnected says n
       test/arpfactions.test.js test/arptravel.test.js test/arpspace.test.js
       test/arpmaps.test.js test/arpbars.test.js test/arpexit.test.js passes
   [ ] backup made on the VPS, free disk space checked
-  [ ] site delivered and started before any game server is updated
+  [ ] site delivered and started before any game server is updated. The plugins of
+      2026-12-14 need its arp.js and arpships.js ("hold", host_held: section 6) and
+      arpspace.js (a password of 1 to 32 characters for the game a player follows his
+      leader into; it took 8 to 32): apollo-rp\ORIGIN.txt, 139 and 146. An older site
+      ignores "hold" and refuses the shorter password, and the relay stays shut
   [ ] central_debug connects (REMOTE) and shows the settings
   [ ] central_cli.py maps lists every roleplay and adventure map of this version that players
       shall play with central characters. A map with checksums has the new file's as well

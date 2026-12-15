@@ -60,6 +60,13 @@ TEAM ELIMINATION  (ts_matchmode.amxx, configs\ts_matchmode.cfg) Two sides, MSR a
 
 SIEGE  (ts_matchmode.amxx) Team elimination with objectives: the attacking side (tsm_obj_team) plants charges on the map's objectives in order (tsm_linear_obj 0 in a map's mapconfig: in any order), and the last one falling wins the round. Every fall but the last gives lives and time back (tsm_siege_rewardlives, tsm_siege_extratime). A map is a siege map because it has objectives, whatever its name; no mode may claim one.
 
+```text
+  The alarm    the first attack of a round, a charge set on an objective or a door a Breacher
+               forces, starts a siren that loops until the round ends (tsm_alarm). A forced
+               door starts it only on a map with siege objectives: on an uplink, a flag or a
+               deathmatch map a locked door is a way through, not an attack.
+```
+
 CAPTURE THE UPLINK  (ts_uplink.amxx, configs\ts_uplink.cfg) Both sides fight over one carried objective, the uplink.
 
 ```text
@@ -500,6 +507,7 @@ THE TITLE AND THE LOADING PICTURE
   The loading screen shows ts\gfx\h9maps\<map>.png. For h9_<mode>_<place> a <place>.png does
   for all its modes (hive.png). About the shape of the window is best: it fills the screen.
   A map without a picture has the menu's background.
+  How to make one: docs\LOADING_PICTURES.txt.
 ```
 
 ## 4. PER-MAP CONFIGS

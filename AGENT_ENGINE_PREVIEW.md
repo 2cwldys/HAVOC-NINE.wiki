@@ -7,7 +7,7 @@ Everything below runs from D:\temp\ships. Nothing here is in the repository; thi
 ## 1. THE RULES THAT MAKE IT SAFE
 
 - Never launch or kill the owner's game. The scripts stop at once if "HAVOC 9.exe" is already running.
-- One heavy job at a time. Start every recording through D:\temp\ships\heavy.ps1 with -Game (it takes HEAVY-JOB.lock and waits for builds, server boots and other tests to finish):
+- One heavy job at a time. Start every recording through D:\temp\ships\heavy.ps1 with -Game (it takes HEAVY-JOB.lock and waits for builds, server boots and other tests to finish). It is the one heavy-job lock that builds and map builds take too: H9_HEAVY_LOCK if set, else D:\temp\HEAVY-JOB.lock on a PC with a D: drive ([docs\\BUILDING.txt](BUILDING), 10).
 
 ```text
        $env:TEMP='D:\temp\tmp'; $env:TMP='D:\temp\tmp'

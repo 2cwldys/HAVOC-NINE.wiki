@@ -8,6 +8,9 @@ msscript runs Master Sword Classic's script language inside The Specialists. Mon
     Every command and cvar                docs\COMMANDS.txt
     The quest and dialog maker            tools\dialog_maker\README.txt, CLI.txt
     Rolled gear, the Mars strike          msscript\design\rolled-gear.md, strike-mars.md
+    The Crafting skill and the benches    docs\ARP_CRAFTING.txt
+    The mining asteroid (vacuum, BSP2)    docs\ARP_SPACE_ADVENTURE_PLAN.txt, export-map\adv_space_asteroid\README.txt
+    Implants, for players                 docs\IMPLANTS.txt
 
     1. What it is and where it runs          7. Place monsters on a map
     2. Where things go                       8. Dialog and quests
@@ -288,10 +291,13 @@ A gun copies scripts\items\gun_ak47.script; its comments explain each line. A ne
 
 ```text
     In the map            entities in the map file: info_ms_monster (one monster), info_ms_spawn (groups), info_ms_arena and info_ms_wave (a fight
-                          in waves), info_ms_boss, info_ms_objective, info_ms_hold, info_ms_cache. Every key is explained at the top of
+                          in waves), info_ms_boss, info_ms_objective, info_ms_hold, info_ms_cache, info_ms_doctor (a field doctor who
+                          installs implants: src\plugin\doctor.cpp, or a sidecar maps\<map>_doctors.txt). Every key is explained at the top of
                           src\plugin\strike.cpp. The key "monster" is the script: monsters/shock_crawler
     By themselves         mutants on roleplay maps and in the other modes (MSSCRIPT_MONSTERS.txt, 3)
     Bosses                info_ms_boss's monster: monsters/boss_mech (adv_mars's), monsters/boss_cyclopus, monsters/boss_insanecancer, monsters/boss_tubequeen
+                          (the last three are meant for the arenas of adv_space_asteroid's mine, one to a level; not placed yet. That map is a
+                          vacuum map and BSP2, for H9's engine only: docs\ARP_SPACE_ADVENTURE_PLAN.txt)
     By an admin           msscript_monster_place shock crawler      on the spot you look at
     For a test            msscript_spawn monsters/shock_crawler     in front of you
 ```

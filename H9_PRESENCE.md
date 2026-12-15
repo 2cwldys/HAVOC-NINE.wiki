@@ -304,6 +304,11 @@ WHAT A SERVER SAYS IT RUNS From h9_presence 1.10 the report lists what the serve
    k "module"  every *_amxx.dll, *_amxx.so and *_amxx_i386.so in the modules
                folder
    k "meta"    every file that Metamod's plugins.ini names and that is there
+   k "config"  (from h9_presence 1.16) config files that a plugin names, because they
+               decide what central characters can get: the recipes of the crafting
+               benches, crafting.ini and crafting_<bench>.ini (ARP_H9Craft calls
+               H9Presence_FilesBegin and H9Presence_File as it reads them). A site
+               before migration 41 does not know the kind and cannot read the list
 ```
 
 h9web keeps the last list a server gave. A list is the server's own word: it catches unofficial setups and mistakes, not a determined operator with a modified h9_presence.
@@ -312,11 +317,13 @@ WHICH PRESET. From h9_presence 1.12 the report also names the game-mode preset t
 
 A NEW PLUGIN IN THE PRESET. A build that adds a plugin to presets\plugins.&lt;tag&gt;.ini (ts_assault.amxx and ts_ctf.amxx, 2026-11-05, are the latest) makes a server that runs it read as modified until the allowlist has that file's hash: re-seed it from the build (the command below, mode "add"). Servers that have not updated run without the plugin and stay authenticated. The same holds for a rebuilt ts_matchmode.amxx or h9_presence.amxx.
 
+THE RECIPES. preset-seed.js lists configs\arp\crafting*.ini with every list that has ARP_H9Craft.amxx (the shared one, through --live: a release's preset_bundle.py does it). Any changed byte is another hash; .gitattributes keeps them the same everywhere.
+
 PER GAME MODE. Beside official-preset.json (everything every mode ships) the folder holds one official-preset-&lt;Mode&gt;.json for each presets\plugins.&lt;Mode&gt;.ini (Assault, Siege, TeamElimination): what that one mode ships, that is the plugins its plugins.&lt;Mode&gt;.ini switches on, every module and every Metamod plugin. A server that runs a mode's official preset is checked against that mode's file, so a plugin that is on the allowlist but is not in that mode's list reads as modified, and a mode's list changes only when its own plugins.&lt;Mode&gt;.ini does (today the three lists are the same, so the three files are). The hyphen is deliberate: h9_presets.bat takes a name with three dot-parts for a preset to copy over a config. tools\preset-check.mjs writes and checks all of them; each per-mode file also says "gameMode": "&lt;Mode&gt;" (preset-check writes it from the next build on), which the site's import takes. The site keeps a list per game mode and judges a server by the one it names (THE ALLOWLIST, THE VERDICTS).
 
 EVERY UPDATE. The file an admin imports is committed beside the preset lists: H9XASH\presets\official-preset.json (what preset-seed.js writes, with the build's note). build.bat rewrites it at every build, from the plugins, modules and Metamod plugins it has just put into H9XASH and before export.bat carries it to the git copy, and prints what changed; tools\preset-check.mjs compares it with the files (--write rewrites it); and the GitHub workflow .github\workflows\preset-hash.yml runs that comparison for every push and pull request that touches the plugins, the modules or the preset lists, so a binary cannot reach the repository without its hash. What stays by hand is the import: once a release is published, an admin sends the files to the site (below), each per-mode file as the list of the game mode it names, mode "add" to keep the older builds' hashes official or "replace" to drop them. The build a plugin belongs to is the version it registers (the "v" of the report; ts_matchmode's is its BUILD line, 1.59). With no h9web running yet (no site deployed) there is nothing to import into: the files only stay committed and in step with the build (tools\preset-check.mjs checks that), and the import is a step of putting a site up, or of a local test copy.
 
-THE ALLOWLIST (an H9 site admin's) presence_preset (migrations 12 and 15): the kind, the file's name, the SHA-256 of its bytes and the game mode whose list it is on, one row per file an authenticated server may run on that list. It is made from a build's own files: node modules/presence/bin/preset-seed.js --h9xash &lt;the build's H9XASH folder&gt;
+THE ALLOWLIST (an H9 site admin's) presence_preset (migrations 12, 15 and 41): the kind, the file's name, the SHA-256 of its bytes and the game mode whose list it is on, one row per file an authenticated server may run on that list. It is made from a build's own files: node modules/presence/bin/preset-seed.js --h9xash &lt;the build's H9XASH folder&gt;
 
 ```text
         --out preset.json [--presets Siege]  (the plugins its presets\plugins.<tag>.ini

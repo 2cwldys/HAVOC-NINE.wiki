@@ -10,7 +10,7 @@ Apollo RP keeps what a player owns as a count for each kind of item (ARP_GetUser
 - the cells are made when his character has loaded (the Player_Ready event): kinds in item order, each in full stacks and then the remainder, from cell 0, and then, as far as he still owns the items, laid out as he left them (section 8; arp_h9_inv_persist 0 leaves it at the packing);
 - what a player does with the cells (move, combine, split, tidy) changes the arrangement and never a count; what changes a count (a shop, a pick-up, another plugin, an admin command) is put into the cells;
 - the invariant, which the tests check after every operation: for every kind the cells hold exactly the count ARP has, and no cell is over the stack limit (a lowered limit is the one thing that may leave a cell over it, below).
-A player whose game draws H9's inventory window (\_h9vgui 6, include\h9\_vgui.inc H9VGUI\_INV\_PROTOCOL; not a bot) is sent the cells (H9Inv, section 5) and drives them with the client command h9inv; /items and /inventory open the window for him in place of the text menu. EVERY OTHER player keeps the text menu exactly as before (one line for each kind, with the total) and the same cell rules apply to him: they are the server's. A game that says \_h9vgui 8 (H9VGUI\_SEARCH\_PROTOCOL) also draws the search window: the use key on a handcuffed player opens his cells beside the player's own (H9Search, section 9). A game that says \_h9vgui 10 also draws the context menu of the use key on a player (H9Ctx, section 10).
+A player whose game draws H9's inventory window (\_h9vgui 6, include\h9\_vgui.inc H9VGUI\_INV\_PROTOCOL; not a bot) is sent the cells (H9Inv, section 5) and drives them with the client command h9inv; /items and /inventory open the window for him in place of the text menu. EVERY OTHER player keeps the text menu exactly as before (one line for each kind, with the total) and the same cell rules apply to him: they are the server's. A game that says \_h9vgui 8 (H9VGUI\_SEARCH\_PROTOCOL) also draws the search window: the use key on a handcuffed player opens his cells beside the player's own (H9Search, section 9). A game that says \_h9vgui 10 also draws the context menu of the use key on a player (H9Ctx, section 10). A game that says \_h9vgui 12 also draws the crafting benches (H9Craft, "h9inv c"; docs\ARP\_CRAFTING.txt).
 
 Stock Apollo RP stays possible. With arp_h9_inv_slots 0 nothing is ever refused (no limit of cells), and arp_h9_vgui 0 (or arp_h9_inv_window 0) gives every player the text menu; arp_h9_inv_persist 0 packs the cells at every join and writes nothing; arp_h9_search 0 leaves a handcuffed player alone, as before; with ARP_Inventory not loaded, or paused, the core answers none of its hooks and is stock ARP.
 
@@ -181,7 +181,7 @@ MSInv, the adventure's additions (msscript/src/plugin/invwindow.cpp; client: reT
   1 TIERS     byte 1; byte n; n times {byte r; byte g; byte b; string name}.  The tiers of rolled gear, sent when the window opens.
   2 HEAD      byte 2; byte level; short power; byte class (255: none); string class name.  For the title; sent on open and when one changes.
   3 KINDS     byte 3; byte n; n times {short item; byte tier (0 plain, 1 Worn ... 5 Singular); string picture name}.  After each CATALOG, for its items.
-  4 MARKS     byte 4; short first cell; byte count; count times byte flags (1 wielded, in any weapon slot; 2 worn).  After each SLOTS, and when
+  4 MARKS     byte 4; short first cell; byte count; count times byte flags (1 wielded, in any weapon slot; 2 worn; 4 an installed implant, msscript only).  After each SLOTS, and when
               what is equipped changes elsewhere. A marked tile has the word WIELDED or WORN (or its letter, E or W) in its top left corner and, under it,
               at the top of its left edge, a check mark (the fifth frame of sprites\h9_attach.spr), above the gun's attachment icons; a cell emptied by
               SLOTS loses its marks. ARP_Inventory marks WORN, too, the uniform its player wears (ARP_Uniforms' H9_UniformWornItem, looked at
@@ -190,7 +190,10 @@ MSInv, the adventure's additions (msscript/src/plugin/invwindow.cpp; client: reT
   5 DETAIL    byte 5; short item; byte tier; short rating; byte n; n times string stat ("+7% damage").  The answer to h9inv info for a rolled item,
               before its DESC.
   6 PERK      byte 6; short item; byte index; string name; string what it does.  One for each perk of the item, after its DETAIL.
-  7           not sent by any server of today (the client still reads it).
+  7 IMPLANTS  byte 7; byte doctor (non-zero: install mode); byte capacity; byte used; 7 times { short cell (-1 empty); short item }.  msscript's
+              implants (msscript\design\implants.md, 8), in body-slot order, only to a game that says both _msinv and _msimp 1. Item is 0 while
+              Apollo RP's own window is the one in use; the client then names the slot from the kind its grid holds in that cell. Op 7 was once
+              the two-bag switch, which no server sent; H9's client reads it as IMPLANTS from this addition on.
   8 ATTACH    byte 8; byte grid (0 his own cells, 1 the grid he searches: a player, a body, a container); short first cell; byte count; count times
               byte (128 and the attachment bits of the CATALOG flags: what is mounted on that cell's own).  Only to a game that says _msinv 3 or more
               (H9's client from this addition on); ARP_Inventory sends it with MARKS (grid 0) and with the searched cells (grid 1). A tile whose cell

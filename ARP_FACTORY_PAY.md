@@ -52,10 +52,10 @@ As shipped:
    trash 5          $5 for each thing found. A can holds about three things: $15 a can
    craft 1 4        $1 for each 4 seconds at a bench: a recipe of 60 seconds pays $15, an hour of crafting $900
    repair 1         $1 for each percent of a bench repaired: $100 for a wrecked one (the repair itself costs $5000)
-   mine 1           $1 for each point of damage on a crystal that broke. The laser does 3 a shot, 30 a second of beam within about 600 units (less
-                    further off): a Quartz Crystal about $120, Azurite 210, Verdite 330, Aurite 480, Pyrope 660, a Voidstone 900, shared by damage among
-                    those who cut it (the crystals sell besides). At this rate the cap of 1500 is reached after about 50 seconds of beam; "mine 1 10" pays
-                    a tenth of it ($3 a second of beam, a Voidstone $90)
+   mine 3 20        $3 for each 20 points of damage on a crystal that broke ($0.15 a point; the owner, 2026-12-15). The laser does 3 a shot, 30 a second
+                    of beam within about 600 units (less further off), so $4.50 a second of beam: a Quartz Crystal about $18, Azurite 32, Verdite 50,
+                    Aurite 72, Pyrope 99, a Voidstone 135, shared by damage among those who cut it (the crystals sell besides). The cap of 1500 is reached
+                    after about 5 and a half minutes of beam
 ```
 
 What is below a dollar is kept for the next time, so "craft 1 4" pays a recipe of 3 seconds nothing and the next one a dollar. A work that has no line is not paid; the log says so once. A line that starts with ; is a comment. The file is read when the map loads and by arp_h9_piecepay_reload.
@@ -103,7 +103,7 @@ ARP_Core keeps what was earned with the minutes of salary (ARP_H9_AddEarned(id, 
 
 - As a Laborer: the HUD says "Earned: $0 (paid by work)". Wait a minute: nothing comes (no salary by the minute).
 - Search a trash can and take what is in it: Earned goes up by $5 for each thing.
-- Craft at a bench: $1 for each 4 seconds of the recipe, also when it fails. Repair a damaged bench: $1 a percent. Break a crystal with the Mining Laser on a roleplay map that has crystals (configs\arp\maps\&lt;map&gt;\crystals.ini) or on the asteroid: $1 for each point of your laser's damage on it (a Quartz Crystal about $120), and the chat says what it earned.
+- Craft at a bench: $1 for each 4 seconds of the recipe, also when it fails. Repair a damaged bench: $1 a percent. Break a crystal with the Mining Laser on a roleplay map that has crystals (configs\arp\maps\&lt;map&gt;\crystals.ini) or on the asteroid: $3 for each 20 points of your laser's damage on it (a Quartz Crystal about $18), and the chat says what it earned.
 3a. On the asteroid as a Laborer: break a crystal, then wait for the payday: the chat says "Payday: $N for your work goes into your bank". Search a trash
 
 ```text

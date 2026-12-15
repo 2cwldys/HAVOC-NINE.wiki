@@ -89,9 +89,9 @@ Six kinds, white to violet, and Spice. They are ordinary Apollo RP items (ARP_H9
               msscript\src\monsters\hearing.cpp), so the mutants come. msscript has no command to wake monsters from a plugin, so the cracks and the break
               are only sounds, heard by players as far as the table's HEARD says.
   Pay         pay by work (ARP_H9PiecePay, docs\ARP_FACTORY_PAY.txt), for the jobs it pays (Unemployed and Laborer as shipped): each player who beamed at
-              a crystal that breaks earns for the damage his own laser did to it, the work "mine" of piecepay.ini, $1 a point as shipped. The laser does 3 a
-              shot, 30 a second of beam within about 600 units, so a whole crystal is about its seconds of beam times 30: Quartz 120, Azurite 210, Verdite
-              330, Aurite 480, Pyrope 660, Voidstone 900, shared by damage among those who cut it; the chat tells each what he earned. Spice is not paid: it
+              a crystal that breaks earns for the damage his own laser did to it, the work "mine" of piecepay.ini, $3 for each 20 points as shipped ("mine 3 20").
+              The laser does 3 a shot, 30 a second of beam within about 600 units, so $4.50 a second of beam: Quartz about $18, Azurite 32, Verdite
+              50, Aurite 72, Pyrope 99, Voidstone 135, shared by damage among those who cut it; the chat tells each what he earned. Spice is not paid: it
               is a drug, and its price is its own reward. On the asteroid too: ARP_Core keeps ARP_H9PiecePay running on an adventure map, where mining is the
               only work it pays, and pays it at the payday.
 ```
@@ -116,7 +116,7 @@ Spice is mined as a crystal is, from its own nodes (models\h9\spice.mdl: an oran
 - the health and the most health are arp_h9_spice_health percent higher (5: 100 becomes 105);
 - the damage he takes is arp_h9_spice_resist percent lower (5);
 - the damage he deals to players is arp_h9_spice_damage percent higher (2);
-- a heartbeat sounds, and a RED RAGE HAZE comes over the screen: it builds in over three and a half seconds, holds while the dose lasts with a slow throb, and fades out over four seconds when it ends, as the sandstorm's haze comes and goes. Its strength is arp\_h9\_spice\_haze (70, an alpha of at most 160). It is drawn by the game (client.dll item 149: reTS cl\_dll\h9\_rage.cpp, the message H9Rage, which the server sends to a game whose userinfo says \_h9rage 1); each player can turn it down or off with cl\_h9\_rage (1; 0 off). A game without item 149 gets a ScreenFade in the same red instead: it fades in and stays (sent again every 10 seconds, in case another fade took its place) and fades out at the end, with no throb.
+- a heartbeat sounds, and a RED RAGE HAZE comes over the screen: it builds in over three and a half seconds, holds while the dose lasts with a slow throb, and fades out over four seconds when it ends, as the sandstorm's haze comes and goes. Its strength is arp\_h9\_spice\_haze (70, an alpha of at most 160). Others see and hear it too: his model glows beige-orange while the dose lasts (arp\_h9\_spice\_glow), and taking it lets out a rage roar that everybody near hears (arp\_h9\_spice\_roar). It is drawn by the game (client.dll item 149: reTS cl\_dll\h9\_rage.cpp, the message H9Rage, which the server sends to a game whose userinfo says \_h9rage 1); each player can turn it down or off with cl\_h9\_rage (1; 0 off). A game without item 149 gets a ScreenFade in the same red instead: it fades in and stays (sent again every 10 seconds, in case another fade took its place) and fades out at the end, with no throb.
 A dose taken while one lasts starts the time again and adds nothing more. When it ends the most health is what it was and the health no more than that, never below 1; the haze fades and the chat says "The Spice wears off." Death or leaving ends it, and death takes the haze away at once.
 
 ADDICTION (arp_h9_spice_addiction, 1 in arp.cfg, 0 in the plugin):
@@ -174,6 +174,8 @@ In configs\arp\arp.cfg:
    arp_h9_spice_resist      5             percent less damage taken
    arp_h9_spice_damage      2             percent more damage dealt to players
    arp_h9_spice_haze        70            the alpha of the red rage haze (at most 160); withdrawal's flicker is half as strong again
+   arp_h9_spice_glow        1             1: a player on Spice glows beige-orange for everybody (not over a cloak or another glow)
+   arp_h9_spice_roar        90            how loud the rage roar of a dose is, that everybody near hears (a deeper withdrawal growl); 0: none
    arp_h9_spice_addiction   1 (plugin 0)  Spice is addictive. Its sounds are loaded when a map loads
    arp_h9_spice_addict_dose 10            addiction a dose adds (0 to 100)
    arp_h9_spice_addict_min  20            the addiction from which a craving builds

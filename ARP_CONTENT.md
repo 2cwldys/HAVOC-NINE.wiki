@@ -12,7 +12,7 @@
 ```text
   Per map, in apollo-rp\base\addons\amxmodx\configs\arp\maps\<map>\:
     <map>.sql   the jobs (40 rows of INSERT OR IGNORE INTO arp_jobs; the hive's 48) and the properties and doors (section 9). ARP runs it by itself at every start of the map (section 2).
-    npcs.ini    the NPCs: ARP_NPCs reads it when the map loads (hive: 29 NPCs, New Byzantium: 32).
+    npcs.ini    the NPCs: ARP_NPCs reads it when the map loads (hive: 35 NPCs, New Byzantium: 32).
     rob.ini     (the hive: 11 profiles) the robberies: ARP_RobMod reads it when the map loads; a shop whose npcs.ini block has a robprofile line naming a profile gets a "* Rob" row in its menu.
     zones.ini   the zones: ARP_Zones reads it when the map loads, and the HUD's Location line names the zone the player stands in (hive: Alexandria, Paradise City, Xenon City; New Byzantium: New Byzantium; section 7).
     arp.ini     (already there) arp_table_jobs "arp_jobs_<map>": the jobs are the map's own, in their own table.
@@ -222,7 +222,7 @@
 
 ```text
   An item is a kind of thing a character can carry: /items lists them with a count, and a handler in the plugin that registered it says
-  what using it does. There are 160, all registered in code, none by this content:
+  what using it does. There are 162, all registered in code, none by this content:
     9     ARP_HungerMod (food, and the Water Bottle while arp_h9_water is 1)
     34    ARP_Items (licences, smokes, lighters, tools, drinks, drugs, door breakers, cards, the tazer, chlorofoam, Tape and Rope, Cloning Insurance while arp_h9_cloning is 1)
     1     ARP_JailMod (Cuffs)
@@ -241,10 +241,11 @@
     14    ARP_H9Craft (the three benches and the eleven materials of its crafting*.ini files, while arp_h9_craft is 1; docs\ARP_CRAFTING.txt)
     1     ARP_H9Stalls (the Market Stall, while arp_h9_stalls is 1)
     9     ARP_H9Mining (six crystals, Spice, Clarity Serum and Abyss Ichor, while arp_h9_mining is 1; docs\ARP_MINING.txt)
+    2     ARP_H9Carry (the Small and the Large Backpack, while arp_h9_carry is 1; docs\ARP_CARRY.txt)
   The full list, with the number arp_itemlist prints for each item, what using it does and which shops sell it, is docs\ARP_ITEMS.txt.
   The adventure's gear (ammo_special#0 and the like) is no registered item: ARP_Inventory makes it on demand, and docs\ARP_INVENTORY.txt, section 12, lists it. ARP_H9Ships
   also makes one deed item for each ship (Ship Deed H9-0001 ...) after the items above; they are not counted here.
-  Cuffs, Tape and Rope are items while arp_h9_restraints is 1 (arp.cfg; with 0 there are 157, the shops' sell lines for Tape and Cuffs say "BAD ITEM ID: Contact admin", and those for Rope sell nothing: a sell line takes a name only where its text starts a word, so "Rope" is never the Pyrope Crystal).
+  Cuffs, Tape and Rope are items while arp_h9_restraints is 1 (arp.cfg; with 0 there are 159, the shops' sell lines for Tape and Cuffs say "BAD ITEM ID: Contact admin", and those for Rope sell nothing: a sell line takes a name only where its text starts a word, so "Rope" is never the Pyrope Crystal).
   Police cuff with /cuff and need no Cuffs; anyone else needs one (docs\APOLLO_RP.txt, ORIGIN.txt 38).
   A gun is an item: buying one puts it in /items, using it opens the attachment menu and gives the gun. An ammunition item, used with
   the matching gun in hand, refills it. TS's licence classes are in the gun's description: Non-Restricted needs a Permitted License,
@@ -264,11 +265,11 @@
 
   General Store (shop)
     Soda 10, Water Bottle 5, Fries 20, Milk 30, Hotdog 40, Pizza 50, Hamburger 70, Pasta 80, Steak 90, Cigarette 10,
-    Lighter 10, Zippo Lighter 50, Flashlight 40, Spray Can 50
+    Lighter 10, Zippo Lighter 50, Flashlight 40, Spray Can 50, Small Backpack 800, Large Backpack 2500
 
   Hive General Store (shop)
     Soda 10, Water Bottle 5, Fries 20, Milk 30, Hotdog 40, Pizza 50, Hamburger 70, Pasta 80, Steak 90, Cigarette 10,
-    Lighter 10, Zippo Lighter 50, Flashlight 40, Spray Can 50, Custom Clothing 2500
+    Lighter 10, Zippo Lighter 50, Flashlight 40, Spray Can 50, Custom Clothing 2500, Small Backpack 800, Large Backpack 2500
 
   Cantina (shop)
     Beer 20, Gin 30, Whiskey 40, Vodka 60, Hawk Miller Light 80, Soda 10, Water Bottle 5, Fries 20, Hotdog 40,
@@ -333,6 +334,10 @@
 
   The Scrap Dealer sells the Crafting Bench $50000. The Gun Bench and the Medical Bench are only built (docs\ARP_CRAFTING.txt).
 
+  The Mineral Trader (shop; the hive's space port only) sells nothing: he buys the six crystals of the asteroid at a steady 60 percent of the
+  Black Market's normal price, Quartz 90, Azurite 240, Verdite 540, Aurite 1200, Pyrope 2700, Voidstone 7200 (his npcs.ini block has
+  steady "1": arp_h9_market never moves his prices; docs\ARP_MINING.txt). No Spice and no "*" line, so nothing else.
+
   Not sold by any NPC: Crack, Heroin, PCP, Mushroom, Cocaine, Acid, Assassin Knife, MSR Uniform, Insurgent Uniform, Ship Fuel (a spaceport's fuel
     counter sells it), Ship Scrap, Scrap Metal, Waste Oil, Empty Can, Broken Bottle, Old Newspaper, Dirty Rag, Rotten Food, Dead Battery (the Scrap
     Dealer buys the scrap) and the five Prohibited guns that no shop sells (AK-47, Barrett M82A1, M60E3, sawed-off, Contender).
@@ -352,7 +357,8 @@
   Every spot was proved against the map (section 8). Origin is a standing player's origin (36 over the floor); "facing" is the way the
   NPC looks, which npcs.ini writes as the facing plus 180.
 
-  h9_tsrp_hive: 29 NPCs, each in a shop, bar, hall, post or kiosk of the three cities (the last column says which)
+  h9_tsrp_hive: 35 NPCs, each in a shop, bar, hall, post or kiosk of the three cities or at the space port (the last column says which; the Scrap Dealer, who
+  walks between alleys, and the K-Line's ATM Terminal are told in npcs.ini's comments)
     name                             type     model                        origin            facing   place
 
     Paradise City -- the plaza hall (floor -306, the first team's spawns): a noodle bar, a convenience store and the BANK kiosk (its Bank Terminal)
@@ -397,6 +403,11 @@
     Alexandria -- the lower level (floor -3384)
     ATM Terminal                     atm      Invisible                    -1953 800 -3348   0        before the ATM machine on the west wall (invisible; the machine is solid through propclip.ini)
 
+    The space port (floor -803, by the Dock Master and the Ship Salesman of ports.ini, ARP_H9Ships)
+    Mineral Trader                   shop     proletarian_space            -2830 980 -767    90       on the dock floor 140 east of the Dock Master, as the Ship Salesman is
+                                                                                                     140 west; he buys the six crystals at a steady price (steady "1": arp_h9_market
+                                                                                                     never moves it; docs\ARP_MINING.txt) and sells nothing
+
     Recruiting offices (type recruiter, switch arp_h9_recruit; the Middle Sea Republic offers Cadet, the Insurrection Recruit; none for the Proletarians)
     MSR Recruiting Officer           recruit  RepuTengu                    -1560 30 -3324    180      Alexandria, Detention Facility hall behind the north gate (al_armorygate), east side
     MSR Recruiting Officer           recruit  RepuTengu                    -1990 -500 -920   180      Paradise City, Ministry of Defense Facility office, behind pc_mdfacgate and pc_msrmdoffice1
@@ -425,7 +436,7 @@
     Gone from the first layout, for want of a reachable building that fits: Xenon's bank teller, doctor and black market, Paradise's quartermaster, Alexandria's quartermaster, licensing clerk
     and bank teller. The Paradise bank building (door pc_bankdoor, north east, floor -5) and Xenon's upper floors (the Xenon Clinic and Sky Bar signs) cannot be reached from the walked
     floor, and the Ministry of Defense facility (south west, gate pc_mdfacgate) never opens, so the teller stands by the BANK kiosk and the Ministry's counters are the XCCP's.
-    The stock lists are unchanged: Pawn Prawn, Uncle Pikkys, the Green Dragon and H&C Coffee sell the Cantina's; Snack Archive, Xenon City Gear and the K-Line the Hive General Store's (the General Store's and Custom Clothing at 2500); Amoeba Music
+    The stock lists are unchanged: Pawn Prawn, Uncle Pikkys, the Green Dragon and H&C Coffee sell the Cantina's; Snack Archive, Xenon City Gear and the K-Line the Hive General Store's (the General Store's and Custom Clothing at 2500; both sell the backpacks, 800 and 2500); Amoeba Music
     the Tech Counter's; Gear Guys and Guns n Stuff the Licensed Arms Dealer's and the Ammunition Counter's; the two medical officers the Medical Officer's; the XCCP pair the Ministry
     Quartermaster's and Licensing Clerk's.
 
@@ -443,7 +454,7 @@
 
     PROFIT, the property lines. A shop or a gun shop whose block has a line  property "<internal name>"  adds a quarter of every sale (arp_profit_fraction) to that property's profit: its owner takes it with /profit,
     and with arp_h9_tax_treasury 1 it goes to the town's treasury when the server takes the property back (docs\APOLLO_RP.txt, 11); a bank, an ATM and a doctor credit nothing. The look-at plaque of an NPC
-    shows its name, its role and the use hint, linked or not: an NPC is not a property and has no owner. The hive links nine of its sixteen shops and gun shops, each to the property that is the FRONT of the shop it stands in (the compiled map's door boxes
+    shows its name, its role and the use hint, linked or not: an NPC is not a property and has no owner. The hive links nine of its eighteen shops and gun shops, each to the property that is the FRONT of the shop it stands in (the compiled map's door boxes
     and the closed rooms of the plaque work, section 9; the distance is from the NPC's origin to that door, and no door of another establishment on the NPC's floor is nearer than 449 units, Tartec's; the one nearer door of another property, the underground distillery's xe_ug_distil, is 346 units below the Guns n Stuff pair):
       NPC                              property              its door and the distance      the shop
       Gear Guys Arms Dealer            h9_pc_gear_guys       pc_techromagna, 171            Gear Guys, behind the wood counter

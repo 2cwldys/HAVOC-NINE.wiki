@@ -622,6 +622,17 @@ CONTENTS
               configs\arp\crystals.ini; the places: configs\arp\maps\<map>\crystals.ini.
 ```
 
+4.25 CARRY WEIGHT  [[docs\\ARP_CARRY.txt](ARP_CARRY); ORIGIN 155; ARP_H9Carry, ARP_Inventory, ARP_Uniforms, ARP_NPCs]
+
+```text
+     What     everything a player carries weighs something (the money nothing), and he can carry 30 kg: more with a Small or Large Backpack (+10, +20; the
+              general stores sell them for 800 and 2500), a faction uniform (+5), the space suit (+10), on Spice (+20 percent) and with Strength on an
+              adventure map. From half a load he is slower and falls hurt more, from three quarters his jumps are lower and his gear rattles, from nine tenths
+              no stunt starts, and at a full load nothing more is taken: "Too heavy to carry." Not while dead, in a mech or in a vehicle.
+     You see  the row "Carry 22.5/30 kg" in the Needs panel; /carry lists the heaviest things.
+     Switch   arp_h9_carry (plugin 0, arp.cfg 1) and the arp_h9_carry_ settings. The weights: configs\arp\weights.ini. The stunts need mp.dll change 69.
+```
+
 ## 5. TEAMS, DOORS AND THE WORLD
 
 5.1  TEAM PLAY BY JOB  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2 and 6 (check 8); [COMMANDS.txt](COMMANDS), arp_teamplay; ORIGIN 43]
@@ -1013,6 +1024,8 @@ One switch holds all of them at their stock values: arp_h9 0 (arp.cfg ships 1; t
   arp_h9_spice_health       5                      5                      live, at the next dose
   arp_h9_spice_resist       5                      5                      live
   arp_h9_spice_damage       2                      2                      live
+  arp_h9_carry              0                      1                      live; the backpacks at the map's start
+  arp_h9_carry_limit        1                      1                      live
 
   THE LARGE PARTS have their switches in their own guides: ships docs\ARP_SHIPS.txt, factions ARP_FACTIONS.txt, bounties,
   patrols and the law of a town ARP_WANTED.txt, the central database ARP_CENTRAL.txt, sieges ARP_SIEGE.txt.
@@ -1083,6 +1096,7 @@ The docs say these were checked without a game, or not at all. The doc that says
 - Cafe Avalon Cantina and the two Bank Terminals: that the invisible model draws nothing on a real client, the use key and the teller's menu at a terminal, a person's touch of the automatic doors (a bot's was tested), and the Location line on a real HUD [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 8].
 - Uniforms: nothing has been seen in a game; the plugin compiles [[docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS) 10].
 - Solid props: that the box is not drawn on any client, and that a client's own movement agrees with the server's, are read from the engine's source and not seen. Most shots stop at a shelf, not all [ORIGIN 48].
+- Carry weight: nothing has been seen in a game; the plugins compile [[docs\\ARP_CARRY.txt](ARP_CARRY) 8].
 Where a doc has no such line, that is no record of a test. Do not read it as a pass.
 
 ## 12. WHERE THE DETAIL IS

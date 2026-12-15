@@ -2951,7 +2951,12 @@ ITS SHIPS ([docs\\ARP_SHIPS.txt](ARP_SHIPS)). arp_h9_ships  (cvar, default 1; co
    arp_h9_gate_wait  (cvar, plugin default 10; configs\arp\arp.cfg ships "10")
        The seconds he stands still in the transporter's light before his game leaves. Whoever moves stays.
        The gate's window: "Join random" (an open adventure server listed on havoc9.org, dedicated servers first, never a test map; none open or no answer: a random
-       adventure map in his own game) and "Adventure" (the maps, to pick one). The ship terminal has "Join random adventure" too (ARP_H9Ships).
+       adventure map in his own game) and "Adventure" (the maps, to pick one); on every map but h9_tsrp_hive also "Return to the hive" (arp_h9_gate_home). The ship terminal has "Join random adventure" too (ARP_H9Ships).
+   arp_h9_gate_home  (cvar, plugin default ""; configs\arp\arp.cfg ships "")
+       The gate's "Return to the hive" (on a gate on any map but h9_tsrp_hive, for every player) goes to the server on h9_tsrp_hive with the most players that
+       havoc9.org lists open and that has room for him and those going with him. When it lists none, or does not answer: the server named here, an IPv4
+       address and port (a.b.c.d:port) that havoc9.org authenticates. "": none, and in his own game the game changes to the hive map, everybody on it with him;
+       on anybody else's server he is told no hive server is open. The hold, the squad and crew, the tags and the mech rule are those of /menu's way back.
    arp_h9_tags  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        1: tags (ARP_H9Tags, docs\ARP_TAGS.txt). The use key on a player has "Tag to go with you"; with his yes he goes with you through the gate, by a ship's
        transporter and through the exits of an adventure, and the others of the group see a small purple arrow over him. Either side untags with the use key,
@@ -3070,6 +3075,9 @@ ITS PATROLS' LAW ([docs\\ARP_WANTED.txt](ARP_WANTED)). arp_h9_law_fine  (cvar, d
        The dealers whose goods are contraband when no other shop sells them: a piece of their names.
    arp_h9_law_contraband  (cvar, default Smuggler;M61 Grenade;Combat Shielding (Blue);Combat Shielding (Violet); configs\arp\arp.cfg)
        More contraband: pieces of the names of items, ; between them. The smuggled crystals and Spice are contraband by ARP_H9Mining's word, not by this list.
+   arp_h9_law_tools  (cvar, default Mining Laser; configs\arp\arp.cfg)
+       Tools, not weapons: a weapon whose item's name has one of these pieces in it, ; between them, needs no licence. A search (a patrol's or a cop's) never fines
+       or takes it, a patrol's seizure leaves it, and a patrol never stops anybody for holding it. Listed in arp_h9_law_contraband too, it is contraband. "": none.
    arp_h9_law_maps  (cvar, plugin default ""; configs\arp\arp.cfg ships "h9_tsrp_hive")
        The maps whose shops and black market dealers count on every map, ; between them, so that what only the hive's black market sells is contraband on a map without shops as
        well. "": only the shops of the map that is played. The plugin's own default is "".
@@ -3672,6 +3680,50 @@ ITS CRYSTALS AND SPICE ([docs\\ARP_MINING.txt](ARP_MINING)). arp_h9_mining  (cva
        map's crystals.ini has.
    arp_h9_mining_reload  (server console)
        Reads configs\arp\crystals.ini again. The places need a map change.
+```
+
+ITS CARRY WEIGHT ([docs\\ARP_CARRY.txt](ARP_CARRY)). arp_h9_carry  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; the backpacks are registered when a map starts, so for them a change needs a map change)
+
+```text
+       Carry weight (ARP_H9Carry). 1: everything a player carries weighs something (configs\arp\weights.ini; the money nothing) and he can carry so much. A
+       heavy load slows him, lowers his jumps, stops his stunts, makes falls hurt more and rattles; at a full load nothing more is taken ("Too heavy to carry.").
+       The items Small Backpack and Large Backpack, sold at the general stores. Not while dead, in a mech or a vehicle. 0: nothing weighs anything.
+   arp_h9_carry_base  (cvar, default 30; configs\arp\arp.cfg)
+       The kg everybody can carry.
+   arp_h9_carry_backpack_small, arp_h9_carry_backpack_large  (cvars, default 10, 20; configs\arp\arp.cfg)
+       The kg the Small and the Large Backpack add; only the best one he carries counts.
+   arp_h9_carry_uniform, arp_h9_carry_suit  (cvars, default 5, 10; configs\arp\arp.cfg)
+       The kg a faction uniform worn adds, and the space suit worn (ARP_Uniforms).
+   arp_h9_carry_spice  (cvar, default 20; configs\arp\arp.cfg)
+       Percent more of all he can carry while he is on Spice.
+   arp_h9_carry_strength, arp_h9_carry_strength_max  (cvars, default 1, 20; configs\arp\arp.cfg)
+       On an adventure map: kg for each point of his msscript character's Strength (msscript_stat), and the most that adds.
+   arp_h9_carry_default  (cvar, default 0.3; configs\arp\arp.cfg)
+       The kg of an item that weights.ini does not name.
+   arp_h9_carry_slow, arp_h9_carry_slow_min  (cvars, default 50, 70; configs\arp\arp.cfg)
+       The load (percent of what he can carry) from which he is slower; his speed at a full load, percent. Speed_Mul: it multiplies with the others.
+   arp_h9_carry_jump, arp_h9_carry_jump_min  (cvars, default 75, 70; configs\arp\arp.cfg)
+       The load from which his jumps are lower; the upward speed of a jump at a full load, percent. Gravity is not touched.
+   arp_h9_carry_stunts  (cvar, default 90; configs\arp\arp.cfg)
+       The load from which no stunt starts (dives, rolls, wall jumps and climbs, the wheel flip of a double tap of jump: mp.dll change 69). 101: never refused.
+   arp_h9_carry_fall, arp_h9_carry_fall_max  (cvars, default 50, 150; configs\arp\arp.cfg)
+       The load from which a fall hurts more; how much at a full load, percent. arp_falldamage 0 still means no fall damage.
+   arp_h9_carry_noise, arp_h9_carry_noise_volume  (cvars, default 75, 60; configs\arp\arp.cfg)
+       The load from which his gear rattles while he moves, heard by everybody near (101: never); how loud, percent.
+   arp_h9_carry_limit  (cvar, default 1; configs\arp\arp.cfg)
+       1: at a full load nothing more is taken: a pick-up leaves the rest on the floor, a shop refuses before it takes the money, a trade, a container, a
+       search and crafting take only what fits. 0: the load only slows him.
+   arp_h9_carry_hud  (cvar, default 1; configs\arp\arp.cfg)
+       1: the row "Carry x/y kg" with the load in the Needs panel (the second HUD). 0: none.
+   /carry  (chat)
+       What you carry: its weight and what you can carry, why (base, backpack, uniform, Strength, Spice), and the five heaviest things.
+   arp_h9_carry_show <player>  (an admin of letter c)
+       The same of another player, in your console.
+   arp_h9_carry_reload  (server console)
+       Reads configs\arp\weights.ini again; the loads follow within half a minute.
+   msscript_stat <player index> <stat>  (server console, msscript's)
+       A natural stat of a player's character (Strength, Agility, ...) in msscript_skill_got: 0 and up, -1 no character, -2 not an adventure map, -4 no such
+       stat. ARP_H9Carry asks it for Strength.
 ```
 
 ITS ELECTRONIC LOCKPICK ([docs\\APOLLO_RP.txt](APOLLO_RP)). arp_h9_elockpick  (cvar, plugin default 0; configs\arp\arp.cfg ships "1"; read from the file when the items are registered, so a change needs a map change)

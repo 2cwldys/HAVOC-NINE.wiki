@@ -10,7 +10,7 @@ STATUS: BUILT (the laser 2026-12-14, the crystals and Spice 2026-12-15, Spice's 
 
 ## 1. THE MINING LASER
 
-A worn, riveted industrial cutter, red, held as the M60 is: weapon 45 of H9's reTS (TSW_MININGLASER), with a clip of 100 Mining Cells, a shot each 0.1 seconds, and the red laser MG42's red bolts, glow and sound. It is a tool for mining, not a weapon: a shot does 3 to a body, so it barely scratches a player or a monster ([docs\\WEAPON_DAMAGES.txt](WEAPON_DAMAGES)). It breaks crystals; nothing else does.
+A worn, riveted industrial cutter, red, held as the M60 is: weapon 45 of H9's reTS (TSW_MININGLASER), with a clip of 100 Mining Cells, a shot each 0.1 seconds, and the red laser MG42's red bolts, glow and sound. It is a tool for mining, not a weapon: a shot does 3 to a body, so it barely scratches a player or a monster ([docs\\WEAPON_DAMAGES.txt](WEAPON_DAMAGES)). It breaks crystals; nothing else does. The law takes it for a tool too: arp_h9_law_tools ("Mining Laser") in ARP_H9Wanted. It needs no licence, a search (a patrol's or a cop's) never fines or takes it, and a patrol never stops anybody for holding it ([docs\\ARP_WANTED.txt](ARP_WANTED), section 4).
 
 ```text
   The game        reTS dlls\ts_weapon_info.cpp (its row, after the smart SMG; caliber 17, "Mining Cell", its own); the server's read-only cvar
@@ -57,6 +57,16 @@ Six kinds, white to violet, and Spice. They are ordinary Apollo RP items (ARP_H9
               ts_metropolis_b6, iburgcity_b3v5 and iburgcity_b3v6. Nobody on the asteroid buys them. arp_h9_market moves the price between 70 and 140 percent
               and lowers it with every one sold (arp_h9_market_trade), so a big load sells for less each time. The price in crystals.ini is only what using
               the item says; the npcs.ini lines are what is paid.
+              The hive's Mineral Trader, at its spaceport beside the Dock Master (east of him, as the Ship Salesman is west), buys the six crystals
+              and nothing else (no Spice) at a steady 60 percent of the Black Market's normal price: Quartz 90, Azurite 240, Verdite 540, Aurite 1200,
+              Pyrope 2700, Voidstone 7200. His npcs.ini block has steady "1": arp_h9_market never moves his prices and a sale to him lowers nothing
+              (arp_h9_market_show says steady). 60 percent is under the Black Market's lowest (70), so he never pays more than it; he pays more than
+              the Scrap Dealer's $5 for anything.
+  The Ministry pays for samples: the Minister's Envoy in Alexandria (h9_tsrp_hive, msscript's story lordminister, docs\MSSCRIPT.txt section 8) gives two
+              missions, each again a day after it was done. "Samples for the Ministry": get to Cinder Station on the asteroid, then bring him 5 Quartz and
+              3 Azurite, for $2500, 2 packs of Mining Cells and 100 XP. After it, "Experimental Research": 3 Verdite and 2 Aurite, for $9000 (the Black
+              Markets pay about $6700 for them) and 250 XP. He never asks for Pyrope or Voidstone: they are contraband. The crystals are taken from the
+              belongings through ARP_H9Stories (arp_h9_stories 1).
   Carrying    50 crystals of a kind to an inventory cell, 20 Spice (inventory.ini).
   Using       a crystal: the chat says what it is, about what the Black Markets pay, and whether it is smuggled. Spice: a dose (6).
   Crafting    configs\arp\crafting.ini has the group crystal (Quartz 0.5, Azurite 1, Verdite 2, Aurite 2.5, Pyrope 3, Voidstone 4: the rarer, the better the
@@ -101,7 +111,7 @@ Six kinds, white to violet, and Spice. They are ordinary Apollo RP items (ARP_H9
 ```text
   A kind with contraband = 1 in configs\arp\crystals.ini (Pyrope and Voidstone as shipped), and Spice always, are contraband by ARP_H9Wanted's own rule
   (docs\ARP_WANTED.txt, section 4): the police find them at a search and take them, with the bounty and stars of any contraband, and the inspection of a market
-  stall seizes them. The Black Markets still buy them.
+  stall seizes them. The Black Markets and the hive's Mineral Trader still buy them.
   The fine is for each unit, the whole stack counted, in place of the flat arp_h9_law_fine for each piece: fine = 750 in crystals.ini for a smuggled crystal,
   arp_h9_spice_fine (1000) for Spice. Three Voidstone and five Spice found are 3 x 750 + 5 x 1000 = $7250. It is taken as a search's fine is, and with
   arp_h9_law_take 1 all of them are seized. A crystal that is not contraband is never fined.
@@ -169,6 +179,7 @@ In configs\arp\arp.cfg:
    arp_h9_mining_keep       15            seconds the work on a crystal waits after the beam lets go, before it goes back
    arp_h9_mining_light      1             1: the beam lights the crystal's surroundings in its colour
    arp_h9_spice_fine        1000          a search's fine for each unit of Spice
+   arp_h9_law_tools         Mining Laser  ARP_H9Wanted's tools, not weapons: no licence needed, never fined or taken at a search
    arp_h9_spice_time        120           seconds a dose lasts
    arp_h9_spice_health      5             percent more health and most health
    arp_h9_spice_resist      5             percent less damage taken
@@ -244,4 +255,4 @@ By callfunc into ARP_H9Mining.amxx: H9Spice_Addiction(id) (the same), H9Spice_Cu
    has the inventory pictures.
 ```
 
-In a game: on adv_space_asteroid, a Mining Laser on a Quartz Crystal (about 4 seconds): the glow, the cracks, the bar, the pack. Let go half way and come back within 15 seconds. Another gun on it: the message. Two players on a Voidstone. The pack's look. Sell at a Black Market and watch the price fall. A search with Pyrope and Spice: the fine for each. A dose of Spice: the health, the haze building in over a few seconds and its throb, then its fade at the end (arp_h9_spice_time 20 makes it quick); an older game's red ScreenFade; cl_h9_rage 0 and 0.5; cl_h9_rage_test 10 and fit with no server. The addiction: arp_h9_spice_addict &lt;you&gt; 100 1400 shows the Spice row and "Craving Spice" in the Needs panel; arp_h9_spice_addict &lt;you&gt; 100 1800 starts withdrawal at the next second: the most health, the fits, the growls (a second player near you hears them, one far away does not), the hunger on a roleplay map. Stand still for two minutes: the craving stops (arp_h9_spice_addict &lt;you&gt; says "away"). Die and come back: still in withdrawal, the health cut again. A dose: the withdrawal ends, the health comes back. Leave and join: the addiction is still there; a central character on a second server too. A doctor: the row only while addicted, the cure, too little money. A Clarity Serum, with and without an addiction. The serum at a Medical Bench.
+In a game: on adv_space_asteroid, a Mining Laser on a Quartz Crystal (about 4 seconds): the glow, the cracks, the bar, the pack. Let go half way and come back within 15 seconds. Another gun on it: the message. Two players on a Voidstone. The pack's look. Sell at a Black Market and watch the price fall; at the hive's Mineral Trader it stays (arp_h9_market_step 50 moves the Black Market's, not his). A patrol and a cop leave a Mining Laser alone without a licence. A search with Pyrope and Spice: the fine for each. A dose of Spice: the health, the haze building in over a few seconds and its throb, then its fade at the end (arp_h9_spice_time 20 makes it quick); an older game's red ScreenFade; cl_h9_rage 0 and 0.5; cl_h9_rage_test 10 and fit with no server. The addiction: arp_h9_spice_addict &lt;you&gt; 100 1400 shows the Spice row and "Craving Spice" in the Needs panel; arp_h9_spice_addict &lt;you&gt; 100 1800 starts withdrawal at the next second: the most health, the fits, the growls (a second player near you hears them, one far away does not), the hunger on a roleplay map. Stand still for two minutes: the craving stops (arp_h9_spice_addict &lt;you&gt; says "away"). Die and come back: still in withdrawal, the health cut again. A dose: the withdrawal ends, the health comes back. Leave and join: the addiction is still there; a central character on a second server too. A doctor: the row only while addicted, the cure, too little money. A Clarity Serum, with and without an addiction. The serum at a Medical Bench.

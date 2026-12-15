@@ -1180,6 +1180,34 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `arp_h9_beamfx_npc` | `0` | msscript's citizens, soldiers and salesmen arrive in it too. |
 | `arp_h9_beamfx_spawn` | `0` | whoever comes into the world arrives in that light. |
 
+#### ARP_H9Carry
+
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Carry.sma`. Config: `arp.cfg`, and the weights in `weights.ini` ([docs\\ARP_CARRY.txt](ARP_CARRY)). 21 cvars.
+
+| Cvar | Default | What it does |
+|---|---|---|
+| `arp_h9_carry` | `0` | 1: carry weight (ARP_H9Carry, [docs\\ARP_CARRY.txt](ARP_CARRY)): what a player carries weighs (weights.ini) and he can carry so much; a heavy load slows him, lowers his jumps, stops stunts, makes falls hurt more and rattles, and a full one takes nothing more. arp.cfg ships 1. The backpacks need a map change. |
+| `arp_h9_carry_backpack_large` | `20` | kg the Large Backpack adds (only the best backpack counts) |
+| `arp_h9_carry_backpack_small` | `10` | kg the Small Backpack adds |
+| `arp_h9_carry_base` | `30` | kg everybody can carry |
+| `arp_h9_carry_default` | `0.3` | kg of an item weights.ini does not name |
+| `arp_h9_carry_fall` | `50` | the load (percent of what he can carry) from which falls hurt more |
+| `arp_h9_carry_fall_max` | `150` | how much a fall hurts at a full load, percent; arp_falldamage 0 still means none |
+| `arp_h9_carry_hud` | `1` | 1: the row "Carry x/y kg" in the Needs panel |
+| `arp_h9_carry_jump` | `75` | the load from which his jumps are lower (gravity is not touched) |
+| `arp_h9_carry_jump_min` | `70` | the upward speed of a jump at a full load, percent |
+| `arp_h9_carry_limit` | `1` | 1: at a full load nothing more is taken (pick-ups, shops before payment, trades, containers, crafting); 0: the load only slows him |
+| `arp_h9_carry_noise` | `75` | the load from which his gear rattles while he moves, heard by everybody near (101: never) |
+| `arp_h9_carry_noise_volume` | `60` | how loud, percent; a fuller load is louder, up to this |
+| `arp_h9_carry_slow` | `50` | the load from which he is slower |
+| `arp_h9_carry_slow_min` | `70` | his speed at a full load, percent |
+| `arp_h9_carry_spice` | `20` | percent more of all he can carry while on Spice |
+| `arp_h9_carry_strength` | `1` | kg for each point of his msscript character's Strength, on an adventure map |
+| `arp_h9_carry_strength_max` | `20` | the most Strength adds, kg |
+| `arp_h9_carry_stunts` | `90` | the load from which no stunt starts (needs mp.dll change 69 for the wheel flip; 101: always stunts) |
+| `arp_h9_carry_suit` | `10` | kg the space suit worn adds |
+| `arp_h9_carry_uniform` | `5` | kg a faction uniform worn adds |
+
 #### ARP_H9Central
 
 `apollo-rp/base/addons/amxmodx/scripting/ARP_H9Central.sma`. Config: `arp.cfg`. 13 cvars.
@@ -1302,12 +1330,13 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ARP_H9Gate
 
-`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Gate.sma`. Config: `arp.cfg`. 4 cvars.
+`apollo-rp/base/addons/amxmodx/scripting/ARP_H9Gate.sma`. Config: `arp.cfg`. 5 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
 | `arp_h9_autospawn` | `0` | 1: on roleplay and adventure maps nobody presses Fire to play: he is brought into play as soon as his character is (TS's respawn gate first; not in a round-based mode's wait, not for bots). |
 | `arp_h9_gate` | `0` | 1: the gate works on a map that has a gates.ini. |
+| `arp_h9_gate_home` | (empty) | the hive server of the gate's "Return to the hive" when havoc9.org lists none open: an IPv4 address and port (a.b.c.d:port) |
 | `arp_h9_gate_wait` | `10` | seconds to stand still before the game leaves |
 | `arp_h9_logoff_spot` | `0` | 1: a character that logs off alive comes back on the same map where it stood (7 days; the gate's arrival and a ship come first), in the frame it comes into the world, never where it cannot stand. |
 
@@ -1694,6 +1723,7 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `arp_h9_law_maps` | (empty) | the maps whose shops and dealers count on every map, ; between them; arp.cfg has "h9_tsrp_hive" |
 | `arp_h9_law_player_seize` | `0` | 1: a search by a member of the side that holds the town fines and takes what a patrol's would, as it opens. |
 | `arp_h9_law_take` | `0` | 1: the search takes what it fines for; arp.cfg has 1 |
+| `arp_h9_law_tools` | `Mining Laser` | tools, not weapons: pieces of item names, ; between them. Such a weapon needs no licence: a search never fines or takes it, and a patrol never stops anybody for holding it. Listed in arp_h9_law_contraband too, it is contraband. |
 | `arp_h9_mining_ffa` | `0` | 1: the maps of configs\arp\mining_maps.ini are free for all (section 1, MINING MAPS); arp.cfg has 1 |
 | `arp_h9_mining_ffa_ranks` | `msr` | the sides whose members still pay for innocents there: msr, ins, f, space between; "" none |
 | `arp_h9_mining_ffa_teamkill` | `1` | 1: on a mining map a blow or a kill within one side (the Republic, the Insurrection, one faction of players) keeps its rules: the bounty with the own side, and the question whether the victim forgives a team kill ... |

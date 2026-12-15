@@ -44,6 +44,7 @@ One line for each tool, and where its guide is. Run a script without arguments, 
   tools\texpack             the HD texture pack                               docs\HD_TEXTURES.txt
   tools\h9tts, h9kokoro64   the voices of text to speech                      docs\TEXT_TO_SPEECH.txt
   tools\playlauncher        the source of "Play HAVOC 9.exe", which starts the game
+  scripts\devkey            the developer key: make-key on the PC, vps\install-key on the site   docs\CENTRAL_DEV_KEY.txt
 ```
 
 ## Checks, before a commit or a release

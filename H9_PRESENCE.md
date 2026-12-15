@@ -393,7 +393,7 @@ THE DEVELOPER KEY. The owner's own server keeps the central services (Apollo RP'
                   comment), read when h9web starts.
 ```
 
-A report that proves a key the site holds is judged as running the official preset, whatever it lists (preset.js: "a developer key"); it must still be enrolled, signed and reporting, and h9_authenticated 0 still opts it out. Make one with  node h9web\modules\presence\bin\dev-key.js new &lt;the game's addons\amxmodx\data folder&gt; : it writes the game's half and prints the line for the site's file; then restart h9web. To take a key back, delete its line there and restart.
+A report that proves a key the site holds is judged as running the official preset, whatever it lists (preset.js: "a developer key"); it must still be enrolled, signed and reporting, and h9_authenticated 0 still opts it out. Make and install one with scripts\devkey: make-key.cmd on the PC, then vps\install-key.cmd (Windows, as administrator) or vps/install-key.sh (Linux) on the site's machine. The site's file is C:\havoc9\data\h9web\modules\ presence\dev-keys on a Windows VPS, /var/lib/h9web/modules/presence/dev-keys on Linux. [docs\\CENTRAL_DEV_KEY.txt](CENTRAL_DEV_KEY) has the steps, by hand too, and how to take a key back.
 
 - WHAT THE SITE SHOWS: THE STATES
 ---------------------------------- A player is in one state at a time, the highest that is true and that they show (section 6):

@@ -298,7 +298,7 @@ CONTENTS
               comes near until he goes, and runs from a blow, a hostile monster or gunfire near him; when it has been quiet for six seconds he walks back.
               Too far from his place or stuck, he is put back there while nobody sees it. The NPC of ARP_NPCs stays, hidden, and goes with him: his menu,
               plaque, robbery and voice lines are as before, and a move of arp_h9_npcmove moves his place. Killed, his shop is closed and he says nothing;
-              after arp_h9_salesmen_respawn seconds (600, a fifth more or less) he is back, one time in two in another of arp_h9_salesmen_models when his own
+              after arp_h9_salesmen_respawn seconds (450, a third more or less: 5 to 10 minutes) he is back, one time in two in another of arp_h9_salesmen_models when his own
               is one of them. Who kills him in a town is wanted at once with five stars by the faction that holds the town (ARP_H9Wanted; the shop's
               property says the town, else where the killer stands). The server's console: msscript_salesmen lists them.
               A blow on a player whom his own faction wants raises no bounty. The body wears the NPC's model and name; the NPC's place is the body's
@@ -640,6 +640,17 @@ CONTENTS
      Switch   arp_h9_carry (plugin 0, arp.cfg 1) and the arp_h9_carry_ settings. The weights: configs\arp\weights.ini. The stunts need mp.dll change 69.
 ```
 
+4.26 THE FLASHLIGHT IN THE HAND  [[docs\\WEAPON_DAMAGES.txt](WEAPON_DAMAGES); ORIGIN 170; ARP_Items, ARP_TS, ARP_H9Guns, ARP_H9Carry, ARP_H9Wanted]
+
+```text
+     What     the Flashlight item gives weapon 46, a flashlight held in the right hand, as a gun's item gives its gun (held by its item with
+              arp_h9_guns_held 1). Its right click or F turns its light on and off; its left click swings it. The old flashlight (a light at the
+              aimed point, the TE_DLIGHT dot) is gone. A tool to the law: no licence, never fined or taken (arp_h9_law_tools).
+     You see  the flashlight in your hand and its cone of light (h9_newrenderer 1); another player holds it up beside his head. F with
+              nothing that has a light tells you once how to have one.
+     Switch   h9_flashlight (the game library has it), h9_customweapons; mp_flashlight (0: no hand light without it); arp_h9_law_tools.
+```
+
 ## 5. TEAMS, DOORS AND THE WORLD
 
 5.1  TEAM PLAY BY JOB  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2 and 6 (check 8); [COMMANDS.txt](COMMANDS), arp_teamplay; ORIGIN 43]
@@ -971,7 +982,7 @@ One switch holds all of them at their stock values: arp_h9 0 (arp.cfg ships 1; t
   arp_h9_search_money       1                      1                      live
   arp_h9_deathloot          1                      1                      live
   arp_h9_deathloot_time     150                    150                    live
-  arp_h9_deathloot_glow     0                      8                      live
+  arp_h9_deathloot_glow     0                      1                      live
   arp_h9_restraints         1                      1                      map change
   arp_h9_rope_length        150                    150                    live
   arp_h9_cuffsprite         1                      1                      0 live; 1 needs a map change

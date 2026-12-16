@@ -33,6 +33,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 
 - [APOLLO_RP](APOLLO_RP): APOLLO RP ON HAVOC 9 -- what it is, what a player sees, what it needs
 - [ARP_ADMINS](ARP_ADMINS): GIVING APOLLO RP ADMIN TO A PLAYER (BY HIS XASH PLAYER ID OR HIS HAVOC9.ORG ACCOUNT)
+- [ARP_AFK](ARP_AFK): THE AFK ROOM
 - [ARP_AIR](ARP_AIR): AIR AND AIRLOCKS
 - [ARP_CARRY](ARP_CARRY): CARRY WEIGHT
 - [ARP_CENTRAL](ARP_CENTRAL): The central roleplay database: what it is and how to set it up

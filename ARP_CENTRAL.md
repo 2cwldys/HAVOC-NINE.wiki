@@ -235,11 +235,17 @@ Off unless you turn it on: tools\central_debug, The dead. It is one switch for e
                     removed with what is in it, and people aboard are put off first.
                     Whoever took the old deed from the body can still put their name on it
                     until the crew claims the ship.
+  Other ships       it was crew of: it is off every crew at once, on every server. A server
+                    that has one of the ships is told in its renews and drops it from the list
+                    it has; a save that still names it is written without it.
+  Money owed to it  (a stall sale while it was away, a scuttled ship's credit) is gone.
   Its homes         are for sale again, on every server. What is in their containers stays.
   Its faction       goes to whoever stands highest, and ends without members.
 ```
 
-Central admins (section 4) and H9's site admins are spared: their characters die as without permanent death.
+Central admins (section 4) and H9's site admins are spared: their characters die as without permanent death, and stay on every crew.
+
+A dead character brought back (The dead, "Bring back") is on its crews again, with what was owed to it, except on a ship a server has at that moment: that server's list would write over it, so the owner takes it on again there (the answer names those ships). h9web migration 47 did the same for the dead from before this: off their crews, kept in their graves.
 
 Cloning Insurance (arp_h9_cloning 1 in arp.cfg; 0: no such item). A doctor sells it for arp_h9_cloning_price credits (250000): on h9_tsrp_hive the Medical Division Cloning Officer, outside the Midgar Lab in Alexandria, by the console of its gate. While permanent death is on, a character that dies with one in its inventory is not buried: the death uses the policy up, and the character comes back as from any death (what it carried goes into the body as at any death on a roleplay map; on an adventure map nothing is taken). With permanent death off it stays where it is and covers the next death that would be permanent.
 

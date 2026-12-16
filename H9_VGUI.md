@@ -846,8 +846,8 @@ What the defaults still meet: the left column overlaps adminchat's amx_tsay and 
 A server is untrusted to the client. The client holds to these, whatever a message says:
 
 ```text
-   Input      A PASSIVE panel (the default, and every MENU unless the
-              player allows the mouse) takes no cursor and no keyboard.
+   Input      A PASSIVE panel (the default, and every MENU but one that
+              asks for the mouse, below) takes no cursor and no keyboard.
               Its number keys reach it the way they reach a text menu
               today, through the slot commands; nothing else is read.
               A MODAL panel shows the cursor, like TS's team menu, and
@@ -855,7 +855,29 @@ A server is untrusted to the client. The client holds to these, whatever a messa
               movement keys still move. One modal at a time; the player's
               cl_h9_vgui_mouse 0 makes every panel passive. This client
               keeps every panel passive, a modal one too (decision 2,
-              section 7): no cursor at all. A text entry
+              section 7): a panel never brings the cursor up by itself.
+              While the cursor IS up (M's ARP menu, I's inventory, or a
+              MENU whose flags ask for the mouse, below), a menu's choice
+              and a panel's button take a double-click: the first click
+              marks it (lit, as the "_" and "^" are under the mouse), a
+              second click on it within the system's double-click time
+              (Windows' GetDoubleClickTime, else 0.4 s; kept between 0.2
+              and 1 s) picks it through CHudMenu::SelectMenuItem, the same
+              menuselect its number key sends; a button sends what its
+              key sends, "h9vgui <id> <ctl> 1". A click on another row or
+              too late only marks; the click is used up, so it never
+              fires the gun. The rule and the row test, laid out as the
+              panel paints it, are h9_vgui_mouse.h (tests\
+              vgui_mouse_test.cpp). cl_h9_vgui_mouse 0 turns it off.
+              A MENU with flag 1 (h9vgui_menu_mouse in h9_vgui.inc; Apollo
+              RP asks for it on a salesman's menu, arp_npc_cursor) brings
+              the cursor up while it is open, through the cursor's one
+              owner, UpdateCursorState, and a moment (0.6 s) past its
+              close, so the page that replaces it keeps the cursor; it
+              goes after that unless M or I holds it up. The player's
+              cl_h9_npc_cursor 0 (or cl_h9_vgui_mouse 0) keeps such a
+              menu keys-only. Walking, the number keys and ESC work as
+              ever. A text entry
               takes keys only after the player clicks into it, and lets
               go on Enter, ESC or a click elsewhere. A server can never
               give focus, read a key, change a binding or run a command.
@@ -1325,9 +1347,11 @@ Step 5. PANELs for everyone: the CTRL types, h9vgui_event, section 8 as the head
 - The web client: the browser draws the fonts (Arial, not Square 721), and it may have no filesystem_stdio interface for the downloads test (4e). Both are worth one run before the web client ships it.
 - The two new menus (legend, nominations) stay text (decision 3).
 - DECISIONS (2026-11-03)
------------------------- The questions this section asked, as they were answered. Any can change. 1  Menus fill the art's full square; a row too wide widens it. 2  Keys only: no panel takes the mouse, for now. 3  Only H9's own menus get the art: other AMX menus stay text, so the
+------------------------ The questions this section asked, as they were answered. Any can change. 1  Menus fill the art's full square; a row too wide widens it. 2  Keys, and a double-click on a choice while the cursor is up (M, I,
 
 ```text
+      or a menu that asked for the mouse at an ARP salesman; 4d).
+   3  Only H9's own menus get the art: other AMX menus stay text, so the
       legend and the nominations stay text until they are sent as raw
       menus with a twin.
    4  The 1b split as designed; the text players' round line stays at
@@ -1359,7 +1383,7 @@ The rules
 - Send only through the stocks. They use engfunc(EngFunc_MessageBegin, MSG_ONE, ...) (AMX Mod X's message_begin refuses a plugin's message under Metamod-R), keep each message under 188 bytes, and send nothing to a player whose client cannot draw it.
 - Have a fallback. A menu through h9vgui_show_menu() and a notice through h9vgui_notice() fall back to text by themselves. For a PANEL, test h9vgui_supported(id) and give everyone else a menu or a chat line.
 - Placement. Anchor your panel (H9V_TL ... H9V_BR); anchors are relative to the client's safe area, and the client moves anything that leaves it back inside. The safe area starts at the top of the screen (a 16 px margin at 1080; TS's kill notices, "is The Specialist" and the sprees, are drawn beneath what the top of it holds) and ends 196 px above the bottom (chat, TS's HUD). Leave the crosshair alone, and the centre column between 0.19 and 0.40 of the height to the HUD's centred messages; a banner anchored H9V_T sits at the top margin. A menu goes in the left column, as AMX text menus do.
-- A panel is passive unless you set the modal flag: no cursor, its number-key buttons and nothing else. Ask for the mouse only for something the player asked for. ESC always closes a panel, and the player may refuse the mouse, or every panel.
+- A panel is passive unless you set the modal flag: no cursor, its number-key buttons and nothing else. A MENU can ask for the cursor while it is open (h9vgui_menu_mouse, 4d), as Apollo RP's salesmen do. Ask for the mouse only for something the player asked for. ESC always closes a panel, and the player may refuse the mouse, or every panel.
 - Images: "#panel", "#banner", or the game's own .tga and .spr files under gfx/vgui/, sprites/ or resource/. Nothing else loads, and nothing is ever downloaded for a panel.
 - A reply is a client command, "h9vgui &lt;id&gt; &lt;control&gt; &lt;value&gt;", that reaches your public h9vgui_event() for your own ids only. Anyone can type one at any time: check your own state before acting on it.
 - Build once, update small: send a panel once, then h9vgui_set_*(); a re-offered menu costs a 30-byte TWIN while its rows stay the same.
@@ -1559,7 +1583,8 @@ An ARP window that the server opened can be put away without closing it and brou
                     A server cannot set a client's cl_ cvars (Xash's cl_filterstuffcmd 1 refuses a stuffed cl_ name), so
                     each option is a command of the client; a stuffed h9_hud_* runs (it has no filtered prefix).
    NO CURSOR        A menu has no cursor of its own: its "_" and "^" work with the mouse only while the cursor is up (the
-                    inventory or another window of the mouse is open). How the mouse looks around is not changed; the keys
+                    inventory or another window of the mouse is open, or a salesman's menu that asks for it, 4d); then a
+                    double-click on a row picks it (cl_h9_vgui_mouse). How the mouse looks around is not changed; the keys
                     do it all instead. The three commands below are unbound; Options, Controls lists them:
                       h9_minimize   "Minimize the newest ARP window": the newest ARP window or menu that is up
                       h9_rollup     "Roll up the newest ARP window": rolls the newest ARP window or menu up, or down when

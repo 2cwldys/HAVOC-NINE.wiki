@@ -1,6 +1,6 @@
 # WEAPON DAMAGES -- the damage of every weapon, as the game builds it
 
-Every number here is read from the weapon table the game compiles (reTS dlls\ts_weapon_info.cpp, built into both mp.dll and client.dll): 44 weapons, TS 3.0's 38 (ids 0 to 37), the PPSh-41 (id 39), the laser rifle (id 40), the Mech's rocket launcher (id 41, not in the table below: see its paragraph), the red laser MG42 (id 42), the smart pistol (id 43), the smart SMG (id 44) and the mining laser (id 45). Id 38 is no game weapon: AMX Mod X's TSX uses it for the throwing knife (section 4), so the game's own table leaves it empty. The table's damage is the shipped 'Sparta' value for the 32 firearms, which overrides the figure in each weapon's own row; the melee, grenade and briefcase rows keep their own. A server can change any of them with a weapons file (the 'customweapons' cvar, written by 'saveweapons'); this is the stock table.
+Every number here is read from the weapon table the game compiles (reTS dlls\ts_weapon_info.cpp, built into both mp.dll and client.dll): 46 weapons, TS 3.0's 38 (ids 0 to 37), the PPSh-41 (id 39), the laser rifle (id 40), the Mech's rocket launcher (id 41, not in the table below: see its paragraph), the red laser MG42 (id 42), the smart pistol (id 43), the smart SMG (id 44), the mining laser (id 45) and the flashlight (id 46, a blow only: section 4). Id 38 is no game weapon: AMX Mod X's TSX uses it for the throwing knife (section 4), so the game's own table leaves it empty. The table's damage is the shipped 'Sparta' value for the 32 firearms, which overrides the figure in each weapon's own row; the melee, grenade and briefcase rows keep their own. A server can change any of them with a weapons file (the 'customweapons' cvar, written by 'saveweapons'); this is the stock table.
 
 ## 1. THE FIREARMS, BY ID
 
@@ -87,6 +87,10 @@ Every number here is read from the weapon table the game compiles (reTS dlls\ts_
   of 100 Mining Cells (caliber 17, its own) and the red laser MG42's bolts. It breaks the crystals of the mining maps
   (docs\ARP_MINING.txt) and barely scratches a player or a monster. It is in no buy menu and no match mode class: the
   Dock Master of a spaceport that sells mining gear has it, and the Crafting Bench makes it.
+
+  The flashlight (id 46) is a tool too: a flashlight in the right hand, the Glock-18's row with no rounds and no
+  shot. Its primary attack is a swing for 10 (the table of blows, section 4); its secondary attack, or the flashlight
+  key, turns its light on and off. It is in no buy menu and no match mode class: Apollo RP's Flashlight item gives it.
 
   The Mech's rocket launcher (id 41) is no gun of the table: a shoulder-fired rocket launcher that only the Mech
   class carries (tsm_class9), in no buy menu and never dropped (the Mech's M60 neither, by any route: tsm_mech_nodrop
@@ -191,11 +195,12 @@ A knife or katana blow is scaled by the melee bar (0 to 100): x(bar x 0.5 + 50) 
   24  M61 Grenade     explosion                                 110 to everything within 300 units,
                                                                 less out to nothing at 1024
   29  Briefcase       (the capture the flag objective)          0
+  46  Flashlight      swing (its primary attack)                10 (flat; 2/3 of it while stunting)
 ```
 
 A thrown blade or grenade in flight shatters what it crosses that it can kill (glass and the like, never a player), taking 0.1 x its speed as the damage.
 
-Weapon 38, the Throwing Knife, is how AMX Mod X's TSX names any thrown blade: a kill or a hit made with one reaches plugins (client_death, client_damage) as weapon 38, whichever knife was thrown, and a kill with it is worth 2 points, as a kung-fu kill is (every other weapon's is worth 1). It is not a game weapon: the game's own ids are 0 to 37, the PPSh-41's 39, the laser rifle's 40, the Mech launcher's 41, the MG42's 42, the smart guns' 43 and 44 and the mining laser's 45, so ts_giveweapon never takes 38.
+Weapon 38, the Throwing Knife, is how AMX Mod X's TSX names any thrown blade: a kill or a hit made with one reaches plugins (client_death, client_damage) as weapon 38, whichever knife was thrown, and a kill with it is worth 2 points, as a kung-fu kill is (every other weapon's is worth 1). It is not a game weapon: the game's own ids are 0 to 37, the PPSh-41's 39, the laser rifle's 40, the Mech launcher's 41, the MG42's 42, the smart guns' 43 and 44, the mining laser's 45 and the flashlight's 46, so ts_giveweapon never takes 38.
 
 ## 5. THE FIREARMS, BY DAMAGE
 

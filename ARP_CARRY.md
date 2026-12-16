@@ -65,10 +65,10 @@ Lines that start with @ are the classes of gun. A gun weighs its class whether i
 
 ```text
    @handgun 1   @handgun_pair 2   @smg 2.5   @smg_pair 4   @shotgun 2.5   @rifle 2.5   @machinegun 6   @barrett 6   @mininglaser 4   @knife 0.3
-   @katana 1.5   @grenade 0.4
+   @katana 1.5   @grenade 0.4   @flashlight 0.3
 ```
 
-The class of each TS weapon (0 to 45) is the table W_CLASS in ARP_H9Carry.sma, the pairs W_PAIR. The adventure's other gear (armor_leather#..., "Leather Vest"; ammo_special#0, "Special Ammo") is weighed by its name: a Vest 1.5, Armor 2.5, a box of ammunition 0.1.
+The class of each TS weapon (0 to 46) is the table W_CLASS in ARP_H9Carry.sma, the pairs W_PAIR. The adventure's other gear (armor_leather#..., "Leather Vest"; ammo_special#0, "Special Ammo") is weighed by its name: a Vest 1.5, Armor 2.5, a box of ammunition 0.1.
 
 Shipped examples: a full stack of 50 crystals is 50 kg, of Voidstone 100 kg: more than anybody carries, so a miner fills up long before a stack does. A piece of ore is 1.5 kg ("Ore = 1.5" is every "... Ore": a stack of 50 is 75 kg), Coal 1 kg; of the Smelter's metals a Titanium Plate and an Iridium Ingot 2 kg each, as a Steel Plate, and Copper Wire, Solder and Silver Contacts 0.2. A rifle or a shotgun is 2.5 kg, two SMGs 4, a machine gun or the Barrett 6, the Mining Laser 4, a box of ammunition 0.1, a uniform 1, the space suit 2, an oxygen tank 1, armour 2.5, a vest 1.5, combat shielding 1, a first aid kit 0.3, a repair kit 0.8, ship fuel and ship scrap 2, a bench 20 to 25 (the Smelter 25), a mech, a ship deed and Cloning Insurance nothing. A spacer with the space suit on, two oxygen tanks, 30 boxes of ammunition, a leather vest on, a can of ship fuel, two first aid kits, three sodas and an AK-47 carries 11.3 of 50 kg: 22 percent (node tools\carry-load.mjs works it out from weights.ini and checks that nothing counts twice).
 

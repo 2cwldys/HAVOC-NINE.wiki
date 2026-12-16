@@ -10,14 +10,14 @@
 ## 1. WHAT IS IN IT
 
 ```text
-  Per map, in apollo-rp\base\addons\amxmodx\configs\arp\maps\<map>\:
+  Per map, in H9ApolloRP\base\addons\amxmodx\configs\arp\maps\<map>\:
     <map>.sql   the jobs (40 rows of INSERT OR IGNORE INTO arp_jobs; the hive's 48) and the properties and doors (section 9). ARP runs it by itself at every start of the map (section 2).
     npcs.ini    the NPCs: ARP_NPCs reads it when the map loads (hive: 35 NPCs, New Byzantium: 32).
     rob.ini     (the hive: 11 profiles) the robberies: ARP_RobMod reads it when the map loads; a shop whose npcs.ini block has a robprofile line naming a profile gets a "* Rob" row in its menu.
     zones.ini   the zones: ARP_Zones reads it when the map loads, and the HUD's Location line names the zone the player stands in (hive: Alexandria, Paradise City, Xenon City; New Byzantium: New Byzantium; section 7).
     arp.ini     (already there) arp_table_jobs "arp_jobs_<map>": the jobs are the map's own, in their own table.
     pay.ini     what a job is paid in place of what its row says: ARP_PayScale reads it when the map loads (section 3). It says "Unemployed" 0 and lists every other job as a comment.
-    propclip.ini  (the hive only) the invisible solid boxes that ARP_PropClip puts on the four bookshelves and bookcases and the ATM machine of Alexandria's lower level that the map left walk-through (docs\APOLLO_RP.txt, section 12).
+    propclip.ini  (the hive only) the invisible solid boxes that ARP_PropClip puts on the four bookshelves and bookcases, the ATM machine of Alexandria's lower level and the 19 leather couches that the map left walk-through (docs\APOLLO_RP.txt, section 12).
     siege.ini   (the hive only) the siege's towns, their claim consoles, the factions' words, the cop doors a siege keeps shut and the holders' names: ARP_Siege,
                 ARP_SiegeClaim and ARP_SiegeDoors read it when the map loads (section 10; docs\ARP_SIEGE.txt).
 
@@ -167,7 +167,7 @@
   that only an admin can give it (its letter g is held by no job right).
   The civilian layer has no letters. The jobs are a starting set: add more with arp_addjob (section 7).
 
-  WHAT A JOB IS PAID (ARP_PayScale; apollo-rp\ORIGIN.txt, item 49). The salary of a row is the base. configs\arp\maps\<map>\pay.ini, read when the map loads, may name a job and give it another
+  WHAT A JOB IS PAID (ARP_PayScale; H9ApolloRP\ORIGIN.txt, item 49). The salary of a row is the base. configs\arp\maps\<map>\pay.ini, read when the map loads, may name a job and give it another
   salary:   "Citizen" 12   (one job to a line, the name as arp_joblist lists it, a whole number from 0 to 100000000; a line that starts with ; is a comment). A line wins over the row, in a database
   that has the row already too (the file's INSERT OR IGNORE never changes a row), so a change of pay is one number and a map change, with no UPDATE and no SQL. Both maps' files say
   "Unemployed" 0 and list every other job as a comment with the salary of its row: remove the ; and change the number. Every salary, a line's too, is then paid at arp_h9_pay_percent per cent

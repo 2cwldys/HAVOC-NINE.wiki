@@ -52,7 +52,7 @@ A game built before 2026-11-05 does not know "assault" or the h9\_as\_ prefix, s
 
 THE MODE on the details line is named, in this order, by:
 
-- what an H9 server says it runs, in tsm_pres_mode: Siege, Capture the Uplink, Wave Survival, Mech Warrior, Assault or Capture the Flag (a server still publishing only tsm_pres_siege reads Siege);
+- what an H9 server says it runs, in tsm_pres_mode: Siege, Capture the Uplink, Wave Survival, Mech Warrior, Assault or Capture the Flag (a server still publishing only tsm_pres_siege reads Siege), or Legacy Roleplay ("legacy": h9_rp_legacy 1, stock Apollo RP on any map, [docs\\LEGACY_ROLEPLAY.txt](LEGACY_ROLEPLAY); the browser reads it from the game description "Legacy Roleplay");
 - the map's name: h9\_te\_ Team Elimination, h9\_siege\_ Siege, h9\_up\_ Capture the Uplink, h9\_mw\_ Mech Warrior, h9\_ws\_ Wave Survival, h9\_as\_ Assault, h9\_dm\_ Deathmatch, h9\_tdm\_ Team Deathmatch, h9\_ctb\_ Capture the Briefcase, h9\_ctf\_ Capture the Flag; a name starting adv\_ Adventure (the city gate's maps; a team game, so without this the browser read Team Deathmatch); a name starting rp\_ or tsrp\_, or holding \_rp\_ or \_tsrp\_ anywhere, Roleplay; then a name starting ctb\_ or holding \_ctb\_ anywhere Capture the Briefcase, and one starting ctf\_ or holding \_ctf\_ Capture the Flag (TS's flag is the briefcase: one game);
 - an H9 server's "match" on any other map: Match Mode;
 - anything else, a stock ts\_ map among them: Deathmatch.

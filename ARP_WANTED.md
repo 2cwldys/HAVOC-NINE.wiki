@@ -161,7 +161,7 @@ In configs\arp\arp.cfg:
                                 (section 1); arp.cfg has 1
 ```
 
-configs\arp\mining_maps.ini: one map's name a line, without .bsp; * for any letters; letter case does not matter; ; a comment. It is read once a map. Keep the three copies alike (apollo-rp\base, ts\ and H9XASH\ts\addons\amxmodx\configs\arp).
+configs\arp\mining_maps.ini: one map's name a line, without .bsp; * for any letters; letter case does not matter; ; a comment. It is read once a map. Keep the three copies alike (H9ApolloRP\base, ts\ and H9XASH\ts\addons\amxmodx\configs\arp).
 
 ```text
    arp_h9_law_fine 500          the fine for each thing

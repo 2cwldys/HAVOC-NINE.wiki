@@ -23,7 +23,7 @@ One database for every HAVOC 9 roleplay and adventure server. A character, with 
                                           arpbars.test.js)
   tools\central_debug\                    a window to look at it and fix a character, and
                                           central_cli.py, the same on the command line
-  apollo-rp\base\addons\amxmodx\scripting\ARP_H9Central.sma
+  H9ApolloRP\base\addons\amxmodx\scripting\ARP_H9Central.sma
                                           the game server's side
   msscript\src\plugin\central.cpp        the adventure plugin's side: its server commands
   msscript\src\character\character.h     what a character's adventure part is, and the
@@ -384,7 +384,7 @@ The host of a local game (the player whose own PC runs it) takes his last save d
   [ ] site delivered and started before any game server is updated. The plugins of
       2026-12-14 need its arp.js and arpships.js ("hold", host_held: section 6) and
       arpspace.js (a password of 1 to 32 characters for the game a player follows his
-      leader into; it took 8 to 32): apollo-rp\ORIGIN.txt, 139 and 146. An older site
+      leader into; it took 8 to 32): H9ApolloRP\ORIGIN.txt, 139 and 146. An older site
       ignores "hold" and refuses the shorter password, and the relay stays shut
   [ ] central_debug connects (REMOTE) and shows the settings
   [ ] central_cli.py maps lists every roleplay and adventure map of this version that players

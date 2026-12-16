@@ -147,23 +147,39 @@ Removed on 12-10 (floating view model hands and a held camera under h9_newrender
 What the bodies bleed stays in the world for a while, in every game for itself (nothing of it goes over the network: the server's H9Gore message says where a hit went, and each game works out the rest). Code: reTS\cl_dll\h9_gore_blood.h (pools, splashes, spurts, trails), h9_gore_wade.h (feet, prints, a cloud in water), h9_gore_stain.h (blood on bodies) and h9_gore.cpp (the game's side); the liquid look is the renderer's, engine-h9-bloodpools.patch (gl_nrblood.c). Tests: reTS\cl_dll\tests\gore_test.cpp (gore_test rules, with gore_blood_checks.h) and gore_pic.cpp (pictures of the blood without a game).
 
 ```text
- Pools          a body that bleeds lies in a pool that grows from under it, as far as the floor goes
-                (not through a wall, not over an edge), and dries from the outline in. A burst head
+ Pools          a body that bleeds lies in a pool from the moment it is seen dead: a puddle at once
+                under its trunk, which follows the body while it falls, then spreads fast and slows,
+                about half its size in a second and all of it by 20 seconds. A man shot dead ends in
+                one about 90 units across; a burst head, a lost limb, more wounds or a bigger body
+                (a monster, by its size) make it bigger. It goes as far as the floor goes (not
+                through a wall, not over an edge), and dries from the outline in. A burst head
                 and a cut limb leave their own small pools, which run into the body's where they
                 meet it. A body keeps its pool and its blood for as long as it lies there.
  Stepping       a fresh pool is something to step in (cl_h9_gore_wade): a quiet squelch, a few
-                drops kicked up, a smear through it, and bloody feet.
- Prints         bloody feet leave prints, left and right, each fainter than the last, for about 14
+                drops kicked up, a smear through it, and bloody feet. Each step in it splashes
+                drops of its blood and rings it, more at a run, hardly any crouched
+                (cl_h9_splashes, which rain puddles share: WEATHER.txt).
+ Prints         bloody feet leave prints, left and right, each fainter than the last, for about 22
                 steps (cl_h9_gore_footprints); running smears them, crouching keeps them neat; a
-                monster's are as big as it is. Each is in its blood's own colour.
+                monster's are as big as it is. Each is in its blood's own colour. While the boots are
+                bloody they print blood, not the weather's snow, sand or wet prints
+                (cl_h9_footprints); a clean rain puddle rinses half of it off.
  Spurts         a hit spurts from the wound: drops, a spray and a mist, more with a harder hit (with
                 a cap), a heavy one in two or three weaker pulses (cl_h9_gore_spurts).
  Trails         the wounded drip as they move, more when badly hurt and fast, the worst leaving a
                 thin smeared trail; a dragged or crawling body smears (cl_h9_gore_trails).
  On bodies      blood shows where a body was hit, on anyone a gib or a spray splashed near by, on
                 boots that stepped in it and on your own first-person hands; wet at first, then dry
-                and darker, running down a little. Rain under the sky washes it off slowly, water at
-                once. A corpse keeps its own. Drawn by the new renderer (h9_nr_bloodmodels).
+                and darker, running down a little. Each is a splash, not a coat: a ragged patch a few
+                inches across round a wound, scattered drops on the side of a bystander that faced
+                the splash, and never more than cl_h9_gore_stains_cover percent (35) of one part of
+                the body, so the model shows through after many hits. It stays cl_h9_gore_stains
+                seconds on the living (150; 0 until washed off or death; shorter under cl_h9_gore_dm)
+                and fades only at the end. Rain under the sky washes it off over a few minutes,
+                water at once, and a player who comes back is clean. A corpse keeps its own. The new
+                renderer draws it wet, then dry (h9_nr_bloodmodels); the old one as a flat picture on
+                the skin where each hit or splash landed. Each player's own: cl_h9_gore_bodyblood
+                (all of it), cl_h9_gore_splash (on bystanders), cl_h9_gore_hands (your hands).
  Blood types    each body bleeds its own: red, an alien's green, a droid's or a machine's oil (dark
                 and glossy), yellow, or none. The adventure's monsters are told apart
                 by the client from their models, so they bleed and leave prints as players do.
@@ -192,4 +208,4 @@ cl_h9_gore_testhit [blood] [force] [kind]  a hit on the body nearest to where yo
                                             hands; give it in thirdperson to see it
 ```
 
-What it leaves out: with the old renderer (h9_newrenderer 0) there is no blood on models, only the wounds and holes gore drew before; the pools are not solid and make no sound but the step's.
+What it leaves out: with the old renderer (h9_newrenderer 0) the blood on models does not shine, run or wash off; the pools are not solid and make no sound but the step's.

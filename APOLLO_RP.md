@@ -1,11 +1,13 @@
 # APOLLO RP ON HAVOC 9 -- what it is, what a player sees, what it needs
 
-Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs with salaries, items, shops, jails and a HUD. H9 carries it whole in apollo-rp\ (apollo-rp\ORIGIN.txt says where it came from and lists every change H9 made to it, items 1 to 129), builds twenty-two of its plugins for The Specialists and lists them in plugins.ini, ARP_Core first.
+Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs with salaries, items, shops, jails and a HUD. H9 carries it whole in H9ApolloRP\ (H9ApolloRP\ORIGIN.txt says where it came from and lists every change H9 made to it, items 1 to 129), builds twenty-two of its plugins for The Specialists and lists them in plugins.ini, ARP_Core first.
+
+This is HAVOC 9's roleplay. A server can run the other one, LEGACY ROLEPLAY, instead: plain stock Apollo RP (the ApolloRP submodule, upstream's own code, with only the bug fixes of H9ApolloRP\legacy\), on any map, with its own configs (configs\arp-legacy\) and its own database (arp_legacy), switched on by the server cvar h9_rp_legacy 1. Nothing of this document applies to it: [docs\\LEGACY_ROLEPLAY.txt](LEGACY_ROLEPLAY) is its guide.
 
 ## 1. WHERE IT RUNS
 
 - Only on a roleplay map: a name that starts with rp\_ or tsrp\_, or holds \_rp\_ or \_tsrp\_, in any case. H9's are h9\_tsrp\_hive and h9\_tsrp\_newbyzantium. On any other map ARP\_Core logs one stand-down line and nothing else of ARP runs: no HUD, no commands, no menus. ts\_matchmode stands down on the same maps (tsm\_enabled 0).
-- build.bat builds and deploys it with the other plugins (also on its own: build.bat apollo), syncs the plugins' includes, and copies apollo-rp\base\addons\amxmodx\configs\arp into the game's configs\arp.
+- build.bat builds and deploys it with the other plugins (also on its own: build.bat apollo), syncs the plugins' includes, and copies H9ApolloRP\base\addons\amxmodx\configs\arp into the game's configs\arp.
 
 ## 2. WHAT A PLAYER SEES
 
@@ -166,7 +168,7 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
   the server's IPv4 address), so a server that changes address would have made every player a new character. A player
   whose game is linked to a havoc9.org account and proves it (h9_presence, h9_presence_challenge 1) keeps his: the
   table arp_ids ties each authid to its account, and a join under another authid finds the character through it.
-  Details, limits and going back: apollo-rp\ARP_IDS.txt. arp_account_wait (30 seconds in configs\arp\arp.cfg; 0 turns
+  Details, limits and going back: H9ApolloRP\ARP_IDS.txt. arp_account_wait (30 seconds in configs\arp\arp.cfg; 0 turns
   the account out) is how long a player no row knows waits for the proof, the HUD saying his account is loading.
   The database is the server's: another server has its own and starts the player fresh, unless the two share one.
 ```
@@ -253,10 +255,10 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
 ## 7. WHERE THINGS ARE
 
 ```text
-  apollo-rp\ORIGIN.txt        what H9 changed, items 1 to 155
+  H9ApolloRP\ORIGIN.txt       what H9 changed, items 1 to 155
   reTS\cl_dll\h9_arphud.cpp   the client's panels for the HUD (client.dll.patch, 30)
-  apollo-rp\ARP_IDS.txt       the account key: design, migration, limits, going back
-  apollo-rp\H9.patch, H9-arpbotjobs.patch, H9-menus.patch, H9-arpfix.patch, H9-arpcontent.patch, H9-arphud.patch, H9-arpaudit.patch, H9-arpevents.patch, H9-arpjobs.patch,
+  H9ApolloRP\ARP_IDS.txt      the account key: design, migration, limits, going back
+  H9ApolloRP\H9.patch, H9-arpbotjobs.patch, H9-menus.patch, H9-arpfix.patch, H9-arpcontent.patch, H9-arphud.patch, H9-arpaudit.patch, H9-arpevents.patch, H9-arpjobs.patch,
                               H9-arpneeds.patch, H9-arpthirst.patch, H9-arpitemhover.patch, H9-arpinventory.patch, H9-arpitemicon.patch, H9-arpweapons.patch, H9-arpplaque.patch,
                               H9-arpitemworld.patch, H9-arpcuff.patch, H9-arpowner.patch, H9-arpiconfix.patch, H9-arpteams.patch, H9-arpteamnotice.patch, H9-arpitemglow.patch, H9-arppay.patch, H9-arpzones.patch, H9-arpthirstkeep.patch, H9-arpctx.patch, H9-arprecruit.patch,
                               H9-arpsiege.patch, H9-arpspace.patch
@@ -304,7 +306,7 @@ Apollo RP (ARP) is a roleplay plugin set for AMX Mod X: a wallet, a bank, jobs w
 
        The name is the jobs table of that map: letters, digits and underscores only, made at the first start (ARP adds the
        job Unemployed to a jobs table that has none). A good name is arp_jobs_<mapname>; H9's maps use exactly that
-       (apollo-rp\base\addons\amxmodx\configs\arp\maps\h9_tsrp_hive\arp.ini). A line that starts with ; is a comment.
+       (H9ApolloRP\base\addons\amxmodx\configs\arp\maps\h9_tsrp_hive\arp.ini). A line that starts with ; is a comment.
     2. Put the map's jobs into that table, either way:
          * a console command, as an admin, on that map:   arp_addjob <name> <salary> <access letters>
            (arp_joblist lists the jobs of the map, arp_setjob <player> <job> gives one);
@@ -924,7 +926,8 @@ THE SETTINGS BEHIND THESE SWITCHES. configs\arp\arp.cfg says above each what it 
         box "x1 y1 z1" "x2 y2 z2" "<model>" "<ox oy oz>" "<ax ay az>"
     Two opposite corners of the world box; the prop's model as the map names it (some ts_model of the map must use it: a line whose model none does is left out and logged); the prop's origin and angles
     (pitch yaw roll). Comment lines start with ';' in column 0; at most 128 boxes. The hive's file holds the four of 2026-11-12: the two shelves of the throne room (entities 231 and 232 of the map)
-    and the bookcases 254 and 340.
+    and the bookcases 254 and 340; the ATM machine of Alexandria's lower level (237); and since 2026-12-16 the hive's 19 leather couches
+    (models/h9/couch_leather-black.mdl), all but the AFK room's, which export-map\h9_tsrp_hive\afkroom.mjs clips in the map itself.
   * HOW TO ADD A PROP. python tools\propclip_tool.py lines h9_tsrp_hive --model "couch_leather" (or --ent <the entity's number in the map>) prints a line for each prop that uses the model; paste them
     into the file, and arp_h9_propclip 0 and then 1 at the console (or a map change) reads the file again. python tools\propclip_tool.py check h9_tsrp_hive --ini <the file> proves every line against the
     map. The tool works out a box from the vertices the model draws (body 0, sequence 0, frame 0) and the prop's angles, never from the model's header: the header's boxes are 0 in these models. A prop

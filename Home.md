@@ -67,6 +67,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [ARP_UNIFORMS](ARP_UNIFORMS): ARP UNIFORMS -- uniform items that put a faction's model on
 - [ARP_WANTED](ARP_WANTED): BOUNTIES AND THE LAW (APOLLO RP) -- how they work
 - [CENTRAL_DEV_KEY](CENTRAL_DEV_KEY): HAVOC 9 DEVELOPER KEY -- central services on a work-in-progress build
+- [LEGACY_ROLEPLAY](LEGACY_ROLEPLAY): LEGACY ROLEPLAY -- stock Apollo RP on a HAVOC 9 server
 - [SPACEDOCK_MEASUREMENTS](SPACEDOCK_MEASUREMENTS): Spacedock pads: the entity, its keys and the sizes
 
 ## Adventure (msscript)

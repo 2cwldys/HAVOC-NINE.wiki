@@ -40,7 +40,7 @@ export-map\transporter.mjs makes one: the pad (a disc with a glowing light in it
    writeFileSync("transporters.ini", transportersIni({ map, transporters: [pad] }));
 ```
 
-export-map\adv_space_asteroid\build.mjs uses it for the mine's transporter and writes out\transporters.ini, which goes to configs\arp\maps\adv_space_asteroid\ in H9XASH and in apollo-rp\base.
+export-map\adv_space_asteroid\build.mjs uses it for the mine's transporter and writes out\transporters.ini, which goes to configs\arp\maps\adv_space_asteroid\ in H9XASH and in H9ApolloRP\base.
 
 ## 4. SETTINGS
 

@@ -40,7 +40,7 @@ Where conflicts are likely:
                           older (November): take nothing from it. Central is already merged
                           into the repository's copy.
   p2p                     The same: the repository's copy is the newest.
-  reTS, apollo-rp         Edited in the TSM folder, copied here before a commit. Compare with
+  reTS, H9ApolloRP        Edited in the TSM folder, copied here before a commit. Compare with
                           main first, so that a newer line of main is not overwritten.
   xash.dll, mp.dll,       Never merge a built file. Merge the source, then build again.
   client.dll, ref_gl.dll,
@@ -302,7 +302,7 @@ The list of 6 December is done, except for seeing it in a game and the test with
 
 ```text
   Commit    only on the owner's word. The secret scan passes. The patch files of the engine
-            and the .patch notes beside changed DLLs are up to date. reTS, apollo-rp and
+            and the .patch notes beside changed DLLs are up to date. reTS, H9ApolloRP and
             tools\central_debug are copied from the TSM folder. COMMANDS.txt, the .cfg files
             and CVARS.md have every new setting and command (the last step of all). Files the game writes are left out.
   Release   not before both modes work together. The site with central goes first, the game

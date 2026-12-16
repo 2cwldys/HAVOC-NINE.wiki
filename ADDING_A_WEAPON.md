@@ -105,7 +105,7 @@ H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket l
                       of its own (the Mech launcher) needs bot code; a plain gun needs none.
 ```
 
-## 7. APOLLO RP (apollo-rp\base\addons\amxmodx\scripting, ORIGIN.txt an item)
+## 7. APOLLO RP (H9ApolloRP\base\addons\amxmodx\scripting, ORIGIN.txt an item)
 
 ```text
   include\ApolloRP_TS.inc   TS_MAX_WEAPONS = TSW_COUNT

@@ -4,7 +4,7 @@ This page lists every addition H9 made to Apollo RP (ARP), the roleplay mod of t
 
 "Stock ARP" is Apollo RP as its authors made it, before H9. Every feature H9 added has a switch with a stock "off", so a server can play stock ARP ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10, says what each switch gives when it is off). Fixes of faults (section 7) and the data files of H9's two maps (.sql, npcs.ini, zones.ini, pay.ini, propclip.ini) need no switch.
 
-HOW TO READ AN ENTRY After each title, in square brackets, is where the detail is. ORIGIN is apollo-rp\ORIGIN.txt; the number is its item.
+HOW TO READ AN ENTRY After each title, in square brackets, is where the detail is. ORIGIN is H9ApolloRP\ORIGIN.txt; the number is its item.
 
 ```text
   What      what the addition is, in one sentence.
@@ -13,7 +13,7 @@ HOW TO READ AN ENTRY After each title, in square brackets, is where the detail i
             the value the plugin has when no file sets it. "arp.cfg" is the value configs\arp\arp.cfg ships. "0 = stock"
             is the value that gives stock ARP. "live" means a change counts at once, "map change" that it counts at the
             next map load. A player's own switch (cl_h9_...) follows.
-  arp.cfg is configs\arp\arp.cfg in the game folder. Its master is apollo-rp\base\addons\amxmodx\configs\arp\arp.cfg.
+  arp.cfg is configs\arp\arp.cfg in the game folder. Its master is H9ApolloRP\base\addons\amxmodx\configs\arp\arp.cfg.
   build.bat copies it, and ARP reads it again at every map load.
 ```
 
@@ -280,8 +280,8 @@ CONTENTS
 
 ```text
      What     shops, gun shops and doctors buy goods too, each by its own list, and every price drifts: buy where it is low, sell where it is high.
-     You see  press E: Buy and Sell (a gun shop has Sell as its fourth row). Sell has the number of your things he buys, and lists those alone; its last row shows what
-              else he buys and for how much. A salesman who buys nothing has no Sell. Pick
+     You see  press E: Buy and Sell (a gun shop has Sell as its fourth row). Sell has the number of your things he buys, and lists those alone (the Mineral Trader's ores
+              and crystals too); with none of them on you it says "You carry nothing that is bought here." A salesman who buys nothing has no Sell. Pick
               one, then 1, 5 or all. (high) and (low) behind a price: 10 percent or more off the normal one. A price that changed while you read is shown again, not charged.
      How      npcs.ini:  buy "Steak 72"  beside  sell "Steak 90". Both H9 maps list what each salesman sells at 80 percent, a gun shop pays 10 percent for a gun, the Black Market 40; both also
               buy the prohibited guns, which the gun shops do not sell, and the adventure's weapons, each as the gun it is, for less the more it is worn. One level for each item at each salesman, 70 to 140
@@ -869,7 +869,7 @@ These have no switch, because each one mends a fault or lets ARP run on H9's gam
   47  The Zones plugin's two faults (5.4).
 ```
 
-7.1  A CHARACTER FOLLOWS THE HAVOC9.ORG ACCOUNT  [apollo-rp\ARP_IDS.txt; ORIGIN 15]
+7.1  A CHARACTER FOLLOWS THE HAVOC9.ORG ACCOUNT  [H9ApolloRP\ARP_IDS.txt; ORIGIN 15]
 
 ```text
      What     H9XASH makes a player's id for each server, so a server that changes its address would have given every
@@ -1126,12 +1126,12 @@ Where a doc has no such line, that is no record of a test. Do not read it as a p
 
 ## 12. WHERE THE DETAIL IS
 
-THE PLUGINS. build.bat builds eighteen of Apollo RP's plugins and lists them in plugins.ini, ARP_Core first. Six are H9's own: ARP_H9Menu, ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_H9Ctx and ARP_PropClip. The rest are Apollo RP's own plugins with H9's changes. apollo-rp\ORIGIN.txt and the H9-*.patch files beside it say what changed in each.
+THE PLUGINS. build.bat builds eighteen of Apollo RP's plugins and lists them in plugins.ini, ARP_Core first. Six are H9's own: ARP_H9Menu, ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_H9Ctx and ARP_PropClip. The rest are Apollo RP's own plugins with H9's changes. H9ApolloRP\ORIGIN.txt and the H9-*.patch files beside it say what changed in each.
 
 ```text
   docs\APOLLO_RP.txt          what a player sees, jobs and pay, the inventory, the tax, the solid props. Section 10
                               is the table of what each switch gives when it is off.
-  apollo-rp\ORIGIN.txt        every change H9 made to Apollo RP (items 1 to 55) and the .patch files beside it
+  H9ApolloRP\ORIGIN.txt       every change H9 made to Apollo RP (items 1 to 55) and the .patch files beside it
   docs\ARP_COMMANDS.txt       every ARP command, and the switches of arp.cfg
   docs\ARP_ADMINS.txt         giving a player ARP admin; giving yourself money, items and a job to test with
   docs\ARP_CONTENT.txt        the jobs, items, shops, NPCs, zones and properties of the two maps

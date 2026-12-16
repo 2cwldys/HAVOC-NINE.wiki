@@ -39,7 +39,7 @@ With h9_nr_water on, the gore's blood pools are liquid (h9_nr_bloodpools): dark 
 
 Blood also shows on bodies (h9_nr_bloodmodels): where a person or a creature was hit or splashed, on boots that stepped in a pool and on your own hands in first person; glossy while it is wet, matte and darker when dry. Rain washes it off.
 
-client.dll hands the blood in each frame (engine-h9-bloodpools.patch). With h9_newrenderer 0, h9_nr_water 0, h9_nr_bloodpools 0 or cl_h9_gore_wade 0 the pools are flat, exactly as before, and with h9_newrenderer 0 or h9_nr_bloodmodels 0 no blood is drawn on models. [docs\\RAGDOLLS.txt](RAGDOLLS) says the rest about the blood.
+client.dll hands the blood in each frame (engine-h9-bloodpools.patch). With h9_newrenderer 0, h9_nr_water 0, h9_nr_bloodpools 0 or cl_h9_gore_wade 0 the pools are flat, and with h9_newrenderer 0 or h9_nr_bloodmodels 0 client.dll draws the blood on models itself, as flat pictures on the skin. [docs\\RAGDOLLS.txt](RAGDOLLS) says the rest about the blood.
 
 ## Every setting
 

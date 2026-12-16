@@ -37,6 +37,8 @@ The map's name decides, as it loads. TS picks its gamerules (teamplay or deathma
 
 Apollo RP runs on roleplay and adventure maps. Whether such a map plays with HAVOC 9's central characters is another list: [ARP_CENTRAL.txt](ARP_CENTRAL), "The central maps".
 
+LEGACY ROLEPLAY is no map name but a server's choice: with h9_rp_legacy 1 a server runs stock Apollo RP in place of HAVOC 9's, on any map, and every server list, the browser, the card and the scoreboard call it Legacy Roleplay whatever the map is named ([docs\\LEGACY_ROLEPLAY.txt](LEGACY_ROLEPLAY)).
+
 CAPTURE THE BRIEFCASE AND CAPTURE THE FLAG are one game in TS. Its flag is the briefcase: a map carries two ts_briefcase entities, one a team (ownerteam 1 and 2), and whoever carries the enemy's to their own scores (reTS dlls\ts_briefcase.h: CTSBriefcase, "the CTF base + flag registry"). TS has no second flag mode, and the stock game decides nothing from a map's name (the one stock map, ctb_deadheat, is teamplay by its own worldspawn "gamemode 2"). So the name only decides what H9 does around it: a name of the capture kind above puts the map on teamplay rules (mp_teamplay 1) with the match mode out, and the Discord card, the website and the server list call it Capture the Briefcase (ctb_) or Capture the Flag (ctf_).
 
 "As the game ships" means the match mode stays out entirely: no warmup or ready-up, no side or class menus, no bots of its own (tsm\_bots is 0 there, or tsm\_briefcase\_bots on a ctb\_ or ctf\_ map), TS's own cash (usecash 0), no mutants (msscript's come only where the match mode plays: tsm\_enabled 1), powerups and weapon rules (weaponrestriction 0, which H9's server.cfg sets to 1 for the match mode: the buy menu works, as in TS's own team deathmatch), and the server browser shows TS's own game name. TS's capture game (ctb\_, ctf\_) is such a map: team deathmatch with the flags. A map's own worldspawn "gamemode" key (1 deathmatch, 2 teamplay, 3 last man standing, 4 The One) still wins over the rules column, as it does in the stock game.
@@ -141,7 +143,7 @@ WAVE SURVIVAL  (ts_survival.amxx, configs\ts_survival.cfg) Side 1 are the surviv
                amx_tsm_ws_mechs (how many mutants play the Mech class).
 ```
 
-MECH WARRIOR  (ts_mechwarrior.amxx, configs\ts_mechwarrior.cfg) The match as in team elimination -- rounds, respawn waves, sudden death -- with the classes cut down: one Officer a side on two lives, as many Mechs as a side likes on three lives each, and the Combat Engineer. Every other class is gone from the class menu, and every bot plays a Mech. A Mech has TS's superjump and takes no fall damage, as every mech's pilot does in any mode (the game library, by the Mech's mark).
+MECH WARRIOR  (ts_mechwarrior.amxx, configs\ts_mechwarrior.cfg) The match as in team elimination -- rounds, respawn waves, sudden death -- with the classes cut down: one Officer a side on two lives, as many Mechs as a side likes on three lives each, and the Combat Engineer. Every other class is gone from the class menu, and every bot plays a Mech. A Mech has TS's superjump and takes no fall damage, as every mech's pilot does in any mode (the game library, by the Mech's mark). ts_matchmode puts the mech models (mech_bm_bot, mech_ins_bot, mech_msr_bot) on the Mechs, here and in the other modes with a Mech class. A bot never picks one for itself, so no bot walks as a mech in deathmatch (rcbot-patch\README.txt, CHANGE 27).
 
 ```text
   Classes      found by their perks in ts_matchmode.cfg's tsm_classN lines (the Officer's,

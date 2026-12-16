@@ -7,8 +7,8 @@
           h9_community.amxx 1.1   ts_rtv.amxx 1.0-h9.2   h9_compete.amxx 1.2
           ts_floatchat.amxx 1.0   h9_rank.amxx 1.0   h9_link.amxx 1.0
           h9_msgstats.amxx 1.0   h9_staticprops.amxx 1.0   h9_p2p.amxx 1.0   h9_radio.amxx 0.1
-          h9_fallbackmodel.amxx 0.1   h9_attachments.amxx 1.0
-          Apollo RP (ARP_*.amxx, apollo-rp\ORIGIN.txt)
+          h9_fallbackmodel.amxx 0.1   h9_attachments.amxx 1.0   H9_RpMode.amxx 1.0
+          Apollo RP (ARP_*.amxx, H9ApolloRP\ORIGIN.txt)
 ```
 
 ===============================================================================
@@ -2593,21 +2593,21 @@ tsrp_roambots_insurgency_set &lt;2|1|0&gt; [who]  (server command: the server co
      roamforget commands sent and citizens replaced.
 ```
 
-=============================================================================== APOLLO RP  (ARP_*.amxx; apollo-rp\ in TSM, ORIGIN.txt says from where) ===============================================================================
+=============================================================================== APOLLO RP  (ARP_*.amxx; H9ApolloRP\ in TSM, ORIGIN.txt says from where) ===============================================================================
 
-Apollo RP, github.com/DouglasSherk/Apollo-RP, copied whole with H9's changes (apollo-rp\H9.patch): jobs, money and a bank, items, property and door keys, jail, robbing, NPCs, zones and roleplay chat. Its own help is in the game: arp_help in the console, /menu in chat.
+Apollo RP, github.com/DouglasSherk/Apollo-RP, copied whole with H9's changes (H9ApolloRP\H9.patch): jobs, money and a bank, items, property and door keys, jail, robbing, NPCs, zones and roleplay chat. Its own help is in the game: arp_help in the console, /menu in chat.
 
 WHICH MAPS. Roleplay maps only -- rp\_ or tsrp\_ at the start of the name, or \_rp\_ or \_tsrp\_ in it, the match mode's own test. On any other map ARP\_Core pauses every ARP plugin before they do anything: they stay loaded (amx\_plugins lists them as paused) and touch nothing, not the map, the database or a player.
 
 ITS DATA. One SQLite database, addons\amxmodx\data\sqlite3\arp.sq3 (arp.ini: arp_sql_type, arp_sql_db), opened only on a roleplay map. Players' money, jobs and items are shared by every roleplay map; a map's properties, doors and keys are its own, in tables named after it: arp_property_&lt;map&gt;, arp_doors_&lt;map&gt;, arp_keys_&lt;map&gt;. Its NPCs, jail, rob spots and zones are files in configs\arp\maps\&lt;map&gt;\ -- without that folder the map runs ARP with none of them, and the core logs "Configuration directory missing".
 
-FILES. build.bat builds ARP_Core, ARP_Commands, ARP_Config, ARP_HUD, ARP_HungerMod, ARP_Items, ARP_JailMod, ARP_NPCs, ARP_RobMod, ARP_TalkArea, ARP_Zones, ARP_TS, ARP_H9Menu, ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_PropClip, ARP_H9Ctx, ARP_Siege, ARP_SiegeClaim, ARP_SiegeDoors and ARP_SiegeAlarm, lists them in plugins.ini with ARP_Core first, and installs configs\arp\ (arp.ini, arp.cfg, the maps' folders), models\arp and sound\arp. Edit them in apollo-rp\ in TSM: build.bat copies them over the game's. "build.bat apollo" builds Apollo RP alone.
+FILES. build.bat builds ARP_Core, ARP_Commands, ARP_Config, ARP_HUD, ARP_HungerMod, ARP_Items, ARP_JailMod, ARP_NPCs, ARP_RobMod, ARP_TalkArea, ARP_Zones, ARP_TS, ARP_H9Menu, ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_PropClip, ARP_H9Ctx, ARP_Siege, ARP_SiegeClaim, ARP_SiegeDoors and ARP_SiegeAlarm, lists them in plugins.ini with ARP_Core first, and installs configs\arp\ (arp.ini, arp.cfg, the maps' folders), models\arp and sound\arp. Edit them in H9ApolloRP\ in TSM: build.bat copies them over the game's. "build.bat apollo" builds Apollo RP alone.
 
 ITS MENUS. A player whose game draws H9 VGUI (h9_vgui 1, cl_h9_vgui 1) sees each of ARP's menus -- /menu, /items, the shops, the doctor, the gunshop, the bank and ATM, the phone, the jail, the lock pick, the fine and job offers, the gun attachments, arp_config -- as a panel on H9's purple art, with the same number keys, pages (8 Back, 9 More, 0 Exit) and handlers; any other player gets the TS text menu as before. include\ApolloRP_VGui.inc, [docs\\H9_VGUI.txt](H9_VGUI) 1e lists them. h9_vgui is the server's switch for every H9 panel, arp_h9_vgui (default 1) its switch for Apollo RP's menus alone, and cl_h9_arpvgui 0 the player's.
 
 ITS HUD. The HUD at the left of the screen -- the title with the city's name, the wallet, the bank, the payday, the salary, the job, and the lines other plugins add (jail status, the zone) -- is an AMX Mod X text HUD for every player but one whose game draws H9 VGUI: that player is sent it as panels on H9's purple art, in the game's fonts, in a user message, H9ArpHud (docs\APOLLO\_RP.txt, 2). The second and third HUDs (arp\_hud2: the needs, below; arp\_hud3: the out-of-character chat) and the short notice (arp\_hud4: what you look at, ammo loaded up; what you look at is the plaque, below) are panels too, each where arp\_hudN\_x and \_y put the text HUD, to the nearest corner or side; the top panel of the left column stands under TS's weapon select bar. arp\_hud\_panel is the server's switch: 1 (the default) sends the panels to the games that draw them, 0 sends everyone the text HUD. The player's cl\_h9\_arphud 0 (or cl\_h9\_vgui 0) gives that player the text HUD whatever the server says; the server's 0 gives it to everyone whatever the player says. arp\_hud\_refresh (10, 5 to 60) is the seconds before a HUD that has not changed is sent again; a changed one goes at once. arp\_hudstate (a console command: the server's, or an ARP admin's, whose job has arp\_admin\_access) lists each player, which HUD he is sent and why (his \_h9arphud key, the server's switches), how many messages he has had and the last lines sent to him, so a server can be checked with nobody at the screen. The log has a line when a player's HUD changes between the two and one when the first panel update goes to him. A plugin gives a HUD line a kind with ARP\_AddHudItemKind (include\ApolloRP\_HUD.inc: HUDK\_TITLE, \_WALLET, \_BANK, \_PAYDAY, \_SALARY, \_JOB, \_STATUS; ARP\_HUD does; ARP\_AddHudItem is HUDK\_EXTRA), which is what a player's cl\_h9\_arphud\_&lt;kind&gt; switches act on. THE NEEDS. A need is a line of kind HUDK\_NEED, the text "&lt;label&gt;: &lt;0 to 100&gt;%", in the second HUD: a plugin that owns one adds it from its HUD\_Render handler with ARP\_AddNeedItem(id, "Hunger", value). A player with panels sees a panel headed Needs, at the top right in the stock arp.cfg, with a row for each: the label, a bar (green at 0, yellow, red from 75, marks at 75 and 90) and the number; every other player has the line as text, "Hunger: 42%", in the second HUD's place, and "Starving" (a HUDK\_STATUS line) under it from 90. ARP\_HungerMod adds hunger while arp\_hunger\_enabled is 1 and thirst while arp\_thirst\_enabled is 1 (the plugin's defaults, which the shipped arp.cfg keeps), a row each, for a living player whose character has loaded. Thirst rises about twice as fast as hunger (a point about every 45 seconds), is kept in the database as hunger is (a table of its own, arp\_h9\_thirst; arp\_h9\_thirst\_keep), so a player who joins again has the thirst he left with, and one who dies starts again at 0, as with hunger, and only a drink quenches it: Soda by 35 and Milk by 30, which still heal their hunger (a thirsty player may drink with no hunger to heal), a Water Bottle by 40 (arp\_h9\_water) and a drinking fountain by 20 (arp\_h9\_fountains). With arp\_h9\_starve 1 hunger and thirst are heard above 90, and both at 100 kill. By itself thirst slows nobody and costs no salary; from 90 a status line "Dehydrated" shows under the bars, and hunger's effects at 75 and 90 are hunger's alone.
 
-ITS PLAYERS. A character (wallet, bank, job, items, keys, the property it owns) is kept under a key, the player's authid. On H9XASH the authid is made per server (ID\_ and an MD5 of the player's id and the server's IPv4 address), so it changes with the server's address, and with it the character a player finds. A player whose game is linked to a havoc9.org account and proves it (h9\_presence 1.9, h9\_presence\_challenge 1) keeps his: the table arp\_ids lists each authid with the account it was seen with, the first authid of an account is its character's key, and a join under another authid finds it. No row of the other tables is changed: the table is made beside them at the first start, and going back is dropping it (apollo-rp\ARP\_IDS.txt). The proof comes a second or two after a player is in game and up to 20 seconds after a map starts, so a player no row knows waits for it (the HUD says his account is loading) for up to arp\_account\_wait seconds (30; 0 leaves the account out, the authid alone as before) before he is made a character of his own. A game that cannot prove an account (a Steam client, an unlinked or older H9XASH, a bot) uses its authid.
+ITS PLAYERS. A character (wallet, bank, job, items, keys, the property it owns) is kept under a key, the player's authid. On H9XASH the authid is made per server (ID\_ and an MD5 of the player's id and the server's IPv4 address), so it changes with the server's address, and with it the character a player finds. A player whose game is linked to a havoc9.org account and proves it (h9\_presence 1.9, h9\_presence\_challenge 1) keeps his: the table arp\_ids lists each authid with the account it was seen with, the first authid of an account is its character's key, and a join under another authid finds it. No row of the other tables is changed: the table is made beside them at the first start, and going back is dropping it (H9ApolloRP\ARP\_IDS.txt). The proof comes a second or two after a player is in game and up to 20 seconds after a map starts, so a player no row knows waits for it (the HUD says his account is loading) for up to arp\_account\_wait seconds (30; 0 leaves the account out, the authid alone as before) before he is made a character of his own. A game that cannot prove an account (a Steam client, an unlinked or older H9XASH, a bot) uses its authid.
 
 ITS JOBS, BY MAP. The jobs are shared by every roleplay map unless a map names a table of its own: configs\arp\maps\&lt;map&gt;\ arp.ini with the line  arp_table_jobs "arp_jobs_&lt;map&gt;"  (read after the server's configs\arp\arp.ini; H9's two maps do this, so the Ministry of Defense ranks are theirs alone). Jobs go into it with arp_addjob &lt;name&gt; &lt;salary&gt; &lt;access&gt; on that map or with the map's own SQL file (run by ARP itself at map start, below). arp_joblist [first] (a player's console; 30 jobs to a page, then it says which number to type next) lists the map's jobs: number, JOBID, name, salary, access letters; /menu has it as Jobs on this map. A character whose job a map does not have is Unemployed there and keeps his saved job for the map that has it. [docs\\APOLLO_RP.txt](APOLLO_RP), section 8.
 
@@ -2838,7 +2838,7 @@ ITS CONTEXT MENU. ARP\_H9Ctx (docs\ARP\_INVENTORY.txt, 10) answers the use key (
        Nothing is sent. <user> and <target> are a number from 1 to the slots or a part of a name.
 ```
 
-ITS PROP COLLISION. ARP_PropClip ([docs\\APOLLO_RP.txt](APOLLO_RP), section 12) puts an invisible solid box on each prop of a roleplay map that has no collision of its own. A ts_model, the studio-model prop of a Specialists map (a bookshelf, a couch), is spawned with a box of size 0, and the engine leaves a solid with no size out of a player's movement, so players and bots walk through it. The boxes are the lines of configs\arp\maps\&lt;map&gt;\propclip.ini, one prop to a line; they stop players and bots, and most bullets, and are not drawn. h9_tsrp_hive has five, the two bookshelves of the Lord Minister's throne room, two bookcases and the ATM machine of Alexandria's lower level; a map with no propclip.ini of its own has none. tools\propclip_tool.py makes the lines from the map and the props' models; the file's own header says how to add a prop. arp_h9_central  (cvar, default 1; configs\arp\arp.cfg)
+ITS PROP COLLISION. ARP_PropClip ([docs\\APOLLO_RP.txt](APOLLO_RP), section 12) puts an invisible solid box on each prop of a roleplay map that has no collision of its own. A ts_model, the studio-model prop of a Specialists map (a bookshelf, a couch), is spawned with a box of size 0, and the engine leaves a solid with no size out of a player's movement, so players and bots walk through it. The boxes are the lines of configs\arp\maps\&lt;map&gt;\propclip.ini, one prop to a line; they stop players and bots, and most bullets, and are not drawn. h9_tsrp_hive has 24, the two bookshelves of the Lord Minister's throne room, two bookcases, the ATM machine of Alexandria's lower level and the 19 leather couches (the AFK room's is clipped in the map); a map with no propclip.ini of its own has none. tools\propclip_tool.py makes the lines from the map and the props' models; the file's own header says how to add a prop. arp_h9_central  (cvar, default 1; configs\arp\arp.cfg)
 
 ```text
        1: on a server havoc9.org authenticates, characters are kept in HAVOC 9's central database and Apollo RP's admins are the central ones (ARP_H9Central). 0: the
@@ -3199,7 +3199,7 @@ ITS PRICES ([docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS)). arp_h9_market  (cva
        msscript's word that a salesman was killed; ARP_H9Wanted gives the five stars. Not for admins.
    arp_h9_shopbuy  (cvar, plugin default 0; configs\arp\arp.cfg ships "1")
        What the salesmen buy (shops, gun shops, doctors). 1: a salesman buys the items his block of npcs.ini lists with  buy "Item_Name price" , written as a sell line, and his
-       menu starts with Buy and Sell. Sell lists what the player carries and this salesman buys; its last row shows what else he buys. He never pays more than nine tenths of what he asks for the same item himself. A line  buy "* 5"  has him buy anything else for 5 percent of the
+       menu starts with Buy and Sell. Sell lists only what the player carries and this salesman buys ("You carry nothing that is bought here." when that is nothing). He never pays more than nine tenths of what he asks for the same item himself. A line  buy "* 5"  has him buy anything else for 5 percent of the
        lowest price it has on the map (5 credits when nobody on the map trades it, 1 for a uniform), moved by the market as every price, but no quest item and no ship's deed: the
        hive's Scrap Dealer. 0: they only sell. The plugin's own default is 0. Live.
 ```
@@ -5696,7 +5696,7 @@ cl_h9_arpinv_state [item name]  what this game has read of the inventory, the
                                  most 16. Saved. H9's client.dll
  cl_h9_gore_footprints 0|1       feet that stepped in blood leave prints, left
                                  and right, each fainter than the last, for
-                                 about 14 steps in the blood's own colour (1);
+                                 about 22 steps in the blood's own colour (1);
                                  running smears them, crouching keeps them
                                  neat; a monster's are as big as it is. 0 none.
                                  Off with cl_h9_gore 0. Saved. H9's client.dll;
@@ -5716,6 +5716,34 @@ cl_h9_arpinv_state [item name]  what this game has read of the inventory, the
                                  hurt and moving fast, the worst leaving a thin
                                  smeared trail; a dragged or crawling body
                                  smears (1). 0 none. Saved. H9's client.dll
+ cl_h9_gore_bodyblood 0|1        blood on bodies at all (1): where they were
+                                 hit, splashed on bystanders, on boots and on
+                                 your own hands, in both renderers. 0 none, the
+                                 pools, sprays and prints stay. The new renderer
+                                 draws it with h9_nr_bloodmodels 1, the old one
+                                 as flat marks on the skin. Saved. H9's
+                                 client.dll
+ cl_h9_gore_stains <seconds>     how long blood stays on the living (150): it
+                                 dries darker and matte and fades only in its
+                                 last fifth; 0 until it is washed off or he
+                                 dies. Rain washes it off over a few minutes,
+                                 water at once, coming back to life cleans
+                                 him; a corpse keeps its own. cl_h9_gore_dm
+                                 shortens it on TS's own maps. Saved
+```
+
+cl_h9_gore_stains_cover &lt;percent&gt;
+
+```text
+                                 the most of one part of a body (a bone's) the
+                                 blood may cover (35): splash-sized patches a
+                                 few inches across, so after many hits most of
+                                 the model still shows. 5 the least. Saved
+ cl_h9_gore_splash 0|1           blood from others' wounds, gibs and lost limbs
+                                 on whoever stands near, as scattered drops on
+                                 the side facing it (1). Saved
+ cl_h9_gore_hands 0|1            blood on your own first-person hands (1).
+                                 Saved
 ```
 
 cl_h9_gore_testpool [blood] [size]
@@ -5739,7 +5767,7 @@ cl_h9_gore_testfeet [steps] [blood]
 
 ```text
                                  your feet as if you had walked through a pool
-                                 (14 steps, red). H9's client.dll
+                                 (22 steps, red). H9's client.dll
 ```
 
 cl_h9_gore_testself [blood] [hits]
@@ -5787,6 +5815,22 @@ cl_h9_gore_testself [blood] [hits]
  cl_h9_weather_volume <0-1>      how loud rain, wind, sand and thunder are (0.8).
                                  Saved
  cl_h9_breath 0|1                breath in the cold (1). Saved
+ cl_h9_footprints 0|1            prints of feet (1): in snow and in sand, in
+                                 both renderers (the old one a pale print in
+                                 the snow); wet ones for about 10 steps after a
+                                 foot steps in a rain puddle (the new
+                                 renderer's puddles): dark, a little green
+                                 from acid rain, carried indoors, dry in about
+                                 a minute. Players, bots and monsters near you.
+                                 Bloody boots print blood instead
+                                 (cl_h9_gore_footprints). cl_h9_gore 0 leaves
+                                 these. Saved. H9's client.dll
+ cl_h9_splashes 0|1              a foot in a rain puddle splashes (1): drops
+                                 that arc out and fall, a ring and a quiet wet
+                                 step, more at a run and from a landing, hardly
+                                 any crouched; a foot in a fresh pool of blood
+                                 throws drops of it (with the gore on). Needs
+                                 cl_h9_weather 1 or 2. Saved. H9's client.dll
  cl_h9_weather_notice 0|1|2      as the weather turns, a line in the event log
                                  ("A storm is brewing.") and a short blue flash
                                  of the screen when rain or snow begins, sand
@@ -7314,6 +7358,26 @@ FALLBACK MODEL  (h9_fallbackmodel.amxx, configs\h9_fallbackmodel.cfg)
                                       from the cfg file at map start (the model is
                                       precached then); a name not installed is
                                       logged and ignored
+```
+
+LEGACY ROLEPLAY  (H9_RpMode.amxx; [docs\\LEGACY_ROLEPLAY.txt](LEGACY_ROLEPLAY))
+
+```text
+ h9_rp_legacy              0          1: Legacy Roleplay, stock Apollo RP in place of
+                                      HAVOC 9's roleplay, on any map. 0: HAVOC 9's
+                                      roleplay, as before. Its own plugins
+                                      (plugins\legacy\), configs (configs\arp-legacy\)
+                                      and database (arp_legacy); every server list
+                                      calls the server Legacy Roleplay, and HAVOC 9
+                                      does not authenticate it. Read 8 seconds into a map and when it
+                                      changes; when the other set runs, H9_RpMode
+                                      writes configs\plugins-arp.ini (or deletes it)
+                                      and loads the map again, once. In server.cfg
+ arp_legacy_vgui           0          1: Legacy's stock menus as H9 VGUI panels for a
+                                      player on the H9 client whose cl_h9_arpvgui is
+                                      not 0. 0: the stock text menus for everyone.
+                                      Registered by H9_RpMode, read by Legacy's plugins
+                                      only, whenever a menu opens
 ```
 
 P2P JOIN  (h9_p2p.amxx, configs\h9_p2p.cfg from h9_p2p.cfg.example; none of these is in the server's rules, and the host token is in p2p.ini, never in a cvar)

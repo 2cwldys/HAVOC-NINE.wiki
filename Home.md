@@ -62,6 +62,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [ARP_TAGS](ARP_TAGS): TAGS
 - [ARP_TAX_CHECKS](ARP_TAX_CHECKS): THE ARP PROPERTY TAX -- TO CHECK (docs\APOLLO_RP.txt 11 says what it is, 10 the table of switches)
 - [ARP_TRANSPORTERS](ARP_TRANSPORTERS): TRANSPORTER PADS
+- [ARP_TREASURY](ARP_TREASURY): TOWN TREASURIES AND TAXES
 - [ARP_UNIFORMS](ARP_UNIFORMS): ARP UNIFORMS -- uniform items that put a faction's model on
 - [ARP_WANTED](ARP_WANTED): BOUNTIES AND THE LAW (APOLLO RP) -- how they work
 - [CENTRAL_DEV_KEY](CENTRAL_DEV_KEY): HAVOC 9 DEVELOPER KEY -- central services on a work-in-progress build

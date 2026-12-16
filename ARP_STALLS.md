@@ -1,6 +1,6 @@
 # MARKET STALLS
 
-ARP_H9Stalls.sma, arp_h9_stalls. A player sets a stall down in a town's market, fills it with things at his own prices and gives it a name. Anybody can walk up, press E and buy. The money goes into the owner's bank, also while he is not on the server, less the town's sales tax. A stall cannot be shot or blown up; admins can pick one up or destroy it, and the police can look for contraband in it.
+ARP_H9Stalls.sma, arp_h9_stalls. A player sets a stall down in a town's market, fills it with things at his own prices and gives it a name. Anybody can walk up, press E and buy. The money goes into the owner's bank, also while he is not on the server, less the town's stall tax. A stall cannot be shot or blown up; admins can pick one up or destroy it, and the police can look for contraband in it.
 
 ```text
   1. For players                     4. Settings                        7. Files
@@ -24,7 +24,7 @@ YOUR STALL. Press E on it and its window opens beside your inventory: 24 places.
 - What cannot be sold at a stall: the gear of the adventure (each piece has its own grade), a Ship Deed, and another Market Stall.
 BUYING. Walk up to somebody's stall and press E. The menu shows what is for sale, how many and the price of one. Pick a thing, then how many: 1, 5, 10, 50 or all. It is paid from your wallet first and the rest from your bank. You need room for it in your items.
 
-THE MONEY. Every sale goes into the owner's bank at once if he is on this server, and else at his next login, less the sales tax (arp_h9_stalls_tax, 5 percent). The tax goes to the treasury of the town whose market it is (ARP_PropertyTax's towns), as with the property tax. An owner on the server is told what sold, and for how much.
+THE MONEY. Every sale goes into the owner's bank at once if he is on this server, and else at his next login, less the stall tax. The tax goes to the treasury of the town whose market it is (ARP_PropertyTax's towns), as with the property tax, and the officers of the town's holder spend it at the town's treasury console ([docs\\ARP_TREASURY.txt](ARP_TREASURY)). The rate is the holder's own, set at that console (0 to arp_h9_treasury_stall_max); a holder that has set none, and every map without ARP_H9Treasury, takes arp_h9_stalls_tax (5 percent). An owner on the server is told what sold, and for how much.
 
 A STALL IS NOT BROKEN. Shots, blades and explosions do nothing to it. A map change leaves it where it was, full.
 
@@ -79,7 +79,8 @@ In configs\arp\arp.cfg:
    arp_h9_stalls_map       24             stalls on a map in all (32 at most)
    arp_h9_stalls_apart     96             the least units between two stalls
    arp_h9_stalls_reach     110            how far from the stall somebody may be who buys, stocks or picks it up
-   arp_h9_stalls_tax       5              the sales tax in percent, 0 to 50; 0: none
+   arp_h9_stalls_tax       5              the stall tax in percent, 0 to 50, of a town's holder that has set none at its treasury console
+                                          (docs\ARP_TREASURY.txt), and of every map without ARP_H9Treasury; 0: none
    arp_h9_stalls_model     models/arp/craftbench.mdl   what a stall looks like (read when the map loads). For now the Crafting Bench's model: a rusted stall of its
                                           own is still to be made.
 ```
@@ -128,7 +129,7 @@ A stall is two entities: the stall that is seen (an info_target, solid, never da
 - Build a Market Stall at a Crafting Bench: every market of the map shows its mark and its glowing edge, to you alone (a second player without a stall sees nothing). Use it outside a market: it says to go to one. Use it in the plaza of Paradise City: it stands.
 - A second one: refused. Too close to another stall: refused.
 - E on it: the window. Drag things in and out. CTRL+E: Prices, give one a price; Name it; Turn it.
-- A second player: E shows the name and what is for sale; buy 1 and all. His wallet, then his bank, goes down; the owner's bank goes up by the price less 5 percent; Paradise City's treasury by the tax.
+- A second player: E shows the name and what is for sale; buy 1 and all. His wallet, then his bank, goes down; the owner's bank goes up by the price less 5 percent (the stall tax of the town's holder); Paradise City's treasury by the tax. The holder's officers set Stall tax to 10 at the treasury console: the next sale keeps back 10 percent.
 - The owner leaves; the second player buys again; the owner comes back: the money is in his bank.
 - Shoot it, throw a grenade at it: nothing.
 - A police officer: E, "look for contraband", seize something.

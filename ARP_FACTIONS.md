@@ -18,7 +18,8 @@ The Middle Sea Republic and the Insurrection are built in and stay as they are. 
        Promote and dismiss          only people of a lower rank than one's own
        Take money from the bank
        Use the faction's ships      see SHIPS
-       Leader's rooms in our towns  see TOWNS; it is also the right to take back properties in those towns (/seize)
+       Leader's rooms in our towns  see TOWNS; it is also the right to take back properties in those towns (/seize) and to
+                                    open their treasury consoles and set the faction's taxes
    The leader may do all of it.
 ```
 
@@ -128,7 +129,7 @@ With team play (arp_teamplay 1) all player-made factions share one team, the fou
 
 ## 3. TOWNS
 
-A faction takes a town as the built-in sides do: one of its members claims the console ([docs\\ARP_SIEGE.txt](ARP_SIEGE)). The town's plaques, doors and the "Held by:" line name the faction. Its members pass the town's doors; the leader's rooms open to ranks with that right. The leader and the ranks with the right "Leader's rooms in our towns" also take back the properties of its towns with /seize (arp_h9_town_seize; [docs\\ARP_SIEGE.txt](ARP_SIEGE), section 6). It is the same right on purpose: the faction window draws five rights, and a sixth would need a new game client. A leader who does not want a rank to take properties back takes the right from it. When a faction that holds a town ends, the town goes back to the Republic. By hand: arp_h9_siege_hand &lt;town&gt; f&lt;number&gt;, with the number of arp_h9_faction list.
+A faction takes a town as the built-in sides do: one of its members claims the console ([docs\\ARP_SIEGE.txt](ARP_SIEGE)). The town's plaques, doors and the "Held by:" line name the faction. Its members pass the town's doors; the leader's rooms open to ranks with that right. The leader and the ranks with the right "Leader's rooms in our towns" also take back the properties of its towns with /seize (arp_h9_town_seize; [docs\\ARP_SIEGE.txt](ARP_SIEGE), section 6). It is the same right on purpose: the faction window draws five rights, and a sixth would need a new game client. A leader who does not want a rank to take properties back takes the right from it. THE TOWN'S TREASURY. The same right opens the treasury console of a town the faction holds ([docs\\ARP_TREASURY.txt](ARP_TREASURY)): its balance, withdraw and deposit, a bonus to every member who is on, the faction's capital (the town the pay tax goes to) and the faction's rates of sales, stall and pay tax, which hold in every town it holds. "Faction bank" on the console moves money from the treasury into the faction's bank and back; it needs "Take money from the bank" too. The ranks with the town right find "Town taxes and treasury" in /menu and in the faction's menu (the faction window has no row for it): it opens the rates without a console. On a central server the move into or out of the bank is one step of the central books, like any other of the bank's. Every member pays the faction's pay tax on his paychecks to its capital, whatever his job: it comes before the tax of the side he works for. The faction's menu says it: "Pay tax 5% to Xenon City" (or "No capital: no pay tax" for its town officers). The faction's own pay to its ranks is not taxed. When a faction that holds a town ends, the town goes back to the Republic. By hand: arp_h9_siege_hand &lt;town&gt; f&lt;number&gt;, with the number of arp_h9_faction list.
 
 ## 4. SHIPS
 

@@ -8,6 +8,7 @@ Two halves. Apollo RP's plugin ARP_H9Guards.amxx decides where the posts are, wh
 
 ```text
        post <x> <y> <z> <yaw> [town <key>] [side msr|ins|pro|neutral|<faction number>] [count <1-4>] [model <player model>] [gun <weapon>]
+            [name "<text>"]
        nopost <x> <y> <z> <radius>
        noauto
    post: a post at a standing player's origin (the numbers of the console's showpos), facing yaw. nopost: no automatic post within the radius.
@@ -19,6 +20,9 @@ Two halves. Apollo RP's plugin ARP_H9Guards.amxx decides where the posts are, wh
                        mininglaser). Its p_ model is in their hand and they stand as it is held: the M60 and the Mining Laser two-handed, the
                        heavy guns' stance (idle_twohanded, aim_twohanded, shoot_twohanded). A guard's Mining Laser hits as the M60 does; knocked
                        out of his hand it lies there as a Mining Laser for whoever takes it.
+       name "<text>"   what its guards are called on the look-at plaque, instead of their side's name ("Guard" for a neutral post): in quotes,
+                       spaces allowed, up to 31 letters. The hive's Mineral Trader's guard is name "Proletarian Miner". Read as the map starts,
+                       as the other words are.
    msscript reads the model and gun words from guards.ini as the map starts and precaches what they name: a change to them needs a map change.
    A gun the game library lacks (the Mining Laser without reTS's h9_mininglaser) is left out, and the side's weapons are carried alone.
 ```
@@ -49,7 +53,7 @@ The guards and the hunters are two uses of one faction soldier. With arp_h9_fact
 ## 4. FOR THE SERVER'S HOST
 
 - arp_h9_guards_show (ARP_H9Guards): the posts, their side, town and count. msscript_guards (msscript): the soldiers, their state and target.
-- Between the two halves: ARP_H9Guards tells msscript `msscript_guard_post &lt;n&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;yaw&gt; &lt;side&gt; &lt;model&gt; &lt;count&gt; [gun]` (or `&lt;n&gt; off`), `msscript_hunt &lt;player&gt; &lt;side&gt; &lt;count&gt; &lt;model&gt;` and `msscript_hunt_end &lt;player&gt;`, and publishes arp_h9_guard_foes ("side:id,id;side:...") twice a second. msscript answers `arp_h9_guard_hurt &lt;side&gt; &lt;attacker&gt;`, `arp_h9_guard_killed &lt;side&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;killer&gt; &lt;hunted&gt;` and `arp_h9_guard_gone &lt;side&gt; &lt;hunted&gt;`; its salesmen (arp_h9_salesmen) `arp_h9_salesman_hurt &lt;npc&gt; &lt;player&gt;`. Sides: 1 the Republic, 2 the Insurrection, 3 the Proletarians, 99 a neutral post, 100 + the number of a player-made faction.
+- Between the two halves: ARP_H9Guards tells msscript `msscript_guard_post &lt;n&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;yaw&gt; &lt;side&gt; &lt;model&gt; &lt;count&gt; [gun] ["name"]` (or `&lt;n&gt; off`; a post with a name and no gun sends - for its gun, which msscript reads as none), `msscript_hunt &lt;player&gt; &lt;side&gt; &lt;count&gt; &lt;model&gt;` and `msscript_hunt_end &lt;player&gt;`, and publishes arp_h9_guard_foes ("side:id,id;side:...") twice a second. msscript answers `arp_h9_guard_hurt &lt;side&gt; &lt;attacker&gt;`, `arp_h9_guard_killed &lt;side&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;killer&gt; &lt;hunted&gt;` and `arp_h9_guard_gone &lt;side&gt; &lt;hunted&gt;`; its salesmen (arp_h9_salesmen) `arp_h9_salesman_hurt &lt;npc&gt; &lt;player&gt;`. Sides: 1 the Republic, 2 the Insurrection, 3 the Proletarians, 99 a neutral post, 100 + the number of a player-made faction.
 - The soldiers' bodies carry noise1 ms_guard and their side in the team field, so that the marks (and RCBot) know them.
 - The other plugins asked: ARP_NPCs H9_OfficeSide, ARP_SiegeDoors SD_TownAtPoint and SD_OfficeHolder, ARP_H9Turrets H9Turret_Side, ARP_H9Wanted H9Law_OnSight, H9Wanted_StarsFor, H9Law_Restrained and H9Wanted_GuardBlow, ARP_H9Factions H9Factions_Model.
 

@@ -60,9 +60,10 @@ What goes out after a release without a new build number (a shadow patch) may ha
   CHANGELOG.txt     a section "Build 1.75a" over the build's: what was committed since the patch before, up to the commit that
                     writes the new letter, so write it last
   the updater       manifest.json and downloads\release.json have "patch": "a"
+  the downloads     the page says Version 1.75a and the files in downloads\files\ are named H9XASH-1.75a.zip ..., both from release.json
 ```
 
-The join gate does not look at it: 1.75, 1.75a and 1.75b play together. Whatever must keep older games out needs a new build. The letter names its build, so a new build is plain again by itself. The Discord bot announces builds alone; announce-release.cmd --build 1.75a on the host posts a patch, with the link to its notes.
+The join gate does not look at it: 1.75, 1.75a and 1.75b play together. Whatever must keep older games out needs a new build. The letter names its build, so a new build is plain again by itself. The Discord bot names the letter in its About Me and announces the patch as it does a build, with the link to its notes (serverlist-bot\\README.md).
 
 ## 3. THE CVARS (h9_presence.amxx registers both; a cvar in h9_presence.cfg or server.cfg changes them)
 

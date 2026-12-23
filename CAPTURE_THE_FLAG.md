@@ -1,6 +1,6 @@
 # CAPTURE THE FLAG -- H9's own flag mode: how it plays, every number you can change, how to make a map
 
-ts_ctf.amxx on the ts_matchmode core. Maps named h9_ctf_&lt;name&gt;. Its cvars are in configs\ts_ctf.cfg (and the three presets' copies in H9XASH\presets). This is the reference for the mode; [docs\\GAME_MODES.txt](GAME_MODES) says what each kind of map plays and how a map is set up in general.
+ts_ctf.amxx on the ts_matchmode core. Maps named h9_ctf_&lt;name&gt;. Its cvars are in configs\\ts_ctf.cfg (and the three presets' copies in H9XASH\\presets). This is the reference for the mode; [docs\\GAME_MODES.txt](GAME_MODES) says what each kind of map plays and how a map is set up in general.
 
 Two things called capture the flag exist, and they are not the same game:
 
@@ -13,7 +13,7 @@ Each side has a flag standing on its own flag pad. A player takes the ENEMY's fl
 
 ## 2. HOW IT PLAYS
 
-The flags. A flag is a banner on a pole (models\tsm_flag.mdl, made with SMAK by export-map\h9_drainage\flag.mjs) standing on its pad, and it KEEPS ITS OWN SIDE'S COLOUR (side 1's blue, side 2's red) at its pad and on the back of whoever carries it; where it lies, dropped, it is grey. Carried, it is worn up the carrier's back. Flags exist only while a round is live; the pad rings and BASE marks stay up all map.
+The flags. A flag is a banner on a pole (models\\tsm_flag.mdl, made with SMAK by export-map\\h9_drainage\\flag.mjs) standing on its pad, and it KEEPS ITS OWN SIDE'S COLOUR (side 1's blue, side 2's red) at its pad and on the back of whoever carries it; where it lies, dropped, it is grey. Carried, it is worn up the carrier's back. Flags exist only while a round is live; the pad rings and BASE marks stay up all map.
 
 Taking one. Every tenth of a second each flag that is not carried looks for the NEAREST living player in play within 48 units across the floor (and 64 up or down of the flag's middle). If he is on the enemy side of the flag he takes it, from its pad or from where it lies. The nearest player decides: a defender standing nearer a flag at its pad than an attacker keeps the grab from him. The player who just dropped a flag cannot take it again for 1.5 seconds.
 
@@ -33,7 +33,7 @@ Bots play the flags while tsm_bot_objectives is 1 (the default): they take the e
 
 ## 3. THE NUMBERS YOU CAN CHANGE
 
-Where to set them: configs\ts_ctf.cfg, the presets in H9XASH\presets, the map's own ts\mapconfigs\&lt;map&gt;.cfg, or the server console. "Read" says when a change counts.
+Where to set them: configs\\ts_ctf.cfg, the presets in H9XASH\\presets, the map's own ts\\mapconfigs\\&lt;map&gt;.cfg, or the server console. "Read" says when a change counts.
 
 ```text
      tsm_ctf_mode               1   the mode on: a map with both pads is claimed as a flag map (0: an h9_ctf_
@@ -94,16 +94,17 @@ Through the walls: every flag and every pad, on every screen. An H9 game draws a
 
 The match bar reads "MATCH -- 8:12 -- CAPTURES 1 - 0 (FIRST TO 3)" over "MSR -- INS". The carrier of an H9 game gets a status under the bar, "YOU HAVE THE ENEMY FLAG -- TAKE IT TO YOUR PAD", or while his own flag is away "YOUR FLAG IS AWAY -- GET IT BACK, THEN SCORE"; any other game a centre text. Every H9 game gets a 3-second banner for each event (has the flag, dropped, took it back, captured), blue for side 1, red for side 2. Sounds: a pick-up, a drop, a return, and a bell for a capture heard map-wide. A dead player reads "RESPAWN WAVE IN 12s", with no count of lives, and the class menu says "respawns".
 
-A flag without its model (models\tsm_flag.mdl missing) falls back to the briefcase tinted by a coloured glow.
+A flag without its model (models\\tsm_flag.mdl missing) falls back to the briefcase tinted by a coloured glow.
 
 ## 6. MAKING A FLAG MAP
 
-- Name it h9\_ctf\_&lt;name&gt;. A copy of an Uplink map keeps that map's zones: put tsm\_uplink\_mode 0 in its mapconfig (h9\_ctf\_drainage has it). No tsm\_obj\_ siege objectives on it.
-- The pads: info_target entities named tsm_flag_1 and tsm_flag_2 at the FLOOR where the flag should stand, or in the game: stand on each, amx_tsm_cf_pad &lt;1|2&gt;, then amx_tsm_cf_save (configs\tsm_ctf_&lt;map&gt;.cfg). A pad from the config beats the map's entity of the same side. Put each at the rear of its side's base on flat, open floor with room for the carrier to be seen and to reach it. A first proposal: node tools\assault-spawns\cli.mjs &lt;map&gt; --pads --overview &lt;folder&gt;.
-- The spawns: configs\tsm_spawns_&lt;map&gt;.cfg, each side's base (tier 0). Flag maps open no spawn sets.
-- A mapconfig, ts\mapconfigs\&lt;map&gt;.cfg: the round time (600 is a fair start). rcbot waypoints for the bots.
-- models\tsm\_flag.mdl and sprites\tsm\_zone\_ring\_1.spr and \_2.spr: without the rings there is no ring and no bell.
-- tools\make_assault_maps.py makes h9_ctf_drainage from h9_up_drainage; its flag model is built by export-map\h9_drainage\flag.mjs (node flag.mjs deploy): two bodies (standing, worn), three skins (grey, blue, red), one idle sequence.
+1. Name it h9\_ctf\_&lt;name&gt;. A copy of an Uplink map keeps that map's zones: put tsm\_uplink\_mode 0 in its mapconfig (h9\_ctf\_drainage has it). No tsm\_obj\_ siege objectives on it.
+2. The pads: info_target entities named tsm_flag_1 and tsm_flag_2 at the FLOOR where the flag should stand, or in the game: stand on each, amx_tsm_cf_pad &lt;1|2&gt;, then amx_tsm_cf_save (configs\\tsm_ctf_&lt;map&gt;.cfg). A pad from the config beats the map's entity of the same side. Put each at the rear of its side's base on flat, open floor with room for the carrier to be seen and to reach it. A first proposal: node tools\\assault-spawns\\cli.mjs &lt;map&gt; --pads --overview &lt;folder&gt;.
+3. The spawns: configs\\tsm_spawns_&lt;map&gt;.cfg, each side's base (tier 0). Flag maps open no spawn sets.
+4. A mapconfig, ts\\mapconfigs\\&lt;map&gt;.cfg: the round time (600 is a fair start). rcbot waypoints for the bots.
+5. models\\tsm\_flag.mdl and sprites\\tsm\_zone\_ring\_1.spr and \_2.spr: without the rings there is no ring and no bell.
+6. tools\\make_assault_maps.py makes h9_ctf_drainage from h9_up_drainage; its flag model is built by export-map\\h9_drainage\\flag.mjs (node flag.mjs deploy): two bodies (standing, worn), three skins (grey, blue, red), one idle sequence.
+
 For a bot author: a flag is the entity classname tsm_flag (pev_team: whose flag; pev_iuser1: 0 at its pad, 1 carried, 2 dropped; pev_owner: the carrier while carried) and a pad's ring is classname tsm_flagpad (pev_team its side). The flag fields iuser2, fuser2 and vuser1 are in [docs\\BOT_OBJECTIVES.txt](BOT_OBJECTIVES).
 
 ## 7. TS'S OWN CAPTURE GAME

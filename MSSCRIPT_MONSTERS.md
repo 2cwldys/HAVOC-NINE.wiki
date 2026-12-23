@@ -1,6 +1,6 @@
 # THE MONSTERS OF HAVOC 9 -- what they do and their numbers
 
-A hundred and six monsters: the Mars outpost's machines and their boss, the Mutant, twelve kinds of mutants, the hive's twenty further mutants with their toxic, acid and alpha kinds, the Lobber Mutant, four Crystal mutants and three more bosses for the asteroid (adv_space_asteroid). How to change one or add one is in [docs\\MSSCRIPT.txt](MSSCRIPT), sections 4 and 5. The derelict ship (adv_space_derelict_1) uses plain mutants and a Huge Mutant as its boss, The Captain, with 4000 health (export-map\adv_space_derelict_1\strike.mjs).
+A hundred and six monsters: the Mars outpost's machines and their boss, the Mutant, twelve kinds of mutants, the hive's twenty further mutants with their toxic, acid and alpha kinds, the Lobber Mutant, four Crystal mutants and three more bosses for the asteroid (adv_space_asteroid). How to change one or add one is in [docs\\MSSCRIPT.txt](MSSCRIPT), sections 4 and 5. The derelict ship (adv_space_derelict_1) uses plain mutants and a Huge Mutant as its boss, The Captain, with 4000 health (export-map\\adv_space_derelict_1\\strike.mjs).
 
 PLACING ONE. Every monster below can be brought into the game by an admin:
 
@@ -12,7 +12,7 @@ PLACING ONE. Every monster below can be brought into the game by an admin:
 
 The name and the script of each are the first two columns of the tables in section 4. From the server console or rcon, add a player's number after the monster: it goes where that player looks. The commands are in [docs\\COMMANDS.txt](COMMANDS).
 
-The tables in section 4 are made from the scripts by node msscript\tools\monster-table.mjs --write. Do not edit them by hand. With --check it says whether they are still right.
+The tables in section 4 are made from the scripts by node msscript\\tools\\monster-table.mjs --write. Do not edit them by hand. With --check it says whether they are still right.
 
 ## 1. WHAT EACH ONE DOES
 
@@ -87,7 +87,7 @@ THE HIVE'S FURTHER MUTANTS (roleplay maps and the other game modes). Each comes 
                            Buried it takes a quarter of the damage. Needs a wide spot.
 ```
 
-THE CRYSTAL MUTANTS (adv_space_asteroid's mine, levels 2 and 3; any map can place them). Mutants grown through with the asteroid's crystals (monsters\mutant_variant_crystal.script): tougher than an alpha, their blows half as hard again, little harm from fire, cold and poison, more from lightning. Each glows in the colour of the crystal it has grown, with a light that goes with it. As it dies it bursts into shards of that colour that cut whoever stands within 140 units (18), and in 65 of 100 its body holds that crystal (search it with the use key). Which crystal: on the asteroid's level 2 Verdite (55) or Aurite (45); on level 3 Aurite (45), Pyrope (40) or Voidstone (15); on any other map Quartz, Azurite, Verdite or Aurite. The crystals are Apollo RP's items (ARP_H9Mining, [docs\\ARP_MINING.txt](ARP_MINING)): where Apollo RP is not on, the body holds none.
+THE CRYSTAL MUTANTS (adv_space_asteroid's mine, levels 2 and 3; any map can place them). Mutants grown through with the asteroid's crystals (monsters\\mutant_variant_crystal.script): tougher than an alpha, their blows half as hard again, little harm from fire, cold and poison, more from lightning. Each glows in the colour of the crystal it has grown, with a light that goes with it. As it dies it bursts into shards of that colour that cut whoever stands within 140 units (18), and in 65 of 100 its body holds that crystal (search it with the use key). Which crystal: on the asteroid's level 2 Verdite (55) or Aurite (45); on level 3 Aurite (45), Pyrope (40) or Voidstone (15); on any other map Quartz, Azurite, Verdite or Aurite. The crystals are Apollo RP's items (ARP_H9Mining, [docs\\ARP_MINING.txt](ARP_MINING)): where Apollo RP is not on, the body holds none.
 
 ```text
     Crystal Skeleton Mutant  A dead miner of the asteroid: the Skeleton Mutant in its alpha paint under the glow. Its fall as if dead is no death:
@@ -104,7 +104,7 @@ THE CRYSTAL MUTANTS (adv_space_asteroid's mine, levels 2 and 3; any map can plac
                              the one it strikes, teammates included: where you stand matters. They never strike the Lobber itself.
 ```
 
-THE LOBBER MUTANT (any map; on adv_space_asteroid two on the surface and one on level 2; its Crystal kind one on level 2 and two on level 3). A big hive brute that throws rock: from afar it picks up a lump and lobs it in an arc at you (it bursts where it lands, hurting everyone near, and shakes the ground); up close it punches and hammers. After a few throws it runs off to a new spot. Needs a wide spot. Master Sword Classic's Troll Lobber (monsters\lobber_mutant.script; its rock items\proj_lobber_rock.script), on Classic's troll's model painted again. The thrown things' numbers:
+THE LOBBER MUTANT (any map; on adv_space_asteroid two on the surface and one on level 2; its Crystal kind one on level 2 and two on level 3). A big hive brute that throws rock: from afar it picks up a lump and lobs it in an arc at you (it bursts where it lands, hurting everyone near, and shakes the ground); up close it punches and hammers. After a few throws it runs off to a new spot. Needs a wide spot. Master Sword Classic's Troll Lobber (monsters\\lobber_mutant.script; its rock items\\proj_lobber_rock.script), on Classic's troll's model painted again. The thrown things' numbers:
 
 ```text
     Lobber Mutant            DMG_ROCK 20-30 at the middle of the burst, less out to the rock's PROJ_AOE_RANGE 160 (items\proj_lobber_rock)
@@ -134,7 +134,7 @@ THREE MORE BOSSES (adv_space_asteroid's mine, one to a level; any adventure map'
                            within 1,500 units each second for 8 seconds. Under 33 percent: everything comes sooner.
 ```
 
-ON adv_space_asteroid the map gives the bosses more health than their scripts (info_ms_boss's health; the scripts stay as they are for other maps): Cyclopus 11,000, Insane Cancer 9,000, Tube Queen 14,000, each then 75 percent more for each other player near, as the script counts them. Each boss's body holds Spice (the Cyclopus and the Insane Cancer 1 or 2 in 35 of 100, the Tube Queen 4 to 6 and a Voidstone Crystal in half), and its chest gives every player in the fight crystals: Pyrope from each, Voidstone from the Tube Queen's (export-map\adv_space_asteroid\strike.mjs). On any map, each of the three bosses' scripts also gives its body an Abyss Ichor in 5 of 100 (BOSS_ICHOR_CHANCE; items\abyss_ichor.script, Apollo RP's item, the rare part of the Clarity Serum that cures an addiction to Spice: [docs\\ARP_MINING.txt](ARP_MINING), 6). A whole strike of the asteroid, three bosses, gives one about one time in seven.
+ON adv_space_asteroid the map gives the bosses more health than their scripts (info_ms_boss's health; the scripts stay as they are for other maps): Cyclopus 11,000, Insane Cancer 9,000, Tube Queen 14,000, each then 75 percent more for each other player near, as the script counts them. Each boss's body holds Spice (the Cyclopus and the Insane Cancer 1 or 2 in 35 of 100, the Tube Queen 4 to 6 and a Voidstone Crystal in half), and its chest gives every player in the fight crystals: Pyrope from each, Voidstone from the Tube Queen's (export-map\\adv_space_asteroid\\strike.mjs). On any map, each of the three bosses' scripts also gives its body an Abyss Ichor in 5 of 100 (BOSS_ICHOR_CHANCE; items\\abyss_ichor.script, Apollo RP's item, the rare part of the Clarity Serum that cures an addiction to Spice: [docs\\ARP_MINING.txt](ARP_MINING), 6). A whole strike of the asteroid, three bosses, gives one about one time in seven.
 
 Numbers that stand in the middle of a script and so are not in the table: the Stealth Mutant's fire does 22, the Toxic one's spore 18.
 
@@ -142,7 +142,7 @@ Numbers that stand in the middle of a script and so are not in the table: the St
 
 HEALTH AND DAMAGE are the script's own. They are what counts on roleplay maps and in the other game modes. A player has 100 health there. Armour and shields come off a blow as usual.
 
-ON adv\_ MAPS the difficulty goes on top (msscript\src\plugin\difficulty.cpp, cvar msscript\_difficulty, 1 as it comes):
+ON adv\_ MAPS the difficulty goes on top (msscript\\src\\plugin\\difficulty.cpp, cvar msscript\_difficulty, 1 as it comes):
 
 ```text
     a monster's blow                   x 2.5
@@ -155,7 +155,7 @@ With msscript_difficulty 2 these are doubled. msscript_difficulty_show prints th
 
 XP. "XP set" is the number in the script (NPC_GIVE_EXP or NPC_BASE_EXP). Classic's base makes more of it: x 4, then x 1.5 with one player on the server and 0.5 more for each further one. A boss gets x 8 besides. "XP" in the table is the result for one player. It is shared by the damage each player did. A killed player is worth experience too: arp_h9_kill_xp (300) and arp_h9_kill_xp_level (50) for each level of his (ARP_H9Ranks, [docs\\COMMANDS.txt](COMMANDS)).
 
-KIND decides what a kill may leave. Fodder is under 200 health, tough from 200, a boss from 3,000 (msscript\src\plugin\ammo.cpp).
+KIND decides what a kill may leave. Fodder is under 200 health, tough from 200, a boss from 3,000 (msscript\\src\\plugin\\ammo.cpp).
 
 On adv\_ maps:
 
@@ -168,13 +168,13 @@ On adv\_ maps:
     a health item                      15%         45%         one for each player
 ```
 
-Rolled gear comes from bosses and the strike's chest there. A map can give its monsters more to carry (info_ms_spawn's and the others' key carry, and a chest's key items: msscript\src\plugin\strike.cpp): on adv_space_asteroid the tough monsters of each level carry that level's crystals now and then (the surface Quartz in 20 of 100; level 1 Azurite 20, Verdite 10; level 2 Verdite 20, Aurite 10; level 3 Aurite 20, Pyrope 8), the Crystal mutants their own, the bosses Spice. On roleplay maps every kind leaves the same: special ammo in 25% of the kills, heavy ammo in 10%, and rolled gear now and then (MSRoll_PickDrop in msscript\src\character\rolls.cpp). Credits, fuel, grenades and health items lie in the body: search it with the use key. In the other game modes a kill leaves nothing.
+Rolled gear comes from bosses and the strike's chest there. A map can give its monsters more to carry (info_ms_spawn's and the others' key carry, and a chest's key items: msscript\\src\\plugin\\strike.cpp): on adv_space_asteroid the tough monsters of each level carry that level's crystals now and then (the surface Quartz in 20 of 100; level 1 Azurite 20, Verdite 10; level 2 Verdite 20, Aurite 10; level 3 Aurite 20, Pyrope 8), the Crystal mutants their own, the bosses Spice. On roleplay maps every kind leaves the same: special ammo in 25% of the kills, heavy ammo in 10%, and rolled gear now and then (MSRoll_PickDrop in msscript\\src\\character\\rolls.cpp). Credits, fuel, grenades and health items lie in the body: search it with the use key. In the other game modes a kill leaves nothing.
 
 RACE. Monsters of one race leave each other alone. All the mutants are demon, and so is the Tube Queen Mutant.
 
 ## 3. WHERE THE MUTANTS COME FROM
 
-On roleplay maps at the dark spots of ts\addons\msscript\mutants\MAP.txt. In the other modes at places where players have walked. Never in somebody's sight, 600 to 2,400 units from a living player, and they leave after 2 minutes without company. Not on adv\_ maps: those place their own monsters.
+On roleplay maps at the dark spots of ts\\addons\\msscript\\mutants\\MAP.txt. In the other modes at places where players have walked. Never in somebody's sight, 600 to 2,400 units from a living player, and they leave after 2 minutes without company. Not on adv\_ maps: those place their own monsters.
 
 ```text
     msscript_mutants 3             how many are alive at the most. 0: none
@@ -184,7 +184,7 @@ On roleplay maps at the dark spots of ts\addons\msscript\mutants\MAP.txt. In the
     msscript_mutants_strong 0      that percent of them are of the strongest kinds; h9_mw_asteroid sets 50
 ```
 
-The strongest kinds are the list in ts\addons\msscript\mutants\strong.ini: one kind a line, with how often it comes against the others (as shipped: every mutant of 600 health or more, each as often). A map with its own &lt;map&gt;.strong.ini beside it uses that instead. The list says who comes, not how strong: health and damage stay the script's. Read as a map starts; msscript_mutants_show names the list.
+The strongest kinds are the list in ts\\addons\\msscript\\mutants\\strong.ini: one kind a line, with how often it comes against the others (as shipped: every mutant of 600 health or more, each as often). A map with its own &lt;map&gt;.strong.ini beside it uses that instead. The list says who comes, not how strong: health and damage stay the script's. Read as a map starts; msscript_mutants_show names the list.
 
 Monsters and bots fight each other, and so do monsters and turrets.
 
@@ -680,4 +680,4 @@ Tube Queen Mutant       SLAM_FREQ 4   SLAM_DMG 30   TUBE_FREQ 18   RAIN_FREQ 30 
 
 ## 5. ADD ONE TO THIS FILE
 
-A monster in MSHOST_MONSTERS or MSHOST_MUTANTS (msscript\src\host\world.cpp), or among the bosses monster-table.mjs names, is in the tables after --write. Write what it does into section 1 by hand. The attack table shows the script's constants with DMG, DOT, DAMAGE or FREQ in their name: name new ones like that.
+A monster in MSHOST_MONSTERS or MSHOST_MUTANTS (msscript\\src\\host\\world.cpp), or among the bosses monster-table.mjs names, is in the tables after --write. Write what it does into section 1 by hand. The attack table shows the script's constants with DMG, DOT, DAMAGE or FREQ in their name: name new ones like that.

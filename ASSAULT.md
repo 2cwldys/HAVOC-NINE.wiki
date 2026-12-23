@@ -1,6 +1,6 @@
 # ASSAULT -- the capture-point mode: how it plays, every number you can change, how to make a map
 
-ts_assault.amxx on the ts_matchmode core. Maps named h9_as_&lt;name&gt;. Its cvars are in configs\ts_assault.cfg (and the three presets' copies in H9XASH\presets), plus the core's pool cvars in ts_matchmode.cfg. This is the reference for the mode; [docs\\GAME_MODES.txt](GAME_MODES) says what each kind of map plays and how a map is set up in general, and [docs\\CUSTOM_SPAWNPOINTS.txt](CUSTOM_SPAWNPOINTS) part 5 is the spawn sets.
+ts_assault.amxx on the ts_matchmode core. Maps named h9_as_&lt;name&gt;. Its cvars are in configs\\ts_assault.cfg (and the three presets' copies in H9XASH\\presets), plus the core's pool cvars in ts_matchmode.cfg. This is the reference for the mode; [docs\\GAME_MODES.txt](GAME_MODES) says what each kind of map plays and how a map is set up in general, and [docs\\CUSTOM_SPAWNPOINTS.txt](CUSTOM_SPAWNPOINTS) part 5 is the spawn sets.
 
 Not to be mixed up with the Assault CLASS, the first of the nine (the one with the M4A1): it has nothing to do with the mode but the name. "Assault" below is the mode.
 
@@ -37,7 +37,7 @@ Bots play the points while tsm_bot_objectives is 1 (the default): rcbot reads ea
 
 ## 3. THE NUMBERS YOU CAN CHANGE
 
-Where to set them: configs\ts_assault.cfg and ts_matchmode.cfg for the server, the preset files in H9XASH\presets for a preset, or the map's own ts\mapconfigs\&lt;map&gt;.cfg for one map. A cvar typed at the server console works too. "Read" says when a change counts.
+Where to set them: configs\\ts_assault.cfg and ts_matchmode.cfg for the server, the preset files in H9XASH\\presets for a preset, or the map's own ts\\mapconfigs\\&lt;map&gt;.cfg for one map. A cvar typed at the server console works too. "Read" says when a change counts.
 
 3a. REINFORCEMENTS -- how many a side has
 
@@ -134,7 +134,7 @@ Admins, the spawn sets and testing (ts_matchmode):
      amx_tsm_simwin <1|2>             award the round
 ```
 
-A tool walks a BSP and proposes the points and the spawn sets: node tools\assault-spawns\cli.mjs &lt;map&gt; --suggest &lt;n&gt; --plan &lt;folder&gt; (docs\ai_context\ASSAULT_SPAWNS.txt).
+A tool walks a BSP and proposes the points and the spawn sets: node tools\\assault-spawns\\cli.mjs &lt;map&gt; --suggest &lt;n&gt; --plan &lt;folder&gt; (docs\\ai_context\\ASSAULT_SPAWNS.txt).
 
 ## 5. WHAT PLAYERS SEE
 
@@ -146,12 +146,13 @@ The match bar: "MATCH -- 11:49 -- POINTS 2 - 1  REINFORCEMENTS 31 - 28" over "MS
 
 ## 6. MAKING AN ASSAULT MAP
 
-- Name it h9\_as\_&lt;name&gt;. A copy of an Uplink map keeps that map's zones: put tsm\_uplink\_mode 0 in its mapconfig. No tsm\_obj\_ siege objectives on it.
-- The points: entities (info_target, or a brush for its footprint) with the targetname tsm_as_1 to tsm_as_24, or lines in configs\tsm_assault_&lt;map&gt;.cfg, "tsm_as_zone &lt;n&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [radius]" (the file wins over an entity of the same number). Stand where a point should be and amx_tsm_as_add, then amx_tsm_as_save.
-- The spawns: configs\tsm_spawns_&lt;map&gt;.cfg, with for EACH side its base (tier 0, enough for the whole team) and, for every point N that side may hold, a set of tier N: near the point but behind it from the enemy's way in and outside the circle, about 8 points 64 units apart ([docs\\CUSTOM_SPAWNPOINTS.txt](CUSTOM_SPAWNPOINTS) part 5).
-- A mapconfig, ts\mapconfigs\&lt;map&gt;.cfg: tsm_respawns 1 and tsm_roundtime (720 is a fair start).
-- The sprites (tsm_zone_ring_*.spr, tsm_zone_flag.spr) are optional: without them there is no ring, flag or sound, and the mode still runs. rcbot waypoints for the bots. Mapconfigs run on H9XASH only, not on a Steam hlds server.
-- tools\make_assault_maps.py makes the shipped maps from maps that already play (copies of the bsp, the waypoints and the picture; writes the config files only when they are missing).
+1. Name it h9\_as\_&lt;name&gt;. A copy of an Uplink map keeps that map's zones: put tsm\_uplink\_mode 0 in its mapconfig. No tsm\_obj\_ siege objectives on it.
+2. The points: entities (info_target, or a brush for its footprint) with the targetname tsm_as_1 to tsm_as_24, or lines in configs\\tsm_assault_&lt;map&gt;.cfg, "tsm_as_zone &lt;n&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [radius]" (the file wins over an entity of the same number). Stand where a point should be and amx_tsm_as_add, then amx_tsm_as_save.
+3. The spawns: configs\\tsm_spawns_&lt;map&gt;.cfg, with for EACH side its base (tier 0, enough for the whole team) and, for every point N that side may hold, a set of tier N: near the point but behind it from the enemy's way in and outside the circle, about 8 points 64 units apart ([docs\\CUSTOM_SPAWNPOINTS.txt](CUSTOM_SPAWNPOINTS) part 5).
+4. A mapconfig, ts\\mapconfigs\\&lt;map&gt;.cfg: tsm_respawns 1 and tsm_roundtime (720 is a fair start).
+5. The sprites (tsm_zone_ring_*.spr, tsm_zone_flag.spr) are optional: without them there is no ring, flag or sound, and the mode still runs. rcbot waypoints for the bots. Mapconfigs run on H9XASH only, not on a Steam hlds server.
+6. tools\\make_assault_maps.py makes the shipped maps from maps that already play (copies of the bsp, the waypoints and the picture; writes the config files only when they are missing).
+
 Limits: 24 points, 32 marks, spawn tiers 1 to 32, 256 spawn points a side, pools 0 to 4095, radius 32 up.
 
 ## 7. RANKING, THE CARD, THE SITE

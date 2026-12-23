@@ -1,6 +1,6 @@
 # ADD AN ENGINE CHANGE BY HAND
 
-For a person with git and a text editor. Everything here is plain git: no AI, no special tooling. tools\h9chain is mentioned twice, where it removes a tedious step, and nothing in this file requires it.
+For a person with git and a text editor. Everything here is plain git: no AI, no special tooling. tools\\h9chain is mentioned twice, where it removes a tedious step, and nothing in this file requires it.
 
 Read [docs\\BUILDING.txt](BUILDING) for the compiler and dependency list before you start.
 
@@ -8,7 +8,7 @@ Read [docs\\BUILDING.txt](BUILDING) for the compiler and dependency list before 
 
 xash3d-fwgs is a git SUBMODULE pinned to pristine upstream FWGS -- commit e8d773ea of https://github.com/FWGS/xash3d-fwgs. It is upstream's code, not H9's, and H9 deliberately keeps NO commits of its own inside it; that tree's licensing is upstream's business, not this project's.
 
-So every H9 engine change is a .patch file instead, and xash3d-h9-patches\xash.bat applies them in order on top of the pristine submodule. Four repositories are involved, because three of FWGS's own submodules are patched too:
+So every H9 engine change is a .patch file instead, and xash3d-h9-patches\\xash.bat applies them in order on top of the pristine submodule. Four repositories are involved, because three of FWGS's own submodules are patched too:
 
 ```text
     the engine         xash3d-fwgs                      engine-h9-*.patch
@@ -17,7 +17,7 @@ So every H9 engine change is a .patch file instead, and xash3d-h9-patches\xash.b
     library naming     xash3d-fwgs\3rdparty\library_suffix
 ```
 
-Patch files live in xash3d-h9-patches\patches\. The handful in webassembly-patch\ belong to the browser port and apply first.
+Patch files live in xash3d-h9-patches\\patches\\. The handful in webassembly-patch\\ belong to the browser port and apply first.
 
 The consequence to keep in front of you: the patch set IS the whole engine diff, so xash.bat re-verifies EVERY patch on EVERY build, not only the one you added. A patch that quietly stopped applying does not fail for the person who broke it. It fails for the next person who builds from a clean clone.
 
@@ -79,7 +79,7 @@ Plain "git diff" output is the expected format. Both variants already on disk ar
 
 ## 5. WIRE IT INTO xash.bat
 
-A patch file does nothing until xash.bat calls it. Add one line to xash3d-h9-patches\xash.bat among the existing call :patch lines:
+A patch file does nothing until xash.bat calls it. Add one line to xash3d-h9-patches\\xash.bat among the existing call :patch lines:
 
 ```text
     call :patch "%FWGS%" "%XASH%\patches\engine-h9-yourthing.patch" || exit /b 1
@@ -100,7 +100,7 @@ Two traps that have each cost real time here:
 
 ## 6. RECORD IT. THIS IS NOT OPTIONAL
 
-xash3d-h9-patches\patches\PATCH_CHANGELOG.md is required reading and required editing. Two edits, in the same sitting as the patch:
+xash3d-h9-patches\\patches\\PATCH_CHANGELOG.md is required reading and required editing. Two edits, in the same sitting as the patch:
 
 ```text
   a. A dated entry at the END of the "Log" section:
@@ -132,7 +132,7 @@ Then run the whole chain, because yours is not the only patch that still has to 
     xash.bat engine
 ```
 
-One caution about that command on a maintainer's machine. xash.bat applies to TSM\xash3d-fwgs, which is a development clone whose branch already carries every H9 change as commits. On such a tree each patch reverse-checks clean and is reported "in place" and SKIPPED, so all of them pass whether or not they would apply to a pristine clone. A green run there is not evidence. The authority is a fresh pristine tree, which is what CI uses: the Submodule Engine Build Scan, .github\workflows\submodule-engine-build-scan.yml, runs on every push touching the patches, xash.bat or webassembly-patch\. If it goes red, a patch does not apply to pristine upstream even though it applied for you.
+One caution about that command on a maintainer's machine. xash.bat applies to TSM\\xash3d-fwgs, which is a development clone whose branch already carries every H9 change as commits. On such a tree each patch reverse-checks clean and is reported "in place" and SKIPPED, so all of them pass whether or not they would apply to a pristine clone. A green run there is not evidence. The authority is a fresh pristine tree, which is what CI uses: the Submodule Engine Build Scan, .github\\workflows\\submodule-engine-build-scan.yml, runs on every push touching the patches, xash.bat or webassembly-patch\\. If it goes red, a patch does not apply to pristine upstream even though it applied for you.
 
 ## 8. CHANGING AN EXISTING PATCH
 
@@ -140,11 +140,12 @@ Never hand-edit the engine and leave it there. An edit that is not folded back i
 
 By hand:
 
-- Rebuild the tree as it stands just BEFORE that patch: pristine, then every patch listed before it in xash.bat, for that repository only. "git add -A" as in section 3.
-- Apply the patch itself, then make your edit on top of it.
-- "git diff" and write that over the patch file.
-- Check both ways as in section 7, and write the changelog entry.
-Step 1 is the tedious part and the one where mistakes happen, because you have to get the subset and the order right. If you would rather not, that exact step is what tools\h9chain exists to remove:
+1. Rebuild the tree as it stands just BEFORE that patch: pristine, then every patch listed before it in xash.bat, for that repository only. "git add -A" as in section 3.
+2. Apply the patch itself, then make your edit on top of it.
+3. "git diff" and write that over the patch file.
+4. Check both ways as in section 7, and write the changelog entry.
+
+Step 1 is the tedious part and the one where mistakes happen, because you have to get the subset and the order right. If you would rather not, that exact step is what tools\\h9chain exists to remove:
 
 ```text
     tools\chain.cmd doctor                         which patch is which number,

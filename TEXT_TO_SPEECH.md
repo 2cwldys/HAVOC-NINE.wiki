@@ -1,4 +1,4 @@
-=============================================================================== TEXT TO SPEECH: WHAT PLAYERS SAY IN CHAT, SPOKEN TO THE PLAYERS NEAR THEM ===============================================================================
+# TEXT TO SPEECH: WHAT PLAYERS SAY IN CHAT, SPOKEN TO THE PLAYERS NEAR THEM
 
 Who this is for: whoever runs an H9 game server, whoever plays on one, and whoever builds the client or the web page.
 
@@ -9,12 +9,12 @@ The short version
 - It is on for roleplay and adventure maps and off on every other (h9_texttospeech auto, the default). A server sets h9_texttospeech 0 or 1 to have it off or on everywhere, and a player turns it off for himself with cl_h9_tts 0.
 - NPCs can speak too, with a switch of their own (h9_tts_npcs, section 3f).
 - It needs H9's client.dll or the H9 web client (Windows SAPI on a native game, the browser's speech synthesis in the web client; a native game can also use the Kokoro neural voices, which each player turns on for himself, section 3e). A game without it is sent nothing and notices nothing. A player turns it off for himself with cl_h9_tts 0.
-- The server is h9_tts.amxx; its settings are configs\h9_tts.cfg and the list of gas-masked models configs\h9_tts_gasmask.cfg. [COMMANDS.txt](COMMANDS) has the cvars (TEXT TO SPEECH); this file is the rest.
-- TURNING IT ON (a server)
----------------------------
+- The server is h9_tts.amxx; its settings are configs\\h9_tts.cfg and the list of gas-masked models configs\\h9_tts_gasmask.cfg. [COMMANDS.txt](COMMANDS) has the cvars (TEXT TO SPEECH); this file is the rest.
+
+## 1. TURNING IT ON (a server)
 
 - h9_tts.amxx goes in plugins.ini AFTER every plugin that can stop a chat line (a gag, a mute) and after h9_presence, and BEFORE ARP_Core: AMX Mod X runs the say handlers in plugins.ini order, and a handler that returns PLUGIN_HANDLED keeps the ones after it from running. ARP_TalkArea (Apollo RP) answers every chat line itself and returns PLUGIN_HANDLED, so on a roleplay map (h9_tsrp_*) a say handler listed after it is never called and nothing is spoken. h9_tts also asks h9_presence itself whether the speaker's account is muted (h9p_muted), when h9_presence is loaded.
-- build.bat: add h9_tts to TARGETS, and to the presets' plugins.*.ini (H9XASH\presets) so the plugin is in every preset.
+- build.bat: add h9_tts to TARGETS, and to the presets' plugins.*.ini (H9XASH\\presets) so the plugin is in every preset.
 - h9_tts.cfg (the plugin executes it on every map) holds:
 
 ```text
@@ -45,8 +45,7 @@ The short version
      does not see it; the plugin answers the same name as a command.
 ```
 
-- WHO HEARS WHAT
------------------
+## 2. WHO HEARS WHAT
 
 ```text
    The speaker: a living player, not muted (h9_presence), drawn (not hidden
@@ -102,8 +101,7 @@ The short version
    uses no tsm_ native. It behaves the same on a plain TS server.
 ```
 
-- THE VOICE
-------------
+## 3. THE VOICE
 
 ```text
    The voice is decided by the speaker's MODEL NAME and nothing else (the
@@ -153,7 +151,7 @@ The short version
                       the web client, with the browser's voices.
 ```
 
-3a. THE GAS MASKS -----------------
+## 3a. THE GAS MASKS
 
 ```text
    A model on the list in configs\h9_tts_gasmask.cfg sounds as if its wearer
@@ -201,7 +199,7 @@ The short version
    cl_h9_tts_muffle.
 ```
 
-3b. CHOOSING THE VOICES -----------------------
+## 3b. CHOOSING THE VOICES
 
 ```text
    There are four kinds of speaker, from the model's name (section 3): a man, a woman, a Mech and a bot; and a mask on top of a man or a
@@ -234,7 +232,7 @@ The short version
                                    kind and a small step off its pitch, so a room of players does not all sound alike (0: all alike)
 ```
 
-3c. HOW YOU SOUND TO OTHERS ---------------------------
+## 3c. HOW YOU SOUND TO OTHERS
 
 ```text
        cl_h9_tts_myvoice N         0 (default) leaves your voice to each listener's game (and cl_h9_tts_individual); 1 to 99 asks
@@ -256,7 +254,7 @@ The short version
    machine's, so "voice 3" is a different voice on each; it is the same relative voice, not the same sound.
 ```
 
-3d. BETTER, MORE REALISTIC VOICES ---------------------------------
+## 3d. BETTER, MORE REALISTIC VOICES
 
 ```text
    The game speaks with the voices the machine has; the quality is theirs, and it is the machine that decides. The default
@@ -274,7 +272,7 @@ The short version
                (section 3e). It is not a SAPI voice and is not picked from cl_h9_tts_voices.
 ```
 
-3e. THE KOKORO VOICES (Windows, optional, off by default) ---------------------------------------------------------
+## 3e. THE KOKORO VOICES (Windows, optional, off by default)
 
 ```text
    Kokoro is a neural text to speech model (82 million parameters, Apache 2.0,
@@ -594,7 +592,7 @@ The short version
          exchange can sound like two different engines
 ```
 
-3f. WHAT NPCs SAY -----------------
+## 3f. WHAT NPCs SAY
 
 ```text
    An NPC's words are read and heard.
@@ -664,8 +662,7 @@ The short version
    worked out when a piece is sent, not while it plays.
 ```
 
-- THE PROTOCOL
----------------
+## 4. THE PROTOCOL
 
 ```text
    The plugin registers the user message H9Tts in plugin_precache, whatever
@@ -710,8 +707,7 @@ The short version
    engine drops a user message nobody hooked, harmlessly.
 ```
 
-- THE CLIENT (reTS cl_dll\h9_tts.cpp, h9_tts_mix.h, h9_tts_win.cpp, h9_tts_web.cpp)
----------------------------------------------------------------------------------------
+## 5. THE CLIENT (reTS cl_dll\\h9_tts.cpp, h9_tts_mix.h, h9_tts_win.cpp, h9_tts_web.cpp)
 
 ```text
    Client cvars, all archived: cl_h9_tts (1; 0 is silence for this player,
@@ -803,8 +799,7 @@ The short version
    Any other platform: the message is hooked and ignored, and _h9tts is 0.
 ```
 
-- LIMITS, ALL TOGETHER
------------------------
+## 6. LIMITS, ALL TOGETHER
 
 ```text
      a line         96 characters by default, 150 at the most (server);
@@ -829,16 +824,15 @@ The short version
                     line; 192 bytes of a line go to the helper
 ```
 
-- PRIVACY AND ABUSE
---------------------
+## 7. PRIVACY AND ABUSE
 
 - What leaves a machine: the text the chat already shows. Nothing is recorded, nothing is sent to H9: the Windows voices run on the player's own machine. In a browser, a voice that is not local (some browsers' "Google" voices) sends the text to its vendor's speech service, as any page that uses speechSynthesis does; the web client prefers a local voice among those of the same language. A player who minds types cl_h9_tts 0.
 - Spam and shouting: one line per h9_tts_gap seconds and h9_tts_maxchars characters, then the client's own limits. Commands are never spoken.
 - Injection: the text is spoken as PLAIN text on Windows (SPF_IS_NOT_XML), so nothing typed can be taken for SAPI markup -- no &lt;audio src=...&gt; that fetches a file or an address, no &lt;voice&gt;, &lt;pitch&gt; or &lt;rate&gt;. A server cannot make a client open a file or an address by this message; the most it can do is make the client speak short lines of its choosing, in the four voices, at the client's own rate limits.
 - What a server can do about a player who abuses it: mute his account (h9web; his chat is not spoken or written), gag or kick him with the tools it has; take away what he can reach with h9_tts_range (smaller), h9_tts_global 0, h9_tts_gap (longer) and h9_tts_maxchars (shorter); or turn the whole thing off with h9_texttospeech 0, which takes effect with the next line. A player can always turn it off for himself with cl_h9_tts 0 (and then no message is sent to him), or lower cl_h9_tts_volume.
 - Not done: no filter of words, no translation. Voices read what they are given in their own language, and badly in another.
-- TESTING IT LIVE (nothing in this list has been run)
-------------------------------------------------------
+
+## 8. TESTING IT LIVE (nothing in this list has been run)
 
 ```text
    Set up: a server with h9_tts.amxx loaded and h9_texttospeech 1; two H9
@@ -875,123 +869,31 @@ The short version
    8. h9_texttospeech 0 and 1: nothing at 0, speech at 1, from one line to
       the next.
    9. say_team: B on A's team hears; C beside A on the other team does not.
-  10. Not spoken: ".ready" and "/me waves"; a line of ":)"; A dead; A muted
-      (h9web); a player under the Recon's cloak.
-  11. A client without the new code (a Steam client, or the previous
-      client.dll): it joins and plays as ever, and nothing is sent to it. To
-      see the message reach such a client anyway, give it setinfo _h9tts 1:
-      it takes the message, ignores it, and prints nothing.
-  12. Wine, or a Windows with no voices, if one is to hand: the game loads and
-      says _h9tts 0.
-  13. The web client: the first speech may need a click on the page first
-      (browsers do not speak before the page has been used); a Mech and a bot
-      are lower and slower, higher and faster; a muffled voice is quieter and
-      slightly lower; one voice at a time (the browser cannot overlap), the
-      lines of two speakers one after the other; a new line from the same
-      speaker waits for his old one and cuts nothing off.
-  14. A crowd: ten bots chatting. No frame hitch; at most cl_h9_tts_maxvoices
-      voices at once, the rest waiting at most 8 s and then not spoken; no line
-      cut off mid-word; the server log shows nothing from [TTS] but its start
-      lines.
-  15. The gas mask. A wears repuheavy_fem (it was not on the list before): A
-      types h9_tts at the console and reads that the model is masked; B
-      hears a dull boxy woman; cl_h9_tts_muffle 0, 1, 2 on B: clear, muffled,
-      heavier. Take repuheavy* out of the list, change the map: clear.
-  16. The ears. A and B stand 300 units apart, B facing A: A's voice is in
-      the middle; B turns 90 degrees left: A's voice is in B's right ear, and
-      the other way round. cl_h9_tts_pan 0: always in the middle. A speaker
-      round a corner (no line of sight) is in the right ear still.
-  17. The voice others hear. A sets cl_h9_tts_myvoice 2 and cl_h9_tts_mydepth
-      -6, B (with two male voices installed) hears A lower and, with the
-      second voice, another one than A's first. A types h9_ttsvoice at the
-      console and reads variant 2, depth -6. A changes the map: the picks are
-      sent again within a few seconds. B's own cl_h9_tts_voice_man N overrides
-      the voice but not the depth.
-  18. A server without the plugin: the client never sends h9_ttsvoice, and no
-      "Unknown command" line appears at the console.
-  19. A native Linux client or a Wine client with no SAPI voice: the game
-      loads, _h9tts is 0, nothing is sent.
-  20. Global. h9_tts_global 1 (rcon or the cfg; being FCVAR_SERVER, the engine
-      tells every player when it changes). A and B 3000 units
-      apart, on a big map, behind walls: A types a line and B hears it at
-      full volume in the middle of his head, whichever way he faces; with
-      h9_tts_global 0 he hears nothing (past h9_tts_range). B dead or
-      spectating still hears A's line with global 1, and not with 0. A types
-      say_team: B on the other team hears nothing, a teammate anywhere hears
-      it. C with cl_h9_tts 0 hears nothing. On a roleplay map (h9_tsrp_*)
-      global 1 changes nothing: a player 600 units away hears the line quietly
-      as with 0, and h9_tts at the console says so.
-  21. Overlap. Three players type a line within a second of each other (global
-      1 is the easy way, or stand together): the listener hears all three at
-      once, none cut off, each to its end. A fourth and a fifth line within
-      the same few seconds: with cl_h9_tts_maxvoices 4 the fifth waits until a
-      voice is free and then speaks whole; type cl_h9_tts_maxvoices 2 and
-      the third waits instead. One speaker typing two lines 2 s apart: the
-      second begins when the first has ended. cl_h9_tts 0 while lines play:
-      they fade out and nothing waiting is spoken afterwards.
-  22. Kokoro off. With cl_h9_tts_engine system (the default) play a whole
-      session with chat on a server that has the plugin: no h9kokoro64.exe is
-      ever in the task manager, the voices are SAPI's as before, and
-      cl_h9_tts_state says the engine is system. (Tests 22 to 30 are the ones
-      only a game can show: the numbers, the start rule, the fallbacks and the
-      helper's safety of 3e were run outside the game, with the real helper,
-      the client's own code and the speech layer at a volume nobody can hear;
-      no voice has been heard in a game.)
-  23. Data and start. cl_h9_tts_engine auto, join a server with h9_tts.amxx:
-      cl_h9_tts_state says "kokoro: data ok, 33 voice variants, 5 chains,
-      1854 lines in the pack" and, within 2 to 4 s of the join, "kokoro helper:
-      ready (ready), 8 thread(s) ..." (8 on a machine with 8 or more logical
-      processors; h9kokoro64.exe is in the task manager, below normal
-      priority, about 270 MB). A wrong result: "not usable (no
-      h9tts folder ...)", "failed (... does not match h9tts\manifest.txt)" (a
-      file was changed after the manifest was made) or "did not connect".
-  24. The pack. A bot says one of its fixed lines (bot_chat.ini): it is
-      heard at once, within a fifth of a second of the chat line, in a
-      neural voice; cl_h9_tts_state counts it as "from the pack". Say the same
-      with engine system for the difference.
-  25. The helper. Type a line of 8 to 11 words that is not a bot's: the first
-      words sound within about 1 s (1.4 s with 4 threads, 2 s with 2; never
-      more than 3), the rest follows with no pause worth the name on 8
-      threads (0.4 s on average at 4); type the same line again:
-      it sounds within 0.1 s (the helper's cache). A wrong result: nothing for
-      4.5 s and then the system voice (cl_h9_tts_state: "came late"), a line
-      spoken twice, a clipped start, or a long silence in the middle of a line.
-  26. The start rule. Two players type long lines one right after the other:
-      the first is Kokoro, and the second is Kokoro too, made when the helper
-      is free and heard when the first has nearly ended, or, when the helper
-      is busy or late, the system voice AFTER the first has ended, never over
-      it (not 8 s or more after it was typed). A bot's fixed line during a
-      long line plays at once. Look at the speakers: a speaker's own two lines
-      in a row follow one another whatever made them. A wrong result: the
-      system voice speaking while a Kokoro voice is, or the system voice
-      reading a line when the Kokoro line typed just after it is the one that
-      should be heard.
-  27. The cost. While lines are made, the game's frame rate does not change
-      noticeably (cl_showfps, or the scoreboard's fps), and cl_h9_tts_state's
-      frame watch says "lowered 0 time(s)"; on a slow machine it may lower the
-      thread cap ("thread cap 3"), which is shown there too. Task manager:
-      h9kokoro64.exe uses up to cl_h9_tts_threads processors for a few seconds
-      a line and nothing between lines.
-  28. Failure and end. With a line playing, end h9kokoro64.exe in the task
-      manager: the line ends where it was (no hang, no click), the next line is
-      the system voice's, the helper is back after about 4 s (cl_h9_tts_state:
-      "started 2 time(s)"). Close the game: the helper is gone within a second.
-      Delete the folder ts\h9tts (or take bin\h9kokoro64.exe out): the game
-      speaks with the system voice as it did, and cl_h9_tts_state says why.
-  29. The voices. cl_h9_tts_test man|woman|mech|bot|droid Hello there
-      sounds like five different speakers (a droid is not a bot); with
-      cl_h9_tts_myvoice 1 to 12 on a man, 12 different men; cl_h9_tts_mydepth
-      -10 and 10: deeper and higher; a gas-mask model: cl_h9_tts_muffle 0, 1
-      and 2 clear, muffled, heavy; cl_h9_tts_robot 0 and 1 for a Mech. The
-      listener's cl_h9_tts_voice_man and the others change nothing while the
-      engine is kokoro.
-  30. Threads. cl_h9_tts_threads 2, then 6, then 0: the helper starts again
-      each time (cl_h9_tts_state: "started N time(s)" and the thread count),
-      and the time to the first sound changes as the table in 3e says.
 ```
 
-- THE FILES
-------------
+10. Not spoken: ".ready" and "/me waves"; a line of ":)"; A dead; A muted (h9web); a player under the Recon's cloak.
+11. A client without the new code (a Steam client, or the previous client.dll): it joins and plays as ever, and nothing is sent to it. To see the message reach such a client anyway, give it setinfo \_h9tts 1: it takes the message, ignores it, and prints nothing.
+12. Wine, or a Windows with no voices, if one is to hand: the game loads and says \_h9tts 0.
+13. The web client: the first speech may need a click on the page first (browsers do not speak before the page has been used); a Mech and a bot are lower and slower, higher and faster; a muffled voice is quieter and slightly lower; one voice at a time (the browser cannot overlap), the lines of two speakers one after the other; a new line from the same speaker waits for his old one and cuts nothing off.
+14. A crowd: ten bots chatting. No frame hitch; at most cl_h9_tts_maxvoices voices at once, the rest waiting at most 8 s and then not spoken; no line cut off mid-word; the server log shows nothing from [TTS] but its start lines.
+15. The gas mask. A wears repuheavy\_fem (it was not on the list before): A types h9\_tts at the console and reads that the model is masked; B hears a dull boxy woman; cl\_h9\_tts\_muffle 0, 1, 2 on B: clear, muffled, heavier. Take repuheavy\* out of the list, change the map: clear.
+16. The ears. A and B stand 300 units apart, B facing A: A's voice is in the middle; B turns 90 degrees left: A's voice is in B's right ear, and the other way round. cl_h9_tts_pan 0: always in the middle. A speaker round a corner (no line of sight) is in the right ear still.
+17. The voice others hear. A sets cl_h9_tts_myvoice 2 and cl_h9_tts_mydepth -6, B (with two male voices installed) hears A lower and, with the second voice, another one than A's first. A types h9_ttsvoice at the console and reads variant 2, depth -6. A changes the map: the picks are sent again within a few seconds. B's own cl_h9_tts_voice_man N overrides the voice but not the depth.
+18. A server without the plugin: the client never sends h9_ttsvoice, and no "Unknown command" line appears at the console.
+19. A native Linux client or a Wine client with no SAPI voice: the game loads, \_h9tts is 0, nothing is sent.
+20. Global. h9_tts_global 1 (rcon or the cfg; being FCVAR_SERVER, the engine tells every player when it changes). A and B 3000 units apart, on a big map, behind walls: A types a line and B hears it at full volume in the middle of his head, whichever way he faces; with h9_tts_global 0 he hears nothing (past h9_tts_range). B dead or spectating still hears A's line with global 1, and not with 0. A types say_team: B on the other team hears nothing, a teammate anywhere hears it. C with cl_h9_tts 0 hears nothing. On a roleplay map (h9_tsrp_*) global 1 changes nothing: a player 600 units away hears the line quietly as with 0, and h9_tts at the console says so.
+21. Overlap. Three players type a line within a second of each other (global 1 is the easy way, or stand together): the listener hears all three at once, none cut off, each to its end. A fourth and a fifth line within the same few seconds: with cl_h9_tts_maxvoices 4 the fifth waits until a voice is free and then speaks whole; type cl_h9_tts_maxvoices 2 and the third waits instead. One speaker typing two lines 2 s apart: the second begins when the first has ended. cl_h9_tts 0 while lines play: they fade out and nothing waiting is spoken afterwards.
+22. Kokoro off. With cl_h9_tts_engine system (the default) play a whole session with chat on a server that has the plugin: no h9kokoro64.exe is ever in the task manager, the voices are SAPI's as before, and cl_h9_tts_state says the engine is system. (Tests 22 to 30 are the ones only a game can show: the numbers, the start rule, the fallbacks and the helper's safety of 3e were run outside the game, with the real helper, the client's own code and the speech layer at a volume nobody can hear; no voice has been heard in a game.)
+23. Data and start. cl_h9_tts_engine auto, join a server with h9_tts.amxx: cl_h9_tts_state says "kokoro: data ok, 33 voice variants, 5 chains, 1854 lines in the pack" and, within 2 to 4 s of the join, "kokoro helper: ready (ready), 8 thread(s) ..." (8 on a machine with 8 or more logical processors; h9kokoro64.exe is in the task manager, below normal priority, about 270 MB). A wrong result: "not usable (no h9tts folder ...)", "failed (... does not match h9tts\\manifest.txt)" (a file was changed after the manifest was made) or "did not connect".
+24. The pack. A bot says one of its fixed lines (bot_chat.ini): it is heard at once, within a fifth of a second of the chat line, in a neural voice; cl_h9_tts_state counts it as "from the pack". Say the same with engine system for the difference.
+25. The helper. Type a line of 8 to 11 words that is not a bot's: the first words sound within about 1 s (1.4 s with 4 threads, 2 s with 2; never more than 3), the rest follows with no pause worth the name on 8 threads (0.4 s on average at 4); type the same line again: it sounds within 0.1 s (the helper's cache). A wrong result: nothing for 4.5 s and then the system voice (cl_h9_tts_state: "came late"), a line spoken twice, a clipped start, or a long silence in the middle of a line.
+26. The start rule. Two players type long lines one right after the other: the first is Kokoro, and the second is Kokoro too, made when the helper is free and heard when the first has nearly ended, or, when the helper is busy or late, the system voice AFTER the first has ended, never over it (not 8 s or more after it was typed). A bot's fixed line during a long line plays at once. Look at the speakers: a speaker's own two lines in a row follow one another whatever made them. A wrong result: the system voice speaking while a Kokoro voice is, or the system voice reading a line when the Kokoro line typed just after it is the one that should be heard.
+27. The cost. While lines are made, the game's frame rate does not change noticeably (cl_showfps, or the scoreboard's fps), and cl_h9_tts_state's frame watch says "lowered 0 time(s)"; on a slow machine it may lower the thread cap ("thread cap 3"), which is shown there too. Task manager: h9kokoro64.exe uses up to cl_h9_tts_threads processors for a few seconds a line and nothing between lines.
+28. Failure and end. With a line playing, end h9kokoro64.exe in the task manager: the line ends where it was (no hang, no click), the next line is the system voice's, the helper is back after about 4 s (cl_h9_tts_state: "started 2 time(s)"). Close the game: the helper is gone within a second. Delete the folder ts\\h9tts (or take bin\\h9kokoro64.exe out): the game speaks with the system voice as it did, and cl_h9_tts_state says why.
+29. The voices. cl_h9_tts_test man|woman|mech|bot|droid Hello there sounds like five different speakers (a droid is not a bot); with cl_h9_tts_myvoice 1 to 12 on a man, 12 different men; cl_h9_tts_mydepth -10 and 10: deeper and higher; a gas-mask model: cl_h9_tts_muffle 0, 1 and 2 clear, muffled, heavy; cl_h9_tts_robot 0 and 1 for a Mech. The listener's cl_h9_tts_voice_man and the others change nothing while the engine is kokoro.
+30. Threads. cl_h9_tts_threads 2, then 6, then 0: the helper starts again each time (cl_h9_tts_state: "started N time(s)" and the thread count), and the time to the first sound changes as the table in 3e says.
+
+## 9. THE FILES
 
 ```text
    Server:  h9_tts.sma (-> h9_tts.amxx)   h9_tts.cfg   h9_tts_gasmask.cfg

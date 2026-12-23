@@ -1,17 +1,21 @@
-=============================================================================== BUILDING H9 -- every build in this repository, and where it starts ===============================================================================
+# BUILDING H9 -- every build in this repository, and where it starts
 
 Everything H9 builds has its source here. What is not here is fetched at a pinned version (the engine's upstream base -- the xash3d-fwgs submodule, section 2 -- and the web client's toolchain, section 9) or comes from your own install of Half-Life and The Specialists 3.0, which is never copied into the repository: the stock TS 3.0 base (ts-3-final.exe) and Valve's content.
 
-The scripts were written on Windows for the paths of the PC H9 is made on: build.bat, export.bat and xash.bat set the Half-Life install and the TSM folder at their top. In this repository they sit where export.bat puts them: src\build.bat, src\export.bat, xash3d-h9-patches\xash.bat.
+The scripts were written on Windows for the paths of the PC H9 is made on: build.bat, export.bat and xash.bat set the Half-Life install and the TSM folder at their top. In this repository they sit where export.bat puts them: src\\build.bat, src\\export.bat, xash3d-h9-patches\\xash.bat.
 
 One build at a time: an engine build, the web client build and a map compile each take every core they are given.
 
 Before a commit: node tools/status-check.mjs runs every check in one go (hygiene of the files, secrets, cvar docs, patch notes, the preset, the release, the mirror, the tests): [docs/STATUS_CHECK.txt](STATUS_CHECK).
 
-- FIRST: GIT LFS
---------------------------------------------------------------------------- The repository keeps its maps, models and archives in Git LFS (.gitattributes: .bsp, .mdl, .zip, .7z, .rar, .bsp.ztmp): about 790 files, 1.1 GB. A clone made without Git LFS gets, in place of each, a text file of about 130 bytes that starts "version https://git-lfs.github.com/spec/v1". So, before any build:
+## 0. FIRST: GIT LFS
 
 ```text
+   The repository keeps its maps, models and archives in Git LFS (.gitattributes:
+   .bsp, .mdl, .zip, .7z, .rar, .bsp.ztmp): about 790 files, 1.1 GB. A clone
+   made without Git LFS gets, in place of each, a text file of about 130 bytes
+   that starts "version https://git-lfs.github.com/spec/v1". So, before any
+   build:
        install Git LFS (https://git-lfs.com; Git for Windows includes it)
        git lfs install
        git lfs pull                (in the checkout; or clone after installing)
@@ -33,13 +37,16 @@ Before a commit: node tools/status-check.mjs runs every check in one go (hygiene
    are never committed.
 ```
 
-```text
- 1. THE PLUGINS (AMX Mod X)                           src\build.bat
-```
-
---------------------------------------------------------------------------- ts_matchmode and the other .sma files in src\ (also in ts\addons\amxmodx\scripting\), compiled with the game's amxxpc.exe. build.bat copies them into the game folder, compiles, deploys, registers them in plugins.ini, then runs "xash.bat addons", rewrites H9XASH\presets\official-preset.json (the SHA-256 of every plugin, module and Metamod plugin, tools\preset-check.mjs --write; commit it with the binaries, [docs\\H9_PRESENCE.txt](H9_PRESENCE) 4d) and runs export.bat.
+## 1. THE PLUGINS (AMX Mod X)                           src\\build.bat
 
 ```text
+   ts_matchmode and the other .sma files in src\ (also in
+   ts\addons\amxmodx\scripting\), compiled with the game's amxxpc.exe.
+   build.bat copies them into the game folder, compiles, deploys, registers
+   them in plugins.ini, then runs "xash.bat addons", rewrites
+   H9XASH\presets\official-preset.json (the SHA-256 of every plugin, module and
+   Metamod plugin, tools\preset-check.mjs --write; commit it with the binaries,
+   docs\H9_PRESENCE.txt 4d) and runs export.bat.
      build.bat                one plugin set (ts_matchmode, ts_probe, ...)
      build.bat <name>         one plugin
      build.bat all            every .sma
@@ -57,13 +64,22 @@ Before a commit: node tools/status-check.mjs runs every check in one go (hygiene
    docs\COMMANDS.txt.
 ```
 
-```text
- 2. THE ENGINE (Xash3D FWGS, 32-bit Windows)     xash3d-h9-patches\xash.bat
-```
-
---------------------------------------------------------------------------- xash3d-fwgs\ is a git submodule: pristine upstream FWGS (github.com/FWGS/ xash3d-fwgs), pinned at base commit e8d773ea, with no H9 change committed into it. .gitmodules marks it ignore=dirty, so xash.bat patching its working tree at build time never shows up as a change to commit. H9's whole engine change lives as patches beside it: the four webassembly-patch\ patches and the 61 in xash3d-h9-patches\patches\; PATCH_CHANGELOG.md beside the latter says what each one does. xash.bat's :engine routine applies them -- the webassembly ones first, then xash3d-h9-patches\patches\ in the order it lists -- to whichever xash3d-fwgs sits beside it. The set is complete: applied to the pristine submodule it reproduces the H9 engine source byte for byte (each shipped DLL's .patch in H9XASH\ independently holds the same full diff, so "git apply" replays it on a fresh clone).
+## 2. THE ENGINE (Xash3D FWGS, 32-bit Windows)     xash3d-h9-patches\\xash.bat
 
 ```text
+   xash3d-fwgs\ is a git submodule: pristine upstream FWGS (github.com/FWGS/
+   xash3d-fwgs), pinned at base commit e8d773ea, with no H9 change committed
+   into it. .gitmodules marks it ignore=dirty, so xash.bat patching its working
+   tree at build time never shows up as a change to commit. H9's whole engine
+   change lives as patches beside it: the four webassembly-patch\ patches and
+   the 61 in xash3d-h9-patches\patches\; PATCH_CHANGELOG.md beside the latter
+   says what each one does. xash.bat's :engine routine applies them -- the
+   webassembly ones first, then xash3d-h9-patches\patches\ in the order it
+   lists -- to whichever xash3d-fwgs sits beside it. The set is complete:
+   applied to the pristine submodule it reproduces the H9 engine source byte
+   for byte (each shipped DLL's .patch in H9XASH\ independently holds the same
+   full diff, so "git apply" replays it on a fresh clone).
+
    xash.bat builds the same engine either way. The PC H9 is made on keeps a
    full clone of xash3d-fwgs with the changes already in its tree; there
    xash.bat finds each patch already in place -- it reverses cleanly -- and
@@ -115,37 +131,50 @@ Before a commit: node tools/status-check.mjs runs every check in one go (hygiene
    source.
 ```
 
+## 3. reTS (mp.dll and client.dll)              reTS\\scripts\\build-win32-dropin.ps1
+
 ```text
- 3. reTS (mp.dll and client.dll)              reTS\scripts\build-win32-dropin.ps1
+   The reconstruction of TS 3.0's server and client, with H9's changes. The
+   drop-in script builds the 32-bit Windows pair into reTS\binaries\ts\;
+   reTS\BUILDING.md covers its other builds (Linux, clang-cl).
 ```
 
---------------------------------------------------------------------------- The reconstruction of TS 3.0's server and client, with H9's changes. The drop-in script builds the 32-bit Windows pair into reTS\binaries\ts\; reTS\BUILDING.md covers its other builds (Linux, clang-cl).
+## 4. AMX MOD X                                                    AMXMODX\\
 
 ```text
- 4. AMX MOD X                                                    AMXMODX\
+   AMX Mod X's source with H9's edits (AMBuild: configure.py). It is being
+   replaced by goldsrc-net's AMX Mod X with TSX; that work adds its own
+   build notes here.
 ```
 
---------------------------------------------------------------------------- AMX Mod X's source with H9's edits (AMBuild: configure.py). It is being replaced by goldsrc-net's AMX Mod X with TSX; that work adds its own build notes here.
+## 5. RCBOT                                                    rcbot-patch\\
 
 ```text
- 5. RCBOT                                                    rcbot-patch\
+   rcbot_mm.dll is RCBot v1.51b13 with H9's patch chain. rcbot-patch\README.txt,
+   section REBUILDING: clone APGRoboCop/rcbotold at v1.51b13, apply the patches
+   in the order listed there, build dlls\HPB_bot.vcxproj ("MetaMod Release",
+   Win32) with MSBuild.
 ```
 
---------------------------------------------------------------------------- rcbot_mm.dll is RCBot v1.51b13 with H9's patch chain. rcbot-patch\README.txt, section REBUILDING: clone APGRoboCop/rcbotold at v1.51b13, apply the patches in the order listed there, build dlls\HPB_bot.vcxproj ("MetaMod Release", Win32) with MSBuild.
+## 6. METAMOD-R                                                  metamod-r\\
 
 ```text
- 6. METAMOD-R                                                  metamod-r\
+   Upstream commit and H9's patch: metamod-r\H9-SOURCE.txt. Windows:
+   msvc\metamod.sln, Release|Win32 (/p:PlatformToolset=v145 for Visual Studio
+   2026); its pre-build step is metamod\msvc\PreBuild.bat. Linux: CMakeLists.txt
+   and build.sh.
 ```
 
---------------------------------------------------------------------------- Upstream commit and H9's patch: metamod-r\H9-SOURCE.txt. Windows: msvc\metamod.sln, Release|Win32 (/p:PlatformToolset=v145 for Visual Studio 2026); its pre-build step is metamod\msvc\PreBuild.bat. Linux: CMakeLists.txt and build.sh.
+## 6b. ENTMOD AND HOOKMOD                                      EntMod4\\src\\
 
 ```text
- 6b. ENTMOD AND HOOKMOD                                      EntMod4\src\
-```
-
---------------------------------------------------------------------------- EntMod and HookMod, the Metamod plugins in EntMod4\, built from their source (EntMod4\src\EntMod4, HookMod and h9) with H9's changes; the .patch notes are in EntMod4\patches\. Both hold 128 players. EntMod's table of saved entities grows to the engine's own limit (gpGlobals-&gt;maxEntities; EntSlot in EntMod4\src\EntMod4\admintools.cpp): the old table had 1024 places, the hive's 2,300 and more entities wrote over EntMod's own data, and the server crashed as the hive loaded.
-
-```text
+   EntMod and HookMod, the Metamod plugins in EntMod4\, built from their
+   source (EntMod4\src\EntMod4, HookMod and h9) with H9's changes; the .patch
+   notes are in EntMod4\patches\. Both hold 128 players. EntMod's table of
+   saved entities grows to the engine's own limit (gpGlobals->maxEntities;
+   EntSlot in EntMod4\src\EntMod4\admintools.cpp): the old table had 1024
+   places, the hive's 2,300 and more entities wrote over EntMod's own data,
+   and the server crashed as the hive loaded.
        build-windows.ps1 [-Toolset v145]   EntMod_MM.dll, HookMod_MM.dll
                                            (MSBuild; v143 by default)
        build-linux.sh                      EntMod_i386.so, HookMod_i386.so
@@ -160,13 +189,31 @@ Before a commit: node tools/status-check.mjs runs every check in one go (hygiene
    Linux server yet.
 ```
 
-```text
- 7. THE CLIENT PACKAGE                                   stage-h9xash.cmd
-```
-
---------------------------------------------------------------------------- H9XASH as players download it, each platform in its own ZIP from one run: dist\H9XASH.zip (Windows files only) and dist\H9XASH-linux.zip (Linux files only: the native build in H9XASH-linux\ or -LinuxNative &lt;folder&gt; laid over the game's data; with no native build yet, the Wine/Proton package, with a warning). A build with only xashds also writes dist\H9XASH-linux-server.zip. stage-h9xash.ps1 first prepares the release: the build number goes up when a plugin changed since the last package and the plugins' hashes (the official presets) are written ([docs\\H9_RELEASE.txt](H9_RELEASE), 5; -NoPrepare skips it). -NoLinux writes the Windows ZIP alone; -DryRun stages without zipping and lists in the report what each package leaves out. What belongs to one player or one server stays out: ids, secrets, settings, saves, logs and the databases (data\sqlite3, with Apollo RP's arp.sq3, and any .sq3, .sqlite or .db file, journals included). The sqlite3 folder goes in empty, so a new install makes its own database on its first Apollo RP map and loads that map's shipped SQL file into it ([docs\\ARP_CONTENT.txt](ARP_CONTENT), 2): the default jobs, properties and doors, with no player in them. On Linux, or anywhere with Python 3.8 or newer, the same packages are built by stage-h9xash.sh, which starts stage_h9xash.py: a port of stage-h9xash.ps1 with the same rules, the same report, the same stop conditions and the same web files for H9XASH-Updater. It uses nothing but Python's standard library and does its own Git LFS check (the one in tools\check-lfs.ps1), so no PowerShell is needed:
+## 7. THE CLIENT PACKAGE                                   stage-h9xash.cmd
 
 ```text
+   H9XASH as players download it, each platform in its own ZIP from one run:
+   dist\H9XASH.zip (Windows files only) and dist\H9XASH-linux.zip (Linux files
+   only: the native build in H9XASH-linux\ or -LinuxNative <folder> laid over the
+   game's data; with no native build yet, the Wine/Proton package, with a
+   warning). A build with only xashds also writes dist\H9XASH-linux-server.zip.
+   stage-h9xash.ps1 first prepares the release: the build number goes up when a
+   plugin changed since the last package and the plugins' hashes (the official
+   presets) are written (docs\H9_RELEASE.txt, 5; -NoPrepare skips it).
+   -NoLinux writes the Windows ZIP alone; -DryRun stages without zipping and
+   lists in the report what each package leaves out. What belongs to one
+   player or one server stays out: ids, secrets, settings, saves, logs and
+   the databases (data\sqlite3, with Apollo RP's arp.sq3, and any .sq3,
+   .sqlite or .db file, journals included). The sqlite3 folder goes in
+   empty, so a new install makes its own database on its first Apollo RP
+   map and loads that map's shipped SQL file into it (docs\ARP_CONTENT.txt,
+   2): the default jobs, properties and doors, with no player in them.
+   On Linux, or anywhere with Python 3.8 or newer, the same packages are
+   built by stage-h9xash.sh, which starts stage_h9xash.py: a port of
+   stage-h9xash.ps1 with the same rules, the same report, the same stop
+   conditions and the same web files for H9XASH-Updater. It uses nothing but
+   Python's standard library and does its own Git LFS check (the one in
+   tools\check-lfs.ps1), so no PowerShell is needed:
        ./stage-h9xash.sh                     the ZIPs in dist/
        ./stage-h9xash.sh --dry-run           stage and scrub only
        ./stage-h9xash.sh --linux-native DIR  the native Linux build to lay
@@ -198,28 +245,60 @@ Before a commit: node tools/status-check.mjs runs every check in one go (hygiene
        python tools/delta_test.py
 ```
 
+## 7b. THE LINUX SERVER BUILD                              build-linux.cmd
+
 ```text
- 7b. THE LINUX SERVER BUILD                              build-linux.cmd
+   H9's native Linux i386 server in WSL2, in one command: reTS's game library,
+   Metamod-R, the dedicated engine (FWGS built -d from the patched tree), AMX
+   Mod X with reTSX, and RCBot with H9's patches, laid out as H9XASH-linux\
+   with a .patch note beside every .so and a BUILDINFO.txt. Once:
+   build-linux.cmd -Setup -WithAmbuild (the h9build distro's tools; AMBuild
+   is what builds AMX Mod X). Then build-linux.cmd; -Skip amxx leaves AMX Mod X
+   out, -Steps rcbot,assemble runs only those, and -Stage packs dist\ after
+   the build (section 7). It refuses to start while the heavy-job lock is
+   held (one heavy job at a time; section 10 says which file that is). The
+   steps are in linux\build-linux.sh, the plan and status in
+   docs\LINUX_SUPPORT.txt.
+   The one part that is not built from source is the easy_http module that
+   ts_advertise, h9_presence, h9_community, h9_compete and h9_rank need:
+   assemble downloads the Next21 Team's AmxxEasyHttp 1.4.0 Linux release once
+   (into the distro's work folder; H9_EASYHTTP_ZIP names a copy for a machine
+   without internet), refuses it unless the zip and the .so match the SHA-256
+   values pinned in build-linux.sh, and installs easy_http_amxx_i386.so, the CA
+   bundle and its MIT license (linux\LICENSE-AMXXEASYHTTP.txt). It carries no
+   .patch note: it is the release as published.
+   FOR PLUGIN WRITERS: easy_http 1.4.0 ends the whole game (an access
+   violation in its own thread) when it is given an address it cannot read:
+   one without a host ("/enroll"), with a space in it, or with a port above
+   65535. An address from a cvar may be empty, so check it before every
+   ezhttp_ call: http:// or https://, a host, a port of 1 to 65535, no space.
+   h9_presence.sma and ts_advertise.sma do that; copy theirs.
+   H9XASH-linux\ is the build's output, not a second copy of the game: the game's
+   content stays in H9XASH, and the three files the build derives from H9XASH's own
+   (ts\gameinfo.txt, ts\liblist.gam, ts\addons\metamod\plugins.ini) are made again
+   by every assemble. A build records what each step was built from in
+   H9XASH-linux\INPUTS.json, and node tools\linux-sync.mjs says whether the folder,
+   its libraries, those derived files and the ZIPs are in step with H9XASH and the
+   sources (docs\LINUX_BUILD_LAYOUT.txt describes the folder, the ZIPs and the rules).
 ```
 
---------------------------------------------------------------------------- H9's native Linux i386 server in WSL2, in one command: reTS's game library, Metamod-R, the dedicated engine (FWGS built -d from the patched tree), AMX Mod X with reTSX, and RCBot with H9's patches, laid out as H9XASH-linux\ with a .patch note beside every .so and a BUILDINFO.txt. Once: build-linux.cmd -Setup -WithAmbuild (the h9build distro's tools; AMBuild is what builds AMX Mod X). Then build-linux.cmd; -Skip amxx leaves AMX Mod X out, -Steps rcbot,assemble runs only those, and -Stage packs dist\ after the build (section 7). It refuses to start while the heavy-job lock is held (one heavy job at a time; section 10 says which file that is). The steps are in linux\build-linux.sh, the plan and status in [docs\\LINUX_SUPPORT.txt](LINUX_SUPPORT). The one part that is not built from source is the easy_http module that ts_advertise, h9_presence, h9_community, h9_compete and h9_rank need: assemble downloads the Next21 Team's AmxxEasyHttp 1.4.0 Linux release once (into the distro's work folder; H9_EASYHTTP_ZIP names a copy for a machine without internet), refuses it unless the zip and the .so match the SHA-256 values pinned in build-linux.sh, and installs easy_http_amxx_i386.so, the CA bundle and its MIT license (linux\LICENSE-AMXXEASYHTTP.txt). It carries no .patch note: it is the release as published. FOR PLUGIN WRITERS: easy_http 1.4.0 ends the whole game (an access violation in its own thread) when it is given an address it cannot read: one without a host ("/enroll"), with a space in it, or with a port above
-
-- An address from a cvar may be empty, so check it before every
-ezhttp\_ call: http:// or https://, a host, a port of 1 to 65535, no space. h9\_presence.sma and ts\_advertise.sma do that; copy theirs. H9XASH-linux\ is the build's output, not a second copy of the game: the game's content stays in H9XASH, and the three files the build derives from H9XASH's own (ts\gameinfo.txt, ts\liblist.gam, ts\addons\metamod\plugins.ini) are made again by every assemble. A build records what each step was built from in H9XASH-linux\INPUTS.json, and node tools\linux-sync.mjs says whether the folder, its libraries, those derived files and the ZIPs are in step with H9XASH and the sources (docs\LINUX\_BUILD\_LAYOUT.txt describes the folder, the ZIPs and the rules).
+## 8. THE HOST PACKAGE (havoc9.org on a server)         make-vps-package.cmd
 
 ```text
- 8. THE HOST PACKAGE (havoc9.org on a server)         make-vps-package.cmd
+   dist\havoc9-vps-linux-<build>-<yyyyMMdd-HHmm>.zip and
+   dist\havoc9-vps-windows-<build>-<yyyyMMdd-HHmm>.zip, each with its setup
+   script (vps\linux, vps\windows); -Target picks one, -WebClient adds the
+   web client's files. vps\linux\README-VPS.txt and
+   vps\windows\README-WINDOWS.txt.
+   The whole site, launched and packed: docs\WEBSITE.txt.
 ```
 
---------------------------------------------------------------------------- dist\havoc9-vps-linux-&lt;build&gt;-&lt;yyyyMMdd-HHmm&gt;.zip and dist\havoc9-vps-windows-&lt;build&gt;-&lt;yyyyMMdd-HHmm&gt;.zip, each with its setup script (vps\linux, vps\windows); -Target picks one, -WebClient adds the web client's files. vps\linux\README-VPS.txt and vps\windows\README-WINDOWS.txt. The whole site, launched and packed: [docs\\WEBSITE.txt](WEBSITE).
+## 9. THE WEB CLIENT (H9XASH in a browser)               build-webclient.cmd
 
 ```text
- 9. THE WEB CLIENT (H9XASH in a browser)               build-webclient.cmd
-```
+   From a fresh clone, on Windows 10 or later, with nothing installed
+   beforehand but Windows PowerShell 5.1 (it comes with Windows):
 
---------------------------------------------------------------------------- From a fresh clone, on Windows 10 or later, with nothing installed beforehand but Windows PowerShell 5.1 (it comes with Windows):
-
-```text
        build-webclient.cmd
 
    It builds the engine and reTS's client for WebAssembly and lays out the
@@ -293,8 +372,7 @@ ezhttp\_ call: http:// or https://, a host, a port of 1 to 65535, no space. h9\_
    stage 41 s. A later run reuses the toolchain and rebuilds only what changed.
 ```
 
-- THE MAPS, MODELS AND ART
----------------------------------------------------------------------------
+## 10. THE MAPS, MODELS AND ART
 
 ```text
    export-map\        the map pipeline in Node, on SMAK (SMAK\, the repository's
@@ -343,8 +421,12 @@ ezhttp\_ call: http:// or https://, a host, a port of 1 to 65535, no space. h9\_
                       helper and the web client's packer.
 ```
 
-```text
- 11. THE SERVER PACKAGE AND THIS REPOSITORY                  src\export.bat
-```
+## 11. THE SERVER PACKAGE AND THIS REPOSITORY                  src\\export.bat
 
---------------------------------------------------------------------------- export.bat (build.bat runs it) assembles export\ on the PC H9 is made on and copies it into this repository: never deleting here, keeping any file that is newer here, and never copying .gitignore files, rcbot's player ids or binary backups (*.bak_*). Then it lays out the web client's stage from the repository's H9XASH with the builds in webclient-bin\.
+```text
+   export.bat (build.bat runs it) assembles export\ on the PC H9 is made on and
+   copies it into this repository: never deleting here, keeping any file that
+   is newer here, and never copying .gitignore files, rcbot's player ids or
+   binary backups (*.bak_*). Then it lays out the web client's stage from the
+   repository's H9XASH with the builds in webclient-bin\.
+```

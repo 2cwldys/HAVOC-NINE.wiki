@@ -50,6 +50,7 @@ Notes on the table.
 - Item 12 needs item 11 (not the Radar Mast).
 - Which kit options a research item opens is in [STRATEGY.txt](STRATEGY) 10.2 and the LOADOUT tab greys each locked option with what it needs.
 - Timing from the rules sheet's sums: with the usual opening, the first tank at about minute 9 to 11 and the Lance at about minute 25 to 35.
+
 What each item does in practice.
 
 - FIELD ARMOUR makes your soldiers tougher: every class except the Recon (whose cloak is his armour) may put on Kevlar.
@@ -64,4 +65,5 @@ What each item does in practice.
 - MINES: 400 damage to the vehicle that drives over one. 60 credits each, 10 a side.
 - ENERGY WEAPONS gives the laser rifle and a hotter engine; it is the step to the Orbital Lance.
 - ORBITAL LANCE: see [STRATEGY_COMMANDER.txt](STRATEGY_COMMANDER). 600 credits a shot with a 240-second cooldown.
+
 Admin and testing: amx_st_research &lt;1|2&gt; &lt;item 1-20|all&gt; [1|0] marks research finished or not for a side (ADMIN_CFG). amx_st_kit shows each side's research. The research cvars are st_research_refund (1.0) and st_research_refund_partial (0.5).

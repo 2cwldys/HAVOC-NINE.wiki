@@ -1,4 +1,4 @@
-=============================================================================== H9XASH CUSTOM FONTS: HOW THE MODULAR FONT SYSTEM WORKS, AND HOW TO CHANGE IT ===============================================================================
+# H9XASH CUSTOM FONTS: HOW THE MODULAR FONT SYSTEM WORKS, AND HOW TO CHANGE IT
 
 Every font H9XASH draws text in is chosen in one file:
 
@@ -16,15 +16,9 @@ The font files sit beside it, in the same folder. To change a font:
 
 Nothing is installed on Windows. The game loads that folder's fonts for itself alone, so a font there works on any PC that runs H9XASH, and is gone again when the game closes.
 
-The source of that folder is TSM\xash3d-h9-patches\overlay\ts\resource\fonts\. xash.bat copies the overlay into H9XASH, and export.bat carries H9XASH into the git mirror: edit the overlay's copy for a change that ships, and H9XASH's own copy to try something on one machine.
+The source of that folder is TSM\\xash3d-h9-patches\\overlay\\ts\\resource\\fonts\\. xash.bat copies the overlay into H9XASH, and export.bat carries H9XASH into the git mirror: edit the overlay's copy for a change that ships, and H9XASH's own copy to try something on one machine.
 
-===============================================================================
-
-```text
- PART 1   THE TWO KINDS OF TEXT
-```
-
-===============================================================================
+## PART 1   THE TWO KINDS OF TEXT
 
 H9XASH draws text two ways, and fonts.txt has a line for each.
 
@@ -43,13 +37,7 @@ H9XASH draws text two ways, and fonts.txt has a line for each.
 
 The main menu is neither: it draws its own text, from extras.pk3's fonts, and fonts.txt does not change it.
 
-===============================================================================
-
-```text
- PART 2   fonts.txt, LINE BY LINE
-```
-
-===============================================================================
+## PART 2   fonts.txt, LINE BY LINE
 
 // starts a comment, to the end of the line. Blank lines are ignored. Lines in any other form are ignored too, so a typo does nothing rather than break the game.
 
@@ -59,7 +47,7 @@ The main menu is neither: it draws its own text, from extras.pk3's fonts, and fo
      font <face the game asks for> = <face to draw instead> [size <percent>] [weight <100-900>]
 ```
 
-TS asks for its fonts by name: every \*\_textscheme.txt in ts\ names "Arial", and freevgui's own defaults name Arial and FixedSys. A font line answers every request for that name with another face:
+TS asks for its fonts by name: every \*\_textscheme.txt in ts\\ names "Arial", and freevgui's own defaults name Arial and FixedSys. A font line answers every request for that name with another face:
 
 ```text
      font Arial = Square721 BT weight 700
@@ -91,15 +79,9 @@ size and weight may be left out, in either order. A name with no font line keeps
      console SQR721B.TTF rows 15,18,22
 ```
 
-The file is the font's file name in ts\resource\fonts. The three rows are the heights in pixels of font0, font1 and font2. The console uses font0 on screens up to 640 wide, font1 up to 1279, and font2 from 1280 (con_fontnum 0, 1 or 2 picks one by hand). Text the engine draws on the HUD uses the one con_fontsize names (1 in the stock config: font1). The rows must fit a 256 x 256 sheet: past about 22 px a wide font stops fitting, and make_con_fonts.py says so.
+The file is the font's file name in ts\\resource\\fonts. The three rows are the heights in pixels of font0, font1 and font2. The console uses font0 on screens up to 640 wide, font1 up to 1279, and font2 from 1280 (con_fontnum 0, 1 or 2 picks one by hand). Text the engine draws on the HUD uses the one con_fontsize names (1 in the stock config: font1). The rows must fit a 256 x 256 sheet: past about 22 px a wide font stops fitting, and make_con_fonts.py says so.
 
-===============================================================================
-
-```text
- PART 3   EXAMPLES
-```
-
-===============================================================================
+## PART 3   EXAMPLES
 
 Lighter menus and scoreboard (the regular cut instead of bold):
 
@@ -131,34 +113,22 @@ Back to Windows' own Arial everywhere: comment the font line out.
      // font Arial = Square721 BT weight 700
 ```
 
-A new font altogether: copy MyFont-Bold.ttf into ts\resource\fonts and
+A new font altogether: copy MyFont-Bold.ttf into ts\\resource\\fonts and
 
 ```text
      font Arial = My Font weight 700
      console MyFont-Bold.ttf
 ```
 
-===============================================================================
-
-```text
- PART 4   ADDING A NEW FONT
-```
-
-===============================================================================
+## PART 4   ADDING A NEW FONT
 
 Any TrueType (.ttf) or OpenType (.otf) font works for VGUI1 text; the console needs a .ttf or .otf that Python's Pillow can read, which is the same set.
 
 Its family name: open the file in Windows (double-click it); the "Font name" at the top is the family, e.g. "Square721 BT". Bold and italic files of one family share that name, and weight picks between them.
 
-Licences: a font in ts\resource\fonts travels with every H9XASH install and the git mirror. Check that its licence allows that before shipping it. Fonts under the SIL Open Font License (most of Google Fonts) do.
+Licences: a font in ts\\resource\\fonts travels with every H9XASH install and the git mirror. Check that its licence allows that before shipping it. Fonts under the SIL Open Font License (most of Google Fonts) do.
 
-===============================================================================
-
-```text
- PART 5   BUILDING THE CONSOLE FONT
-```
-
-===============================================================================
+## PART 5   BUILDING THE CONSOLE FONT
 
 The console .fnt files are made from the console line, not read at run time. xash.bat rebuilds them on every assemble and assets run (its :confonts step), and export.bat runs assets, so an export picks up a changed console line by itself. To try a change at once:
 
@@ -166,7 +136,7 @@ The console .fnt files are made from the console line, not read at run time. xas
      py -3 tools\make_con_fonts.py deploy
 ```
 
-writes the three fonts into the overlay and copies them into H9XASH\ts. To try a font without editing fonts.txt, and look at it first:
+writes the three fonts into the overlay and copies them into H9XASH\\ts. To try a font without editing fonts.txt, and look at it first:
 
 ```text
      py -3 tools\make_con_fonts.py some.ttf --preview look.png
@@ -176,15 +146,9 @@ It needs Python 3 with Pillow (py -3 -m pip install pillow). Without them, xash.
 
 Each glyph is drawn as a light core inside a dark one-pixel outline, so the engine's text colour tints it and it reads over any background.
 
-===============================================================================
+## PART 6   THE SETTINGS AROUND IT
 
-```text
- PART 6   THE SETTINGS AROUND IT
-```
-
-===============================================================================
-
-ts\userconfig.cfg (run at every start) holds four console settings:
+ts\\userconfig.cfg (run at every start) holds four console settings:
 
 ```text
    con_oldfont "0"        load font0/1/2_cp1252.fnt. With 1, the engine uses the
@@ -202,13 +166,7 @@ ts\userconfig.cfg (run at every start) holds four console settings:
 
 The colour of VGUI1 text comes from the textschemes (FgColor) and the game, not from fonts.txt.
 
-===============================================================================
-
-```text
- PART 7   HOW IT WORKS, AND WHERE
-```
-
-===============================================================================
+## PART 7   HOW IT WORKS, AND WHERE
 
 ```text
    freevgui-h9-fonts.patch    (xash3d-h9-patches\patches, built into vgui.dll)
@@ -224,13 +182,7 @@ The colour of VGUI1 text comes from the textschemes (FgColor) and the game, not 
                               assets run.
 ```
 
-===============================================================================
-
-```text
- PART 8   WHEN SOMETHING'S WRONG
-```
-
-===============================================================================
+## PART 8   WHEN SOMETHING'S WRONG
 
 The menus or scoreboard are still in Arial:
 
@@ -254,12 +206,6 @@ The console or the chat has not changed:
 
 Long labels run out of their buttons: give the font line a size below 100, or pick a narrower family (Square721 Cn BT).
 
-===============================================================================
-
-```text
- PART 9   THE FONTS THAT SHIP
-```
-
-===============================================================================
+## PART 9   THE FONTS THAT SHIP
 
 Square 721 (Bitstream), the System Shock 2 interface font, in all twelve of its cuts. It is Bitstream's commercial typeface, shipped by H9's choice; to ship without it, replace the files and the lines in fonts.txt.

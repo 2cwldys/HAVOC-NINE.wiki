@@ -88,7 +88,7 @@ THE PORT. GoldSrc is UDP, rcon included. `-p 27015:27015` without /udp publishes
 
 GIT LFS. A clone made without it -- or one whose LFS quota ran out mid-pull -- leaves a 130-byte text pointer where every map, model and wad should be. The build refuses rather than making an image that starts and loads no map. If you see that, run `git lfs pull` and build again.
 
-LINE ENDINGS. A Windows checkout hands the build CRLF shell scripts, because the root .gitattributes has no \*.sh rule. Linux then reads `#!/usr/bin/env bash` with a trailing carriage return as an interpreter literally named "bash\r" and the container dies with `/usr/bin/env: 'bash\r': No such file or directory`. The image strips the CRs itself rather than depending on how the clone was made, so this is handled -- but it is worth knowing if you add a script of your own.
+LINE ENDINGS. A Windows checkout hands the build CRLF shell scripts, because the root .gitattributes has no \*.sh rule. Linux then reads `#!/usr/bin/env bash` with a trailing carriage return as an interpreter literally named "bash\\r" and the container dies with `/usr/bin/env: 'bash\r': No such file or directory`. The image strips the CRs itself rather than depending on how the clone was made, so this is handled -- but it is worth knowing if you add a script of your own.
 
 PID 1. Use `--init` (or `init: true` in Compose). Without it the engine is PID 1, PID 1 ignores the default signals, and `docker stop` waits the full timeout and then kills it.
 
@@ -156,6 +156,7 @@ TWO FORMAT DETAILS that are easy to get wrong, both handled by build-egg.py:
 
 - meta.version must be "PTDL_v1"; the panel refuses anything else.
 - config.files, config.startup and config.logs are JSON \*strings\*, not objects. A nested object imports as an empty config and the server then never reports as started.
+
 THE DONE STRING is "player server started", which the engine prints from sv_init.c when the map is up ("64 player server started"). THE STOP COMMAND is `quit`.
 
 ## 8. THE BUILD NUMBER

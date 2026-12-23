@@ -1,13 +1,13 @@
 # STRATEGY ADMIN GUIDE -- setting up and running a Strategy server
 
-For the person who hosts. Players start at [STRATEGY_OVERVIEW.txt](STRATEGY_OVERVIEW). The complete cvar list is in [CVARS.md](CVARS) (written by tools\gen_cvar_index.py), every command is in [COMMANDS.txt](COMMANDS), and every rule with its number is in [STRATEGY.txt](STRATEGY) section 18. This page groups what you will actually touch and says what is known to work.
+For the person who hosts. Players start at [STRATEGY_OVERVIEW.txt](STRATEGY_OVERVIEW). The complete cvar list is in [CVARS.md](CVARS) (written by tools\\gen_cvar_index.py), every command is in [COMMANDS.txt](COMMANDS), and every rule with its number is in [STRATEGY.txt](STRATEGY) section 18. This page groups what you will actually touch and says what is known to work.
 
 Status: BUILT unless marked. UNTESTED means no full human match has confirmed it.
 
 ## WHAT STRATEGY NEEDS
 
 - The H9 game libraries (mp.dll and client.dll built for this branch) and the H9XASH engine. Vehicles, the Sapper's Torch, the construction kit, the medpack and the sentry kit are made by the game library and exist on h9\_st\_ maps only.
-- The plugin set. The Strategy preset's plugin list (H9XASH\presets\plugins.Strategy.ini) loads, besides the usual admin plugins and the match-mode core:
+- The plugin set. The Strategy preset's plugin list (H9XASH\\presets\\plugins.Strategy.ini) loads, besides the usual admin plugins and the match-mode core:
 
 ```text
      ts_matchmode.amxx   the match-mode core (the sides, the pools, the waves)
@@ -36,16 +36,16 @@ Status: BUILT unless marked. UNTESTED means no full human match has confirmed it
    missing they all switch themselves off.
 ```
 
-* A map named h9_st_&lt;name&gt;. Rustwater (h9_st_rustwater) ships. Its files: the map, its overview picture (gfx\overviews), its spawn file, its drive net, its msscript mutant net, and RCBot waypoints. [STRATEGY_MAPPING.txt](STRATEGY_MAPPING) lists them.
-
+- A map named h9_st_&lt;name&gt;. Rustwater (h9_st_rustwater) ships. Its files: the map, its overview picture (gfx\\overviews), its spawn file, its drive net, its msscript mutant net, and RCBot waypoints. [STRATEGY_MAPPING.txt](STRATEGY_MAPPING) lists them.
 - RCBot (patched rcbot_mm.dll) for bots. Stock rcbot brings back the bug where bots attack their own team.
 
 ## SETTING UP A SERVER
 
-- Install as for any H9 server ([README.txt](README), [HAVOC9_SETUP.txt](HAVOC9_SETUP) for the website side).
-- Apply the Strategy preset: H9XASH\h9_presets.bat, "Apply a full profile", tag Strategy. It copies plugins.Strategy.ini, ts_strategy.Strategy.cfg, ts_matchmode.Strategy.cfg (the Assault one with the browser name Strategy), h9_preset.Strategy.cfg (reports "Strategy" as the preset name), h9_compete.Strategy.cfg and the other mode configs with their modes off. Backups go to presets\backup. tools\preset-check.mjs --write makes the official preset JSON. See [AMX_PRESETS.txt](AMX_PRESETS).
-- Start the server (H9XASH\h9xash_server.bat runs a dedicated server) on map h9_st_rustwater. The map's own config (ts\mapconfigs\h9_st_rustwater.cfg) runs first and sets what the map's size asks for.
-- Players join, pick sides, volunteer, and the lobby, vote and countdown run themselves.
+1. Install as for any H9 server ([README.txt](README), [HAVOC9_SETUP.txt](HAVOC9_SETUP) for the website side).
+2. Apply the Strategy preset: H9XASH\\h9_presets.bat, "Apply a full profile", tag Strategy. It copies plugins.Strategy.ini, ts_strategy.Strategy.cfg, ts_matchmode.Strategy.cfg (the Assault one with the browser name Strategy), h9_preset.Strategy.cfg (reports "Strategy" as the preset name), h9_compete.Strategy.cfg and the other mode configs with their modes off. Backups go to presets\\backup. tools\\preset-check.mjs --write makes the official preset JSON. See [AMX_PRESETS.txt](AMX_PRESETS).
+3. Start the server (H9XASH\\h9xash_server.bat runs a dedicated server) on map h9_st_rustwater. The map's own config (ts\\mapconfigs\\h9_st_rustwater.cfg) runs first and sets what the map's size asks for.
+4. Players join, pick sides, volunteer, and the lobby, vote and countdown run themselves.
+
 The lobby is the match mode's warmup, but Strategy starts the match itself: once st_lobby_time is up, each side has st_lobby_min_side players (bots count as fill) and a human is on a side, ts_strategy runs amx_match_start. .ready is refused on a Strategy map; amx_st_start cuts the lobby short (amx_match_start still forces a match too). The vote opens as the match begins. A decided match is held st_end_time seconds before the match mode takes it back. A side without a human commander gets the AI commander (st_ai_commander).
 
 Where each setting lives, from lowest to highest priority:
@@ -56,13 +56,13 @@ Where each setting lives, from lowest to highest priority:
   configs\strategy\<map>.ini         one map's bases, nodes and zones, overriding the map's own entities
 ```
 
-Note: build.bat copies configs\ts_strategy.cfg over the one in the game's configs folder on every build: edit the SOURCE copy.
+Note: build.bat copies configs\\ts_strategy.cfg over the one in the game's configs folder on every build: edit the SOURCE copy.
 
 Rustwater's mapconfig changes: no round clock (tsm_roundtime 0, st_timelimit 0), respawns on and paid in credits, 2500 starting credits (st_start_credits), barricade reach 2600, a sandstorm every 15 minutes for 4, and the bots of st_bots (63, one slot left to join).
 
 ## THE CVARS, GROUPED (defaults; first guesses)
 
-All are st\_\* and live in configs\ts\_strategy.cfg. "Live" means a change counts within a second; "next" at the next countdown. The complete list, with every default, is [CVARS.md](CVARS); the sheet's section 18 explains each.
+All are st\_\* and live in configs\\ts\_strategy.cfg. "Live" means a change counts within a second; "next" at the next countdown. The complete list, with every default, is [CVARS.md](CVARS); the sheet's section 18 explains each.
 
 MODE AND FLOW
 
@@ -116,9 +116,9 @@ BUILDING st_build_radius_truck 4000, st_build_radius_barracks 2500, st_build_ene
 
 TOWERS AND GUNS ([STRATEGY_BUILDINGS.txt](STRATEGY_BUILDINGS)) MG Tower: st_tower_damage 16, st_tower_rate 8, st_tower_range 1500, st_tower_spread 2.0, st_tower_aim_time 0.5, st_tower_turn 120, st_tower_vehicles 1 (buggies, trucks, helicopters too), st_tower_armour 0, st_tower_man 1 (a player may take the gun) Anti-Tank Gun: st_atgun 1, st_atgun_max 4, st_atgun_damage 850, st_atgun_reload 5, st_atgun_range 3000, st_atgun_spread 0.3, st_atgun_splash 60, st_atgun_radius 120, st_atgun_turn 40, st_atgun_aim_time 1.0, st_atgun_man 2. Not tried in a game Anti-Air Tower: st_aa_tower_max 2, st_aa_tower_reload 8
 
-THE ENGINEER'S SENTRY (st\_sentry.amxx; [STRATEGY.txt](STRATEGY) 5.1 and 18.5) st\_sentry\_carry 2, st\_sentry\_respawn\_restock 1, st\_sentry\_hp 400, st\_sentry\_resist 0.5, st\_sentry\_range 1200, st\_sentry\_crush 1 (vehicles run over enemy sentries; 0: they do not), st\_sandbag\_crush 1 (tanks run over enemy sandbag lines; 0: they do not), st\_sentry\_damage 16, st\_sentry\_rate 8.0, st\_sentry\_spread 1.5, st\_sentry\_repair 100, st\_sentry\_repair\_cooldown 30, st\_sentry\_torch\_rate 40, st\_sentry\_scrap\_below 25, st\_sentry\_scrap\_refund 15, st\_sentry\_with\_owner 1, st\_sentry\_commander 1 (the commander places sentries whatever his class; 0: Combat Engineers only) st\_sentry\_bots 1 (bot Engineers place them too and pack them up when the front moves), st\_sentry\_bots\_max 4 (of a side's 6) The match mode's tsm\_turret\_\* cvars do nothing on a Strategy map: the sentry is st\_sentry's copy of that turret. st\_cost &lt;kind&gt; &lt;cost&gt; &lt;health&gt; &lt;seconds&gt; &lt;cap&gt;: one config line per building (STRATEGY\_BUILDINGS.txt)
+THE ENGINEER'S SENTRY (st\_sentry.amxx; [STRATEGY.txt](STRATEGY) 5.1 and 18.5) st\_sentry\_carry 2, st\_sentry\_respawn\_restock 1, st\_sentry\_hp 400, st\_sentry\_resist 0.5, st\_sentry\_range 1200, st\_sentry\_crush 1 (vehicles run over enemy sentries; 0: they do not), st\_sandbag\_crush 1 (tanks run over enemy sandbag lines; 0: they do not), st\_sentry\_damage 16, st\_sentry\_rate 8.0, st\_sentry\_spread 1.5, st\_sentry\_repair 100, st\_sentry\_repair\_cooldown 30, st\_sentry\_torch\_rate 40, st\_sentry\_scrap\_below 25, st\_sentry\_scrap\_refund 15, st\_sentry\_with\_owner 1, st\_sentry\_commander 1 (the commander places sentries whatever his class; 0: Combat Engineers only) st\_sentry\_bots 1 (bot Engineers place them too and pack them up when the front moves), st\_sentry\_bots\_max 4 (of a side's 6) The match mode's tsm\_turret\_\* cvars do nothing on a Strategy map: the sentry is st\_sentry's copy of that turret. st\_cost &lt;kind&gt; &lt;cost&gt; &lt;health&gt; &lt;seconds&gt; &lt;cap&gt;: one config line per building ([STRATEGY_BUILDINGS.txt](STRATEGY_BUILDINGS))
 
-VEHICLES AND THE LANCE st_vehicles 1 (0: no vehicles), st_factory 1, st_veh_custom 1 (0: stock designs only), st_veh_max 12, st_veh_scale 4, st_veh_queue 3, st_veh_steal 0, st_veh_crew_dies 1, st_veh_wreck 60, st_veh_abandon 180, st_veh_request_time 120 who buys: st_factory_who 0 (anyone of a side orders a library design at his factory; 1: the commander alone, the others .request), st_factory_per_player 1, st_factory_cooldown 45, st_factory_reach 400, st_factory_custom_approve 1, st_factory_refit_approve 1 (1: the commander approves a custom design / a dearer refit; 0: the player orders it himself) offered, priced, capped: st_veh_allow "all" (st_veh_allow1 to st_veh_allow4 per side), st_veh_cost_scale 1.0, st_veh_cost_&lt;type&gt; 1.0, st_veh_max_&lt;type&gt; 0 (game's cap; -1 none), st_veh_max_tanks 4. Models: [STRATEGY_VEHICLE_MODELS.txt](STRATEGY_VEHICLE_MODELS). off switches: st_factory_per_player 0, st_factory_cooldown 0, st_factory_reach 0, st_veh_queue 0, st_veh_request_max 0, st_veh_max 0, st_veh_max_tanks 0, st_veh_max_&lt;type&gt; -1 Example, ts\mapconfigs\h9_st_wasteland.cfg (buggies, APCs and artillery only; side 2 may also field tanks, in its own colour):
+VEHICLES AND THE LANCE st_vehicles 1 (0: no vehicles), st_factory 1, st_veh_custom 1 (0: stock designs only), st_veh_max 12, st_veh_scale 4, st_veh_queue 3, st_veh_steal 0, st_veh_crew_dies 1, st_veh_wreck 60, st_veh_abandon 180, st_veh_request_time 120 who buys: st_factory_who 0 (anyone of a side orders a library design at his factory; 1: the commander alone, the others .request), st_factory_per_player 1, st_factory_cooldown 45, st_factory_reach 400, st_factory_custom_approve 1, st_factory_refit_approve 1 (1: the commander approves a custom design / a dearer refit; 0: the player orders it himself) offered, priced, capped: st_veh_allow "all" (st_veh_allow1 to st_veh_allow4 per side), st_veh_cost_scale 1.0, st_veh_cost_&lt;type&gt; 1.0, st_veh_max_&lt;type&gt; 0 (game's cap; -1 none), st_veh_max_tanks 4. Models: [STRATEGY_VEHICLE_MODELS.txt](STRATEGY_VEHICLE_MODELS). off switches: st_factory_per_player 0, st_factory_cooldown 0, st_factory_reach 0, st_veh_queue 0, st_veh_request_max 0, st_veh_max 0, st_veh_max_tanks 0, st_veh_max_&lt;type&gt; -1 Example, ts\\mapconfigs\\h9_st_wasteland.cfg (buggies, APCs and artillery only; side 2 may also field tanks, in its own colour):
 
 ```text
     st_veh_allow "buggy apc artillery"
@@ -226,7 +226,7 @@ Chat commands players use (for reference): .menu, .volunteer, .unvolunteer, .vot
 
 ## THREE AND FOUR SIDES, AND TWO SIDES ON A MAP FOR FOUR
 
-Built, not tried in a game. Put st_sides 3 or 4 in configs\ts_strategy.cfg, or in one map's ts\mapconfigs\&lt;map&gt;.cfg, and load the map again. The map needs a base for each side (info_st_base, team 1 to 4); with fewer bases the match has as many sides as there are bases and an admin is told why. Rustwater has four.
+Built, not tried in a game. Put st_sides 3 or 4 in configs\\ts_strategy.cfg, or in one map's ts\\mapconfigs\\&lt;map&gt;.cfg, and load the map again. The map needs a base for each side (info_st_base, team 1 to 4); with fewer bases the match has as many sides as there are bases and an admin is told why. Rustwater has four.
 
 With two sides on such a map the other two bases are empty yards. Their base zones and the nodes in them are left out of the match: they cannot be taken or built on as zones and nodes, are not drawn on the map and count for no goal. They are not extra points to capture.
 
@@ -235,14 +235,14 @@ With two sides on such a map the other two bases are empty yards. Their base zon
 - RCBots: st_bots (63) with st_bots_free (1) slots left empty; a bot leaves as each person joins and comes back as he leaves (it sets tsm_bots; st_bots -1 leaves tsm_bots to you). They play a mix of classes within st_class_limits, with a place of every class kept for people (st_bot_classes 1; 0: all as tsm_bot_class says). Fewer: st_bots 16. 63 bots cost server and client time; lower it on a weak machine. They play the zones and objectives, build frames (they hold E), clear defenders and defend. A bot joins a side only once a human has picked one: with nobody on a server the bots stay spectators. Bots never vote or stand: a side with no human is led by the AI commander.
 - st_soldier_skill 1 easy (the default), 2 the middle, 3 as in Apollo RP: how well msscript's soldiers shoot at people ([STRATEGY.txt](STRATEGY) 14.8).
 - msscript soldiers are the squads, the barracks guards, the neutral defenders and AI drivers. st_ms_soldiers (0 to 16; 0 by default) gives each side that many at the countdown, beside its start Barracks, as its AI units. As a match goes back to the lobby every faction soldier of both sides is cleared.
-- Neutral defenders (st_neutral_defenders, st_neutral_kind) and roaming mutants (st_mutants) need msscript points and nests in the map. Defenders wear the model named in the map's own guards.ini (configs\arp\maps\&lt;map&gt;\guards.ini).
-- AI vehicles need the map's drive net (maps\&lt;map&gt;_drive.txt). Without it msscript's net, else straight lines.
+- Neutral defenders (st_neutral_defenders, st_neutral_kind) and roaming mutants (st_mutants) need msscript points and nests in the map. Defenders wear the model named in the map's own guards.ini (configs\\arp\\maps\\&lt;map&gt;\\guards.ini).
+- AI vehicles need the map's drive net (maps\\&lt;map&gt;_drive.txt). Without it msscript's net, else straight lines.
 - rcbot_mm.dll reads the commander's orders only while tsm_pres_mode is "strategy".
 - Neutral defenders and mutants share a budget of 32 lurking monsters on a map.
 
 ## WHAT THE SIDES ARE CALLED AND WEAR
 
-Nothing of a side's name, tag or model is fixed in Strategy's code: every one is a cvar, set in configs\ts_matchmode.cfg or configs\ts_strategy.cfg for every map, or in a map's ts\mapconfigs\&lt;map&gt;.cfg for that map alone (the mapconfig wins).
+Nothing of a side's name, tag or model is fixed in Strategy's code: every one is a cvar, set in configs\\ts_matchmode.cfg or configs\\ts_strategy.cfg for every map, or in a map's ts\\mapconfigs\\&lt;map&gt;.cfg for that map alone (the mapconfig wins).
 
 ```text
   What                      Cvar                                  Default
@@ -259,11 +259,11 @@ Nothing of a side's name, tag or model is fixed in Strategy's code: every one is
   Neutral defenders         st_neutral_model                       soldier
 ```
 
-Notes. The server sends the names and tags to every client (the radar feed, op NAMES) at connect, at a team change and as a match begins, so the commander view and the HUD show what the cvars say. A model is a folder of models\player (or a path to a .mdl) and must be installed. msscript dresses a soldier only in a model it precached as the map loaded, so a st_sideN_model also belongs in that side's arp_h9_models_msr / arp_h9_models_ins; if it is not there, the soldier takes one of that list. Every model of tsm_classN must also be in mp_teammodels (ts\game.cfg), as the match mode requires. The match mode knows a Mech by "mech_msr" or "mech_ins" in its model's name: keep one in a st_mech_modelN. Names changed in the middle of a match show at the next join, team change or match.
+Notes. The server sends the names and tags to every client (the radar feed, op NAMES) at connect, at a team change and as a match begins, so the commander view and the HUD show what the cvars say. A model is a folder of models\\player (or a path to a .mdl) and must be installed. msscript dresses a soldier only in a model it precached as the map loaded, so a st_sideN_model also belongs in that side's arp_h9_models_msr / arp_h9_models_ins; if it is not there, the soldier takes one of that list. Every model of tsm_classN must also be in mp_teammodels (ts\\game.cfg), as the match mode requires. The match mode knows a Mech by "mech_msr" or "mech_ins" in its model's name: keep one in a st_mech_modelN. Names changed in the middle of a match show at the next join, team change or match.
 
-Sides 3 and 4 (st\_sides 3 or 4; not tried in a game) have the same cvars with 3 and 4 in their names: tsm\_team3\_name\_h9 ("Helion Syndicate"), tsm\_team3\_tag\_h9 ("HEL"; tsm\_team3\_name and tsm\_team4\_name count while the \_h9 name is empty), tsm\_team4\_name\_h9 ("Verdant Front"), tsm\_team4\_tag\_h9 ("VRD"), st\_side3\_model / st\_side4\_model, st\_mech\_model3 / st\_mech\_model4, st\_mech\_pilot3 / st\_mech\_pilot4, st\_veh\_model\_&lt;type&gt;3 / 4 and st\_veh\_wreck\_&lt;type&gt;3 / 4, and a colour each, "red green blue": st\_side3\_color "240 216 36", st\_side4\_color "112 200 58" (sides 1 and 2: st\_side1\_color, st\_side2\_color, "" blue and red). A side's cards, signs, vehicles, buildings and defences wear its colour; set during a match it shows at once. The names are placeholders: replace them, and set the tag with the name ("" takes the name's capitals). What they wear is in a faction file: st\_faction3 "hel", st\_faction4 "vrd" (ts\_strategy.cfg or the map's cfg) name one of configs\strategy\factions, which has the class models, the soldiers of squads and guards, the men at guns and seats and the pilot of the Mech, all in models\player. For another faction copy the file under a new name, change its lines and name it there. Its models are loaded and downloaded only on a map where the side fights.
+Sides 3 and 4 (st\_sides 3 or 4; not tried in a game) have the same cvars with 3 and 4 in their names: tsm\_team3\_name\_h9 ("Helion Syndicate"), tsm\_team3\_tag\_h9 ("HEL"; tsm\_team3\_name and tsm\_team4\_name count while the \_h9 name is empty), tsm\_team4\_name\_h9 ("Verdant Front"), tsm\_team4\_tag\_h9 ("VRD"), st\_side3\_model / st\_side4\_model, st\_mech\_model3 / st\_mech\_model4, st\_mech\_pilot3 / st\_mech\_pilot4, st\_veh\_model\_&lt;type&gt;3 / 4 and st\_veh\_wreck\_&lt;type&gt;3 / 4, and a colour each, "red green blue": st\_side3\_color "240 216 36", st\_side4\_color "112 200 58" (sides 1 and 2: st\_side1\_color, st\_side2\_color, "" blue and red). A side's cards, signs, vehicles, buildings and defences wear its colour; set during a match it shows at once. The names are placeholders: replace them, and set the tag with the name ("" takes the name's capitals). What they wear is in a faction file: st\_faction3 "hel", st\_faction4 "vrd" (ts\_strategy.cfg or the map's cfg) name one of configs\\strategy\\factions, which has the class models, the soldiers of squads and guards, the men at guns and seats and the pilot of the Mech, all in models\\player. For another faction copy the file under a new name, change its lines and name it there. Its models are loaded and downloaded only on a map where the side fights.
 
-Example, ts\mapconfigs\h9_st_wasteland.cfg: the Free Army against the Raiders, in the Insurrection's soldier skins.
+Example, ts\\mapconfigs\\h9_st_wasteland.cfg: the Free Army against the Raiders, in the Insurrection's soldier skins.
 
 ```text
   tsm_team1_name_h9 "Free Army"
@@ -276,11 +276,11 @@ Example, ts\mapconfigs\h9_st_wasteland.cfg: the Free Army against the Raiders, i
 
 ## RANKED PLAY
 
-Strategy has its own rating table, STRATEGY, on the MATCH ladder, via h9_compete (st_rank 1, configs\h9_compete.cfg). A match is rated when it ends by a win condition, the time limit or a forfeit with a winner; each side had at least 4 proven havoc9.org humans both when it went live and at its end; it lasted at least 15 minutes; and the server is authenticated and runs the official Strategy preset. Bots are IGNORED: they do not make a match unrated and move no rating. A player counts if he played half the match, or left after 5 minutes (a leaver loses). Win +100, loss -70. The commander's result is everyone's, and the website shows "commanded". Servers can raise st_rank_min_humans and st_rank_min_minutes but not lower them below havoc9.org's own floor. Details: [H9_COMPETITIVE.txt](H9_COMPETITIVE) section 5a. Pick the Strategy preset with tools\preset-check.mjs to make official-preset-Strategy.json.
+Strategy has its own rating table, STRATEGY, on the MATCH ladder, via h9_compete (st_rank 1, configs\\h9_compete.cfg). A match is rated when it ends by a win condition, the time limit or a forfeit with a winner; each side had at least 4 proven havoc9.org humans both when it went live and at its end; it lasted at least 15 minutes; and the server is authenticated and runs the official Strategy preset. Bots are IGNORED: they do not make a match unrated and move no rating. A player counts if he played half the match, or left after 5 minutes (a leaver loses). Win +100, loss -70. The commander's result is everyone's, and the website shows "commanded". Servers can raise st_rank_min_humans and st_rank_min_minutes but not lower them below havoc9.org's own floor. Details: [H9_COMPETITIVE.txt](H9_COMPETITIVE) section 5a. Pick the Strategy preset with tools\\preset-check.mjs to make official-preset-Strategy.json.
 
 ## TROUBLESHOOTING
 
-See [PITFALLS.txt](PITFALLS) for the mistakes that cost a day, and its three checks (tools\studio_attachments_check.py, tools\amxx_msgbegin_check.py, tools\st_models_check.py), which CI runs.
+See [PITFALLS.txt](PITFALLS) for the mistakes that cost a day, and its three checks (tools\\studio_attachments_check.py, tools\\amxx_msgbegin_check.py, tools\\st_models_check.py), which CI runs.
 
 ```text
   Symptom                                   Likely cause and what to do
@@ -308,7 +308,7 @@ See [PITFALLS.txt](PITFALLS) for the mistakes that cost a day, and its three che
   No Supply Depot or Logistics Management   st_supply is 0.
 ```
 
-Never put real passwords, tokens or addresses in a mapconfig or a doc that goes to a public repository (tools\secret-scan.mjs and tools\lint-public-docs.mjs check).
+Never put real passwords, tokens or addresses in a mapconfig or a doc that goes to a public repository (tools\\secret-scan.mjs and tools\\lint-public-docs.mjs check).
 
 ## STRATEGY AND THE MATCH MODE
 

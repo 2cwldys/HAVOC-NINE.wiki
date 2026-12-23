@@ -6,9 +6,10 @@ On a server that uses the central database (arp\_h9\_central 1, and havoc9.org a
 
 - Your linked havoc9.org account is the login. There is no password. The rights count once your character is loaded (after the character screen).
 - H9's site admins have every right.
-- A site admin gives others rights on the Central admins page of tools\central_debug, or on havoc9.org's admin page, as letters (a to z) or * for all of them. A change counts in the game within a minute.
+- A site admin gives others rights on the Central admins page of tools\\central_debug, or on havoc9.org's admin page, as letters (a to z) or * for all of them. A change counts in the game within a minute.
 - The letter that makes an ARP admin is the one arp\_admin\_access names: "z" in the shipped arp.cfg. Give an account z (or \*) and every command below is his.
 - Central admins' characters do not die for good.
+
 Without the central database (arp_h9_central 0, or the server is not authenticated for this map) the same commands belong to the server's own admins again, and they change the server's local characters only.
 
 Type them in the console. &lt;user&gt; is a part of a name or #userid.
@@ -101,6 +102,6 @@ Each use of these two goes into the server's AMX log with both accounts.
 
 ## Not in the game
 
-What a site admin does on central_debug (tools\central_debug\README.txt), not with a game command: characters (money, items, bank, skills, put a character back to a point of its log, bring a deleted one back), factions, ships, the central admins themselves, the character slots and the flood limits, blocking a server.
+What a site admin does on central_debug (tools\\central_debug\\README.txt), not with a game command: characters (money, items, bank, skills, put a character back to a point of its log, bring a deleted one back), factions, ships, the central admins themselves, the character slots and the flood limits, blocking a server.
 
 See also: [docs\\ARP_CENTRAL.txt](ARP_CENTRAL) (section 4) and [docs\\ARP_COMMANDS.txt](ARP_COMMANDS).

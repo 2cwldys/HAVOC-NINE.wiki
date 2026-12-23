@@ -30,6 +30,7 @@ USING ONE. Walk up to a bench and press E. It does not matter whose it is: anybo
 - NOTHING IS USED UP BEFORE THE BAR IS FULL. Walking off, being hurt, attacking, closing the window, dying and losing the connection all stop it, and cost nothing.
 - Some recipes can fail. Then the things and the price are gone, and part of the material is left. The window shows the chance before you start.
 - A thing that a recipe only keeps (a lighter, a repair kit) has to lie there and stays yours.
+
 THE CRAFTING SKILL is on the skills page with the others. Every recipe teaches some, a failed try a third of it. A higher level opens more recipes, makes failing rarer and makes better gear. A recipe far below your level teaches less and less, down to a tenth: go on to harder things. Crafting does not count for the level of your character.
 
 YOUR OWN BENCH
@@ -40,6 +41,7 @@ YOUR OWN BENCH
 - One of each kind on a map. Packing it up gives the item back; there has to be room for it.
 - ABOARD A SHIP. Set down on a ship's deck, the bench belongs to the ship ([docs\\ARP_SHIPS.txt](ARP_SHIPS), 1): it is kept with the ship, where it stands in it, and stands wherever the ship rests, in any bay, on any map or server, in open space or over an adventure. It goes when the ship lifts off, is stashed or leaves, and comes back with it. Only the ship's owner and crew with "Hold and crates" set one down there; anybody crafts at it, and its owner turns it and packs it up as any other. It counts for "one of each kind" with the benches you have on the map where the ship stands, but not for the map's number of benches (arp_h9_craft_map). At most 8 aboard one ship. It may also be set down on a ship that stands on an adventure map. The ramp of a docked ship is no deck.
 - The ship's owner, and crew with "Manage the crew", pack up any bench aboard, also one that somebody else set down or whose owner's character is gone: CTRL+E on it, "Pack it up (ship's owner)" (at full health, as always). The item goes to the bench's owner if he is on this server and has room, else into a free cell of the ship's hold, else to the one who packs it up; with room nowhere nothing happens. Both are told where it went.
+
 DAMAGE AND REPAIR. Benches can be shot, stabbed and blown up, by anybody. Three magazines of a machine pistol break one.
 
 - A damaged bench looks it: shot holes and burns first, then burnt and splintered with its lamp out. Badly damaged it sparks and smokes. It still works.
@@ -47,6 +49,7 @@ DAMAGE AND REPAIR. Benches can be shot, stabbed and blown up, by anybody. Three 
 - With nothing left it bursts. YOUR BENCH IS GONE FOR GOOD IF YOU ARE ON THE SERVER. If you are not, it only breaks down and stands there until somebody repairs it (E).
 - You are told when your bench is hit. What somebody was crafting there is not used up.
 - A damaged bench cannot be packed up. A map change leaves every bench whole. A bench aboard a ship keeps its damage when the ship goes and comes back while the map runs. Destroyed for good, it is gone from the ship too.
+
 BUYING OR BUILDING a Crafting Bench. Building one takes 30 steel plates, 100 scrap metal, 20 waste oil, 10 spring sets, 6 ropes, 5 repair kits and 10000 credits, at skill 8: about 480 things out of the trash. Buying it costs 50000 and no work. The others are only built:
 
 ```text
@@ -113,11 +116,11 @@ In the server's console:
    arp_h9_craft_list                every recipe as it was read
 ```
 
-What is wrong with a recipe is in the AMX Mod X log, with the recipe's name, and only that recipe is left out. Switch: arp_h9_craft 0 in configs\arp\arp.cfg. No bench stands then and none is sold; the items stay with their owners.
+What is wrong with a recipe is in the AMX Mod X log, with the recipe's name, and only that recipe is left out. Switch: arp_h9_craft 0 in configs\\arp\\arp.cfg. No bench stands then and none is sold; the items stay with their owners.
 
 ## 3. WRITING A RECIPE
 
-THE FILES, in configs\arp:
+THE FILES, in configs\\arp:
 
 ```text
    crafting.ini            what all share: the kinds of benches, the sounds, the materials
@@ -127,7 +130,7 @@ THE FILES, in configs\arp:
    crafting_smelter.ini    the recipes of the Smelter, and its metals' [items]
 ```
 
-A roleplay map's folder may have its own copy of any of them (configs\arp\maps\&lt;map&gt;\crafting_gun.ini), which is used instead there. [benches] and [items] always come from configs\arp.
+A roleplay map's folder may have its own copy of any of them (configs\\arp\\maps\\&lt;map&gt;\\crafting_gun.ini), which is used instead there. [benches] and [items] always come from configs\\arp.
 
 THE SMALLEST RECIPE [Rope]
 
@@ -214,6 +217,7 @@ The grades are the adventure's: 0 Worn, 1 Sound, 2 Fine, 3 Prized, 4 Singular.
 - "grade" is added, and arp_h9_craft_skill_grade hundredths for each Crafting level above what the recipe asks.
 - The rest is luck: 1.4 is Sound six times in ten and Fine four times.
 - Never better than arp_h9_craft_best (3, Prized), unless something better went in.
+
 The condition comes from the same things. An effect is stronger or weaker by the materials too: clean cloth heals more than rags. The chance is the recipe's, and arp_h9_craft_skill_bonus percent for each level above what it asks.
 
 ## 5. A NEW KIND OF BENCH
@@ -236,7 +240,7 @@ Up to eight kinds. The map has to change once.
 
 ## 6. SETTINGS
 
-configs\arp\arp.cfg:
+configs\\arp\\arp.cfg:
 
 ```text
    arp_h9_craft               1     the switch (the plugin's own default is 0)
@@ -257,7 +261,7 @@ configs\arp\arp.cfg:
    arp_h9_craft_repair_time  20     seconds for that
 ```
 
-How many of an item make a stack: configs\arp\inventory.ini.
+How many of an item make a stack: configs\\arp\\inventory.ini.
 
 ## 7. MONEY: WHY GUNS MADE SELL LOW
 
@@ -271,10 +275,11 @@ The damage of a bench is each server's own and lasts until the map changes. A de
 
 ONLY THE OFFICIAL RECIPES. Whoever writes the recipes decides what characters can get. So h9_presence reports the crafting files with the plugins (kind "config": the name and the SHA-256), and the site compares them with the official preset ([docs\\H9_PRESENCE.txt](H9_PRESENCE), 4d). With recipes of its own a server is not authenticated for the central characters: everything works, with the server's own database.
 
-- A recipe that H9 changes becomes official with the release, as a plugin does: deploy-vps.ps1 sends the list. By hand: tools\preset_bundle.py, then preset-seed.js --import-bundle on the host.
+- A recipe that H9 changes becomes official with the release, as a plugin does: deploy-vps.ps1 sends the list. By hand: tools\\preset_bundle.py, then preset-seed.js --import-bundle on the host.
 - Any change counts, a comment too. .gitattributes keeps the files the same bytes everywhere.
 - A map's own copy is reported beside the others, so it has to be on the list too. An admin can add it (kind "config").
 - Not compared: npcs.ini and arp.cfg.
+
 RELEASING THIS: the site first (migrations 40 and 41, after a backup), then all game servers at once. An older msscript drops the Crafting skill of a character that it saves, and an older site does not know the kind "config" and calls a new server modified.
 
 ## 9. THE WINDOW AND OLDER GAMES
@@ -283,7 +288,7 @@ A game that says \_h9vgui 12 gets the window (message H9Craft; the client comman
 
 ## 10. FOR OTHER PLUGINS
 
-include\ApolloRP_H9Craft.inc.  "effect = event party" calls in every plugin, once for each time it is made, public ARP_H9Crafted(id, const recipe[], const event[], level) A plugin that gives a bench's experience or asks for the skill: the server command  msscript_craft &lt;player&gt; &lt;experience&gt;  ([docs\\MSSCRIPT.txt](MSSCRIPT)). Without msscript everybody has level 0, and what needs no skill can be made.
+include\\ApolloRP_H9Craft.inc.  "effect = event party" calls in every plugin, once for each time it is made, public ARP_H9Crafted(id, const recipe[], const event[], level) A plugin that gives a bench's experience or asks for the skill: the server command  msscript_craft &lt;player&gt; &lt;experience&gt;  ([docs\\MSSCRIPT.txt](MSSCRIPT)). Without msscript everybody has level 0, and what needs no skill can be made.
 
 ## 11. FILES
 

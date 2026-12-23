@@ -1,6 +1,6 @@
 # STRATEGY VEHICLES REFERENCE -- the roster, the parts, the rules, and what is built
 
-For commanders, players and admins. How to buy and request vehicles is in [STRATEGY_COMMANDER.txt](STRATEGY_COMMANDER); how to drive and gun them is in [STRATEGY_PLAYER.txt](STRATEGY_PLAYER) and [STRATEGY_CONTROLS.txt](STRATEGY_CONTROLS). The rules are [STRATEGY.txt](STRATEGY) section 8 (8.9 for designs, 8.10 and 8.11 for what is built). The numbers below are the real ones in the game code (reTS dlls\h9_vehicle_calc.h, the vehicle types, and the factory plugin's tables); every one is a first guess and tunable.
+For commanders, players and admins. How to buy and request vehicles is in [STRATEGY_COMMANDER.txt](STRATEGY_COMMANDER); how to drive and gun them is in [STRATEGY_PLAYER.txt](STRATEGY_PLAYER) and [STRATEGY_CONTROLS.txt](STRATEGY_CONTROLS). The rules are [STRATEGY.txt](STRATEGY) section 8 (8.9 for designs, 8.10 and 8.11 for what is built). The numbers below are the real ones in the game code (reTS dlls\\h9_vehicle_calc.h, the vehicle types, and the factory plugin's tables); every one is a first guess and tunable.
 
 Status marks: BUILT, UNTESTED, NOT BUILT. The AI drove tanks, APCs, buggies and artillery in a real test match (2026-12-18/19, dedicated server). Human crews driving purchased designs, the helicopter and the Mech walker have not been played in a full match: UNTESTED.
 
@@ -73,7 +73,7 @@ SUPPLIES. With st_supply 1 a vehicle also costs supplies from the factory or Hel
 
 ARMOUR TYPES, one for the whole vehicle. A plate: steel 0.5 t, 10 credits, 150 armour. Reactive (Reactive Armour) 0.75 t, 20 credits, 150: 60% off the first rocket on each facing, and it hurts men standing within 150. Cage (Cage Armour) 0.25 t, 8 credits, 75: 40% off every rocket while any of it stands. SMOKE LAUNCHERS (Smoke and Flares), 0.5 t, 60 credits: 2 charges, back at a depot.
 
-From milestone M3 a vehicle is built from a DESIGN: a chassis, an engine, armour plates on each facing, and weapons in the chassis's slots. The stock designs above are always in the library. A side can save up to 16 more, kept on the server in configs\strategy\designs.ini ([msr] and [ins]) so they survive from match to match. st_veh_custom 0 turns customisation off. Slots: S small, M medium, L large; a slot takes its own size or smaller. "Hull" is the chassis's own health. "Max wt" is the heaviest the design may be, in tons. Plates is the most plates on any one facing.
+From milestone M3 a vehicle is built from a DESIGN: a chassis, an engine, armour plates on each facing, and weapons in the chassis's slots. The stock designs above are always in the library. A side can save up to 16 more, kept on the server in configs\\strategy\\designs.ini ([msr] and [ins]) so they survive from match to match. st_veh_custom 0 turns customisation off. Slots: S small, M medium, L large; a slot takes its own size or smaller. "Hull" is the chassis's own health. "Max wt" is the heaviest the design may be, in tons. Plates is the most plates on any one facing.
 
 ```text
   Chassis       Base cost  Hull  Max wt  Speed  Slots     Plates  Seats  Heat out  Build  Needs
@@ -159,8 +159,8 @@ Ordered at a Helipad; an admin can also spawn one (amx_st_vehicle heli, or h9_he
 
 ## AI, DRIVING AND THE DRIVE NET
 
-- Bots and AI soldiers can be put at a wheel by the commander (DRIVE). They drive by the map's DRIVE NET (maps\&lt;map&gt;_drive.txt), else msscript's net, else straight. At most 8 AI drivers a side (st_ai_drivers). A vehicle with an AI at its wheel and no gunner lays and fires its turret itself (h9_veh_ai_gunner 1). An AI-driven artillery piece fires at a mark of its side, and holds its fire while anyone or anything of its side is near the mark.
+- Bots and AI soldiers can be put at a wheel by the commander (DRIVE). They drive by the map's DRIVE NET (maps\\&lt;map&gt;_drive.txt), else msscript's net, else straight. At most 8 AI drivers a side (st_ai_drivers). A vehicle with an AI at its wheel and no gunner lays and fires its turret itself (h9_veh_ai_gunner 1). An AI-driven artillery piece fires at a mark of its side, and holds its fire while anyone or anything of its side is near the mark.
 - Bots (RCBots) take passenger, gunner and the tank commander's seats on their own. AI soldiers ride as passengers and man a turret's gun (h9_veh_soldier_gun 1). NEARBY AI (.ai, F4) calls them into your vehicle.
 - Helicopters and gunships (not tried in a game yet). The commander's DRIVE puts an AI in the pilot's seat: MOVE flies there and hovers (onto the Helipad when that is the point), ATTACK circles the place, UNLOAD lands near the point and puts the riders out. The AI takes the door guns and the chin gun first, then rides. Nobody gets out in the air. An AI pilot waits up to 25 seconds for those you sent to him, and goes back to the Helipad to be mended and rearmed. Fly it yourself and NEARBY AI fills your guns and seats.
-- Admins: amx\_st\_vehicle, amx\_st\_walker, amx\_st\_factory and the h9\_veh\_\* and h9\_heli\_\* commands are in STRATEGY\_ADMIN.txt.
+- Admins: amx\_st\_vehicle, amx\_st\_walker, amx\_st\_factory and the h9\_veh\_\* and h9\_heli\_\* commands are in [STRATEGY_ADMIN.txt](STRATEGY_ADMIN).
 - Map makers: the drive net is in [STRATEGY_MAPPING.txt](STRATEGY_MAPPING).

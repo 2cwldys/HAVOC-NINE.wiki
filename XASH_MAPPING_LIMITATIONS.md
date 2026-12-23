@@ -4,7 +4,7 @@ H9XASH runs Xash3D FWGS, which loads maps far past what Valve's GoldSrc takes. H
 
 ## What H9 raised, compared with stock Xash3D and with GoldSrc
 
-Checked against the code on 2026-12-22. "Stock" is Xash3D FWGS as the xash3d-fwgs submodule has it (commit e8d773ea). "H9's engine" is that source plus the patches xash3d-h9-patches\xash.bat applies. GoldSrc is closed source: its compiler column is what the compilers enforce for it; its engine column was not checked.
+Checked against the code on 2026-12-22. "Stock" is Xash3D FWGS as the xash3d-fwgs submodule has it (commit e8d773ea). "H9's engine" is that source plus the patches xash3d-h9-patches\\xash.bat applies. GoldSrc is closed source: its compiler column is what the compilers enforce for it; its engine column was not checked.
 
 THE COMPILERS. What a map may hold with -engine xash, by the build that compiles it (see "Which compiler build").
 
@@ -83,7 +83,7 @@ The file comes out in the smallest layout that fits (-format bsp30|bsp30ext|bsp2
              faces, marksurfaces). Xash only.
 ```
 
-Steam's Half-Life and HLDS take version 30 files only. SMAK's map readers take version 30 and BSP2 (SMAK\core\maps\bsp.mjs).
+Steam's Half-Life and HLDS take version 30 files only. SMAK's map readers take version 30 and BSP2 (SMAK\\core\\maps\\bsp.mjs).
 
 ## 2. What the compilers hold a map to
 
@@ -151,17 +151,18 @@ hlvis and hlrad have limits of their own:
 
 H9 widens the network to +/-32,768 in two places:
 
-- ts\delta.lst gives every origin enough bits:
+- ts\\delta.lst gives every origin enough bits:
 - entities 19 bits in eighths;
 - players 21 bits in 32nds;
 - client data 23 bits in 128ths;
 - custom entities and events 19 bits in eighths.
 - engine-h9-bigworld.patch (xash3d-h9-patches) writes coordinates as whole units, +/-32,768, whenever the world reaches past +/-4,096.
+
 User messages from the game DLL keep eighths, as its client reads them.
 
 hlcsg accepts geometry to +/-65,536 (-worldextent), so stay inside +/-32,768 yourself. Its "origin outside +/-4096" warnings for entities are GoldSrc's, and harmless on H9.
 
-Still +/-4,096 on H9 (ts\delta.lst): the two ends of a beam that is an entity (startpos, endpos), the size of a solid that is not a brush (mins, maxs), and speed (4,096 units a second on each axis).
+Still +/-4,096 on H9 (ts\\delta.lst): the two ends of a beam that is an entity (startpos, endpos), the size of a solid that is not a brush (mins, maxs), and speed (4,096 units a second on each axis).
 
 How far one SEES is a separate matter ([docs\\VIEW_DISTANCE.txt](VIEW_DISTANCE), [docs\\NEW_RENDERER.txt](NEW_RENDERER)):
 
@@ -175,7 +176,7 @@ How far one SEES is a separate matter ([docs\\VIEW_DISTANCE.txt](VIEW_DISTANCE),
                          h9_nr_water_mirror_dist 4,096 (they change how far things are drawn, not the map).
 ```
 
-The bots (RCBot) follow the same reach on Xash (rcbot-patch\README.txt, CHANGE 26): a waypoint anywhere within +/-32,768 loads, and a bot looks for its goals across the whole span of the map's waypoints instead of within 4,096 units. On GoldSrc they keep 4,096. A map's waypoint file holds at most 4,096 waypoints.
+The bots (RCBot) follow the same reach on Xash (rcbot-patch\\README.txt, CHANGE 26): a waypoint anywhere within +/-32,768 loads, and a bot looks for its goals across the whole span of the map's waypoints instead of within 4,096 units. On GoldSrc they keep 4,096. A map's waypoint file holds at most 4,096 waypoints.
 
 ## 4. What the running game holds
 
@@ -215,7 +216,7 @@ The launch scripts' -num_edicts does nothing: Xash does not read it. The edict n
 
 ## 5. A worked example: New Byzantium
 
-h9_tsrp_newbyzantium (export-map\h9_tsrp_newbyzantium), compiled -engine xash, is a BSP2 file. Counted from H9XASH\ts\maps\h9_tsrp_newbyzantium.bsp on 2026-12-22, against the Xash column:
+h9_tsrp_newbyzantium (export-map\\h9_tsrp_newbyzantium), compiled -engine xash, is a BSP2 file. Counted from H9XASH\\ts\\maps\\h9_tsrp_newbyzantium.bsp on 2026-12-22, against the Xash column:
 
 ```text
   brush models   1,091 of 2,048
@@ -237,11 +238,11 @@ It is built with the net tools (city.mjs). The brush count is its real ceiling. 
 
 ## 5b. hlcsg's own planes: adv_space_asteroid
 
-adv_space_asteroid (export-map\adv_space_asteroid, [README.txt](README) there), compiled -engine xash, is a BSP2 file: only H9's engine loads it. The finished map holds 74,687 planes of 131,072, 25,157 brushes and 653 entities (the file on disk, build of 2026-12-15). hlcsg needs far more planes while it works: it keeps planes for the three sizes of body as well, and the rock has some 23,000 facets. That build, with the release binaries, reached 241,170 of their 256 x 1024 (262,144).
+adv_space_asteroid (export-map\\adv_space_asteroid, [README.txt](README) there), compiled -engine xash, is a BSP2 file: only H9's engine loads it. The finished map holds 74,687 planes of 131,072, 25,157 brushes and 653 entities (the file on disk, build of 2026-12-15). hlcsg needs far more planes while it works: it keeps planes for the three sizes of body as well, and the rock has some 23,000 facets. That build, with the release binaries, reached 241,170 of their 256 x 1024 (262,144).
 
-The fork source raised the working array, MAX_INTERNAL_MAP_PLANES in common\bspfile.h, to 2048 x 1024 (commit d676528), and the submodule pinned in HAVOC-NINE is at or past it. So export-map\adv_space_asteroid\sdhlt-more-planes.patch is no longer needed for a build from the submodule. The release binaries and the net tools' source still have 256 x 1024.
+The fork source raised the working array, MAX_INTERNAL_MAP_PLANES in common\\bspfile.h, to 2048 x 1024 (commit d676528), and the submodule pinned in HAVOC-NINE is at or past it. So export-map\\adv_space_asteroid\\sdhlt-more-planes.patch is no longer needed for a build from the submodule. The release binaries and the net tools' source still have 256 x 1024.
 
-The sdhlt submodule (sdhlt\ in the repository) follows the fork's branch goldsrc (.gitmodules), and Dependabot moves it to that branch's newest commit, daily (.github\dependabot.yml). H9_VHLT names the folder of the compilers a map script runs.
+The sdhlt submodule (sdhlt\\ in the repository) follows the fork's branch goldsrc (.gitmodules), and Dependabot moves it to that branch's newest commit, daily (.github\\dependabot.yml). H9_VHLT names the folder of the compilers a map script runs.
 
 Checks of the compiled map, with SMAK:
 
@@ -252,7 +253,7 @@ Checks of the compiled map, with SMAK:
 
 ## 5c. A second worked example: Rustwater (h9_st_rustwater)
 
-The first Strategy battlefield, 61,440 across, BSP2, built with the release binaries. Counted from H9XASH\ts\maps\h9_st_rustwater.bsp on 2026-12-22; the caps are the release binaries', which built it:
+The first Strategy battlefield, 61,440 across, BSP2, built with the release binaries. Counted from H9XASH\\ts\\maps\\h9_st_rustwater.bsp on 2026-12-22; the caps are the release binaries', which built it:
 
 ```text
   brush models   1
@@ -313,7 +314,7 @@ The changes that let the compilers take Xash's limits carry a "// 2CWLDYS" line 
   2026-12-18 and were not read again.
 ```
 
-Written 2026-12-18 from reading the code. No engine was built or run for it. "UNVERIFIED" marks what was read but not tested. Engine paths are in xash3d-fwgs\ (a submodule: if it is empty in a worktree, use C:\GITStorage\HAVOC-NINE\xash3d-fwgs). Rustwater is 61,440 across (+/-30,720; players clipped at +/-27,904), so the next map that wants more is the first to meet anything below.
+Written 2026-12-18 from reading the code. No engine was built or run for it. "UNVERIFIED" marks what was read but not tested. Engine paths are in xash3d-fwgs\\ (a submodule: if it is empty in a worktree, use C:\\GITStorage\\HAVOC-NINE\\xash3d-fwgs). Rustwater is 61,440 across (+/-30,720; players clipped at +/-27,904), so the next map that wants more is the first to meet anything below.
 
 7.1 Where the 32,768 comes from
 
@@ -381,18 +382,20 @@ The cap is not one number. Two encodings meet it, one more is just a setting, an
 
 7.2 The tools
 
-- hlcsg: BOGUS_RANGE is g_iWorldExtent (common\bspfile.cpp:121, 65,536; -worldextent changes it, sdHLCSG\csg.h:73). A brush whose bounds pass BOGUS_RANGE / 2 is refused (sdHLCSG\brush.cpp:822, brushunion.cpp:247): +/-32,768 at the default, so a bigger map needs -worldextent 131072 or more (qcsg.cpp:1564 says "beyond +/-32768"). Winding.cpp has its own BOGUS_RANGE 80,000 (windings bigger than that fail "Winding::Check: BOGUS_RANGE"), which is NOT a switch: a face or clip winding past +/-80,000 needs that edited and the tools rebuilt. UNVERIFIED which of the two bites first.
-- hlbsp: writebsp.cpp:223, 224, 394, 395 write every leaf's and node's mins/maxs as (short) clamp( -32767, v, 32767 ) and the in-memory structs are short (common\bspfile.h:220, 303). LoadLeafsAndNodes (bspfile.cpp:495-516) turns a BSP2's float bounds back into shorts too. So today even BSP2 output has clamped node and leaf bounds: harmless to +/-32,767, wrong beyond. A map past it needs the in-memory bounds changed to float (or a BSP2 writer branch that writes dnode2_t / dleaf2_t floats, which exist in bspfile.h:371) in the owner's fork (sdhlt\, branch goldsrc). Small change; the same fork already carries the per-engine tables.
+- hlcsg: BOGUS_RANGE is g_iWorldExtent (common\\bspfile.cpp:121, 65,536; -worldextent changes it, sdHLCSG\\csg.h:73). A brush whose bounds pass BOGUS_RANGE / 2 is refused (sdHLCSG\\brush.cpp:822, brushunion.cpp:247): +/-32,768 at the default, so a bigger map needs -worldextent 131072 or more (qcsg.cpp:1564 says "beyond +/-32768"). Winding.cpp has its own BOGUS_RANGE 80,000 (windings bigger than that fail "Winding::Check: BOGUS_RANGE"), which is NOT a switch: a face or clip winding past +/-80,000 needs that edited and the tools rebuilt. UNVERIFIED which of the two bites first.
+- hlbsp: writebsp.cpp:223, 224, 394, 395 write every leaf's and node's mins/maxs as (short) clamp( -32767, v, 32767 ) and the in-memory structs are short (common\\bspfile.h:220, 303). LoadLeafsAndNodes (bspfile.cpp:495-516) turns a BSP2's float bounds back into shorts too. So today even BSP2 output has clamped node and leaf bounds: harmless to +/-32,767, wrong beyond. A map past it needs the in-memory bounds changed to float (or a BSP2 writer branch that writes dnode2_t / dleaf2_t floats, which exist in bspfile.h:371) in the owner's fork (sdhlt\\, branch goldsrc). Small change; the same fork already carries the per-engine tables.
 - hlbsp solidbsp.cpp:1502 clamps its "valid" node box to +/-( ENGINE_ENTITY_RANGE 4,096 + maxnodesize ): outside it a node is never split to the -maxnodesize cell size. UNVERIFIED effect: on Rustwater the terrain beyond about +/-5,100 gets only the splits the planes give it, so the engine culls it in big pieces. Worth measuring with r_speeds before blaming anything else.
 - hlvis: portals are floats; leaves of 32,760 vis leaves are the real limit. hlrad: patches are 1,048,560 and the lightmap pages of section 2; no world box was found.
-- SMAK: compileMap (engine "xash", format "bsp2") only drives the sdhlt tools above, so these limits are its limits. SMAK\core\maps\bsp.mjs reads BSP2 nodes and leaves as floats (NODE32, LEAF32), so its map readers are not the limit. Not read for a clamp: the map writers of SMAK's own (.map output: no coordinate clamp found by search in SMAK\core\maps; UNVERIFIED).
-- WHERE A COMPILER FIX GOES. The compilers are the owner's fork, https://github.com/2cwldys/sdhlt, branch goldsrc (C:\GITStorage\sdhlt). A fix is made there, on a branch off goldsrc and then merged into goldsrc, and reaches HAVOC 9 only through Dependabot's daily submodule update of sdhlt (.github\dependabot.yml). Never edit, commit in or bump the sdhlt submodule from HAVOC-NINE or a worktree of it. The prebuilt binaries the map scripts run (export-map\compilers-xash\sdhlt-v1.3.1-xash\tools\Win64, the default of H9_VHLT; export-map\sdhlt-goldsrc-net\tools for h9_tsrp_hive) are not built from the submodule: they are replaced from the fork's release zip (its CI's "bundle" job, tools\Win64), on purpose and separately.
+- SMAK: compileMap (engine "xash", format "bsp2") only drives the sdhlt tools above, so these limits are its limits. SMAK\\core\\maps\\bsp.mjs reads BSP2 nodes and leaves as floats (NODE32, LEAF32), so its map readers are not the limit. Not read for a clamp: the map writers of SMAK's own (.map output: no coordinate clamp found by search in SMAK\\core\\maps; UNVERIFIED).
+- WHERE A COMPILER FIX GOES. The compilers are the owner's fork, https://github.com/2cwldys/sdhlt, branch goldsrc (C:\\GITStorage\\sdhlt). A fix is made there, on a branch off goldsrc and then merged into goldsrc, and reaches HAVOC 9 only through Dependabot's daily submodule update of sdhlt (.github\\dependabot.yml). Never edit, commit in or bump the sdhlt submodule from HAVOC-NINE or a worktree of it. The prebuilt binaries the map scripts run (export-map\\compilers-xash\\sdhlt-v1.3.1-xash\\tools\\Win64, the default of H9_VHLT; export-map\\sdhlt-goldsrc-net\\tools for h9_tsrp_hive) are not built from the submodule: they are replaced from the fork's release zip (its CI's "bundle" job, tools\\Win64), on purpose and separately.
 - Done 2026-12-18 on the fork's branch bigworld-bounds (off goldsrc; merged into goldsrc as d586258 the same day, in no release yet): node and leaf bounds are float in memory, a v30 file still clamps them to int16, BSP2 writes them as they are, and loading a BSP2 keeps its floats (so hlvis and hlrad no longer clamp them either). -worldextent is taken by every tool, and winding.cpp's 80,000, hlbsp's 144,000 and hlrad's 131,072 grow with it past the default (unchanged at it). Rustwater is NOT affected today: compiled with the old and the fixed tools, its largest node or leaf bound is 30,760 and none sits at 32,767; single-threaded, the old (goldsrc) and the fixed tools write it byte for byte the same. A test room of +/-40,000 shows the fault: the old tools cut 132 bounds to +/-32,767 and flatten its corner leaves to zero width (culled wrongly); the fixed ones write +/-40,064. hlbsp's forced-split box (solidbsp.cpp, +/-(4,096 + maxnodesize)) does not touch the bounds written; past it only face planes split nodes, so leaves there are bigger (Rustwater: median leaf 576 units across inside +/-5,120, ~900 outside), not wrong.
+
 7.3 The bots
 
-- RCBot (rcbot-patch\rcbot-xash.patch, CHANGE 26): H9_XASH_COORD = 32768.0f; a waypoint outside it is deleted at load ("origin outside map"). The nearest-waypoint buckets (WPT_LOC_REACH_XY/Z) put a farther one into the edge bucket (slower, not wrong). H9_WorldSpan is the diagonal of the waypoints' box, no cap, so it follows the map. MAX_WAYPOINTS is 4,096. The waypoints are float Vectors in the .rcw. Past +/-32,768: raise the constant (one line) and rebuild rcbot_mm.dll; the bucket table would put everything far out in one edge bucket, so the search slows (UNVERIFIED how much). A wider map also needs more waypoints than 4,096 if the spacing is kept, and the visibility table is 2 MiB at 4,096 and goes with its square.
-- msscript lurkers (msscript\src\plugin\lurkers.cpp): LURK_CELLS 171 x LURK_CELL 384 = +/-32,832; CellOf clamps to the edge cell, so a farther point does not crash, it shares the edge cell (slow lookup, still found). LURK_NODES_ST 16,384 and the cell chain is `short` (s_CellNext), so the net's size cap is 32,767 nodes before that must widen. For a +/-65,536 map: LURK_CELLS 342 (the array is 342 x 342 ints, 468 KB). "No more than 4,000 apart" (section 20.3 of [STRATEGY.txt](STRATEGY)) is a distance, not a coordinate.
+- RCBot (rcbot-patch\\rcbot-xash.patch, CHANGE 26): H9_XASH_COORD = 32768.0f; a waypoint outside it is deleted at load ("origin outside map"). The nearest-waypoint buckets (WPT_LOC_REACH_XY/Z) put a farther one into the edge bucket (slower, not wrong). H9_WorldSpan is the diagonal of the waypoints' box, no cap, so it follows the map. MAX_WAYPOINTS is 4,096. The waypoints are float Vectors in the .rcw. Past +/-32,768: raise the constant (one line) and rebuild rcbot_mm.dll; the bucket table would put everything far out in one edge bucket, so the search slows (UNVERIFIED how much). A wider map also needs more waypoints than 4,096 if the spacing is kept, and the visibility table is 2 MiB at 4,096 and goes with its square.
+- msscript lurkers (msscript\\src\\plugin\\lurkers.cpp): LURK_CELLS 171 x LURK_CELL 384 = +/-32,832; CellOf clamps to the edge cell, so a farther point does not crash, it shares the edge cell (slow lookup, still found). LURK_NODES_ST 16,384 and the cell chain is `short` (s_CellNext), so the net's size cap is 32,767 nodes before that must widen. For a +/-65,536 map: LURK_CELLS 342 (the array is 342 x 342 ints, 468 KB). "No more than 4,000 apart" (section 20.3 of [STRATEGY.txt](STRATEGY)) is a distance, not a coordinate.
 - msscript's own MSHost_Strategy and ST_HIDDEN_REACH (strike.cpp, 4,096) are ranges, not world limits.
+
 7.4 The options
 
 (a) EXTEND BIG-WORLD MODE (the owner's preferred direction). Lead option.
@@ -572,7 +575,7 @@ The cap is not one number. Two encodings meet it, one more is just a setting, an
 
 7.5 Recommendation for HAVOC 9
 
-- Stay inside +/-32,767 for the Strategy maps that are planned. 61,440 across is already 3 minutes on foot and a minute in a vehicle: sections 20.1 and 20.3 of [docs\\STRATEGY.txt](STRATEGY) (16,000 to 24,000) are the brief and Rustwater is already past it. More width does not make a better match; more routes and zones do. The real caps to design to are 32,767 (not 32,768: the WRITE_COORD short) and, with the entity-size, beam and velocity fields of 7.1 (2), +/-4,096 on a beam's end and a unit's speed.
-- Fix the cheap faults first, even at +/-30,720: hlbsp's short bounds (fixed since in the fork: 7.0; 7.2: culling past the clamp on the map's far corners; check Rustwater's compiled leaves for a node at +/-32,767), the -maxnodesize clamp, and the 13-bit beam endpoints in delta.lst if a map's beams (env_beam, lasers) run far.
-- If a map must be wider (a "Strategy 2", 131,072 across): extend big-world mode, option (a): the delta origins in ts\delta.lst (a setting) and a 3-byte WRITE_COORD behind a new feature bit, target +/-65,536. Gate it by map (as bigworld already does) so existing maps and clients are unaffected, bump the updater's minimum engine version, and rebuild the web client from the same patches. Raise RCBot's H9_XASH_COORD, msscript's LURK_CELLS and hlcsg's -worldextent with it. Do not use a level change inside a live match (b), and do not scale (c).
-- Before any of it: a test map at +/-60,000 with a player, a vehicle, a beam, a sound and a decal at each corner, on the server and in a demo, to see which of 7.1 fail first. Everything marked UNVERIFIED above is answered by that one map.
+1. Stay inside +/-32,767 for the Strategy maps that are planned. 61,440 across is already 3 minutes on foot and a minute in a vehicle: sections 20.1 and 20.3 of [docs\\STRATEGY.txt](STRATEGY) (16,000 to 24,000) are the brief and Rustwater is already past it. More width does not make a better match; more routes and zones do. The real caps to design to are 32,767 (not 32,768: the WRITE_COORD short) and, with the entity-size, beam and velocity fields of 7.1 (2), +/-4,096 on a beam's end and a unit's speed.
+2. Fix the cheap faults first, even at +/-30,720: hlbsp's short bounds (fixed since in the fork: 7.0; 7.2: culling past the clamp on the map's far corners; check Rustwater's compiled leaves for a node at +/-32,767), the -maxnodesize clamp, and the 13-bit beam endpoints in delta.lst if a map's beams (env_beam, lasers) run far.
+3. If a map must be wider (a "Strategy 2", 131,072 across): extend big-world mode, option (a): the delta origins in ts\\delta.lst (a setting) and a 3-byte WRITE_COORD behind a new feature bit, target +/-65,536. Gate it by map (as bigworld already does) so existing maps and clients are unaffected, bump the updater's minimum engine version, and rebuild the web client from the same patches. Raise RCBot's H9_XASH_COORD, msscript's LURK_CELLS and hlcsg's -worldextent with it. Do not use a level change inside a live match (b), and do not scale (c).
+4. Before any of it: a test map at +/-60,000 with a player, a vehicle, a beam, a sound and a decal at each corner, on the server and in a demo, to see which of 7.1 fail first. Everything marked UNVERIFIED above is answered by that one map.

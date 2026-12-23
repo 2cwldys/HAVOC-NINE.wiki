@@ -6,7 +6,7 @@ Status: built and shipping, except the detail-texture pass (section 7), which is
 
 ## 1. THE IDEA, AND WHY IT COSTS NOTHING TO SWITCH OFF
 
-The engine looks for a replacement texture on disk BEFORE it looks in the .wad and before it reads the copy embedded in the map. The order is commented in the source, at xash3d-fwgs\engine\common\mod_bmodel.c:2849:
+The engine looks for a replacement texture on disk BEFORE it looks in the .wad and before it reads the copy embedded in the map. The order is commented in the source, at xash3d-fwgs\\engine\\common\\mod_bmodel.c:2849:
 
 ```text
     // Texture loading order:
@@ -17,11 +17,11 @@ The engine looks for a replacement texture on disk BEFORE it looks in the .wad a
 
 So an upscaled texture is an ADDITION. No .bsp, .wad or .mdl is edited, and with the feature off the engine simply falls through to the art that was always there. That is also why the pack can be optional: a player without it loses nothing.
 
-It is the only approach that can work here. MAX_MAP_MIPTEX is 0x2000000, 32 MiB of texture data per map (xash3d-fwgs\common\bspfile.h:86), and Xash does NOT raise it above GoldSrc. h9_tsrp_hive.bsp already carries 22.2 MiB, so putting 4x art inside the map would need about 355 MiB and the map would not load. Recompiling from the .map sources hits the same wall.
+It is the only approach that can work here. MAX_MAP_MIPTEX is 0x2000000, 32 MiB of texture data per map (xash3d-fwgs\\common\\bspfile.h:86), and Xash does NOT raise it above GoldSrc. h9_tsrp_hive.bsp already carries 22.2 MiB, so putting 4x art inside the map would need about 355 MiB and the map would not load. Recompiling from the .map sources hits the same wall.
 
 ## 2. WHERE THE ENGINE LOOKS
 
-All paths are under the mod folder, so ts\materials\. TGA only -- the extension is hardcoded in every one of these call sites. The pack is built to match them exactly.
+All paths are under the mod folder, so ts\\materials\\. TGA only -- the extension is hardcoded in every one of these call sites. The pack is built to match them exactly.
 
 ```text
   world, shared by every map   materials\common\<name>.tga
@@ -34,11 +34,12 @@ All paths are under the mod folder, so ts\materials\. TGA only -- the extension 
 
 Where each comes from:
 
-- World textures: Mod_SearchForTextureReplacement, mod_bmodel.c:2643. It tries two folders, in order: the model's own name (which for a map is "maps\&lt;name&gt;.bsp") and then "common".
-- Decals: cl_tent.c:2983 builds "materials/decals/%s.tga" and never looks anywhere else. A decal left in common\ is simply not found.
+- World textures: Mod_SearchForTextureReplacement, mod_bmodel.c:2643. It tries two folders, in order: the model's own name (which for a map is "maps\\&lt;name&gt;.bsp") and then "common".
+- Decals: cl_tent.c:2983 builds "materials/decals/%s.tga" and never looks anywhere else. A decal left in common\\ is simply not found.
 - Studio models: gl_studio.c:3441, "materials/%s/%s.tga" over the model name and the texture's own internal name. Note this one lives in the RENDERER, not the engine, so it works under ref_gl and not under the software renderer.
-- Sprites: cl_sprite.c:173. The sprite's name has its EXTENSION STRIPPED first (line 252-253), so sprites\foo.spr is looked up under materials\sprites\foo\. The file is &lt;group_suffix&gt;&lt;NN&gt;.tga, where group_suffix is "frame", "group" or "angle" depending on the frame's type (lines 307-315), and NN is the frame number as two digits.
-- Skyboxes: R_SetupSky, client\dll_int\ref_common.c, with engine-h9-hdsky.patch. A sky is named by worldspawn's skyname and the game's own set is gfx\env\&lt;set&gt;&lt;rt|bk|lf|ft|up|dn&gt; (dds, tga or bmp; Quake-style sets put an underscore before the suffix). Upstream looks nowhere else. With host_allow_materials not 0 the patch tries the same names under materials\ FIRST, and uses the set only if it is WHOLE. A missing or half set falls back to the game's own, so a set is all six faces or none. A sky is read when the map loads, so the cvar is latched here too. The faces are TGA because that is what the engine looks for after dds.
+- Sprites: cl_sprite.c:173. The sprite's name has its EXTENSION STRIPPED first (line 252-253), so sprites\\foo.spr is looked up under materials\\sprites\\foo\\. The file is &lt;group_suffix&gt;&lt;NN&gt;.tga, where group_suffix is "frame", "group" or "angle" depending on the frame's type (lines 307-315), and NN is the frame number as two digits.
+- Skyboxes: R_SetupSky, client\\dll_int\\ref_common.c, with engine-h9-hdsky.patch. A sky is named by worldspawn's skyname and the game's own set is gfx\\env\\&lt;set&gt;&lt;rt|bk|lf|ft|up|dn&gt; (dds, tga or bmp; Quake-style sets put an underscore before the suffix). Upstream looks nowhere else. With host_allow_materials not 0 the patch tries the same names under materials\\ FIRST, and uses the set only if it is WHOLE. A missing or half set falls back to the game's own, so a set is all six faces or none. A sky is read when the map loads, so the cvar is latched here too. The faces are TGA because that is what the engine looks for after dds.
+
 NAMES. The engine rewrites exactly one character: a leading '*' becomes '!' (mod_bmodel.c:2855). A leading '{' is KEPT -- the engine's own documented example is materials/decals/{shot2.tga. A texture name is char[16], so fifteen characters at most.
 
 ## 3. THE TWO SWITCHES
@@ -50,14 +51,14 @@ They are independent and they stack.
   r_detailtextures       the bump overlay on top: on, or off
 ```
 
-host_allow_materials (engine\common\host.c:82) ships at "0" and is FCVAR_LATCH|FCVAR_ARCHIVE. LATCH means a change only takes effect on the next map load, because textures are uploaded to the GPU when the map loads. So it is the cvar AND a reload:
+host_allow_materials (engine\\common\\host.c:82) ships at "0" and is FCVAR_LATCH|FCVAR_ARCHIVE. LATCH means a change only takes effect on the next map load, because textures are uploaded to the GPU when the map loads. So it is the cvar AND a reload:
 
 ```text
     alias h9_tex_hd    "host_allow_materials 1; restart"
     alias h9_tex_stock "host_allow_materials 0; restart"
 ```
 
-r_detailtextures (ref\gl\gl_opengl.c:28) ships at "1" and is FCVAR_GLCONFIG, NOT latched, and Xash has a "toggle" command (engine\common\cvar.c:1282). So that one is a real instant A/B:
+r_detailtextures (ref\\gl\\gl_opengl.c:28) ships at "1" and is FCVAR_GLCONFIG, NOT latched, and Xash has a "toggle" command (engine\\common\\cvar.c:1282). So that one is a real instant A/B:
 
 ```text
     bind F6 "toggle r_detailtextures"
@@ -65,7 +66,7 @@ r_detailtextures (ref\gl\gl_opengl.c:28) ships at "1" and is FCVAR_GLCONFIG, NOT
 
 Two things to know about host_allow_materials. It is forced to 0 on a dedicated server, which is correct -- a server draws nothing. And because it is FCVAR_ARCHIVE, a player whose config has already saved a value keeps that value: shipping the default at 1 reaches NEW installs only. A saved config belongs to the player and is not migrated.
 
-There is also a hard gate: Mod_AllowMaterials() requires that the mod has not set ENGINE_DISABLE_HDTEXTURES (common\enginefeatures.h:30, bit 1&lt;&lt;30). Nothing in reTS sets it, and TS has no custom renderer, so this is expected to be clear -- but it is worth confirming in game the first time (section 6).
+There is also a hard gate: Mod_AllowMaterials() requires that the mod has not set ENGINE_DISABLE_HDTEXTURES (common\\enginefeatures.h:30, bit 1&lt;&lt;30). Nothing in reTS sets it, and TS has no custom renderer, so this is expected to be clear -- but it is worth confirming in game the first time (section 6).
 
 ## 4. WHAT IS COVERED
 
@@ -85,21 +86,21 @@ Measured, not estimated. 13,383 places a texture is used, which dedupe to 6,189 
   sprites                                 1,051               962
 ```
 
-SKYBOXES ARE COVERED TOO, by a pass of their own. gfx\env\ holds 25 sets of six loose TGAs (150 faces: 24 sets at 256 px and one at 512) that the engine loads by worldspawn's skyname, not through any wad, bsp, mdl or spr, so extract.mjs never sees them. tools\texpack\skies.py makes each set 4x into materials\gfx\env (section 5). The 25 are 366 MB of the pack.
+SKYBOXES ARE COVERED TOO, by a pass of their own. gfx\\env\\ holds 25 sets of six loose TGAs (150 faces: 24 sets at 256 px and one at 512) that the engine loads by worldspawn's skyname, not through any wad, bsp, mdl or spr, so extract.mjs never sees them. tools\\texpack\\skies.py makes each set 4x into materials\\gfx\\env (section 5). The 25 are 366 MB of the pack.
 
-A SKY OF OUR OWN goes in tools\texpack\skies\_own\&lt;set&gt;\ as rt bk lf ft up dn .png: skies.py places those six in place of an upscale, without the model. tsccity\_ (ts\_lobby) is one: its 256 px city came out of the upscaler as crooked boxes, so it is a city built in Blender (city.py beside the pictures). Players without HD textures keep the original.
+A SKY OF OUR OWN goes in tools\\texpack\\skies\_own\\&lt;set&gt;\\ as rt bk lf ft up dn .png: skies.py places those six in place of an upscale, without the model. tsccity\_ (ts\_lobby) is one: its 256 px city came out of the upscaler as crooked boxes, so it is a city built in Blender (city.py beside the pictures). Players without HD textures keep the original.
 
-GLASS IS NOT UPSCALED BUT DRAWN NEW. The old glass textures are dirty streaks, and four times the size is four times the dirt. tools\texpack\art.mjs makes clear panes with a soft reflection for glass_med, glass_bright, glass_dark and h9p_glass; place.mjs puts them in place of the upscale. How clear a pane is still comes from the map (its renderamt). Another glass texture: a line in RULES in art.mjs. To have the old glass back, take its line out and run place.mjs again; with HD textures off nothing of this shows.
+GLASS IS NOT UPSCALED BUT DRAWN NEW. The old glass textures are dirty streaks, and four times the size is four times the dirt. tools\\texpack\\art.mjs makes clear panes with a soft reflection for glass_med, glass_bright, glass_dark and h9p_glass; place.mjs puts them in place of the upscale. How clear a pane is still comes from the map (its renderamt). Another glass texture: a line in RULES in art.mjs. To have the old glass back, take its line out and run place.mjs again; with HD textures off nothing of this shows.
 
 NOT covered, and why:
 
-- HUD sprites. cl_sprite.c:163 sends them down the other branch entirely; materials\ is never consulted for them.
-- Colormap model skins. gl_studio.c:3439 refuses a replacement for a texture flagged STUDIO_NF_COLORMAP, commented "colormaps must have the palette for properly work", because that is the team-colour remap path. A skin is that path when its name begins DM_Base or remap (ref\soft\r_studio.c:3016). Exactly ONE texture in the whole mod is one, so this costs nothing here.
+- HUD sprites. cl_sprite.c:163 sends them down the other branch entirely; materials\\ is never consulted for them.
+- Colormap model skins. gl_studio.c:3439 refuses a replacement for a texture flagged STUDIO_NF_COLORMAP, commented "colormaps must have the palette for properly work", because that is the team-colour remap path. A skin is that path when its name begins DM_Base or remap (ref\\soft\\r_studio.c:3016). Exactly ONE texture in the whole mod is one, so this costs nothing here.
 - Alias models. Upstream does not support replacement for them. TS does not use them.
 
 ## 5. RUNNING A PASS
 
-The tools are in tools\texpack\. They need node for the two .mjs and a Python with torch+CUDA for the upscaler; the venv built for this lives outside the repo because torch is 2.5 GB.
+The tools are in tools\\texpack\\. They need node for the two .mjs and a Python with torch+CUDA for the upscaler; the venv built for this lives outside the repo because torch is 2.5 GB.
 
 ```text
     node tools\texpack\extract.mjs
@@ -145,7 +146,7 @@ The tools are in tools\texpack\. They need node for the two .mjs and a Python wi
         its ground). The four sides of a set always share one setting, so their seams stay alike. The window has the same control, under Skies on its Run tab.
 ```
 
-Measured on an RTX 3070: 200 images in 97 s, the whole 6,189 in about an hour, roughly 10 GiB of distinct output. RLE roughly halves a TGA, and the engine reads type 10 at 32 bits (engine\common\imagelib\img_tga.c:112-119 and 149), so there is no reason to ship uncompressed.
+Measured on an RTX 3070: 200 images in 97 s, the whole 6,189 in about an hour, roughly 10 GiB of distinct output. RLE roughly halves a TGA, and the engine reads type 10 at 32 bits (engine\\common\\imagelib\\img_tga.c:112-119 and 149), so there is no reason to ship uncompressed.
 
 ALL OF THAT IN ONE COMMAND
 
@@ -153,7 +154,7 @@ ALL OF THAT IN ONE COMMAND
     tools\texpack\hd-pass.ps1
 ```
 
-Runs the steps in order, the skies among them, and stops early when there is nothing to do, which is the usual answer. A pass that finds no new art takes about thirteen seconds. -WhatIfOnly says what it would do and changes nothing; -Publish also writes dist\files\hd, ready for a deploy; -Tile lowers the tile size if video memory is tight; -SkiesOnly makes only the sky sets and does not scan the textures; -NoSkies leaves them out.
+Runs the steps in order, the skies among them, and stops early when there is nothing to do, which is the usual answer. A pass that finds no new art takes about thirteen seconds. -WhatIfOnly says what it would do and changes nothing; -Publish also writes dist\\files\\hd, ready for a deploy; -Tile lowers the tile size if video memory is tight; -SkiesOnly makes only the sky sets and does not scan the textures; -NoSkies leaves them out.
 
 This is deliberately NOT part of a release. Scanning the mod and upscaling ten gigabytes belongs to the day somebody adds a map or a model, not to every build. A release only ever PUBLISHES what a pass already made, and only when packaging.ini says to (section 10).
 
@@ -189,13 +190,13 @@ hd-pack.json is what makes an update small. It lists every file the pack install
 
 The skies have a third, small record, sky-manifest.json in the work folder, and it never ships. Per set it holds a hash of the six source pictures and the recipe that made the result: the model's own sha256, the algorithm's version, the scale, the highest model share, the drift limit and the padding. A set is current when both still match and its six TGAs are in the materials folder. Change the model, a setting, or one picture, and that set (or every set, for the model) is made again, and only then.
 
-ONE THING IN THIS FOLDER IS NOT WHAT SHIPS. tools\texpack\pack.mjs lays the pack out as hd/&lt;ab&gt;/&lt;sha&gt;.tga with hd-pack.json beside it. That was the first design and it was replaced by publishing through the updater's own publisher (section 8), which writes a flat store and a manifest.json the updater already knows how to read. pack.mjs is still used by modelling\make-repuheavy-pack.mjs for a single model's textures. Do not use it for the pack.
+ONE THING IN THIS FOLDER IS NOT WHAT SHIPS. tools\\texpack\\pack.mjs lays the pack out as hd/&lt;ab&gt;/&lt;sha&gt;.tga with hd-pack.json beside it. That was the first design and it was replaced by publishing through the updater's own publisher (section 8), which writes a flat store and a manifest.json the updater already knows how to read. pack.mjs is still used by modelling\\make-repuheavy-pack.mjs for a single model's textures. Do not use it for the pack.
 
 ## 7. DETAIL TEXTURES -- NOT BUILT YET
 
 A second, separate effect: a grey normal-map overlay that adds surface bump without changing resolution. This is what the reference guide at github.com/The-Specialists-Archive/ai-texture-upscaling (by Dementei) actually produces.
 
-Engine support is complete, unmodified, and already switched on -- r_detailtextures is "1" in ts\opengl.cfg:54 -- and there is not one detail asset in the mod. Adding them needs no engine change and no recompile, only two new kinds of file:
+Engine support is complete, unmodified, and already switched on -- r_detailtextures is "1" in ts\\opengl.cfg:54 -- and there is not one detail asset in the mod. Adding them needs no engine change and no recompile, only two new kinds of file:
 
 ```text
     ts\gfx\detail\<map>\*.tga
@@ -204,7 +205,7 @@ Engine support is complete, unmodified, and already switched on -- r_detailtextu
 
 Mod_ParseDetailTextures is at mod_bmodel.c:3190-3279 and resolves an asset as gfx/&lt;name&gt;. Strip the leading '{' from a masked name in the list, as the guide says.
 
-AND THE RENDERER IS READY, which an earlier draft of this section got wrong. It said the detail pass sat behind gl_vbo, which ts\opengl.cfg ships at "0", and so had never run here. It does not. In ref\gl\gl_rsurf.c:
+AND THE RENDERER IS READY, which an earlier draft of this section got wrong. It said the detail pass sat behind gl_vbo, which ts\\opengl.cfg ships at "0", and so had never run here. It does not. In ref\\gl\\gl_rsurf.c:
 
 ```text
     1932   if( !allow_vbo || !R_AddSurfToVBO(...) ) R_RenderBrushPoly( ... );
@@ -222,7 +223,7 @@ Prove it on one map before any mod-wide write.
 
 ## 8. THE DELTA PATCHING PROCESS
 
-The pack is not in git and not in the base install. H9XASH-Updater downloads it, into ts\materials, for a player whose install is linked to a havoc9.org account.
+The pack is not in git and not in the base install. H9XASH-Updater downloads it, into ts\\materials, for a player whose install is linked to a havoc9.org account.
 
 No address, host name, key, token or account number appears in this file, in the shipped updater, or anywhere in the repository. The site's own name is in the updater's default URL and on the download page, and that is all a reader learns here.
 
@@ -243,7 +244,7 @@ On a first run it asks once, and only if there is somebody to ask. Say no and no
 
 THE SKIES TRAVEL IN IT AS ORDINARY FILES
 
-The publisher walks all of ts\materials, so a sky face is an entry like any other in hd/manifest.json: ts/materials/gfx/env/&lt;set&gt;&lt;suffix&gt;.tga, stored as one blob named by its SHA-256. --hd installs it, an update replaces it only when its hash changed, and --hd-remove takes it out with the rest. Nothing in the publisher, the deploy or the updater knows what a sky is. hd-pack.json, which place.mjs writes, does not list them, and nothing on this path reads that file. A change to the sky recipe is 150 changed files, about 370 MB; a change to one set is six.
+The publisher walks all of ts\\materials, so a sky face is an entry like any other in hd/manifest.json: ts/materials/gfx/env/&lt;set&gt;&lt;suffix&gt;.tga, stored as one blob named by its SHA-256. --hd installs it, an update replaces it only when its hash changed, and --hd-remove takes it out with the rest. Nothing in the publisher, the deploy or the updater knows what a sky is. hd-pack.json, which place.mjs writes, does not list them, and nothing on this path reads that file. A change to the sky recipe is 150 changed files, about 370 MB; a change to one set is six.
 
 THE ACCOUNT
 
@@ -290,6 +291,7 @@ WHY THIS SHAPE
 - An interrupted update resumes. Blobs already verified are kept.
 - Corruption is detectable without a separate checksum file, because a blob's name IS its hash. A blob that does not hash to its own name is discarded and fetched again.
 - A changed pack is cheap to publish: regenerate the manifest, upload the blobs that are new. Fifty changed textures is fifty blobs, not a fresh ten-gigabyte archive.
+
 ROOM ON THE DISK
 
 A first install wants about 40 GB free while it runs, and that surprises people, so: the download cache holds the 10.5 GB of blobs, the staging copy holds the files built from them, and the installed pack is about 19.7 GB because 9,765 files come from 6,182 blobs and the duplicates are real files on disk. The cache is emptied when the install finishes. An update needs only what it is actually changing.
@@ -328,17 +330,17 @@ Three switches, all off by default, because none of this belongs in an ordinary 
     tools\texpack\hd-pass.ps1 -Publish    publish without a release at all
 ```
 
-PUBLISHING. The same publisher the client's files go through (tools\updater\publish_files.py), pointed at ts\materials alone with --subtree. It writes dist\files\hd: manifest.json, one file per distinct texture named by its SHA-256, and an .htaccess that serves nothing but those two shapes and refuses a listing. The manifest keeps the full ts/materials/... paths, which is why the updater installs the pack at the H9XASH folder and the paths put the files in the right place by themselves.
+PUBLISHING. The same publisher the client's files go through (tools\\updater\\publish_files.py), pointed at ts\\materials alone with --subtree. It writes dist\\files\\hd: manifest.json, one file per distinct texture named by its SHA-256, and an .htaccess that serves nothing but those two shapes and refuses a listing. The manifest keeps the full ts/materials/... paths, which is why the updater installs the pack at the H9XASH folder and the paths put the files in the right place by themselves.
 
 DELIVERING. deploy-vps.ps1 asks the host which blobs it already holds and sends only the rest, in archives of at most 400 MB so several upload streams carry them at once; receive-deploy.ps1 checks every file against its own name, puts the new ones in, swaps manifest.json LAST, and then removes the blobs the new manifest does not name. A delivery carrying no HD archive leaves the folder exactly as it is, which is what hd = 0 means: it never deletes a pack already up.
 
-THE FIRST DELIVERY IS THE AWKWARD ONE. About 10.5 GB over SSH is slow, and it is usually better carried to the host some other way. Copy dist\files\hd into the host's site\files\hd directly, blobs first and manifest.json last, and every delivery after that is a delta like any other.
+THE FIRST DELIVERY IS THE AWKWARD ONE. About 10.5 GB over SSH is slow, and it is usually better carried to the host some other way. Copy dist\\files\\hd into the host's site\\files\\hd directly, blobs first and manifest.json last, and every delivery after that is a delta like any other.
 
 THE ORDER MATTERS AND IT IS NOT OPTIONAL. Upload blobs first, swap the manifest last. A manifest that names blobs which are not there yet gives every client that polls in between a run of 404s, and the updater reports exactly that: "the site has no file &lt;sha&gt; that its manifest names".
 
 WHAT NEVER CARRIES THE TEXTURES
 
-H9XASH\ts\materials is skipped by every package, in four separate places, because each of them would otherwise sweep up 19.7 GB:
+H9XASH\\ts\\materials is skipped by every package, in four separate places, because each of them would otherwise sweep up 19.7 GB:
 
 ```text
     stage-h9xash.ps1       $SkipDirPaths           the client ZIPs
@@ -347,4 +349,4 @@ H9XASH\ts\materials is skipped by every package, in four separate places, becaus
     tools\updater\h9xash_updater.py               reads the stage script's rules, so it inherits it
 ```
 
-The last one is why the HD pass uses a plain rule set rather than the stage script's: those rules skip ts\materials on purpose, and reading them for the pack would skip the entire pack.
+The last one is why the HD pass uses a plain rule set rather than the stage script's: those rules skip ts\\materials on purpose, and reading them for the pack would skip the entire pack.

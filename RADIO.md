@@ -2,11 +2,11 @@
 
 h9_radio plays internet radio in game, and owns the ambient music rotation while it does. A player types /radio on to tune in and /radio off to go back to the server's music.
 
-STATE: both halves are in the build. The plugin is h9_radio.amxx; the engine half is xash3d-h9-patches\patches\engine-h9-radio.patch, the last patch in the chain. The radio is off on a server until h9_radio is 1.
+STATE: both halves are in the build. The plugin is h9_radio.amxx; the engine half is xash3d-h9-patches\\patches\\engine-h9-radio.patch, the last patch in the chain. The radio is off on a server until h9_radio is 1.
 
 ## 1. WHY ONE PLUGIN OWNS BOTH THE RADIO AND THE AMBIENCE
 
-There is exactly one background music channel in the engine, and S_StartBackgroundTrack() (engine\client\sound\s_stream.c:96) calls S_StopBackgroundTrack() as its first line. Whoever starts a track silently stops whatever was playing.
+There is exactly one background music channel in the engine, and S_StartBackgroundTrack() (engine\\client\\sound\\s_stream.c:96) calls S_StopBackgroundTrack() as its first line. Whoever starts a track silently stops whatever was playing.
 
 That is worth stating plainly, because it is the whole feature: the radio interrupting the ambience is not something h9_radio implements. It is what the engine already does. Both sources go through the same client command:
 
@@ -74,17 +74,17 @@ Two more are registered by the engine half, on the client:
 
 ## 4. STATIONS
 
-addons\amxmodx\configs\h9_radio_stations.ini, one per line:
+addons\\amxmodx\\configs\\h9_radio_stations.ini, one per line:
 
 ```text
     name|url
 ```
 
-The name is what players type and what the list shows, so keep it one word. The URL must be http:// or https://; nothing else reaches the engine's stream opener. The stream must be MP3, because the decoder behind this is mpg123 -- the same one that plays sound\music\*.mp3. Ogg and AAC stations are refused with a message rather than played as noise.
+The name is what players type and what the list shows, so keep it one word. The URL must be http:// or https://; nothing else reaches the engine's stream opener. The stream must be MP3, because the decoder behind this is mpg123 -- the same one that plays sound\\music\\*.mp3. Ogg and AAC stations are refused with a message rather than played as noise.
 
 ## 5. HOW THE ENGINE HALF WORKS
 
-A background track is a stream_t carrying its own vtable, and FS_ReadStream() / FS_FreeStream() (engine\client\soundlib\snd_main.c:221, :269) do nothing but call through stream-&gt;format-&gt;readfunc and -&gt;freefunc. So a network radio is simply another stream format. The dispatch is four lines at the top of FS_OpenStream(), because a URL has no extension to probe and must not be given the media\ fallback.
+A background track is a stream_t carrying its own vtable, and FS_ReadStream() / FS_FreeStream() (engine\\client\\soundlib\\snd_main.c:221, :269) do nothing but call through stream-&gt;format-&gt;readfunc and -&gt;freefunc. So a network radio is simply another stream format. The dispatch is four lines at the top of FS_OpenStream(), because a URL has no extension to probe and must not be given the media\\ fallback.
 
 Everything it needs already exists in the tree:
 
@@ -98,7 +98,7 @@ The one rule that matters: Stream_ReadHTTP must NOT return 0 on a buffer underru
 
 Reconnection is free. "mp3 play &lt;name&gt;" sets the loop name to the same string (cl_cmds.c:96), so when a dead stream finally returns 0, s_stream.c re-opens the URL through the same hooked FS_OpenStream. No new code.
 
-xash3d-h9-patches\patches\engine-h9-radio.patch holds the exact edits.
+xash3d-h9-patches\\patches\\engine-h9-radio.patch holds the exact edits.
 
 ## 6. HTTPS AND CERTIFICATE CHAINS
 
@@ -126,9 +126,9 @@ The leaf, and nothing else. The Sectigo intermediate that issued it is not sent.
 
 Port 8061 is TLS-only, so there is no http:// address to fall back to; a plain connection to it is simply dropped.
 
-THE FIX. The engine verifies against valve\cacert.pem, named by the http_tls_cafile cvar and built on every launch by h9_cacerts.ps1 from Mozilla's list (ts\addons\amxmodx\data\cacert_mozilla.pem) plus every root this PC trusts. The Sectigo ROOT is in there. The INTERMEDIATE is not, because h9_cacerts.ps1 copies Windows' trusted ROOT stores and an intermediate lives in "Intermediate Certification Authorities" instead.
+THE FIX. The engine verifies against valve\\cacert.pem, named by the http_tls_cafile cvar and built on every launch by h9_cacerts.ps1 from Mozilla's list (ts\\addons\\amxmodx\\data\\cacert_mozilla.pem) plus every root this PC trusts. The Sectigo ROOT is in there. The INTERMEDIATE is not, because h9_cacerts.ps1 copies Windows' trusted ROOT stores and an intermediate lives in "Intermediate Certification Authorities" instead.
 
-So valve\cacert-extra.pem carries "Sectigo Public Server Authentication CA DV R36", and h9_cacerts.ps1 adds every certificate in that file to both of the game's lists on every launch. The station then verifies normally, with nothing switched off and no loss of security for any other site: it is a public intermediate, signed by a root the bundle already holds. Checked against the live station with the shipped bundle:
+So valve\\cacert-extra.pem carries "Sectigo Public Server Authentication CA DV R36", and h9_cacerts.ps1 adds every certificate in that file to both of the game's lists on every launch. The station then verifies normally, with nothing switched off and no loss of security for any other site: it is a public intermediate, signed by a root the bundle already holds. Checked against the live station with the shipped bundle:
 
 ```text
     openssl s_client -connect stream.radiofreezion.net:8061 -CAfile valve\cacert.pem
@@ -144,7 +144,7 @@ The best outcome is still to tell the station. A missing intermediate is a one-l
 ## 7. KNOWN GAPS
 
 - The sixteen track names and lengths are duplicated between h9_radio.sma and ts_matchmode.sma. Two copies of the same list will drift; one should include the other.
-- /radio off restarts the ambient track from the beginning rather than resuming it where it was. "mp3 play" has no position argument. The "music" command does, but it looks in media\ rather than sound\music\.
+- /radio off restarts the ambient track from the beginning rather than resuming it where it was. "mp3 play" has no position argument. The "music" command does, but it looks in media\\ rather than sound\\music\\.
 - Not tested against a live station, for the reason in section 6.
 
 ## 8. BUILDING THE PLUGIN

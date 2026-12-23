@@ -1,13 +1,13 @@
 # THE ADVENTURE GATE
 
-ARP_H9Gate.sma, configs\arp\maps\&lt;map&gt;\gates.ini, arp_h9_gate. The way from a city into an adventure match, as a ship is, without the ship. The adventure maps themselves go on from one to the next as they always did; the gate is only the way in from a roleplay map.
+ARP_H9Gate.sma, configs\\arp\\maps\\&lt;map&gt;\\gates.ini, arp_h9_gate. The way from a city into an adventure match, as a ship is, without the ship. The adventure maps themselves go on from one to the next as they always did; the gate is only the way in from a roleplay map.
 
 ## 1. A PLAYER'S VIEW
 
-- THE GATE is a place with no body, marked by a purple light and a ring that rise from it. On h9_tsrp_hive it stands where the owner measured it: 92.96 167.56 -2243.97, at the end of a sewer tunnel in Alexandria, before a blast door on the tunnel's end wall that never opens (part of the map: export-map\h9_tsrp_hive\gatedoor.mjs). Press E at it.
+- THE GATE is a place with no body, marked by a purple light and a ring that rise from it. On h9_tsrp_hive it stands where the owner measured it: 92.96 167.56 -2243.97, at the end of a sewer tunnel in Alexandria, before a blast door on the tunnel's end wall that never opens (part of the map: export-map\\h9_tsrp_hive\\gatedoor.mjs). Press E at it.
 - THE WINDOW has two rows: "Join random" and "Adventure". On every map but the hive (h9_tsrp_hive) it has a third: "Return to the hive" (below).
-- JOIN RANDOM. After the stand-still (below) havoc9.org is asked which adventure servers are open now (POST /api/presence/arp/adventures: authenticated and listed servers on an adventure map, never one with "test" in its name, with room for you and those tagged to you; dedicated servers first, as their match goes on when anybody leaves, then games players run on their own PCs and announced). One of them is picked at random, a dedicated one when there is one, and your game goes there. When none is open, or havoc9.org does not answer, an adventure map of this game is picked at random and your game starts it as your own, as if you had picked it. Never a VACUUM MAP (docs\ARP\_UNIFORMS.txt, 12: adv\_space\_ maps and configs\arp\space\_maps.ini, where a player without a space suit chokes): an open server on one is left out, and the random map of this game is never one. A vacuum map is gone to by hand only. A map space\_maps.ini marks shiponly is not the gate's at all: it is left out of the list below and of every random trip, and only a ship goes there.
-- ADVENTURE: PICK THE MAP. A list of every adventure map this game has (every adv\_ map in maps\, in order, "adv\_mars\_base" shown as "Mars Base"; never one with "test" in its name). A vacuum map has " (vacuum)" after its name. The one picked is shown with "1. Go through the gate". adv\_space\_asteroid, the mining asteroid, is such a map: "Space Asteroid (vacuum)". It is BSP2, so only H9's engine loads it (docs\ARP\_SPACE\_ADVENTURE\_PLAN.txt). You arrive in Cinder Station's gate room, which has air, and its own gate there brings you back (configs\arp\maps\adv\_space\_asteroid\gates.ini): the asteroid needs no ship. adv\_space\_derelict\_1, the derelict ship, is not on the list: space\_maps.ini marks it shiponly. It has a gate of its own all the same, in its shelter (configs\arp\maps\adv\_space\_derelict\_1\gates.ini): a way out to the adventures and back to the hive, and back in for those who left by it. adv\_space\_safeasteroid, the safe asteroid (Stonehaven Station, export-map\adv\_space\_safeasteroid\README.txt), has air everywhere: the word air in space\_maps.ini makes it no vacuum map. It is listed as "Space Safeasteroid", without "(vacuum)", and a random trip may go there. You arrive at its own gate, in the station's gate room (configs\arp\maps\adv\_space\_safeasteroid\gates.ini), which brings you back. It has no monsters.
+- JOIN RANDOM. After the stand-still (below) havoc9.org is asked which adventure servers are open now (POST /api/presence/arp/adventures: authenticated and listed servers on an adventure map, never one with "test" in its name, with room for you and those tagged to you; dedicated servers first, as their match goes on when anybody leaves, then games players run on their own PCs and announced). One of them is picked at random, a dedicated one when there is one, and your game goes there. When none is open, or havoc9.org does not answer, an adventure map of this game is picked at random and your game starts it as your own, as if you had picked it. Never a VACUUM MAP ([docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS), 12: adv\_space\_ maps and configs\\arp\\space\_maps.ini, where a player without a space suit chokes): an open server on one is left out, and the random map of this game is never one. A vacuum map is gone to by hand only. A map space\_maps.ini marks shiponly is not the gate's at all: it is left out of the list below and of every random trip, and only a ship goes there.
+- ADVENTURE: PICK THE MAP. A list of every adventure map this game has (every adv\_ map in maps\\, in order, "adv\_mars\_base" shown as "Mars Base"; never one with "test" in its name). A vacuum map has " (vacuum)" after its name. The one picked is shown with "1. Go through the gate". adv\_space\_asteroid, the mining asteroid, is such a map: "Space Asteroid (vacuum)". It is BSP2, so only H9's engine loads it ([docs\\ARP_SPACE_ADVENTURE_PLAN.txt](ARP_SPACE_ADVENTURE_PLAN)). You arrive in Cinder Station's gate room, which has air, and its own gate there brings you back (configs\\arp\\maps\\adv\_space\_asteroid\\gates.ini): the asteroid needs no ship. adv\_space\_derelict\_1, the derelict ship, is not on the list: space\_maps.ini marks it shiponly. It has a gate of its own all the same, in its shelter (configs\\arp\\maps\\adv\_space\_derelict\_1\\gates.ini): a way out to the adventures and back to the hive, and back in for those who left by it. adv\_space\_safeasteroid, the safe asteroid (Stonehaven Station, export-map\\adv\_space\_safeasteroid\\README.txt), has air everywhere: the word air in space\_maps.ini makes it no vacuum map. It is listed as "Space Safeasteroid", without "(vacuum)", and a random trip may go there. You arrive at its own gate, in the station's gate room (configs\\arp\\maps\\adv\_space\_safeasteroid\\gates.ini), which brings you back. It has no monsters.
 - TAGGED PLAYERS (ARP_H9Tags, [docs\\ARP_TAGS.txt](ARP_TAGS)) go with you: as you step into the light they are held in it too, wherever they are on the map, each with a bar "Going with &lt;you&gt; in N". Whoever of them moves stays. They go where you go: to the server Join random found, or into your OWN game. For that this server tells havoc9.org who they are, and your game waits for its answer (three seconds at most); then each of their games goes into yours through havoc9.org's relay once yours is up (your game keeps the relay open while they are expected, and then while they are there). Whoever cannot follow (no central characters, a game that is not linked to a havoc9.org account, cl_h9_gatetravel 0, the browser game) is told so and stays.
 - GO. You stand still for arp_h9_gate_wait seconds (10) in the transporter's violet light (ARP_H9Beam), with a bar that counts down. Move, or die, and you stay. At the end your game leaves this server and starts your OWN game on that adventure map, with the character you played here (central characters only: without HAVOC 9's central database you pick the character there).
 - It is your own game: a server can name a map of your own game and never an address. cl_h9_gatetravel 0 keeps your game on the server when the gate sends you out (the console says so). The browser game cannot follow. The game is called "&lt;character&gt;'s adventure" in the lists of games, with the name of the character you played, on every adventure map it goes on to (the engine's SV_H9ShipName, engine-h9-gamename.patch). On any other map it has your own name for servers again.
@@ -33,14 +33,14 @@ ARP_H9Gate.sma, configs\arp\maps\&lt;map&gt;\gates.ini, arp_h9_gate. The way fro
    cl_h9_gatetravel 0, or the browser game: your game says so and does not look; after HIVE_GIVE (20) seconds the gate says you stay.
 ```
 
-* THE ARRIVAL. Come back to the server that sent you out, and you stand at the gate's [arrive] spot, in the transporter's light, instead of the usual place. The server remembers who went through its gate for three days (datarp_h9_gate.txt, one line a character). A ship that brings you aboard comes first: you are where it puts you. Any other server places you as it always does. A central character that has been on another map since it left this one (this server's or another's, by the places its data keeps) comes out of the gate's [arrive] spot too, not where it stood here long ago (ARP_H9Central hands ARP_H9Gate "elsewhere"); back on the same map it stands where it left it, a ship still brings it aboard. A new character, or one that left this map dead or aboard, comes out of the gate as well. So does a character of the server's own database (no havoc9.org) with no place kept on this map, with arp_h9_logoff_spot 1.
+- THE ARRIVAL. Come back to the server that sent you out, and you stand at the gate's [arrive] spot, in the transporter's light, instead of the usual place. The server remembers who went through its gate for three days (datarp_h9_gate.txt, one line a character). A ship that brings you aboard comes first: you are where it puts you. Any other server places you as it always does. A central character that has been on another map since it left this one (this server's or another's, by the places its data keeps) comes out of the gate's [arrive] spot too, not where it stood here long ago (ARP_H9Central hands ARP_H9Gate "elsewhere"); back on the same map it stands where it left it, a ship still brings it aboard. A new character, or one that left this map dead or aboard, comes out of the gate as well. So does a character of the server's own database (no havoc9.org) with no place kept on this map, with arp_h9_logoff_spot 1.
 
 ## 2. HOW IT GOES, FOR A SERVER AND A PLUGIN
 
-- ARP_H9Gate sends the user message H9Go with the word  "adv &lt;map&gt; &lt;slot&gt;"  ("adv adv_mars_base 2"; the slot is the character's, from ARP_H9Central's H9Central_Slot, and is left out when there is none).
-- The client DLL (reTS cl\_dll\h9\_travel.cpp, h9go::AdvParse in h9\_travel\_calc.h) reads it. The map must start with adv\_ and hold nothing but a-z, 0-9 and \_; the slot is two digits at most. It runs  h9\_adv\_start &lt;map&gt; &lt;slot&gt;.
-- The engine (cl_h9ships.c, restricted: a server cannot type it) refuses any other map, notes the server this game is on if it is a plain IP address (for the way back), and runs the menu's  menu_h9adv_start &lt;map&gt; &lt;slot&gt; &lt;from&gt;.
-- The menu (mainui H9Ships.cpp) ends this game and starts the player's own game on the map, as it does for a ship in open space, with these cvars set:
+1. ARP_H9Gate sends the user message H9Go with the word  "adv &lt;map&gt; &lt;slot&gt;"  ("adv adv_mars_base 2"; the slot is the character's, from ARP_H9Central's H9Central_Slot, and is left out when there is none).
+2. The client DLL (reTS cl\_dll\\h9\_travel.cpp, h9go::AdvParse in h9\_travel\_calc.h) reads it. The map must start with adv\_ and hold nothing but a-z, 0-9 and \_; the slot is two digits at most. It runs  h9\_adv\_start &lt;map&gt; &lt;slot&gt;.
+3. The engine (cl_h9ships.c, restricted: a server cannot type it) refuses any other map, notes the server this game is on if it is a plain IP address (for the way back), and runs the menu's  menu_h9adv_start &lt;map&gt; &lt;slot&gt; &lt;from&gt;.
+4. The menu (mainui H9Ships.cpp) ends this game and starts the player's own game on the map, as it does for a ship in open space, with these cvars set:
 
 ```text
         _h9_gate        1 while this game was started through a gate
@@ -48,39 +48,27 @@ ARP_H9Gate.sma, configs\arp\maps\&lt;map&gt;\gates.ini, arp_h9_gate. The way fro
         _h9_gate_from   the server he came from, "" when it is not a plain address
 ```
 
-5\. In that game ARP\_H9Central takes the character of \_h9\_gate\_slot without asking, once (as it does for a character that came aboard a ship), and
-
-```text
-    clears the cvar.
-```
+5. In that game ARP\_H9Central takes the character of \_h9\_gate\_slot without asking, once (as it does for a character that came aboard a ship), and clears the cvar.
 
 The character is saved and let go by the server he leaves, as for anybody who disconnects. It is a clean leave: as the light closes ARP_H9Gate tells ARP_H9Central so (H9Central_Leaving, [docs\\ARP_CENTRAL.txt](ARP_CENTRAL), 6).
 
 ## 2b. RETURN TO THE HIVE, LOOKED FOR BY THE PLAYER'S GAME
 
-- The gate's "Return to the hive" found nothing in the server's own list (steps 1 to 3 of section 1) and the player's game says it can look itself: the userinfo key \_h9hive is 1 (reTS client.dll item 151 and later; an older game is never sent this and gets step 5 at once).
-- ARP_H9Gate sends H9Go with the word  "hive &lt;n&gt;"  (n: the player and those going with him, 1 to 64) and the title "the hive", tells him "Looking for an open hive server...", and waits HIVE_GIVE (20) seconds for an answer.
-- The client DLL (reTS cl\_dll\h9\_travel.cpp; h9go::HiveParse in h9\_travel\_calc.h) asks havoc9.org's list again (h9\_servers), and waits for it (6 seconds when none was read yet, 2 when one was). It asks each address the list authenticates (o and r of the engine's \_h9srv, 24 at most) for its details through the engine's NetAPI: map, players, slots, name (3 seconds). It picks as section 1 says, steps 1 and 2 (h9go::PickReturn), and answers with a client command:
+1. The gate's "Return to the hive" found nothing in the server's own list (steps 1 to 3 of section 1) and the player's game says it can look itself: the userinfo key \_h9hive is 1 (reTS client.dll item 151 and later; an older game is never sent this and gets step 5 at once).
+2. ARP_H9Gate sends H9Go with the word  "hive &lt;n&gt;"  (n: the player and those going with him, 1 to 64) and the title "the hive", tells him "Looking for an open hive server...", and waits HIVE_GIVE (20) seconds for an answer.
+3. The client DLL (reTS cl\_dll\\h9\_travel.cpp; h9go::HiveParse in h9\_travel\_calc.h) asks havoc9.org's list again (h9\_servers), and waits for it (6 seconds when none was read yet, 2 when one was). It asks each address the list authenticates (o and r of the engine's \_h9srv, 24 at most) for its details through the engine's NetAPI: map, players, slots, name (3 seconds). It picks as section 1 says, steps 1 and 2 (h9go::PickReturn), and answers with a client command:
 
 ```text
         h9_gate_hive "<address>" "<name>"   the server it picked
         h9_gate_nohive                      none
 ```
 
-4\. h9_gate_hive: the gate checks only that the address is a.b.c.d:port and holds him in the transporter's light as for any way back. At the end it
-
-```text
-    sends H9Go with that address to him and to each of those going with him; each game follows it only when its own list from havoc9.org
-    authenticates it ("Beaming to <name>" on the join screen; for his own game under cl_h9_gatetravel). The server never names an address with
-    "hive", and an address it hands on is no more trusted than any other.
-    h9_gate_nohive: section 1, step 5. An answer that comes when none is wanted (no "hive" was sent, or it came late) is ignored.
-```
-
-5\. The client follows a second "hive" only 20 seconds after the last (AGAIN), and never with cl_h9_gatetravel 0 or in the browser game.
+4. h9_gate_hive: the gate checks only that the address is a.b.c.d:port and holds him in the transporter's light as for any way back. At the end it sends H9Go with that address to him and to each of those going with him; each game follows it only when its own list from havoc9.org authenticates it ("Beaming to &lt;name&gt;" on the join screen; for his own game under cl_h9_gatetravel). The server never names an address with "hive", and an address it hands on is no more trusted than any other. h9_gate_nohive: section 1, step 5. An answer that comes when none is wanted (no "hive" was sent, or it came late) is ignored.
+5. The client follows a second "hive" only 20 seconds after the last (AGAIN), and never with cl_h9_gatetravel 0 or in the browser game.
 
 ## 3. gates.ini
 
-configs\arp\maps\&lt;map&gt;\gates.ini. A map without one has no gate.
+configs\\arp\\maps\\&lt;map&gt;\\gates.ini. A map without one has no gate.
 
 ```text
    [gate]     name = Adventure Gate     the name of the place, which is what its NPC is called
@@ -96,7 +84,7 @@ The hive's file has both at the owner's measured spot.
 
 Tags (people who follow you through) and "Join random" are in the game (section 1). The way back takes those tagged to you along, before you ([docs\\ARP_TAGS.txt](ARP_TAGS), WHO GOES FIRST).
 
-## 5. SETTINGS (configs\arp\arp.cfg)
+## 5. SETTINGS (configs\\arp\\arp.cfg)
 
 ```text
    arp_h9_gate 0              1: the gate works on a map that has a gates.ini. The plugin's default is 0 (stock Apollo RP); arp.cfg has 1
@@ -113,13 +101,13 @@ Tags (people who follow you through) and "Join random" are in the game (section 
                               default is 0; arp.cfg has 1
 ```
 
-The way back from /menu needs no cvar of its own: it runs on adventure maps where arp\_h9\_gate is on, with the hold of arp\_h9\_ships\_return (ARP\_SHIPS.txt). Client: cl\_h9\_gatetravel 1 (0: your game stays when a gate sends you out). Saved. Client commands to the server: h9\_gate\_hive "&lt;address&gt;" "&lt;name&gt;" and h9\_gate\_nohive, the client DLL's answer to H9Go "hive" (section 2b). Userinfo: \_h9hive 1, set by the client DLL: it reads H9Go "hive". Engine: h9\_adv\_start &lt;adv\_map&gt; [slot], restricted, run by the client DLL only.
+The way back from /menu needs no cvar of its own: it runs on adventure maps where arp\_h9\_gate is on, with the hold of arp\_h9\_ships\_return ([ARP_SHIPS.txt](ARP_SHIPS)). Client: cl\_h9\_gatetravel 1 (0: your game stays when a gate sends you out). Saved. Client commands to the server: h9\_gate\_hive "&lt;address&gt;" "&lt;name&gt;" and h9\_gate\_nohive, the client DLL's answer to H9Go "hive" (section 2b). Userinfo: \_h9hive 1, set by the client DLL: it reads H9Go "hive". Engine: h9\_adv\_start &lt;adv\_map&gt; [slot], restricted, run by the client DLL only.
 
 ```text
          h9_follow_join [cancel], restricted, run by the client DLL when a gate takes the leader into his own game (H9Go "follow").
 ```
 
-Tests: reTS\cl_dll\tests\h9travel_test.cpp (the words h9_travel.cpp reads: g++ -std=c++17 -I. tests/h9travel_test.cpp, or the CMake target h9travel_test).
+Tests: reTS\\cl_dll\\tests\\h9travel_test.cpp (the words h9_travel.cpp reads: g++ -std=c++17 -I. tests/h9travel_test.cpp, or the CMake target h9travel_test).
 
 ## 6. WHAT THE LOG SAYS
 

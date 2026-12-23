@@ -1,6 +1,6 @@
 # Spacedock pads: the entity, its keys and the sizes
 
-For anyone building a landing pad or a ship (maps\ships\*.bsp). All numbers are map units. x is the pad's length, y its width, z its height. A ship lands unturned, so its own x runs along the pad's x.
+For anyone building a landing pad or a ship (maps\\ships\\*.bsp). All numbers are map units. x is the pad's length, y its width, z its height. A ship lands unturned, so its own x runs along the pad's x.
 
 In short
 
@@ -57,13 +57,13 @@ As it stands in a .map file:
 
 ## B. Building a pad, step by step
 
-- A flat floor, at least as long and wide as the size key, with nothing standing on it.
-- Open sky above it, so that the ship has room to come down. The descent starts 1,400 over the pad where there is room. For all of it, the largest ship needs the sky 2,122 over the pad (1,400 + 706 + 16). With less, the ship starts lower. The least is 850 (128 + 706 + 16): under that it starts inside the sky.
-- Two pads side by side: at least 1,056 + 64 from middle to middle across y, so that two of the widest ships do not touch. The starport has 1,149.
-- One info_h9_dock in the middle of each pad.
-- maps\&lt;map&gt;_subbsp.txt: one line for each ship the map takes, such as maps/ships/cargoship.bsp. A ship that is not in the list cannot land there.
-- configs\arp\maps\&lt;map&gt;\ports.ini: the Dock Master ([ARP_SHIPS.txt](ARP_SHIPS), 4).
-- In the game, in the server console:
+1. A flat floor, at least as long and wide as the size key, with nothing standing on it.
+2. Open sky above it, so that the ship has room to come down. The descent starts 1,400 over the pad where there is room. For all of it, the largest ship needs the sky 2,122 over the pad (1,400 + 706 + 16). With less, the ship starts lower. The least is 850 (128 + 706 + 16): under that it starts inside the sky.
+3. Two pads side by side: at least 1,056 + 64 from middle to middle across y, so that two of the widest ships do not touch. The starport has 1,149.
+4. One info_h9_dock in the middle of each pad.
+5. maps\\&lt;map&gt;_subbsp.txt: one line for each ship the map takes, such as maps/ships/cargoship.bsp. A ship that is not in the list cannot land there.
+6. configs\\arp\\maps\\&lt;map&gt;\\ports.ini: the Dock Master ([ARP_SHIPS.txt](ARP_SHIPS), 4).
+7. In the game, in the server console:
 
 ```text
        h9_dock_show          draws every pad's size
@@ -85,11 +85,11 @@ A map that cannot be changed can have pads too: a section [bay 1] in ports.ini w
 
 ## D. A gate in the roof over a pad
 
-- Build the roof's moving parts as func_door (slides) or func_door_rotating (turns), one or many, all with the same targetname, and shut where the map starts.
-- Write that targetname into the key gate of the pad's info_h9_dock.
-- Give the doors speed and lip as for any door. Their time is the time a ship waits. The game makes them stay open, makes them harmless and gives them their sound.
-- Open, they must be out of the ship's way, all the way up: the game looks for the sky as if they were not there. Doors that slide into the wall take no room in the hall.
-- Two pads can share one gate. It stays open until no ship flies at either of them.
+1. Build the roof's moving parts as func_door (slides) or func_door_rotating (turns), one or many, all with the same targetname, and shut where the map starts.
+2. Write that targetname into the key gate of the pad's info_h9_dock.
+3. Give the doors speed and lip as for any door. Their time is the time a ship waits. The game makes them stay open, makes them harmless and gives them their sound.
+4. Open, they must be out of the ship's way, all the way up: the game looks for the sky as if they were not there. Doors that slide into the wall take no room in the hall.
+5. Two pads can share one gate. It stays open until no ship flies at either of them.
 
 ```text
   What happens: a ship that is called waits unseen, then comes down when the last door has
@@ -127,7 +127,7 @@ SMAK itself does not know the limit and builds a ship of any size, so keep to it
 
 ## 3. What the game checks today
 
-Checked when a ship lands (reTS\dlls\h9_subbsp.cpp): the bay exists and is free, nobody stands inside the ship's bounds, the height of the sky, which sets the start, and that the ship's length, width and height are not larger than the dock's size key.
+Checked when a ship lands (reTS\\dlls\\h9_subbsp.cpp): the bay exists and is free, nobody stands inside the ship's bounds, the height of the sky, which sets the start, and that the ship's length, width and height are not larger than the dock's size key.
 
 The ship plugin (ARP_H9Ships) checks the size and the maxclass key before it lands a player's ship. h9_ship_land from the server console does not look at maxclass.
 
@@ -137,4 +137,4 @@ The server command h9_dock_show [bay] [seconds] draws the bay's size for everybo
 
 ## 4. Where the numbers come from
 
-The pads are the info_h9_dock entities of the compiled maps, built by export-map\h9_tsrp_hive\starport.mjs. The cargo ship was measured in ships\cargoship.bsp. Measure again whenever a pad or a ship changes.
+The pads are the info_h9_dock entities of the compiled maps, built by export-map\\h9_tsrp_hive\\starport.mjs. The cargo ship was measured in ships\\cargoship.bsp. Measure again whenever a pad or a ship changes.

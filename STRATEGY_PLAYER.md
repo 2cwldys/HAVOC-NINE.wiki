@@ -60,6 +60,7 @@ Respawns come in WAVES, every 25 seconds per side. After you die the respawn scr
 - Closed spawns are greyed with the reason: enemy near, no charges, no barracks.
 - COST: each respawn draws 10 credits from the side's pool (20 for Heavy and Officer) when the wave takes you. If the pool is empty, the dead wait in order of death and the screen says "WAITING FOR CREDITS". The lobby is free. The truck's own income means a side is never locked out for good.
 - Spawn protection is 2 seconds (3 at a radio or APC).
+
 Other respawn modes exist (tickets, free); the server picks ([STRATEGY_ADMIN.txt](STRATEGY_ADMIN)).
 
 ## ZONES AND NODES
@@ -71,6 +72,7 @@ A zone is a circle on the ground with a letter, a ring in its holder's colour (g
 - DEFENDED ZONES. At the start every field zone has neutral defenders (soldiers) that shoot both sides; once captured, a zone never gets them back. A neutral zone cannot be taken while any defender is alive inside it. Its ring shows grey with a skull and the count ("Defended: 4"). Kill them or draw them out, then take it.
 - A capture gives 5 scoreboard points to each capturer.
 - NODES are the resource points inside zones. A free node shows as a grey diamond. The commander puts a refinery on it, which pays only while its zone is held by its own side or neutral. A refinery cut off by an enemy capture shows a red ring. So the fight runs: take the zone, hold it, then build or destroy the refinery.
+
 Details: [STRATEGY.txt](STRATEGY) sections 12 and 4.
 
 ## THE SAPPER'S TORCH: BUILDING AND REPAIRING
@@ -83,6 +85,7 @@ Every player carries the Sapper's Torch (weapon 47), outside the kit slots. Hold
 - Frames can be shot and destroyed while unfinished, and take extra damage. Guard the ones being built.
 - Frames are solid. The commander cannot place one where anyone stands.
 - Only the commander razes (removes) buildings.
+
 The Combat Engineer also carries the CONSTRUCTION KIT (weapon 48): left button opens a build menu of DEFENCES (barricades, the MG Tower, the sentry turret and transporter pads), each placed with a ghost, green where it may stand and red where not, paid from the team pool. The pieces and numbers are in [STRATEGY_BUILDINGS.txt](STRATEGY_BUILDINGS).
 
 THE SENTRY. A Combat Engineer carries 2 sentry kits (st_sentry_carry), given again at each spawn and at an Armory, less the sentries he has standing. They are the SENTRY KIT on his weapon bar (weapon 50, beside the tools; the number is how many): take it in hand, or type .turret, and the turret's ghost stands before him. Left click puts it down (100 credits from the pool), right click or R turns it 15 degrees, another weapon puts it away. The hint line under the crosshair says the cost and whether it may stand there. A sentry shoots the other side's players within 1200 units (16 a round, 8 rounds a second), never a cloaked Recon, and blows up when its Engineer dies. Aim at it and press E:
@@ -107,6 +110,7 @@ The Medic carries the MEDPACK (weapon 49), outside the kit slots. It is the Medi
 - The channel BREAKS (nothing healed, no charge used) if you get more than 128 units apart, the medic loses 20 health in a tenth of a second, either dies, leaves, changes side or takes a vehicle seat.
 - It cannot start on an enemy, a full-health or seated teammate, or one that another medic is already healing.
 - Bot Medics heal on their own.
+
 BUILT, with its first in-game pictures seen. Details: [STRATEGY.txt](STRATEGY) 10.3.
 
 ## OTHER GADGETS
@@ -137,6 +141,7 @@ The commander buys vehicles; any player can ask for one with .request &lt;design
 - SUPPLY TRUCK. On a server with supplies on (see SUPPLIES below): a driver and one beside him, no weapons.
 - BOTS IN YOUR VEHICLE. .ai or F4, "Get in my vehicle", calls the AI near you; .botsout puts them out, .takeseat takes a bot's seat.
 - RUNNING OVER. A vehicle faster than 120 units a second runs people over; the faster and heavier it is, the more it hurts.
+
 Vehicles in this build were last seen driven by AI in a real match; a human crewing a purchased vehicle with the design screens is UNTESTED in a full game.
 
 ## SUPPLIES (a server switch, off by default: st_supply 1)
@@ -150,6 +155,7 @@ With supplies on, a side needs goods as well as credits.
 - By hand: hold E on your side's supply truck, "Unload crates here"; E on a crate puts it in your side's truck near it; E on a Supply Depot, "Load the truck".
 - A destroyed supply truck leaves part of its load in crates. Either side can take them.
 - The map (M and N) shows each place's stock, amber when low and blinking red when empty, your side's trucks with their loads, and the lost crates, with a list beside it.
+
 The numbers are in [STRATEGY.txt](STRATEGY) 8.19.
 
 ## THE STRATEGY WINDOW (M)
@@ -206,6 +212,7 @@ The menu closes when its target dies, leaves, or is too far away.
 - PINGS. Click the MAP tab as a non-commander to ping a point: a cyan diamond with your name and the distance, for 6 seconds, for your whole side. Limited to about 4 in 10 seconds.
 - TEAM CHAT. say_team goes to a [TEAM] window; global chat appears in it too, in team colours (cl_h9_teamchat_global 0 keeps global chat in the normal chat area). It is on screen only while you type and for 10 seconds after a line arrives.
 - NOTIFICATIONS. Building under attack, zone taken or lost, vote results, vehicle destroyed, "the commander's mark", and the like arrive as HUD lines and chat lines today. Most also show as popups under the radar, three at a time (cl_h9_st_notices 0 turns the popups off).
+
 The HUD strip at the top shows the zone letters in their holders' colours, credits, net income a minute and refineries paying ("2,840 cr +612/min Ref 4/5"), the goals line, "CMDR &lt;name&gt;", a clock if the server set a time limit, and any vote.
 
 ## THE COMMANDER AND YOU
@@ -223,4 +230,5 @@ Nobody wants it? The AI COMMANDER takes it, or vote for it (.vote), or put it in
 - Do not park a vehicle where the commander cannot find it: an abandoned vehicle (nobody in it, more than 2000 units from a teammate for 3 minutes) is recycled.
 - Bring a Medic and an Engineer on every push. The Engineer's E also rearms vehicles.
 - Do not shoot your own buildings: they take no damage from your side, whatever friendly fire is.
+
 For commanders: [STRATEGY_COMMANDER.txt](STRATEGY_COMMANDER). For every key: [STRATEGY_CONTROLS.txt](STRATEGY_CONTROLS). For all the rules: [STRATEGY.txt](STRATEGY).

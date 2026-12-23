@@ -1,4 +1,6 @@
-=============================================================================== H9XASH-LINUX -- what the folder is, what is in it, and how it stays in step with H9XASH ===============================================================================
+# H9XASH-LINUX -- what the folder is, what is in it, and how it stays in step
+
+with H9XASH
 
 Read this with [docs\\LINUX_SUPPORT.txt](LINUX_SUPPORT) (the plan and the status of the Linux support) and [docs\\BUILDING.txt](BUILDING) (how every build is started). This file is the map of the folders and ZIPs, and the rules that keep them consistent.
 
@@ -18,16 +20,15 @@ CONTENTS
    11. Files
 ```
 
-- THE SHORT VERSION
---------------------
+## 1. THE SHORT VERSION
 
-- H9XASH is the game as players get it on Windows: the engine, the game folder (ts\), the maps, models, sounds, plugins and configs. It is the single source of truth for CONTENT, and it is shared by every platform.
+- H9XASH is the game as players get it on Windows: the engine, the game folder (ts\\), the maps, models, sounds, plugins and configs. It is the single source of truth for CONTENT, and it is shared by every platform.
 - H9XASH-linux is NOT a second copy of the game. It is the Linux build's OUTPUT FOLDER: only the files that cannot be shared with Windows (the native Linux libraries, the Linux dedicated engine, the Linux launcher) plus the three small files that are derived from H9XASH's own for Linux. It is made by build-linux.cmd (in the WSL2 distro h9build), it is git-ignored, and export.bat copies it to the git copy so that stage-h9xash can pack it.
 - A player's package is H9XASH (content) laid under H9XASH-linux (platform files), which is what stage-h9xash.ps1 does when it writes the ZIPs.
-- "In step" therefore means three things, and tools\linux-sync.mjs checks all three: the files derived from H9XASH are current, every Linux counterpart the server configuration asks for is there, and every library was built from the sources as they are now.
-- There is NO native Linux client yet. dist\H9XASH-linux.zip is the Wine/Proton package (the Windows game and the launcher h9xash.sh) until a native client build exists; dist\H9XASH-linux-server.zip is the native Linux server. [docs\\LINUX_SUPPORT.txt](LINUX_SUPPORT) section 0 says what blocks the client.
-- THE TREES AND WHO WRITES WHAT
---------------------------------
+- "In step" therefore means three things, and tools\\linux-sync.mjs checks all three: the files derived from H9XASH are current, every Linux counterpart the server configuration asks for is there, and every library was built from the sources as they are now.
+- There is NO native Linux client yet. dist\\H9XASH-linux.zip is the Wine/Proton package (the Windows game and the launcher h9xash.sh) until a native client build exists; dist\\H9XASH-linux-server.zip is the native Linux server. [docs\\LINUX_SUPPORT.txt](LINUX_SUPPORT) section 0 says what blocks the client.
+
+## 2. THE TREES AND WHO WRITES WHAT
 
 ```text
    TSM\H9XASH               the game, built and kept by build.bat, xash.bat,
@@ -51,10 +52,13 @@ CONTENTS
    folder it just built into the mirror before it packs).
 ```
 
-- WHAT IS IN H9XASH-LINUX, FILE BY FILE
----------------------------------------- BUILT by a step of linux\build-linux.sh (each has a &lt;name&gt;.patch note beside it that says what it is, how it was built and its SHA-256, and BUILDINFO.txt lists them all with their glibc floor):
+## 3. WHAT IS IN H9XASH-LINUX, FILE BY FILE
 
 ```text
+   BUILT by a step of linux\build-linux.sh (each has a <name>.patch note beside
+   it that says what it is, how it was built and its SHA-256, and BUILDINFO.txt
+   lists them all with their glibc floor):
+
      step rets       ts\dlls\ts_i386.so              reTS's game library
      step metamod    ts\addons\metamod\dlls\metamod.so   Metamod-R, installed
                      under that name because FWGS strips _i386 from a game
@@ -96,10 +100,16 @@ CONTENTS
    content. The Windows libraries are not in it either.
 ```
 
-- HOW THE THREE ZIPS ARE MADE
------------------------------- stage-h9xash.ps1 (in the repository root; stage-h9xash.sh and stage_h9xash.py are the Linux ports, tools\stage_h9xash_test.py compares them) packs from the mirror's H9XASH and H9XASH-linux. It leaves out what a player's package must not hold (logs, personal files, secrets, the other platform's binaries), scrubs config files, scans the result, and writes dist\H9XASH.report.txt.
+## 4. HOW THE THREE ZIPS ARE MADE
 
 ```text
+   stage-h9xash.ps1 (in the repository root; stage-h9xash.sh and
+   stage_h9xash.py are the Linux ports, tools\stage_h9xash_test.py compares
+   them) packs from the mirror's H9XASH and H9XASH-linux. It leaves out what a
+   player's package must not hold (logs, personal files, secrets, the other
+   platform's binaries), scrubs config files, scans the result, and writes
+   dist\H9XASH.report.txt.
+
      H9XASH.zip              the Windows package: H9XASH without any Linux-only
                              file (h9xash.sh, h9_userid.sh, README_LINUX.txt,
                              *.so).
@@ -119,8 +129,7 @@ CONTENTS
    build-linux.cmd -Stage packs while the build lock is held.
 ```
 
-- HOW H9XASH-LINUX STAYS IN STEP WITH H9XASH
----------------------------------------------
+## 5. HOW H9XASH-LINUX STAYS IN STEP WITH H9XASH
 
 ```text
    node tools\linux-sync.mjs               check; exit 0 in step, 1 stale
@@ -179,10 +188,14 @@ CONTENTS
    record of what went in.
 ```
 
-- THE ORDER OF A SYNC
----------------------- One heavy job at a time: build-linux.cmd and tools\webclient-sync.mjs each take the heavy-job lock and refuse while it is held; map builds take the same file. It is H9_HEAVY_LOCK if set, else D:\temp\HEAVY-JOB.lock where there is a D: drive, else HEAVY-JOB.lock in the temp folder ([docs\\BUILDING.txt](BUILDING), 10).
+## 6. THE ORDER OF A SYNC
 
 ```text
+   One heavy job at a time: build-linux.cmd and tools\webclient-sync.mjs each
+   take the heavy-job lock and refuse while it is held; map builds take the
+   same file. It is H9_HEAVY_LOCK if set, else D:\temp\HEAVY-JOB.lock where
+   there is a D: drive, else HEAVY-JOB.lock in the temp folder
+   (docs\BUILDING.txt, 10).
      1. build.bat / xash.bat / the reTS build   (the Windows side, as usual)
      2. export.bat                              (H9XASH, sources and the
                                                  Linux folder into the mirror)
@@ -195,10 +208,10 @@ CONTENTS
    mirror's H9XASH as it stands.
 ```
 
-- WHAT A CHANGE NEEDS FROM THE LINUX BUILD
-------------------------------------------- a plugin (.sma/.amxx), a config, a map, a model, a sound, a preset
+## 7. WHAT A CHANGE NEEDS FROM THE LINUX BUILD
 
 ```text
+   a plugin (.sma/.amxx), a config, a map, a model, a sound, a preset
                           re-stage only: build-linux.cmd -Steps assemble -Stage
    reTS dlls\ (the game library)
                           -Steps rets,assemble -Stage
@@ -220,19 +233,29 @@ CONTENTS
    Not sure: run every step (about 30 minutes) and re-stage.
 ```
 
-- TESTING IT
-------------- The native server is tested headless in the distro: unpack dist\H9XASH-linux-server.zip into /root/srvtest, run ./h9xash_server.sh -port 27099 +set tsm_logging 1 +map h9_te_neuropolis +maxplayers 16 +rcon_password &lt;p&gt;, then read the engine log and AMX Mod X's logs: the engine, Metamod, AMX Mod X, RCBot and ts_i386.so load, the plugins report running (40 of 53 on a map that is not a roleplay one: the Apollo RP plugins pause), and easy_http's HTTP and HTTPS requests succeed. rcon over UDP (a script) reads cvars and runs commands. No client has joined a native Linux server from a Linux client yet; a Windows or web client has.
+## 8. TESTING IT
 
-- KNOWN GAPS
--------------
+```text
+   The native server is tested headless in the distro: unpack
+   dist\H9XASH-linux-server.zip into /root/srvtest, run
+   ./h9xash_server.sh -port 27099 +set tsm_logging 1 +map h9_te_neuropolis
+   +maxplayers 16 +rcon_password <p>, then read the engine log and AMX Mod X's
+   logs: the engine, Metamod, AMX Mod X, RCBot and ts_i386.so load, the plugins
+   report running (40 of 53 on a map that is not a roleplay one: the Apollo RP
+   plugins pause), and easy_http's HTTP and HTTPS requests succeed. rcon over UDP
+   (a script) reads cvars and runs commands. No client has joined a native
+   Linux server from a Linux client yet; a Windows or web client has.
+```
+
+## 9. KNOWN GAPS
 
 - No native Linux client ([docs\\LINUX_SUPPORT.txt](LINUX_SUPPORT) section 0: the VGUI font backend, 32-bit SDL2 and libraries, FFmpeg for the menu video).
 - Text to speech: compiled for Windows (SAPI) and the browser only.
 - Discord presence and the WebView2 MOTD page are Windows/Wine only.
 - At load AMX Mod X logs "Unable to load library engine (gameconf common.games)" five times: xashds is a PIE executable that glibc will not dlopen, so two engine-signature natives (cvar-change hooks, SV_DropClient) are unavailable; they are unavailable on Windows with this engine too.
 - glibc floor 2.34 (built on Ubuntu 22.04): older distributions cannot run the libraries. easy_http's own .so needs only 2.17.
-- TROUBLESHOOTING
--------------------
+
+## 10. TROUBLESHOOTING
 
 ```text
    "<lock> exists: another heavy job is running"   wait, or remove a STALE lock
@@ -249,8 +272,7 @@ CONTENTS
    linux-sync says "no INPUTS.json": node tools\linux-sync.mjs --baseline.
 ```
 
-- FILES
----------
+## 11. FILES
 
 ```text
    build-linux.cmd, build-linux.ps1       the Windows entry (steps, -Stage, the lock)

@@ -1,6 +1,6 @@
 # ADDING A WEAPON -- the one process for every weapon H9 adds to The Specialists
 
-H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket launcher (41), the red laser MG42 (42), the smart pistol (43), the smart SMG (44), the mining laser (45), the flashlight (46), and Strategy's Sapper's Torch (47) and construction kit (48), the Medic's medpack (49) and the sentry kit (50), which exist on h9\_st\_ maps alone (TS\_IsStrategyTool, TS\_StrategyToolsHere). Each one touches the same places, in every layer of the game. This file lists them in the order to do them, with the files and the names in each, and the traps the MG42 found. The folders of the last two (laserrifle\, mg42\, each with a README and build\ scripts) are the worked examples.
+H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket launcher (41), the red laser MG42 (42), the smart pistol (43), the smart SMG (44), the mining laser (45), the flashlight (46), and Strategy's Sapper's Torch (47) and construction kit (48), the Medic's medpack (49) and the sentry kit (50), which exist on h9\_st\_ maps alone (TS\_IsStrategyTool, TS\_StrategyToolsHere). Each one touches the same places, in every layer of the game. This file lists them in the order to do them, with the files and the names in each, and the traps the MG42 found. The folders of the last two (laserrifle\\, mg42\\, each with a README and build\\ scripts) are the worked examples.
 
 ```text
     python tools\weapon_tables_check.py      after the id or a caliber changes, and before any build: every table
@@ -40,7 +40,7 @@ H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket l
   reTS\dlls\game.cpp   a presence cvar, h9_<name> 1 (FCVAR_SERVER), registered with the others: plugins test it.
 ```
 
-## 3. THE GAME LIBRARY'S OTHER TABLES (dlls\, shared with the client where it says so)
+## 3. THE GAME LIBRARY'S OTHER TABLES (dlls\\, shared with the client where it says so)
 
 ```text
   ts_gun.cpp          g_iWeaponPriority (the auto-select order; kung fu stays last; a weapon a class spawns with
@@ -56,7 +56,7 @@ H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket l
                       idle (the MG42 mounted: the aim pose at cover, the lying pose prone)
 ```
 
-## 4. THE CLIENT (reTS\cl_dll)
+## 4. THE CLIENT (reTS\\cl_dll)
 
 ```text
   ev_ts.cpp           s_fireSound and s_fireSilSound (one entry per id), the muzzle flash, the reload event's own
@@ -72,7 +72,7 @@ H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket l
   The static_asserts in ts_buymenu.cpp and ts_weaponbar.cpp stop the build when a table is short.
 ```
 
-## 5. TSX (AMXMODX\modules\ts\tsx) AND THE INCLUDES
+## 5. TSX (AMXMODX\\modules\\ts\\tsx) AND THE INCLUDES
 
 ```text
   CMisc.h        TSWEAPON_<NAME>, TSWEAPON_KUNGFU_STATS = TSW_COUNT (kung fu's own stats slot, after the game's ids),
@@ -105,7 +105,7 @@ H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket l
                       of its own (the Mech launcher) needs bot code; a plain gun needs none.
 ```
 
-## 7. APOLLO RP (H9ApolloRP\base\addons\amxmodx\scripting, ORIGIN.txt an item)
+## 7. APOLLO RP (H9ApolloRP\\base\\addons\\amxmodx\\scripting, ORIGIN.txt an item)
 
 ```text
   include\ApolloRP_TS.inc   TS_MAX_WEAPONS = TSW_COUNT
@@ -129,7 +129,7 @@ H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket l
       so ARP_H9Guns, ARP_H9Wanted and ARP_H9Carry find it as a gun's item; a tool goes into arp_h9_law_tools.
 ```
 
-## 7b. MSSCRIPT (the adventure, msscript\)
+## 7b. MSSCRIPT (the adventure, msscript\\)
 
 ```text
   src\plugin\equip.cpp   TSW_COUNT, s_Caliber (its caliber), s_GearItem (the gear script Apollo RP's item of that id becomes
@@ -173,7 +173,7 @@ H9's weapons so far: the PPSh-41 (39), the laser rifle (40), the Mech's rocket l
   root copy, H9XASH's and the three presets).
 ```
 
-## 11. BUILDS, ONE AT A TIME UNDER D:\temp\HEAVY-JOB.lock
+## 11. BUILDS, ONE AT A TIME UNDER D:\\temp\\HEAVY-JOB.lock
 
 ```text
   reTS mp.dll and client.dll (cmake --build reTS\build-win32 --config Release --target hl client), into H9XASH\ts and

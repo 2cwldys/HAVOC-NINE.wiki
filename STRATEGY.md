@@ -1,14 +1,15 @@
 # STRATEGY -- the rules sheet for owner approval: two sides, two commanders, a wasteland to hold
 
-Status: the mode is built and installed. The sections marked "As built" say how it works; some parts have not been tried in a full match, and say so. Guides: the friendly how-to pages (overview, player, commander, buildings, vehicles, research, admin, mapping, controls) are in docs\strategy: start at [STRATEGY_OVERVIEW.txt](STRATEGY_OVERVIEW). This sheet is the rules; they say what is built and what is not.
+Status: the mode is built and installed. The sections marked "As built" say how it works; some parts have not been tried in a full match, and say so. Guides: the friendly how-to pages (overview, player, commander, buildings, vehicles, research, admin, mapping, controls) are in docs\\strategy: start at [STRATEGY_OVERVIEW.txt](STRATEGY_OVERVIEW). This sheet is the rules; they say what is built and what is not.
 
 How to read the numbers:
 
 - Rules marked SETTLED are the owner's decisions. They are not up for change in play tests.
 - EVERY OTHER NUMBER IN THIS SHEET IS A FIRST GUESS, to be tuned in play. That covers costs, health, times, ranges, limits and cvar defaults. Each one is a cvar or a config line, so it can be tuned without a rebuild.
 - "Side 1" is MSR and "side 2" is the Insurgents, as in every match mode (pev-&gt;team 1 and 2).
-- TEAMS: the names and models are the match mode's, never Strategy's own. The defaults are the Middle Sea Republic and the Insurrectionists; tsm\_team1\_name\_h9 / tsm\_team2\_name\_h9 (and tsm\_team1\_label, \_short) and the class models of tsm\_classN in configs\ts\_matchmode.cfg change them, or a map's ts\mapconfigs\&lt;map&gt;.cfg for one map. Strategy's HUD, chat and end text read them there.
+- TEAMS: the names and models are the match mode's, never Strategy's own. The defaults are the Middle Sea Republic and the Insurrectionists; tsm\_team1\_name\_h9 / tsm\_team2\_name\_h9 (and tsm\_team1\_label, \_short) and the class models of tsm\_classN in configs\\ts\_matchmode.cfg change them, or a map's ts\\mapconfigs\\&lt;map&gt;.cfg for one map. Strategy's HUD, chat and end text read them there.
 - Units are Half-Life units. Run speed is about 330 units a second. Times are in seconds unless they say minutes.
+
 The design reasons are in [docs\\STRATEGY_STUDY.txt](STRATEGY_STUDY). The milestone plan (M1 to M5) decides when each part lands. Section 19 says which milestone switches on what.
 
 CONTENTS 1  What it is 2  Match flow: lobby, the commander vote, countdown, play, end 3  The commander: powers, limits, leaving, replacement, the mutiny vote 4  The economy: nodes, refineries, credits, reinforcements 5  Buildings 6  Barricades 7  Research 8  Vehicles 9  The Orbital Lance (laser barrage) 10 Infantry: classes and loadouts 11 Respawning 12 Zones, how they tie to nodes, and their neutral defenders 13 Winning, and the optional time limit 14 Commanding the AI: the order set 15 The screen: HUD, world markers, radar, team chat, objective dots, the M map, the commander's view 16 Bots, msscript soldiers and mutants 17 Ranking 18 Cvars 19 Milestones: what each one switches on 20 Map requirements for h9\_st\_ maps 21 Open questions for the owner
@@ -21,6 +22,7 @@ Two sides, MSR and the Insurgents, fight over a huge HAVOC 9 wasteland: ruined i
 - one CREDIT POOL, filled by REFINERIES that can only stand on the map's RESOURCE NODES. Only the commander spends it on purpose, and every respawn draws a small sum from it automatically (SETTLED, section 11.4);
 - soldiers on foot: humans, RCBots and msscript soldiers, in the eight siege classes with chosen kits;
 - vehicles bought by the commander: buggies, APCs, tanks, artillery, the Mech walker and two helicopters.
+
 The map is split into CONTROL ZONES, which are taken by standing in them, as in Assault. Nodes sit inside zones. A match has no clock by default. It ends in TOTAL VICTORY when one side has met EVERY enabled goal at once (SETTLED, section 13): every node refined and held, the enemy truck destroyed, every zone held, and every enemy building gone. Expect long matches (13.3).
 
 Players: 64 slots by default (both sides together), up to 128 once the 128-slot test passes ([docs\\PLAYER_LIMIT_128.txt](PLAYER_LIMIT_128)). Bots and msscript soldiers fill the slots the humans leave.
@@ -35,13 +37,14 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
 
 - Starts at map load, and after each match ends.
 - Players join a side, pick a class and a kit (section 10), and walk their own base. Each side's command truck stands deployed at its base spot (info_st_base).
-- Everybody stands in the base of his own side (BUILT, ts_strategy, include\st_home.inc; seen live in the lobby and the vote). The game library puts a player who has no side yet on an info_player_deathmatch, and those lie in both bases; bots join before the first person picks a side and get theirs later, and a side change does not kill in Strategy (mp_teamchange_spectate 0), so they stayed where they were. Twice a second ts_strategy looks at each player who is alive with a side he did not have before (a bot, a person, a late joiner, a side change, in the lobby and in play): one who is more than 1500 units from every info_player_team spot and spawn point of that side is put on a free info_player_team spot of it. Before play the same is done after each death. A map without those spots keeps the game library's places. Whoever comes in as play starts is out of the round until the first wave: a hidden body the match mode may keep in either base. It is not moved; the player is looked at when the wave takes him (NOT YET RUN LIVE).
+- Everybody stands in the base of his own side (BUILT, ts_strategy, include\\st_home.inc; seen live in the lobby and the vote). The game library puts a player who has no side yet on an info_player_deathmatch, and those lie in both bases; bots join before the first person picks a side and get theirs later, and a side change does not kill in Strategy (mp_teamchange_spectate 0), so they stayed where they were. Twice a second ts_strategy looks at each player who is alive with a side he did not have before (a bot, a person, a late joiner, a side change, in the lobby and in play): one who is more than 1500 units from every info_player_team spot and spawn point of that side is put on a free info_player_team spot of it. Before play the same is done after each death. A map without those spots keeps the game library's places. Whoever comes in as play starts is out of the round until the first wave: a hidden body the match mode may keep in either base. It is not moved; the player is looked at when the wave takes him (NOT YET RUN LIVE).
 - NOBODY STANDS INSIDE ANYTHING (ts_strategy, stand_near and stuck_update). A respawn tries the spawn point, then places in rings round it (up to about 500 units), each on its own floor, with no wall or building between, not on anybody's head; with none free the player goes to the side's base. Whoever still overlaps something solid (a parked vehicle, another player) for three seconds without getting anywhere is put back where that player last stood free, or beside it; one who never stood free in this life goes to the nearest free place. Stuck there again within half a minute, the player is put further out each time (not run). Never anybody in a seat or a walker, in the command view, frozen, flying, or crouched where a crouched body fits. The server's log names each: "was stuck at".
 - Players can damage each other, and a death costs nothing (no credits). Buildings, frames and trucks take no damage. Nobody can build, research or spend.
 - During the lobby a human may type .volunteer (or tick "Stand for commander" in the Strategy menu) to stand for commander. .unvolunteer takes it back.
 - The lobby lasts st_lobby_time (90). It goes on waiting until each side has at least st_lobby_min_side (1) players, its bots (st_bots) counting as the side's fill, and never fewer than one, so a match never starts with an empty side; and until a human is on a side (a server of bots alone waits).
 - An admin can cut the lobby short with amx_st_start (a test with bots alone too).
 - BUILT: the lobby is the match mode's warmup, and Strategy's own gate starts the match. The match mode is main's, unchanged: ts_strategy holds tsm_live_gate at 1 on a Strategy map (put back at the map's end) so its gate-off start never runs, st_loadout answers .ready in the lobby before the match mode hears it ("No .ready in Strategy"), and ts_strategy begins the match with amx_match_start (the match mode's own forced start) when its gate opens. The warmup bar (the match mode's "tsm.bar" status) says what the lobby waits for, written there by ts_strategy each second of the lobby: "STRATEGY LOBBY -- MATCH IN 63 s", "WAITING FOR PLAYERS", "&lt;n&gt; MORE ON &lt;SIDE&gt;".
+
 2.2 COMMANDER VOTE (the first part of the match; both sides vote at the same time)
 
 - Opens as the match begins (the match mode's round start, a second after the lobby ends) and runs st_vote_time (30) seconds. It comes after the lobby, not in its last seconds, because the match mode sets the sides as a match begins (the bots are placed afresh, the teams are fixed for the match): a vote before that would elect a commander for a side he may no longer be on. Players stand with .volunteer in the lobby and during the vote. A candidate with MORE than st_vote_majority (0.5) of his side's humans wins at once, before the time is up (0: the vote always runs its time). Each human sees a menu of their side's volunteers and votes for one. Bots never vote and can never be candidates.
@@ -51,15 +54,18 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
 - No volunteers at all and st_ai_commander 0 or 2: the menu becomes a DRAFT that lists every human of the side, for st_vote_draft_time (15) more seconds. If the draft ends with no votes, the chair stays empty.
 - EMPTY CHAIR: any human of the side can type .command to take it, first come, first served, unless they were mutinied out of this match (3.6), or give it to the AI commander with .aicommander (3.8).
 - The result is announced in chat and on the HUD strip ("Commander: &lt;name&gt;").
+
 2.3 COUNTDOWN
 
 - st_countdown (10) seconds. Each side's free start barracks appears finished beside its truck (11.0). Everyone respawns at their base with a full kit, the pools are set (4.3, 4.4), and players are held still, as in tsm_freezetime.
 - The commander is placed in the truck's command seat.
+
 2.4 LIVE
 
 - THE OPENING PUSH (SETTLED in intent): every field zone starts NEUTRAL and DEFENDED by neutral msscript soldiers and/or mutants that fight both sides (12.5). Only the home node, in the base zone, can be refined at once. Each side's first job is to push out and clear the nearest field zones of their defenders, take them, and put refineries on their nodes. The sides usually first meet each other in the middle zones, after a few minutes of clearing.
 - Everything in sections 3 to 16 applies.
 - The win conditions are checked once a second (section 13).
+
 2.5 END
 
 - The winner is shown with how the match was won:
@@ -72,16 +78,11 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
       - tickets mode only, with st_win_wipe 1: "<SIDE> WINS -- <OTHER SIDE> WIPED OUT".
     Then an end scoreboard. The scoreboard shows each player's kills, deaths,
     captures, building points and the commander's credits spent.
-  * The end goes to tsm_match_complete, as every match mode's does, so h9_compete and the website see it.
-  * The decided match is held st_end_time (15) seconds, the win shown (the match bar counts "<SIDE> WINS --
-    MATCH ENDS IN 12"). Buildings take no damage, no income comes in, and the respawn waves stop: the dead
-    wait for the lobby. Then the winner goes to the match mode (tsm_end_round), which ends the match and
-    goes back to the lobby a few seconds later (its own round and match end), or to the next map if the map
-    vote or rtv says so. If the match mode ends the round itself during the hold (a forfeit, the sides
-    emptied, amx_match_cancel), its end stands. st_end_time 0 hands the match back at once. Every
-    building, frame, vehicle and wreck is removed. The pools reset at the next countdown.
-  * A side can still .forfeit, through the core's existing vote.
 ```
+
+- The end goes to tsm_match_complete, as every match mode's does, so h9_compete and the website see it.
+- The decided match is held st_end_time (15) seconds, the win shown (the match bar counts "&lt;SIDE&gt; WINS -- MATCH ENDS IN 12"). Buildings take no damage, no income comes in, and the respawn waves stop: the dead wait for the lobby. Then the winner goes to the match mode (tsm_end_round), which ends the match and goes back to the lobby a few seconds later (its own round and match end), or to the next map if the map vote or rtv says so. If the match mode ends the round itself during the hold (a forfeit, the sides emptied, amx_match_cancel), its end stands. st_end_time 0 hands the match back at once. Every building, frame, vehicle and wreck is removed. The pools reset at the next countdown.
+- A side can still .forfeit, through the core's existing vote.
 
 ## 3. THE COMMANDER
 
@@ -96,9 +97,9 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
         KIT's build menu (3.2). Buildings are placed with a ghost at the commander's aim (green where it
         may stand, red where not, and why), while he stands on foot within st_cmd_menu_reach (512) of his
         deployed truck.
-  * Away from the truck, the commander is an ordinary soldier of his chosen class. He can type in chat,
-    put down marks (section 15) and see the credit pool, but he cannot place, raze, research or buy.
 ```
+
+- Away from the truck, the commander is an ordinary soldier of his chosen class. He can type in chat, put down marks (section 15) and see the credit pool, but he cannot place, raze, research or buy.
 
 3.2 Powers -- only the commander has these
 
@@ -112,6 +113,7 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
 - Put MARKS on the map (attack, defend, build, rally) that show as dots for the whole side (section 15).
 - Set the side's RALLY POINT, which decides where "nearest the front" is for the default spawn (11.3).
 - Send text and voice announcements to the side. Admins and the side's .mute vote can silence them, as for any player.
+
 3.3 Limits on the commander
 
 - He spends only what the pool holds. Nothing goes below 0 and there is no credit.
@@ -122,6 +124,7 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
 - Per-type caps for buildings are in 5.1, and for vehicles in 8.1.
 - The commander cannot hurt anyone through his powers, apart from the Orbital Lance.
 - A commander can be in the command seat of his own side's truck only.
+
 3.4 Razing (SETTLED: commander only)
 
 - The commander picks one of his side's buildings, frames or barricades and confirms.
@@ -130,6 +133,7 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
 - A barricade is razed at once and returns st_raze_refund (0.5).
 - The command truck cannot be razed.
 - Razing a refinery frees its node at once (4.2).
+
 3.5 Leaving the truck, resigning, disconnecting
 
 - LEAVING THE SEAT. The commander may climb out at any time, for example to fight or to move the truck. He stays commander for st_cmd_away (120) seconds. Back in the command seat in that time, he loses nothing. Driving the truck counts as being in it. When the time runs out he is removed, the side is told, and a REPLACEMENT VOTE starts (3.7).
@@ -137,6 +141,7 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
 - RESIGNING. .resign removes him at once and starts a replacement vote. He may stand again in that same vote.
 - DISCONNECTING, or moving to spectators or the other side, removes him at once and starts a replacement vote.
 - TRUCK DESTROYED. With st_win_truck 1 the match ends (section 13). With st_win_truck 0 he stays commander, but has no powers until a new truck is bought and deployed (8.8).
+
 3.6 Voting out the commander: the MUTINY vote (SETTLED: a majority of the side's humans removes him)
 
 - HOW TO START IT. Any human of the side, but not the commander, types .mutiny or picks "Vote out the commander" in the Strategy menu.
@@ -147,24 +152,21 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
       - within st_mutiny_cooldown (180) seconds after a failed mutiny on the same side;
       - by a player who already started one in the last st_mutiny_player_cooldown (300) seconds;
       - when the side has fewer than st_mutiny_min_humans (2) humans, the commander included.
-  * HOW IT RUNS. Every human of the side except the commander gets a Yes/No menu. The vote stays open for
-    st_mutiny_time (30) seconds. The starter's vote counts as Yes. A player can change his vote until it
-    closes.
-  * WHEN IT PASSES. It passes as soon as the Yes votes are MORE THAN st_mutiny_ratio (0.5) of the side's
-    humans, not counting the commander. Humans who do not vote count against it. It fails when the time
-    runs out, or once it can no longer pass.
-    Examples: with 6 humans besides the commander, 4 Yes pass it. With 1 human besides the commander, his
-    Yes passes it.
-  * BOTS do not vote and are not counted, either way. Spectators and players of the other side are not
-    counted.
-  * ON PASSING:
+```
+
+- HOW IT RUNS. Every human of the side except the commander gets a Yes/No menu. The vote stays open for st_mutiny_time (30) seconds. The starter's vote counts as Yes. A player can change his vote until it closes.
+- WHEN IT PASSES. It passes as soon as the Yes votes are MORE THAN st_mutiny_ratio (0.5) of the side's humans, not counting the commander. Humans who do not vote count against it. It fails when the time runs out, or once it can no longer pass. Examples: with 6 humans besides the commander, 4 Yes pass it. With 1 human besides the commander, his Yes passes it.
+- BOTS do not vote and are not counted, either way. Spectators and players of the other side are not counted.
+- ON PASSING:
+
+```text
       - The commander is removed at once and leaves the command seat.
       - He cannot stand in the replacement vote that follows (st_mutiny_bar 1). He can stand again in any
         later vote.
       - A replacement vote starts (3.7).
-  * ON FAILING: the side's cooldown starts, and the commander gets a private note with the count. The
-    side sees only "The mutiny failed".
 ```
+
+- ON FAILING: the side's cooldown starts, and the commander gets a private note with the count. The side sees only "The mutiny failed".
 
 3.7 The REPLACEMENT VOTE (after a removal, a resignation or a disconnect)
 
@@ -182,8 +184,9 @@ Players: 64 slots by default (both sides together), up to 128 once the 128-slot 
       - No new placement, raze, research, purchase or Lance strike can be made.
       - Any human can .command into an empty chair after the vote, unless mutinied out of this vote's
         term, or give it to the AI commander with .aicommander (3.8).
-  * The new commander can raze whatever the old one placed, at the normal refund (3.4).
 ```
+
+- The new commander can raze whatever the old one placed, at the normal refund (3.4).
 
 3.8 The AI COMMANDER (st_aicmdr.amxx; the owner, 2026-12-21)
 
@@ -383,11 +386,12 @@ SETTLED: buildings are paid for with what the refineries bring in. Each match st
 
 4.1 Resource nodes
 
-- They are fixed by the map: info_st_node entities, or configs\strategy\&lt;map&gt;.ini (section 20).
+- They are fixed by the map: info_st_node entities, or configs\\strategy\\&lt;map&gt;.ini (section 20).
 - A map has 8 to 12 nodes, and never fewer than 6. Each side has one HOME node inside its base zone. The others are spread over the field so that both sides have an equal share.
 - Each node has a RICHNESS between 0.5 and 2.0 (default 1.0), set by the map. Contested middle nodes should be richer than safe ones, for example 1.5 against 0.75.
 - Every node lies inside a control zone (section 12).
 - A free node is shown on the map and the HUD as a grey diamond. Nobody owns a node itself. A side owns the refinery standing on it.
+
 4.2 Refineries
 
 - A refinery can be placed only on a free node (no refinery or frame on it), and only by the commander. Placing one centres it on the node, whatever the click.
@@ -395,6 +399,7 @@ SETTLED: buildings are paid for with what the refineries bring in. Each match st
 - It pays only while its zone is held by its own side, or is neutral. While an enemy is taking the zone, or holds it, the refinery stands but pays nothing ("cut off", shown with a red ring). This is how zones tie into the economy (12.3).
 - Tickets mode only (4.4): each finished refinery also adds st_refinery_tickets (1) ticket every st_refinery_ticket_tick (20) seconds, under the same zone rule.
 - When a refinery is destroyed, its wreck stays on the node for st_node_wreck_time (30) seconds and the node is then free for either side. When a refinery is razed, the node is free at once.
+
 4.3 Credits
 
 - Starting credits: st_start_credits (1500), given to each side's pool at the countdown. SETTLED: the starting amount is a cvar.
@@ -409,11 +414,10 @@ SETTLED: buildings are paid for with what the refineries bring in. Each match st
       - tickets, in tickets mode only.
     Infantry kits are FREE. Research decides what a kit can contain, so no player ever spends the pool on
     purpose.
-  * RESPAWN RESERVE: the commander's purchases can never take the pool below st_respawn_reserve (150).
-    Only respawns can spend those last credits, so a commander cannot starve his own side of respawns.
-  * Destroying an enemy building pays the destroying side st_kill_bounty (0.25) of that building's cost.
-    It goes into the pool, not to the player.
 ```
+
+- RESPAWN RESERVE: the commander's purchases can never take the pool below st_respawn_reserve (150). Only respawns can spend those last credits, so a commander cannot starve his own side of respawns.
+- Destroying an enemy building pays the destroying side st_kill_bounty (0.25) of that building's cost. It goes into the pool, not to the player.
 
 4.4 Paying for respawns: the three modes (st_respawn_mode) credits  (the default, SETTLED) Each respawn draws st_respawn_cost (10) x its class weight (11.4) from
 
@@ -590,13 +594,14 @@ SETTLED: buildings are paid for with what the refineries bring in. Each match st
     stands.
 ```
 
-5.2b The two held tools (weapons 47 and 48; [docs\\ADDING_A_WEAPON.txt](ADDING_A_WEAPON), export-weapons\sapperstorch and buildkit)
+5.2b The two held tools (weapons 47 and 48; [docs\\ADDING_A_WEAPON.txt](ADDING_A_WEAPON), export-weapons\\sapperstorch and buildkit)
 
 - THE SAPPER'S TORCH (weapon 47, the owner's name) is the build tool: a heavy cutting torch, a gas bottle where a stock would be, a lance with a bent head and a white-hot tip. st_loadout gives it to every player at every spawn (st_tool_weapon 47), outside the kit's slots; it weighs nothing for the speed. Held on the left mouse button, it works every 0.2 seconds on what its flame touches within 96 units: a frame or a damaged building of his side is built up or repaired, at the class's rate (an Engineer st_build_eng_rate times as fast). Sparks fly where it works and the flame hisses at its tip. The right mouse button is a light whack with it (15).
 - THE CONSTRUCTION KIT (weapon 48) is a rugged field planner held in two hands, a screen showing the site plan and a projector lens in front. st_loadout gives it to the commander and every Combat Engineer (st_kit_weapon 48). Its left mouse button opens the build menu (st_build_menu); it hurts nobody.
 - Both exist on h9\_st\_ maps alone: nowhere else are they precached or given, the buy menu never sells them, and they are never dropped (a dead player's are gone; he gets them again as he spawns). Bots never choose them (rcbot's weapon table makes them no gun).
-- HOW THE GAME TELLS THE PLUGINS: neither fires. Each stroke of the torch and each press of the kit plays the event events\h9_stwork.sc (the entity touched, the stroke or the press); the clients draw it and st_tools.amxx reads it and calls st_build_work (rate 0: st_build decides) or st_build_menu. reTS and the plugins share no code: they meet through that message only.
+- HOW THE GAME TELLS THE PLUGINS: neither fires. Each stroke of the torch and each press of the kit plays the event events\\h9_stwork.sc (the entity touched, the stroke or the press); the clients draw it and st_tools.amxx reads it and calls st_build_work (rate 0: st_build decides) or st_build_menu. reTS and the plugins share no code: they meet through that message only.
 - A third held tool, the Medic's MEDPACK (weapon 49), works the same way: see 10.3.
+
 5.3 Damage
 
 - Buildings shrug off small arms:
@@ -607,14 +612,12 @@ SETTLED: buildings are paid for with what the refineries bring in. Each match st
       - Explosions do full damage: the frag grenade, the Mech's rockets, the Rocket Tower, tank and
         artillery shells, gunship rockets, the demolition charge and the Orbital Lance.
       - Frames take st_bdmg_frame (1.5) times every hit.
-  * A side's own fire does nothing to its own buildings, whatever mp_friendlyfire is.
-  * DAMAGE STATES: at 75%, 50% and 25% health a building changes skin (scorched, then broken) and smokes,
-    more as it gets worse, and sparks under 25%. Health bands as in docs\ARP_MECH.txt's wear.
-  * A building under attack warns its side at most once every st_attack_warn (20) seconds: "Barracks
-    under attack" on the HUD, and a dot on the map.
-  * DESTROYED: it explodes, doing 150 damage within 300 units, and leaves a wreck for st_wreck_time (60)
-    seconds that blocks placement. Its spawn points, research and production stop at once.
 ```
+
+- A side's own fire does nothing to its own buildings, whatever mp_friendlyfire is.
+- DAMAGE STATES: at 75%, 50% and 25% health a building changes skin (scorched, then broken) and smokes, more as it gets worse, and sparks under 25%. Health bands as in [docs\\ARP_MECH.txt](ARP_MECH)'s wear.
+- A building under attack warns its side at most once every st_attack_warn (20) seconds: "Barracks under attack" on the HUD, and a dot on the map.
+- DESTROYED: it explodes, doing 150 damage within 300 units, and leaves a wreck for st_wreck_time (60) seconds that blocks placement. Its spawn points, research and production stop at once.
 
 5.4 What a building's loss does
 
@@ -660,13 +663,14 @@ SETTLED: buildings are paid for with what the refineries bring in. Each match st
 - They cannot be placed within 256 of a node, so a node can never be walled shut; inside a func_st_nobuild volume; or within st_build_enemy_gap (1200) of an enemy building.
 - Placement snaps to 15 degrees. A piece may touch another piece but not overlap it.
 - A barricade is never a win-condition building (13.1).
-6.3 As built: how the MG Tower shoots (st_build.amxx, include\st_tower.inc)
+
+6.3 As built: how the MG Tower shoots (st_build.amxx, include\\st_tower.inc)
 
 - It picks a target in clear sight within st_tower_range and within its head's 60 degrees of pitch: a man, soldier or hostile monster first (never a cloaked one); none, a manned enemy buggy, truck or helicopter (st_tower_vehicles; tanks and other armour with st_tower_armour). It keeps it while it stays one; out of sight up to 0.5 s does not start the aim over.
 - Its head turns at st_tower_turn degrees a second. It fires once the head is within 4 degrees and st_tower_aim_time has passed.
 - Each round goes somewhere in a cone of st_tower_spread (2.0) degrees, is traced, and hurts what it meets that is not its own side's; a vehicle takes it as any bullet (st_vdmg_bullet_*). One round in st_tower_trail_every is drawn with st_vfx's bullet, ribbon and muzzle flash (the engine's tracer where st_vfx is not loaded or its bullet cap is reached).
 - A MANNED TOWER (st_tower_man 1): while the game library has a player at the gun, the tower picks nothing itself: its head follows his look within the same pitch limit and fires while he holds attack, and the kill is his.
-- HAZE AND WEATHER (h9_ai_sight, include\h9_ai_sight.inc): the MG Tower and the sentries pick and keep no target farther than a player could make out. From 60% of that to the limit they take longer for the first shot (the tower up to twice its aim time, a sentry up to 0.5 s) and their spread grows up to twice. A manned tower is the player's own shooting.
+- HAZE AND WEATHER (h9_ai_sight, include\\h9_ai_sight.inc): the MG Tower and the sentries pick and keep no target farther than a player could make out. From 60% of that to the limit they take longer for the first shot (the tower up to twice its aim time, a sentry up to 0.5 s) and their spread grows up to twice. A manned tower is the player's own shooting.
 - THE MAN AT THE GUN (mp.dll h9_towerman.cpp; the tower model with a floor for him): a finished tower shows the side's default soldier at it, hands on the grips, turning with it. What stands over the rail can be shot: st_tower_man_hp (100), three times over in the head. Shot, he falls and the tower is silent for st_tower_man_back (20) seconds; a player may take the gun meanwhile. A frame and a wreck have nobody.
 - A PLAYER TAKES THE GUN with a tap of E close to a tower of his side, and gets down with a tap; holding E opens the wheel menu (on a damaged tower it repairs). His look aims it three times as fast as it turns by itself, and it fires at what his crosshair is on once the barrel is within 8 degrees of that (the crosshair's corners turn green within 6). The tower's own damage, rate and range. He is hit as the soldier would be, and shot off it he falls beside it; with the tower destroyed he is thrown clear and hurt. Bots do not take it. The enemy's tower and one somebody has say so.
 - st_tower_classic 1 is the old tower.
@@ -772,7 +776,7 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 
 - WHO BUYS (the owner, 2026-12-21: "anyone can be able to use the vehicle factories and such, a cvar can set it to if its commander only"): st_factory_who 0 (the default) lets ANYONE of a side order a design of the library (the stock designs and the commander's saved ones) at his side's finished Vehicle Factory himself: he stands within st_factory_reach (400) units of its walls and uses the factory's E menu ("Order a vehicle"), .factory or .request &lt;design&gt; (the window's Team tab list, the old menu). The pool pays on the commander's terms (in play, never below st_respawn_reserve) and an EMPTY CHAIR DOES NOT STOP IT (the core's st_pool_spend refuses everyone then: an open order spends through st_pool_add after the same check). The side is told who ordered what ("Name ordered a Tank (N credits, S s)"), and the vehicle is held for him st_veh_reserve seconds. Against draining the pool: a player may have st_factory_per_player (1) of his orders queued or his vehicles standing at once, and waits st_factory_cooldown (45) seconds between orders. The commander cancels any queued order: a click on its row of the Vehicles tab's queue, or .cancelorder (the newest not yet begun): the whole price back while it waits, half once the factory has begun it, and its player may order again at once. st_factory_who 1 is the old rule: the commander alone buys, the others .request and he approves (the rows below).
 - APPROVALS, with st_factory_who 0: a CUSTOM design (made in the Designer, not saved in the library) and a DEARER REFIT are REQUESTS the commander answers while st_factory_custom_approve / st_factory_refit_approve are 1 (the default). At 0 the player orders or pays for it himself under the same checks as a stock order (design and research, allow list, caps, price, reserve, reach, cooldown). A refit makes no new vehicle, so st_factory_per_player does not count for it, and its reach is to a factory or a Repair Depot. A refit to a custom design needs both at 0. A cheaper refit starts at once for anyone, as before. Saving and deleting designs is always the commander's, and the commander's own orders are never limited.
-- EVERY LIMIT OFF: st_factory_per_player 0, st_factory_cooldown 0, st_factory_reach 0 (anywhere), st_veh_queue 0, st_veh_request_max 0, and 8.10.12's caps. All are read at each order, so they change live; a mapconfig (ts\mapconfigs\&lt;map&gt;.cfg) sets any of them for one map. Other commander-only powers are untouched (placing and razing buildings, research, the truck, approving requests).
+- EVERY LIMIT OFF: st_factory_per_player 0, st_factory_cooldown 0, st_factory_reach 0 (anywhere), st_veh_queue 0, st_veh_request_max 0, and 8.10.12's caps. All are read at each order, so they change live; a mapconfig (ts\\mapconfigs\\&lt;map&gt;.cfg) sets any of them for one map. Other commander-only powers are untouched (placing and razing buildings, research, the truck, approving requests).
 - Commander ordering: he orders them at a factory or helipad, from the RTS view or the M1 menu.
 - A player can REQUEST a vehicle with .request &lt;type&gt; at a factory terminal or from the M map. The request shows in the commander's queue with a one-click Approve (SETTLED). Approving charges the pool.
 - A factory builds one vehicle at a time, and a queue holds st_veh_queue (3). The finished vehicle rolls onto the factory's pad. If something is blocking the pad, it is pushed off.
@@ -780,6 +784,7 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 - The enemy can never enter a side's vehicles (st_veh_steal 0).
 - Abandoned: a vehicle with nobody in it, farther than 2000 units from any teammate, for st_veh_abandon (180) seconds is recycled, and the pool gets st_veh_recycle (0.25) of its cost back.
 - Engineers repair vehicles with E, at st_repair_rate_vehicle (25) hp a second. The Repair and Refit Depot repairs them faster (5.1).
+
 8.3 The APC as a spawn: see 11.2.
 
 8.4 Artillery
@@ -791,15 +796,11 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
       - the gunner's own aim, within his sight;
       - a Marksman's or Recon's target designator mark (10.3);
       - the commander's attack mark (st_arty_radar 1: not a target).
-  * AN AI GUNNER takes a mark only when it is in range and nobody of his side, no vehicle and no building of it stands within
-    st_arty_radius + st_arty_spread + 50 (600) of it; a designator's mark goes first. He keeps a good mark, looks again once a
-    second, and holds his fire while there is none.
-  * Each shell does st_arty_damage (300) with st_arty_radius (400). It flies on an arc for 3 to 6 seconds,
-    and the side's next shell comes after st_arty_rate (6) seconds. A whistle is heard near the landing
-    point 1.5 seconds before impact.
-  * Splash: the falloff of the Mech's rocket (ts_mechrocket): full damage to a quarter of the radius, then
-    a straight line down to nothing at the radius.
 ```
+
+- AN AI GUNNER takes a mark only when it is in range and nobody of his side, no vehicle and no building of it stands within st_arty_radius + st_arty_spread + 50 (600) of it; a designator's mark goes first. He keeps a good mark, looks again once a second, and holds his fire while there is none.
+- Each shell does st_arty_damage (300) with st_arty_radius (400). It flies on an arc for 3 to 6 seconds, and the side's next shell comes after st_arty_rate (6) seconds. A whistle is heard near the landing point 1.5 seconds before impact.
+- Splash: the falloff of the Mech's rocket (ts_mechrocket): full damage to a quarter of the radius, then a straight line down to nothing at the radius.
 
 8.5 The Mech walker
 
@@ -812,8 +813,9 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
       - 0.60 of run speed (198 units a second);
       - the M60E3 (id 32) and the rocket launcher (id 41: 4-rocket salvo, 200 a rocket, radius 260);
       - tsm_mech_nodrop and tsm_mech_nopickup.
-  * When it is empty it stands where it was left, and can be shot (x0.25), as in ARP.
 ```
+
+- When it is empty it stands where it was left, and can be shot (x0.25), as in ARP.
 
 8.6 Helicopters (M4: a flight test comes first)
 
@@ -821,6 +823,7 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 - The gunship cannot carry passengers.
 - Both rearm and repair on their own Helipad.
 - Ceiling: h9_heli_ceiling units (0, the default: 1,300 under the sky over where it spawned; 8.11).
+
 8.7 Laser barrages: see section 9.
 
 8.8 The Command Truck
@@ -832,24 +835,24 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
       - the build area of 4000 (3.3);
       - the base income (4.3).
     It is not a spawn point: only barracks, and the forward spawns they allow, are (11.0).
-  * The commander can UNDEPLOY it and drive it, to move the base or to escape. Undeploying or deploying
-    takes st_truck_deploy (10) seconds. While it is not deployed it has no command seat, no build area and
-    no income, and frames outside every other build area stop being built.
-  * Only the commander can drive it. Any teammate can take the gunner seat or the two passenger seats.
-  * It can deploy only on ground within 15 degrees of flat, at least st_truck_enemy_gap (2500) from enemy
-    buildings, and not in a zone the enemy holds.
-  * FROM THE TRUCK ONLY (the owner's rule, 2026-12-19): the commander deploys or packs it up aboard it (the
-    driver from his seat) or standing within st_truck_deploy_reach (300) units of it, never from across the
-    map (the Strategy window's and the menus' Deploy refuse him: "Go to the command truck first").
-  * DESTROYED:
+```
+
+- The commander can UNDEPLOY it and drive it, to move the base or to escape. Undeploying or deploying takes st_truck_deploy (10) seconds. While it is not deployed it has no command seat, no build area and no income, and frames outside every other build area stop being built.
+- Only the commander can drive it. Any teammate can take the gunner seat or the two passenger seats.
+- It can deploy only on ground within 15 degrees of flat, at least st_truck_enemy_gap (2500) from enemy buildings, and not in a zone the enemy holds.
+- FROM THE TRUCK ONLY (the owner's rule, 2026-12-19): the commander deploys or packs it up aboard it (the driver from his seat) or standing within st_truck_deploy_reach (300) units of it, never from across the map (the Strategy window's and the menus' Deploy refuse him: "Go to the command truck first").
+- DESTROYED:
+
+```text
       - With st_win_truck 1 (the default), the side loses (section 13).
       - With st_win_truck 0, the side can buy a new one at a finished Vehicle Factory for
         st_truck_rebuild_cost (2000) credits, taking st_truck_rebuild_time (120) seconds. The commander
         cannot spend from the pool while he has no truck, so this one purchase is the exception: he can
         make it from a Strategy menu at the factory. With no factory left, the side has lost its HQ and
         can only fight on.
-  * It is a win-condition target on its own (st_win_truck). It does not count toward st_win_buildings.
 ```
+
+- It is a win-condition target on its own (st_win_truck). It does not count toward st_win_buildings.
 
 8.9 Vehicle designs: chassis, engine, armour, weapons (SETTLED in intent, for M3; all numbers are first
 
@@ -915,6 +918,7 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 - Bullets still do st_vdmg_bullet_armour (0.10) to armour, and to the hull of every chassis but the buggy and the transport (st_vdmg_bullet_light 0.5).
 - Engineers and the depot repair the hull first, then the armour.
 - More armour means more weight, and more weight means less speed (8.9.2). That is the trade.
+
 8.9.4 Weapons
 
 ```text
@@ -945,10 +949,12 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 - Every vehicle but the walker has HEAT, from 0 to 100. Weapons add their heat a shot, and full throttle adds heat too (8.9.2). The chassis's "heat out", times the engine's, takes heat away every second.
 - At st_veh_heat_warn (80) the heat bar on the HUD flashes, and a warning tone plays for the crew.
 - At 100 the vehicle OVERHEATS: for st_veh_overheat_time (4) seconds no seat can fire and it cannot move. It then restarts with 40 heat.
+
 8.9.6 Weapon groups
 
 - Each seat's weapons are split into up to 3 GROUPS in the designer. Group 1 fires on attack, group 2 on attack2, and group 3 on a new bind, +h9_vgroup3 (middle mouse by default). A group fires all its weapons at once, each at its own rate.
 - The default grouping is the biggest weapon on attack and the rest on attack2.
+
 8.9.7 Stock designs, and how they price (this is what keeps 4.5's sums true)
 
 ```text
@@ -975,14 +981,15 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 
 8.9.8 The design library (SETTLED: the commander still buys)
 
-- Each side has a LIBRARY: the stock designs, which cannot be deleted, plus up to st_design_max (16) saved designs. They are kept on the server per side (configs\strategy\designs.ini, [msr] and [ins]), so a side keeps them from match to match.
+- Each side has a LIBRARY: the stock designs, which cannot be deleted, plus up to st_design_max (16) saved designs. They are kept on the server per side (configs\\strategy\\designs.ini, [msr] and [ins]), so a side keeps them from match to match.
 - Only the commander saves, renames and deletes saved designs. Names are up to 24 characters, filtered as player names are.
 - The DESIGNER is an H9 VGUI window, opened at a factory terminal, from the M map, or by the commander in the truck. It shows the chassis, the engine, a slider for each facing's plates, and the slots and groups. As you change it, it shows the live cost, the weight against the max, the top speed, the armour per facing, and the heat a second at full fire against the heat out. A design over its weight or missing its research cannot be saved or requested. The server checks every design again.
 - PLAYERS open the library and REQUEST a design. The request reaches the commander's queue with its cost, and he approves it in one click (SETTLED). A player may also request a design of his own. The commander sees it in full, and can approve it once, or approve it and save it to the library. Each player can have st_veh_request_max (1) request waiting.
-- AS BUILT, the designer's window (client.dll h9_vehdes_v2.h, h9_vehdes.cpp; st_factory.amxx): the chassis at the left with their research, in the middle the vehicle's own model with its slots, at the right the parts that fit the slot chosen, under it the plates a facing, the live sums and the server's verdict. A part under research is shown locked with the research's name and unlocks as it is done, the window open. The list of parts is the server's: a new weapon, engine or chassis in include\st_factory.inc shows without a client change. SAVE asks a name in the window; LOAD lists the library. Anyone may open it (.designer, the VEHICLES tab); saving and deleting are the commander's, ordering follows st_factory_who and st_factory_custom_approve. Opened by a refit (.refit, a vehicle's E menu) it starts from the vehicle and offers its chassis alone. A game without the window gets the text menu. The messages are H9StNote ops 10 (a part), 11 (the state), 12 (a library row) and 13 (an answer); a click sends "st_des_do &lt;what&gt; &lt;cells&gt; [name]" and the server checks the whole design again.
+- AS BUILT, the designer's window (client.dll h9_vehdes_v2.h, h9_vehdes.cpp; st_factory.amxx): the chassis at the left with their research, in the middle the vehicle's own model with its slots, at the right the parts that fit the slot chosen, under it the plates a facing, the live sums and the server's verdict. A part under research is shown locked with the research's name and unlocks as it is done, the window open. The list of parts is the server's: a new weapon, engine or chassis in include\\st_factory.inc shows without a client change. SAVE asks a name in the window; LOAD lists the library. Anyone may open it (.designer, the VEHICLES tab); saving and deleting are the commander's, ordering follows st_factory_who and st_factory_custom_approve. Opened by a refit (.refit, a vehicle's E menu) it starts from the vehicle and offers its chassis alone. A game without the window gets the text menu. The messages are H9StNote ops 10 (a part), 11 (the state), 12 (a library row) and 13 (an answer); a click sends "st_des_do &lt;what&gt; &lt;cells&gt; [name]" and the server checks the whole design again.
 - A DESIGN is 11 numbers: chassis, engine, plates front, sides and rear, the three slots, defence, armour type, look (8.9.11). designs.ini rows of 8 numbers from before are still read.
 - THE WEAPONS REALLY MOUNT (h9\_vehicle\_calc.h MountWeapons; the vehicle key "mounts" "&lt;slot 1&gt; &lt;slot 2&gt; &lt;slot 3&gt;", ST\_WP\_\* numbers): the turret fires what the design has in its slots, each with its own round, rate, ammunition, reload and heat, and the crew's HUD, bots and the vehicle's effects use those. 0 is an empty slot, 255 the type's own gun left as it is. A refit swaps them.
-- THE LOOK is a model of the same type a host offers (st_veh_looks_&lt;type&gt;, docs\strategy\STRATEGY_VEHICLE_MODELS.txt section 10). It is kept with a saved design by its path; a look the host no longer offers falls back to the stock model.
+- THE LOOK is a model of the same type a host offers (st_veh_looks_&lt;type&gt;, docs\\strategy\\STRATEGY_VEHICLE_MODELS.txt section 10). It is kept with a saved design by its path; a look the host no longer offers falls back to the stock model.
+
 8.9.9 Refits
 
 - A vehicle parked on a REPAIR AND REFIT DEPOT, or on its factory's pad, can be REFITTED to any design of the SAME chassis, from the library or a new one.
@@ -992,12 +999,12 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
       - If that is more than 0, the commander approves it in one click, and the pool pays the difference.
       - If it is 0 or less, the refit needs no approval, and the pool gets st_refit_refund (0.5) of the
         difference back.
-  * Time: st_refit_time (10) seconds, plus st_refit_part_time (2) for each changed engine, weapon or
-    facing. During a refit the vehicle cannot move or fire. Its crew may stay in.
-  * A refit also rearms the vehicle. It does not repair: the depot repairs separately, and for free.
 ```
 
-8.9.10 Colour skins (AS BUILT: the models' skins, export-weapons\strategy\vehicles\README.txt) Every vehicle model has its skins as skin families in one .mdl: skin = colour + 3 x damage, and 9 burnt out; a tracked vehicle (the tank) adds 10 x its tread phase (0..2), so the tank has 30 skins and a wheeled one 10.
+- Time: st_refit_time (10) seconds, plus st_refit_part_time (2) for each changed engine, weapon or facing. During a refit the vehicle cannot move or fire. Its crew may stay in.
+- A refit also rearms the vehicle. It does not repair: the depot repairs separately, and for free.
+
+8.9.10 Colour skins (AS BUILT: the models' skins, export-weapons\\strategy\\vehicles\\README.txt) Every vehicle model has its skins as skin families in one .mdl: skin = colour + 3 x damage, and 9 burnt out; a tracked vehicle (the tank) adds 10 x its tread phase (0..2), so the tank has 30 skins and a wheeled one 10.
 
 ```text
     colour  0 NEUTRAL (weathered grey and olive: the designer's preview, a neutral or abandoned vehicle),
@@ -1030,7 +1037,7 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 
 8.10 As built: the vehicle framework (M3, first pass) and the factory, the truck and AI seats (second pass) What exists now. The first pass (8.10.1 to 8.10.7) made the vehicles; the second (8.10.9) the Vehicle Factory, purchases, requests, the design library and a text designer, refits, the drivable command truck and its deploy, and AI seats for bots. Heat, ammunition, stalls, weapon groups, a design's own weapons, AI driving, msscript soldiers in seats, the buggy, the artillery, the Mech walker and helicopters are later (8.10.8); the rules above say what they will be.
 
-8.10.1 The vehicles (reTS: dlls\h9_vehicle.cpp, its table dlls\h9_vehicle_calc.h) Three entity classes, one table row each; the numbers are 8.9.7's stock designs:
+8.10.1 The vehicles (reTS: dlls\\h9_vehicle.cpp, its table dlls\\h9_vehicle_calc.h) Three entity classes, one table row each; the numbers are 8.9.7's stock designs:
 
 ```text
     h9_veh_tank   the stock Tank: medium chassis, Standard engine, 9 of 16 t: top speed 465; hull 2200,
@@ -1073,7 +1080,7 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 
 8.10.3 The view, the client and prediction (client.dll: h9_vehicle_view.cpp, h9_vehicle_pred.cpp) A seated player's view is his seat's eye (rig.json's eyes; the gunner's turns with the turret) with his own mouse look, worked out on the client from the vehicle as it is drawn, so looking costs no delay. The crew's HUD: hull, the four facings' armour, the guns' readiness, the speed, the seats, a crosshair and where the gun points. Every vehicle in view puffs exhaust, and raises dust at speed (cl_h9_veh_fx). His own guns predict nothing while seated, and his movement keys reach the server only as the vehicle's buttons. PREDICTION, as built (cl_h9_veh_predict 1): the driver's keys move his vehicle on his own screen in the same frame, and the server stays the judge of where it is.
 
-- One step, three users. dlls\h9_vehicle_move.h has the whole movement with no engine in it: the handling (h9_vehicle_calc.h Step), the turn refused when it would swing a corner into something, the travel along the nose up to what it meets and then along it, the ground under the four points, the fall. What a step asks of the map (a line, the large hull) is answered by the engine's traces on the server, by pmove's on the client and by a made-up map in the test. The server, the driver's client and the test run that one file.
+- One step, three users. dlls\\h9_vehicle_move.h has the whole movement with no engine in it: the handling (h9_vehicle_calc.h Step), the turn refused when it would swing a corner into something, the travel along the nose up to what it meets and then along it, the ground under the four points, the fall. What a step asks of the map (a line, the large hull) is answered by the engine's traces on the server, by pmove's on the client and by a made-up map in the test. The server, the driver's client and the test run that one file.
 - The server steps a driven vehicle once for each of its driver's commands, by the command's own length (from his PlayerPostThink, through m_pTank), not by its think. With nobody at the wheel, or when the driver's commands stop for half a second (a stalled connection), the think steps it and it brakes. It steps no more of a driver's commands than time has passed (half a second in hand, filled 5% faster than the clock), so a sped-up client drives no faster.
 - Every command a driver's client makes carries a tag (1 to 32767, round and round) in a spare field of the command (usercmd_t impact_position[0]; delta.lst already sends it, nothing else uses it). The engine's own prediction runs each new command through HUD_PlayerMove, and there his vehicle is stepped by it at once and the body after it kept, by tag (the last 256 commands).
 - The server tells the driver alone, unreliably, the body it had after the last command of his it stepped, with that command's tag (H9VehSt, 45 bytes: every think while it moves, five times a second while it stands). The client compares it with what it kept for that tag. The same: nothing happens, and it goes on from its own (no rounding ever enters). Not the same (another vehicle rammed it, a man was in the way, a command was lost, the server deployed it): it takes the server's body and steps the commands since again, there and then.
@@ -1081,7 +1088,8 @@ One Research Lab per side, and one item at a time. Research is paid for in full 
 - The view, the vehicle's model, its steered wheels, the exhaust, the dust and the speed on the HUD all come from that predicted pose. With cl_h9_veh_predict 0, or while the engine predicts nothing (cl_nopred, a demo), the driver's vehicle is drawn as anyone else's, below.
 - Only the movement is predicted. Men pushed aside and run over, ramming, breaking things, damage, the guns and every sound stay the server's. On the client men on foot stop no vehicle, as on the server, and other vehicles and props stand where the last packet had them.
 - A bot that drives sends commands as a player does, and is stepped the same way; it is sent no H9VehSt.
-EVERYONE ELSE (cl_h9_veh_lerp 1): a vehicle moves when its driver's commands reach the server, which is not an even beat, and the engine draws such an entity (it moves itself: MOVETYPE_NONE) where the last packet had it. So the client keeps each vehicle's last eight places with the time each came and draws it where it was ex_interp ago (kept between 0.03 and 0.1 s), between the two packets round that time: the same wait every player's model has. Passengers, gunners and bystanders see it move evenly. THE TURRET: the server turns it toward where its layer looks, at the type's rates, and fires along it. On the layer's own screen (the gunner; the tank's driver with the gunner's seat empty) the same rule runs at once from where he looks, kept within what the server's turret could be behind by (0.3 s of turning and 3 degrees), and the turret is drawn from that, finer than the controller's byte, with his eye riding it and the HUD's mark where its gun points traced each frame. The shot itself leaves along the server's turret, a ping behind his. ALSO FIXED in the movement, found by the test's map: a hull that met a wall flatter than six degrees was not stopped by it and sank in (every surface facing the move stops it now); a wall met at a slant held the hull to a crawl (it now goes up to the wall and spends the rest of the move along it, and loses speed by how squarely it meets it: nearly none at a graze, all head on); what a wall takes no longer depends on how short the driver's commands are; a turn swings the very corners the travel's rays leave from (it swung them at 0.95 of the length, and a hull turning against a wall put its nose's corner in and then walked in); and each flank is watched (a line down the side, the map and its brushes), so a wall's end or a pillar the nose has passed stops the hull instead of entering its side, on a move and on a turn. Everything is traced at the hull's real heading: its collision with the map is not the entity's box, which stays square to the map and is only what bullets and other things meet. Tests: dlls\tests\vehicle_move_test.cpp (the same commands give the same body bit for bit on both kinds of map, 6000 commands for each of the three types and four drives; no correction while the two agree whatever the wait; a shove, a lost command, a deploy, long commands in halves, the tag's wrap, a stale word, a teleport; the easing; another's vehicle read back evenly; the turret). cl_h9_veh_debug 1 writes the prediction's state on the driver's HUD. NOT DONE: the guns are not predicted (no flash or sound before the server's); the turret's shot is the server's turret's; nothing compensates a gunner's lag against a moving target, as for any vehicle gun. VEHICLE AGAINST VEHICLE (mp.dll change 140, client.dll item 260): every vehicle, wreck and helicopter is met by another's step as the oriented box it truly is (length, width and height at its real heading), not as the entity's box square to the map. That box holds the turned body, a third larger than the hull at a slant: vehicles were stopped short of nothing visible, could not turn beside one another, and a ray that started inside another's box saw nothing of it, so two that met at a slant or side by side sank into each other and locked. Now:
+
+EVERYONE ELSE (cl_h9_veh_lerp 1): a vehicle moves when its driver's commands reach the server, which is not an even beat, and the engine draws such an entity (it moves itself: MOVETYPE_NONE) where the last packet had it. So the client keeps each vehicle's last eight places with the time each came and draws it where it was ex_interp ago (kept between 0.03 and 0.1 s), between the two packets round that time: the same wait every player's model has. Passengers, gunners and bystanders see it move evenly. THE TURRET: the server turns it toward where its layer looks, at the type's rates, and fires along it. On the layer's own screen (the gunner; the tank's driver with the gunner's seat empty) the same rule runs at once from where he looks, kept within what the server's turret could be behind by (0.3 s of turning and 3 degrees), and the turret is drawn from that, finer than the controller's byte, with his eye riding it and the HUD's mark where its gun points traced each frame. The shot itself leaves along the server's turret, a ping behind his. ALSO FIXED in the movement, found by the test's map: a hull that met a wall flatter than six degrees was not stopped by it and sank in (every surface facing the move stops it now); a wall met at a slant held the hull to a crawl (it now goes up to the wall and spends the rest of the move along it, and loses speed by how squarely it meets it: nearly none at a graze, all head on); what a wall takes no longer depends on how short the driver's commands are; a turn swings the very corners the travel's rays leave from (it swung them at 0.95 of the length, and a hull turning against a wall put its nose's corner in and then walked in); and each flank is watched (a line down the side, the map and its brushes), so a wall's end or a pillar the nose has passed stops the hull instead of entering its side, on a move and on a turn. Everything is traced at the hull's real heading: its collision with the map is not the entity's box, which stays square to the map and is only what bullets and other things meet. Tests: dlls\\tests\\vehicle_move_test.cpp (the same commands give the same body bit for bit on both kinds of map, 6000 commands for each of the three types and four drives; no correction while the two agree whatever the wait; a shove, a lost command, a deploy, long commands in halves, the tag's wrap, a stale word, a teleport; the easing; another's vehicle read back evenly; the turret). cl_h9_veh_debug 1 writes the prediction's state on the driver's HUD. NOT DONE: the guns are not predicted (no flash or sound before the server's); the turret's shot is the server's turret's; nothing compensates a gunner's lag against a moving target, as for any vehicle gun. VEHICLE AGAINST VEHICLE (mp.dll change 140, client.dll item 260): every vehicle, wreck and helicopter is met by another's step as the oriented box it truly is (length, width and height at its real heading), not as the entity's box square to the map. That box holds the turned body, a third larger than the hull at a slant: vehicles were stopped short of nothing visible, could not turn beside one another, and a ray that started inside another's box saw nothing of it, so two that met at a slant or side by side sank into each other and locked. Now:
 
 - The step's traces of the map leave the vehicles out (the server: CH9Vehicle::ShouldCollide, only while that step's own trace runs; the driver's client: pmove's filter, by the model's name), and the step asks World::Others for the vehicles near it: the server keeps a list of every vehicle and wreck, the client reads them from pmove's physents (where the last packet had them).
 - The travel sweeps its hull against each of theirs (the separating axes of the two boxes, the heights too: one on a bridge passes one in the ford under it) and stops a unit short; the rest of the move goes along the face it met, as along a wall. Two met corner to corner with less than 40 units of them across each other glance off sideways and drive on past (a side swipe), at a small cost.
@@ -1090,13 +1098,14 @@ EVERYONE ELSE (cl_h9_veh_lerp 1): a vehicle moves when its driver's commands rea
 - Two found in each other (a shove, a spawn, a correction) part at up to 160 units a second, each by its share of the depth (all of it from a wreck), never into the map: nothing stays wedged.
 - The helicopter's cabin meets them too: it lands on a vehicle's roof and is stopped by a hull (it flew through them). The engine's box stays what bullets, men on foot and the AI's sight meet.
 - The driver's client steps the same contacts from where the last packet had the others; a push the server gave another vehicle is corrected and eased (the predictor), as a shove is.
-Tests: dlls\tests\vehicle\_move\_test.cpp (head on, a side swipe, a truck parked at 45 degrees, a wreck met at a slant, hulls put in each other, the pivot beside another, the same body bit for bit among parked vehicles), heli\_test.cpp (down onto a truck's roof, low into a tank). UP SURFACES (mp.dll change 143, client.dll item 261): a vehicle stood at the foot of every ramp. Its rays run level, at a climb's height and at its middle's, from its nose; up a slope the ground ahead rises into them within a step or two, and a ray that meets the slope's own face was taken for a wall (and the flank's line, run level from nose to tail, met the ramp too and stopped it dead). Now a surface 41 degrees or flatter (its normal's z at least 0.75) is ground, the four points' business, never a wall to the rays, the hull's box or a turn's corners; and the rays, the corners' paths and the flanks' lines lean with the hull (its pitch and roll), so they stay that high over the ground it is on. A brush edge's 45-degree bevel and anything steeper stay walls; a wall at a ramp's top still stops it. Tests: vehicle\_move\_test.cpp TestSurfaces, on a map of brushes solid to every trace as the engine's are (each type over a seam between two ground brushes at speed, over a curb a little under its step, up a 22-degree ramp onto a deck, stopped at the deck's wall and never in a brush). THE MAP'S SET PIECES (mp.dll change 144, client.dll item 262): the owner saw vehicles drive through Rustwater's burnt tanks. Those are st\_prop models (st\_build stands them not solid; the map's CLIP box under each blocks men, but CLIP is in the hulls a man and the large hull use, not in a point trace, and the vehicles' rays are point traces), and the tank trap (a hedgehog: men walk through it on purpose). The step now meets each as a wreck's hull: an oriented box of its model's size (plan.mjs PROPS and BARRICADES; a table in h9\_vehicle\_move.h, PropOf), at its yaw, a wreck on its side as the map lifts it. The server lists them once a second from the edicts (st\_prop, and st\_building of kind 8 that is no wreck); the driver's client from the entities in its packet, twice a second; the helicopter and the AI pilot meet them the same way (the drive net already keeps 150 clear of every set piece). A set piece no lower than a man's step is solid too (a slab 24 high stops a tank; it used to go through it, never over it). GETTING OUT, AND MEN BESIDE IT (mp.dll change 145): the owner got stuck in vehicles getting in and out. The spot a man was put at was tested with the vehicle itself left out of the trace, and the vehicle's box square to the map holds the turned hull: at a slant the type's own side spot lies inside that box, and he stood stuck in it. Now each spot is tested as a standing man meets it, the vehicle too, from a step over it down to the floor within 72 (a slope, a kerb), with a clear line from the hull's middle; past the type's spots (the APC's ramp, his side, the other side, behind, ahead) a ring round the hull at three distances, from his side round (its third circle is outside that box at any yaw), and then the roof. And a man its box comes to hold as it turns or moves onto him (he stood beside a slanted hull) is put the least way out of it, away from its middle (FreeMen, after a step that moved or turned it). Tests: vehicle\_test.cpp TestExit. THE HELICOPTER AND THE BUILDINGS (mp.dll change 146, client.dll item 263): its flight met the map's brushes alone (its traces left out every entity), so it flew through the buildings, frames and barricades, which are boxes (st\_building, the MG Tower's turret), not brushes. Its traces now meet them (it lands on a roof, a wall stops it, a tip strikes it); men, projectiles and the like are passed through (a second try with the one met out), and the vehicles are met hull against hull as before. Its pilot's client leaves in the same boxes (physents with an st\_ model that is no vehicle's). BUILDINGS BY THEIR FOOTPRINT, LOW SET PIECES DRIVEN OVER, THE FLARE OVER ROOFS (mp.dll change 148, client.dll item 264): a building, frame or barricade turns in 15-degree steps, and its box square to the map (what men meet) is the turned footprint's, fatter at a slant; the vehicles met that box and could sink into it as they did into each other's. The vehicle's and the helicopter's steps now leave every solid st\_building and MG Tower out of their own traces (ts\_worldgun.cpp ShouldCollide asks h9\_vehicle.cpp) and meet it as its footprint along its yaw (st\_build's pev vuser1; sent to the clients in the entity's startpos, which only beams use). A set piece no higher over the ground the hull stands on than the hull climbs (a slab 24 high to a tank) is ground to the four points, not a wall, as a kerb is; the APC (22) is still stopped by it. The helicopter's flare and its standing check see the roofs of the vehicles, wrecks and buildings under it (it came down onto a truck at the full sink: 315 a second, now 196). Tests: vehicle\_move\_test.cpp TestProps (a slab, a building turned 45 degrees), heli\_test.cpp TestVehicles.
+
+Tests: dlls\\tests\\vehicle\_move\_test.cpp (head on, a side swipe, a truck parked at 45 degrees, a wreck met at a slant, hulls put in each other, the pivot beside another, the same body bit for bit among parked vehicles), heli\_test.cpp (down onto a truck's roof, low into a tank). UP SURFACES (mp.dll change 143, client.dll item 261): a vehicle stood at the foot of every ramp. Its rays run level, at a climb's height and at its middle's, from its nose; up a slope the ground ahead rises into them within a step or two, and a ray that meets the slope's own face was taken for a wall (and the flank's line, run level from nose to tail, met the ramp too and stopped it dead). Now a surface 41 degrees or flatter (its normal's z at least 0.75) is ground, the four points' business, never a wall to the rays, the hull's box or a turn's corners; and the rays, the corners' paths and the flanks' lines lean with the hull (its pitch and roll), so they stay that high over the ground it is on. A brush edge's 45-degree bevel and anything steeper stay walls; a wall at a ramp's top still stops it. Tests: vehicle\_move\_test.cpp TestSurfaces, on a map of brushes solid to every trace as the engine's are (each type over a seam between two ground brushes at speed, over a curb a little under its step, up a 22-degree ramp onto a deck, stopped at the deck's wall and never in a brush). THE MAP'S SET PIECES (mp.dll change 144, client.dll item 262): the owner saw vehicles drive through Rustwater's burnt tanks. Those are st\_prop models (st\_build stands them not solid; the map's CLIP box under each blocks men, but CLIP is in the hulls a man and the large hull use, not in a point trace, and the vehicles' rays are point traces), and the tank trap (a hedgehog: men walk through it on purpose). The step now meets each as a wreck's hull: an oriented box of its model's size (plan.mjs PROPS and BARRICADES; a table in h9\_vehicle\_move.h, PropOf), at its yaw, a wreck on its side as the map lifts it. The server lists them once a second from the edicts (st\_prop, and st\_building of kind 8 that is no wreck); the driver's client from the entities in its packet, twice a second; the helicopter and the AI pilot meet them the same way (the drive net already keeps 150 clear of every set piece). A set piece no lower than a man's step is solid too (a slab 24 high stops a tank; it used to go through it, never over it). GETTING OUT, AND MEN BESIDE IT (mp.dll change 145): the owner got stuck in vehicles getting in and out. The spot a man was put at was tested with the vehicle itself left out of the trace, and the vehicle's box square to the map holds the turned hull: at a slant the type's own side spot lies inside that box, and he stood stuck in it. Now each spot is tested as a standing man meets it, the vehicle too, from a step over it down to the floor within 72 (a slope, a kerb), with a clear line from the hull's middle; past the type's spots (the APC's ramp, his side, the other side, behind, ahead) a ring round the hull at three distances, from his side round (its third circle is outside that box at any yaw), and then the roof. And a man its box comes to hold as it turns or moves onto him (he stood beside a slanted hull) is put the least way out of it, away from its middle (FreeMen, after a step that moved or turned it). Tests: vehicle\_test.cpp TestExit. THE HELICOPTER AND THE BUILDINGS (mp.dll change 146, client.dll item 263): its flight met the map's brushes alone (its traces left out every entity), so it flew through the buildings, frames and barricades, which are boxes (st\_building, the MG Tower's turret), not brushes. Its traces now meet them (it lands on a roof, a wall stops it, a tip strikes it); men, projectiles and the like are passed through (a second try with the one met out), and the vehicles are met hull against hull as before. Its pilot's client leaves in the same boxes (physents with an st\_ model that is no vehicle's). BUILDINGS BY THEIR FOOTPRINT, LOW SET PIECES DRIVEN OVER, THE FLARE OVER ROOFS (mp.dll change 148, client.dll item 264): a building, frame or barricade turns in 15-degree steps, and its box square to the map (what men meet) is the turned footprint's, fatter at a slant; the vehicles met that box and could sink into it as they did into each other's. The vehicle's and the helicopter's steps now leave every solid st\_building and MG Tower out of their own traces (ts\_worldgun.cpp ShouldCollide asks h9\_vehicle.cpp) and meet it as its footprint along its yaw (st\_build's pev vuser1; sent to the clients in the entity's startpos, which only beams use). A set piece no higher over the ground the hull stands on than the hull climbs (a slab 24 high to a tank) is ground to the four points, not a wall, as a kerb is; the APC (22) is still stopped by it. The helicopter's flare and its standing check see the roofs of the vehicles, wrecks and buildings under it (it came down onto a truck at the full sink: 315 a second, now 196). Tests: vehicle\_move\_test.cpp TestProps (a slab, a building turned 45 degrees), heli\_test.cpp TestVehicles.
 
 8.10.4 Networking Skins (side, damage, tread phase: at most 20 changes a second), the controllers (turret, gun, steering) and the sequences (idle, drive at a rate by the speed, fire, the ramp, deployed) go as any entity's. The animation frame is sent again only when the sequence or the rate changes, so a vehicle at a steady speed costs nothing for its animation; an empty one's engine is off and its idle stands still. The engine, track and turret loops change pitch or volume at most every 0.15 s. The crew's HUD message goes to the crew alone, at most 5 times a second and only when it changed. Damage smoke and sparks are temporary entities to the PVS, one every 0.6 s a damaged vehicle. H9VehSt (8.10.3) goes to the driver alone, unreliably: 45 bytes a think while it moves (2.3 kB a second at most), 5 a second while it stands. A driver's command is 17 bits longer for its tag.
 
 8.10.5 For the plugins (no shared code: entities, keys, pev fields and server commands) Keys at spawn: side 0|1|2, steal, crewdies, wrecktime, and the design's hooks: hull, plates "F S R", power, weight, maxweight, top (the design's chassis top speed: a light or heavy tank on h9\_veh\_tank), design (a name). pev iuser4: who may drive it (h9\_veh\_driver: 0 anyone, -1 nobody, else that player). pev: team the side, iuser1 the type, iuser2 the seats taken, iuser3 1 once a wreck, health and max\_health, euser1..4 seats 1..4, enemy its last attacker. Server commands: h9\_veh\_board, h9\_veh\_leave, h9\_veh\_repair, h9\_veh\_remove, h9\_veh\_deploy (any type holds still while deployed; the APC takes its deployed pose), h9\_veh\_driver, h9\_veh\_list ([COMMANDS.txt](COMMANDS)). Models, sprites and sounds are precached only on h9\_st\_ maps (or a map that places a vehicle): anywhere else a vehicle removes itself, and nothing in any other mode changes.
 
-8.10.6 st_vehicles.amxx (include\st_api.inc, the ST_VEHICLES block) Natives: st_vehicle_spawn (type, side, place, yaw, the design's string), st_vehicle_despawn, st_vehicle_max, st_vehicle_info, st_vehicle_of, st_vehicle_list, st_vehicle_board, st_vehicle_unboard, st_vehicle_seat, st_vehicle_repair, st_vehicle_deploy. Forwards: st_vehicle_spawned, st_vehicle_destroyed (with the killer; the side is told in chat), st_vehicle_crew, st_vehicle_kill. The Sapper's Torch repairs a vehicle of the side (st_tools: a stroke on a vehicle is st_vehicle_repair) at st_repair_rate_vehicle a second, an Engineer st_build_eng_rate times as fast, the hull first. The radar (st_radar) shows the side's own vehicles, and the enemy's for st_spot_hold seconds after the side saw them. Admins: amx_st_vehicle &lt;tank|apc|truck&gt; [side] at the aim, remove, list.
+8.10.6 st_vehicles.amxx (include\\st_api.inc, the ST_VEHICLES block) Natives: st_vehicle_spawn (type, side, place, yaw, the design's string), st_vehicle_despawn, st_vehicle_max, st_vehicle_info, st_vehicle_of, st_vehicle_list, st_vehicle_board, st_vehicle_unboard, st_vehicle_seat, st_vehicle_repair, st_vehicle_deploy. Forwards: st_vehicle_spawned, st_vehicle_destroyed (with the killer; the side is told in chat), st_vehicle_crew, st_vehicle_kill. The Sapper's Torch repairs a vehicle of the side (st_tools: a stroke on a vehicle is st_vehicle_repair) at st_repair_rate_vehicle a second, an Engineer st_build_eng_rate times as fast, the hull first. The radar (st_radar) shows the side's own vehicles, and the enemy's for st_spot_hold seconds after the side saw them. Admins: amx_st_vehicle &lt;tank|apc|truck&gt; [side] at the aim, remove, list.
 
 8.10.7 Boarding for the AI (the contract of 14.3's board and unload; live from the second pass) A unit boards with st_vehicle_board(unit, ent, seat): an RCBot is a player and takes the seat st_factory.inc's St_AiSeat picks (passengers first, then the gunner's, then the tank commander's gun; never the driver's in this pass); st_vehicle_unboard puts it out. An msscript soldier is no player and takes no seat (8.10.9).
 
@@ -1108,18 +1117,20 @@ Tests: dlls\tests\vehicle\_move\_test.cpp (head on, a side swipe, a truck parked
 - AI driving: built (8.10.10). msscript soldiers in passengers' and gunners' seats (a soldier drives only).
 - The commander's away timer (3.5, st_cmd_away; driving the truck counts as being in it).
 - Helicopters (M4). The buggy, open seats, the artillery piece and the Mech walker: 8.10.11.
-8.10.9 As built: the factory, the command truck and AI seats (M3, second pass) THE RULES as arithmetic are include\st_factory.inc (tools\strategy\st_factory.test.mjs: 13 tests): the parts of 8.9.1 to 8.9.4 (weight in half-tons, heat in tenths a second), a design's weight, cost, top speed, heat at full fire against its heat out, build time and every check (St_DesignCheck), the stock designs of 8.9.7 (the test checks each price and weight), the caps and the queue, requests and the reservation, refits, the truck's deploy and the AI's seat. THE BUILDINGS (st_build): the Vehicle Factory (700, 4000 hp, 75 s, cap 2, needs a finished Barracks and Refinery) and the Repair Depot (300, 2000 hp, 40 s, cap 2, needs a finished factory) are kinds 13 and 14 of the build menu (placeholder models until the art's st_factory.mdl and st_depot.mdl). A factory's pad lies ST_FACTORY_PAD (320) in front of it, a depot's ST_DEPOT_PAD (240); a vehicle within ST_PAD_REACH (260) of a pad's point stands on it. The build menu's page is Barracks, Refinery, Armory, Research Lab, Vehicle Factory, Repair Depot, then Defences (the MG Tower is there now) and Command (research, the guards, the vehicles, the truck's deploy). Research 6, Heavy Chassis, and 13, Heavy Hull (after 6), are offered. THE FACTORY (st_factory): the commander builds from the side's library (.factory: stock designs that have a vehicle -- APC, Light tank, Tank, Heavy tank -- and the saved ones), paid at once through st_pool_spend (the commander only, the reserve kept, nothing while the chair is empty). The order joins the queue of the side's finished factory with the least in it (one building, st_veh_queue waiting); it takes the design's build time and rolls out on the pad (along it, 260 a step, while a vehicle stands there). Caps: each chassis's own, four tanks in all, and st_veh_max + st_veh_scale a tier of tsm_scale_players (the truck and wrecks not counted; the queues counted). A fallen factory's orders go to another, or their credits come back. A built vehicle is reTS's type for its chassis (h9_veh_apc; h9_veh_tank for the three tanks) with the design's hull, plates, engine power, weight and chassis speed (st_vehicle_spawn's design string). A new match takes the factories' vehicles away. REQUESTS: .request &lt;design&gt; (apc, light, tank, heavy, a library name; alone: the list), the menu, or the designer's own design. The commander gets a menu at once (1 approve, 2 approve and save a design of the player's own, 3 deny, 4 the next), unless another menu is open: then a line on his screen; .requests, .approve and .deny answer the oldest. Approved, it is paid and queued for the requester, and the vehicle is his for st_veh_reserve seconds (anyone else who climbs in is put out). One waiting a player (st_veh_request_max); a request lapses after st_veh_request_time or when its player leaves the side. THE LIBRARY AND THE DESIGNER: configs\strategy\designs.ini ([msr], [ins]), st_design_max saved designs a side; the commander saves (st_design_save &lt;name&gt;, from the designer) and deletes. The designer is a text menu: 1 chassis (those with a vehicle), 2 engine, 3-5 plates front, sides, rear, 6-8 the slots' weapons, each key turning to the next; it shows the cost, build time, weight against the max, top speed, hull, armour, heat at full fire against heat out (and when it would overheat), and the server's verdict. REFITS: .refit in a vehicle (or at it) on a depot's or a factory's pad, stopped: the library's designs of its chassis. A dearer one is a request (the commander's approval pays the difference; his own is paid at once), a cheaper one starts at once and st_refit_refund of the difference comes back. It takes st_refit_time and st_refit_part_time a changed part, holds still, and the vehicle is made again to the new design where it stood, its crew back in their seats (it comes out whole: a refit does not keep the damage yet). The depot repairs the side's vehicles on its pad, st_depot_repair hp a second, free. THE COMMAND TRUCK (st_build, 8.8): reTS's h9_veh_truck at each base's spot, deployed, registered as the side's st_truck (st_truck_register, st_truck_alive, st_truck_ent: the win target, the radar's, the view's); 8000 in all; no damage outside play. Only the commander drives it (h9_veh_driver; nobody while the chair is empty; a driver who is no longer the commander is put out). .deploy / .undeploy (st_truck_deploy, the Command page) take st_truck_deploy seconds (.deploy only deploys and .undeploy only packs up; a .deploy on a deployed truck says so and leaves it deployed, where it used to pack it up; st_truck_deploy and the menu row toggle), asked aboard it or within st_truck_deploy_reach (300) of it: it deploys only stopped, on ground within st_truck_slope (15) degrees of level, st_truck_enemy_gap from enemy buildings and not in a zone the enemy holds. Deployed it holds still and is the HQ: the command view (st_command: the use key on it, as before; the view's use key no longer seats him), the build area's centre and the income (st_truck_report). From the start of a pack-up until it deploys again it is none of those, and frames outside every other build area of the side stop being built. It counts in its base zone as a building (st_zones), and for placing near the enemy (st_build_enemy_gap). With st_win_truck 0 and the truck destroyed, the commander buys a new one at a factory (st_truck_rebuild_cost, st_truck_rebuild_time), packed up on the pad. st_truck_vehicle 0 (or no st_vehicles) keeps M1's static truck. AI SEATS: st_units' board and unload are live (14.3). Bots only: a soldier is refused (it is no player). RCBot CHANGE 31: a seated bot rides; a gunner aims the seat's gun at the best enemy it sees from the seat (the tank's cannon for vehicles and buildings, an MG for infantry) and fires once it has aimed 0.8 s; the command truck stays the truck the bots attack and defend, the other side's vehicles are their enemies, and the factory and the depot are built, defended and attacked as the other buildings. No bot drives. NOT SEEN IN A GAME YET. mp.dll change 75 carries the hooks (deploy for any type, h9_veh_driver, the "top" key).
 
-8.10.10 As built: AI drivers (bots and soldiers at the wheel; reTS's pilot, mp.dll change 95) WHO DRIVES. A unit the commander puts at a wheel (14.3's 12, DRIVE; the window's "Take the nearest wheels", the use key's "Get an AI driver" on a vehicle, "Drive the nearest vehicle" on a unit): a bot sits in the driver's seat (st_vehicle_board, seat 1); an msscript soldier is hidden in the vehicle by msscript (msscript_soldier_order &lt;soldier&gt; board &lt;vehicle&gt; &lt;dies&gt;: not seen, not solid, no damage, no fighting; it dies with a wreck when st_veh_crew_dies is 1, else is put out beside it) and reTS seats it as the vehicle's AI DRIVER (h9_veh_aidriver: the wheel's seat bit is set in iuser2, so nobody else sits there). Not the command truck (its commander's alone), not a wreck, not a wheel that is taken; a side has at most st_ai_drivers (6) AI drivers. Any vehicle that is a CH9Vehicle stepped through DriveStep drives this way, whatever its type (the tank, the APC, the truck, the buggy, the artillery piece): the pilot reads only the type's row (tracked or wheeled, turn rate, steering lock, size, climb, brakes). THE ORDERS. A driver's move, attack-move, attack, capture, defend, hold, follow and unload drive its vehicle (st_units: h9_veh_pilot &lt;vehicle&gt; go &lt;x y z&gt; &lt;arrive&gt;): a move stops within 200 of the point, an attack-move and a defend within 320, a capture two fifths into the zone, a follow 400 behind its player (sent again as he moves 400), an unload short of 300 (and every AI passenger of the vehicle gets the same unload: they get out there), an attacking tank stops ST_DRIVE_STANDOFF (1600) off its target and an APC or a truck ST_DRIVE_CLOSE (700), for the gunner to work (a bot gunner shoots, rcbot CHANGE 31; the tank's bot driver is its gunner while the gunner's seat is empty, CHANGE 32). A move, an attack-move and an unload are done when the pilot has arrived; a stuck pilot ends the order as lapsed and the vehicle holds. Release, board and build put the driver out beside its vehicle first (the window's "Drivers: get out" too); the unit then holds there. THE PILOT (dlls\h9_vehicle_drive.h, no engine; dlls\h9_vehicle_ai.h on the server). It drives through the step a human driver's commands take (8.10.3), pressing W, S, A, D and jump, once a think (0.02 s), so an AI vehicle climbs, crushes, rams and is stopped by walls exactly as a driven one; a bot's own commands step nothing while the pilot drives.
+8.10.9 As built: the factory, the command truck and AI seats (M3, second pass) THE RULES as arithmetic are include\\st_factory.inc (tools\\strategy\\st_factory.test.mjs: 13 tests): the parts of 8.9.1 to 8.9.4 (weight in half-tons, heat in tenths a second), a design's weight, cost, top speed, heat at full fire against its heat out, build time and every check (St_DesignCheck), the stock designs of 8.9.7 (the test checks each price and weight), the caps and the queue, requests and the reservation, refits, the truck's deploy and the AI's seat. THE BUILDINGS (st_build): the Vehicle Factory (700, 4000 hp, 75 s, cap 2, needs a finished Barracks and Refinery) and the Repair Depot (300, 2000 hp, 40 s, cap 2, needs a finished factory) are kinds 13 and 14 of the build menu (placeholder models until the art's st_factory.mdl and st_depot.mdl). A factory's pad lies ST_FACTORY_PAD (320) in front of it, a depot's ST_DEPOT_PAD (240); a vehicle within ST_PAD_REACH (260) of a pad's point stands on it. The build menu's page is Barracks, Refinery, Armory, Research Lab, Vehicle Factory, Repair Depot, then Defences (the MG Tower is there now) and Command (research, the guards, the vehicles, the truck's deploy). Research 6, Heavy Chassis, and 13, Heavy Hull (after 6), are offered. THE FACTORY (st_factory): the commander builds from the side's library (.factory: stock designs that have a vehicle -- APC, Light tank, Tank, Heavy tank -- and the saved ones), paid at once through st_pool_spend (the commander only, the reserve kept, nothing while the chair is empty). The order joins the queue of the side's finished factory with the least in it (one building, st_veh_queue waiting); it takes the design's build time and rolls out on the pad (along it, 260 a step, while a vehicle stands there). Caps: each chassis's own, four tanks in all, and st_veh_max + st_veh_scale a tier of tsm_scale_players (the truck and wrecks not counted; the queues counted). A fallen factory's orders go to another, or their credits come back. A built vehicle is reTS's type for its chassis (h9_veh_apc; h9_veh_tank for the three tanks) with the design's hull, plates, engine power, weight and chassis speed (st_vehicle_spawn's design string). A new match takes the factories' vehicles away. REQUESTS: .request &lt;design&gt; (apc, light, tank, heavy, a library name; alone: the list), the menu, or the designer's own design. The commander gets a menu at once (1 approve, 2 approve and save a design of the player's own, 3 deny, 4 the next), unless another menu is open: then a line on his screen; .requests, .approve and .deny answer the oldest. Approved, it is paid and queued for the requester, and the vehicle is his for st_veh_reserve seconds (anyone else who climbs in is put out). One waiting a player (st_veh_request_max); a request lapses after st_veh_request_time or when its player leaves the side. THE LIBRARY AND THE DESIGNER: configs\\strategy\\designs.ini ([msr], [ins]), st_design_max saved designs a side; the commander saves (st_design_save &lt;name&gt;, from the designer) and deletes. The designer is a text menu: 1 chassis (those with a vehicle), 2 engine, 3-5 plates front, sides, rear, 6-8 the slots' weapons, each key turning to the next; it shows the cost, build time, weight against the max, top speed, hull, armour, heat at full fire against heat out (and when it would overheat), and the server's verdict. REFITS: .refit in a vehicle (or at it) on a depot's or a factory's pad, stopped: the library's designs of its chassis. A dearer one is a request (the commander's approval pays the difference; his own is paid at once), a cheaper one starts at once and st_refit_refund of the difference comes back. It takes st_refit_time and st_refit_part_time a changed part, holds still, and the vehicle is made again to the new design where it stood, its crew back in their seats (it comes out whole: a refit does not keep the damage yet). The depot repairs the side's vehicles on its pad, st_depot_repair hp a second, free. THE COMMAND TRUCK (st_build, 8.8): reTS's h9_veh_truck at each base's spot, deployed, registered as the side's st_truck (st_truck_register, st_truck_alive, st_truck_ent: the win target, the radar's, the view's); 8000 in all; no damage outside play. Only the commander drives it (h9_veh_driver; nobody while the chair is empty; a driver who is no longer the commander is put out). .deploy / .undeploy (st_truck_deploy, the Command page) take st_truck_deploy seconds (.deploy only deploys and .undeploy only packs up; a .deploy on a deployed truck says so and leaves it deployed, where it used to pack it up; st_truck_deploy and the menu row toggle), asked aboard it or within st_truck_deploy_reach (300) of it: it deploys only stopped, on ground within st_truck_slope (15) degrees of level, st_truck_enemy_gap from enemy buildings and not in a zone the enemy holds. Deployed it holds still and is the HQ: the command view (st_command: the use key on it, as before; the view's use key no longer seats him), the build area's centre and the income (st_truck_report). From the start of a pack-up until it deploys again it is none of those, and frames outside every other build area of the side stop being built. It counts in its base zone as a building (st_zones), and for placing near the enemy (st_build_enemy_gap). With st_win_truck 0 and the truck destroyed, the commander buys a new one at a factory (st_truck_rebuild_cost, st_truck_rebuild_time), packed up on the pad. st_truck_vehicle 0 (or no st_vehicles) keeps M1's static truck. AI SEATS: st_units' board and unload are live (14.3). Bots only: a soldier is refused (it is no player). RCBot CHANGE 31: a seated bot rides; a gunner aims the seat's gun at the best enemy it sees from the seat (the tank's cannon for vehicles and buildings, an MG for infantry) and fires once it has aimed 0.8 s; the command truck stays the truck the bots attack and defend, the other side's vehicles are their enemies, and the factory and the depot are built, defended and attacked as the other buildings. No bot drives. NOT SEEN IN A GAME YET. mp.dll change 75 carries the hooks (deploy for any type, h9_veh_driver, the "top" key).
 
-- The way: over the map's DRIVE NET (maps\&lt;map&gt;\_drive.txt: points where a hull stands and links where it drives; else msscript's net for the map; else straight), by A\* (a climb costs half its rise more), the lattice's straight runs made one, from where it stands to the goal (straight when the goal is within 600). One way is worked out in a server frame at the most.
+8.10.10 As built: AI drivers (bots and soldiers at the wheel; reTS's pilot, mp.dll change 95) WHO DRIVES. A unit the commander puts at a wheel (14.3's 12, DRIVE; the window's "Take the nearest wheels", the use key's "Get an AI driver" on a vehicle, "Drive the nearest vehicle" on a unit): a bot sits in the driver's seat (st_vehicle_board, seat 1); an msscript soldier is hidden in the vehicle by msscript (msscript_soldier_order &lt;soldier&gt; board &lt;vehicle&gt; &lt;dies&gt;: not seen, not solid, no damage, no fighting; it dies with a wreck when st_veh_crew_dies is 1, else is put out beside it) and reTS seats it as the vehicle's AI DRIVER (h9_veh_aidriver: the wheel's seat bit is set in iuser2, so nobody else sits there). Not the command truck (its commander's alone), not a wreck, not a wheel that is taken; a side has at most st_ai_drivers (6) AI drivers. Any vehicle that is a CH9Vehicle stepped through DriveStep drives this way, whatever its type (the tank, the APC, the truck, the buggy, the artillery piece): the pilot reads only the type's row (tracked or wheeled, turn rate, steering lock, size, climb, brakes). THE ORDERS. A driver's move, attack-move, attack, capture, defend, hold, follow and unload drive its vehicle (st_units: h9_veh_pilot &lt;vehicle&gt; go &lt;x y z&gt; &lt;arrive&gt;): a move stops within 200 of the point, an attack-move and a defend within 320, a capture two fifths into the zone, a follow 400 behind its player (sent again as he moves 400), an unload short of 300 (and every AI passenger of the vehicle gets the same unload: they get out there), an attacking tank stops ST_DRIVE_STANDOFF (1600) off its target and an APC or a truck ST_DRIVE_CLOSE (700), for the gunner to work (a bot gunner shoots, rcbot CHANGE 31; the tank's bot driver is its gunner while the gunner's seat is empty, CHANGE 32). A move, an attack-move and an unload are done when the pilot has arrived; a stuck pilot ends the order as lapsed and the vehicle holds. Release, board and build put the driver out beside its vehicle first (the window's "Drivers: get out" too); the unit then holds there. THE PILOT (dlls\\h9_vehicle_drive.h, no engine; dlls\\h9_vehicle_ai.h on the server). It drives through the step a human driver's commands take (8.10.3), pressing W, S, A, D and jump, once a think (0.02 s), so an AI vehicle climbs, crushes, rams and is stopped by walls exactly as a driven one; a bot's own commands step nothing while the pilot drives.
+
+- The way: over the map's DRIVE NET (maps\\&lt;map&gt;\_drive.txt: points where a hull stands and links where it drives; else msscript's net for the map; else straight), by A\* (a climb costs half its rise more), the lattice's straight runs made one, from where it stands to the goal (straight when the goal is within 600). One way is worked out in a server frame at the most.
 - Steering: for a point ahead on the way, farther the faster it goes (220 to 800); a tracked hull pivots in place when that point is more than 40 degrees off, a wheeled one sets its wheels for the turn the point needs and backs round (a K-turn) to a point behind it.
 - Speed: the share of top speed it was given, less for the way's next bend (a quarter at a hairpin), for a steep way down (so that it does not leave the ground at a ramp's top), for the error of its heading, and what lets it stop at the end and short of trouble.
 - Looking ahead, ten times a second at speed (five while slow): six points past the nose, across its width at two distances (64, and 64 plus three quarters of a second of speed): the floor there within a climb (a drop or a cliff is trouble), water, slime or lava (trouble), a line clear of the map (a wall is trouble). It slows to stop short of trouble and steers to the clearer side of it.
 - Stalls: 2.5 s without moving 48 while it should go, it backs off 1.4 s with its wheels turned to swing its nose toward the way; with trouble ahead it first puts a side point in its way, 520 off at 45, 75 or 105 degrees where the floor is, dry and clear (six at the most until it makes headway); four back-offs without headway (160 of the way) and it asks for a new way from where it stands; the third time it stands STUCK.
 - Holding: arrived, held, stuck or with no way it stands braked.
 - A stall's place: when a pilot asks for a new way, the net's points within 320 of the place ahead of its nose are left out of every pilot's ways for two minutes (a new crater, wreck or building no net knew of), and the new way goes round them.
-THE AI GUNNER (h9_veh_ai_gunner 1). A vehicle with an AI at its wheel whose turret nobody lays (no gunner; a soldier at a tank's wheel) lays and fires it itself: every 0.4 s the best target it sees from the gun (the other side's living players and soldiers, neutral defenders, its standing vehicles, its buildings and turrets; the cannon before all for vehicles and buildings, an MG for infantry), the turret turned at its own rates, the cannon lifted for its shell's fall, a shot once laid within 2.5 degrees (an MG 5) for half a second, never the cannon at what its own splash would reach. An AI-driven artillery piece that stands with a mark of its side deploys and fires on the mark (and packs up when told to drive). Its shots are its bot driver's, else the vehicle's own. A bot in the gunner's seat (rcbot CHANGE 31/32) or a human gunner lays it himself. What it sees ends where a player's sight ends in the haze (h9_ai_sight, [docs\\WEATHER.txt](WEATHER) 5c), at 1.3 times that for vehicles and buildings; from 60 percent of it on it lays longer and spreads more. It does not fire through a ground vehicle's smoke, its own included. The artillery fires on marks and has no such limit; human gunners have none. RUSTWATER'S DRIVE NET (export-map\h9_st_rustwater\drivenet.mjs, from the map's plan: node drivenet.mjs deploy, then it is in H9XASH\ts\maps): a 384 lattice where a hull stands (the ground under it and 160 round it no steeper than 23 degrees; the ramps are 14 to 21), clear of the set pieces' and landmarks' footprints by 150, the toxic pools by 320 and the channel's walls; links where a hull drives every 32 (no step past a climb), into or out of the channel's bed only at a ford (never a gully) or over a bridge's deck; what both trucks reach is kept; the craters (their rim and 96 more) are kept out, as a hull noses into a bowl and cannot climb out (the first live battle's tanks did). With the four bases (2026-12-22): 13,099 points and 49,352 links, every zone's middle within 240 of one and every node within 220. Run it again whenever the plan's ways, set pieces, landmarks, pools or crossings change. WHAT THE PLUGINS SEE: the vehicle's pev vuser4 = (the pilot's state: 0 off, 1 driving, 2 arrived, 3 held, 4 stuck, 5 no way; the AI driver's entity, 0 none; the way left), vuser3 its goal. h9_veh_pilot_debug 1 draws each AI vehicle's way for everyone, 2 also says where each is in the server's console once a second (h9_veh_pilot &lt;vehicle&gt; status says it once). PERFORMANCE: an AI vehicle costs its think's step (as a human's), six floor traces, six contents checks and six lines a look (at most ten looks a second), and a way now and then (a few milliseconds over 13,609 points, one a frame); st_ai_drivers caps a side. Tests: dlls\tests\vehicle_drive_test.cpp (the net file, A*, the way; the tank, the APC and the truck from a mesa down its ramp, round a wall and past a pool to a mark: stopped there, never fallen, wet or in the wall; straight at a cliff, a pool, a wall with no net; a point behind; held; the same drive twice bit for bit; the look's rate), tools\strategy\st_units.test.mjs (the drivers' rules). SEEN LIVE (2026-12-18/19, dedicated h9_st_rustwater, a test harness): seven vehicles a side (two tanks, APCs and buggies, an artillery piece), msscript soldiers at every wheel through st_units' DRIVE, the AI gunners firing; both sides crossed Furnace Ford, ten vehicles were destroyed, a tank of each side reached the other's staging. With no human on a server the match mode keeps the bots spectators (no side), so they take no seat there; on a server with players they do. That is ts_matchmode's design (a bot joins a side once a human has picked one). A match forced live with nobody on either side, bots included, is cancelled by ts_strategy after 10 seconds (amx_match_cancel: back to warmup and the lobby, the map stays); the match mode would end it as a lost run after tsm_end_watchdog seconds, and the map vote then changed the map. TRAFFIC (mp.dll change 141): at each look the pilot also takes the vehicles, wrecks and its own side's men on foot near it from a list (Sense::Vehicles: h9_vehicle.cpp's list of vehicles, its side's players and soldiers as small boxes; no trace), and finds the nearest in its path: its own width and 48 each side, from its tail to the look's reach (PilotTraffic). Then:
+
+THE AI GUNNER (h9_veh_ai_gunner 1). A vehicle with an AI at its wheel whose turret nobody lays (no gunner; a soldier at a tank's wheel) lays and fires it itself: every 0.4 s the best target it sees from the gun (the other side's living players and soldiers, neutral defenders, its standing vehicles, its buildings and turrets; the cannon before all for vehicles and buildings, an MG for infantry), the turret turned at its own rates, the cannon lifted for its shell's fall, a shot once laid within 2.5 degrees (an MG 5) for half a second, never the cannon at what its own splash would reach. An AI-driven artillery piece that stands with a mark of its side deploys and fires on the mark (and packs up when told to drive). Its shots are its bot driver's, else the vehicle's own. A bot in the gunner's seat (rcbot CHANGE 31/32) or a human gunner lays it himself. What it sees ends where a player's sight ends in the haze (h9_ai_sight, [docs\\WEATHER.txt](WEATHER) 5c), at 1.3 times that for vehicles and buildings; from 60 percent of it on it lays longer and spreads more. It does not fire through a ground vehicle's smoke, its own included. The artillery fires on marks and has no such limit; human gunners have none. RUSTWATER'S DRIVE NET (export-map\\h9_st_rustwater\\drivenet.mjs, from the map's plan: node drivenet.mjs deploy, then it is in H9XASH\\ts\\maps): a 384 lattice where a hull stands (the ground under it and 160 round it no steeper than 23 degrees; the ramps are 14 to 21), clear of the set pieces' and landmarks' footprints by 150, the toxic pools by 320 and the channel's walls; links where a hull drives every 32 (no step past a climb), into or out of the channel's bed only at a ford (never a gully) or over a bridge's deck; what both trucks reach is kept; the craters (their rim and 96 more) are kept out, as a hull noses into a bowl and cannot climb out (the first live battle's tanks did). With the four bases (2026-12-22): 13,099 points and 49,352 links, every zone's middle within 240 of one and every node within 220. Run it again whenever the plan's ways, set pieces, landmarks, pools or crossings change. WHAT THE PLUGINS SEE: the vehicle's pev vuser4 = (the pilot's state: 0 off, 1 driving, 2 arrived, 3 held, 4 stuck, 5 no way; the AI driver's entity, 0 none; the way left), vuser3 its goal. h9_veh_pilot_debug 1 draws each AI vehicle's way for everyone, 2 also says where each is in the server's console once a second (h9_veh_pilot &lt;vehicle&gt; status says it once). PERFORMANCE: an AI vehicle costs its think's step (as a human's), six floor traces, six contents checks and six lines a look (at most ten looks a second), and a way now and then (a few milliseconds over 13,609 points, one a frame); st_ai_drivers caps a side. Tests: dlls\\tests\\vehicle_drive_test.cpp (the net file, A*, the way; the tank, the APC and the truck from a mesa down its ramp, round a wall and past a pool to a mark: stopped there, never fallen, wet or in the wall; straight at a cliff, a pool, a wall with no net; a point behind; held; the same drive twice bit for bit; the look's rate), tools\\strategy\\st_units.test.mjs (the drivers' rules). SEEN LIVE (2026-12-18/19, dedicated h9_st_rustwater, a test harness): seven vehicles a side (two tanks, APCs and buggies, an artillery piece), msscript soldiers at every wheel through st_units' DRIVE, the AI gunners firing; both sides crossed Furnace Ford, ten vehicles were destroyed, a tank of each side reached the other's staging. With no human on a server the match mode keeps the bots spectators (no side), so they take no seat there; on a server with players they do. That is ts_matchmode's design (a bot joins a side once a human has picked one). A match forced live with nobody on either side, bots included, is cancelled by ts_strategy after 10 seconds (amx_match_cancel: back to warmup and the lobby, the map stays); the match mode would end it as a lost run after tsm_end_watchdog seconds, and the map vote then changed the map. TRAFFIC (mp.dll change 141): at each look the pilot also takes the vehicles, wrecks and its own side's men on foot near it from a list (Sense::Vehicles: h9_vehicle.cpp's list of vehicles, its side's players and soldiers as small boxes; no trace), and finds the nearest in its path: its own width and 48 each side, from its tail to the look's reach (PilotTraffic). Then:
 
 - one going its way about as fast: it follows, at 140 units plus half its speed (a column keeps its spacing, matched in speed);
 - one standing, slow or a wreck, or a friend on foot: it swerves round it by just the offset across that clears it (to the nearer side, or the side it chose), steering for it with most of the way's pull let go until it is past, slower the bigger the shift;
@@ -1127,6 +1138,7 @@ THE AI GUNNER (h9_veh_ai_gunner 1). A vehicle with an AI at its wheel whose turr
 - no room to pass (two lines to the side and on past it, the map only) and one coming that will move: the lower entity goes first; the other waits 260 short of it, and backs straight off when it comes on (no stall counted). Standing against one it means to go round, it backs off a little and tries again;
 - held by traffic it waits up to 7 s, then it is a stall: it backs off and goes round, and a stall a vehicle caused asks for a new way without leaving the net's points out (no crater: the vehicle will move);
 - a column sent to one place parks behind its head (there, when the way's end is held by one standing).
+
 The enemy's men are no obstacle. It never rams a friend (tested: no strike past ramming speed). Tests: vehicle_drive_test.cpp TestTraffic (a column of three through a one-hull ford; head on at that ford, one gives way; head on in the open, both keep right and never touch; a truck parked across the way, and a wreck: round them, untouched; a friend on foot in the way). ROUND THE BUILDINGS (mp.dll change 151; tested without a game, not tried in one). The drive net knows nothing of what the sides build. The pilot met a building as traffic, waited on it as on a parked vehicle, and asked for the same way again: in match 9 vehicles stood before their own side's buildings for minutes. Now:
 
 - a way goes round the buildings, frames and barricades of its own side and nobody's from the start: every link of the net that comes within 88 of one's footprint is closed to that side (DriveNet::SetBlocks, set again only when something was built or fell); when that closes every way it goes over the bare net;
@@ -1134,9 +1146,10 @@ The enemy's men are no obstacle. It never rams a friend (tested: no strike past 
 - near what never moves it steers for no farther a point of its way than it reaches in a straight line, so that it cuts no corner, and passes a wall closer; only what is before its nose counts as in its way, a wall along its side or at its tail does not;
 - turning on the spot with its tail against a wall it first drives a little on (or back); a wait goes on counting while it looks about;
 - the same order given again does not begin its tries anew, and h9_veh_pilot &lt;vehicle&gt; status prints its line whole.
+
 Tests: vehicle_drive_test.cpp TestBuildings (a base of four buildings on Rustwater's lattice: 16 s where it took 85, untouched; buildings it knows nothing of; an APC; out of a yard with one open end, where it stood for ever; up to a building it was sent to; every way closed). NOT DONE: an msscript soldier takes no passenger's or gunner's seat (it drives; the AI gunner lays the gun for it); no formation driving (each vehicle has its own way; a column follows).
 
-8.10.11 As built: the buggy, the artillery, the Mech walker, heat and ammunition, track marks (M3, third pass) THE BUGGY (reTS h9_veh_buggy, type 4; mp.dll change 85; its model export-weapons\strategy\vehicles\buggy): 8.9.7's stock Buggy. Wheeled, 3 t, the chassis's 900 at a third of its weight: 975 a second, the fastest, and quick off the mark (560 a second squared) and to stop; 32 degrees of steering. Hull 400 and one front plate: 550 in all; bullets do half (8.1). Seats: 1 Driver (fires nothing), 2 Gunner on the ring MG (33 a round, 9 a second; the ring turns 150 degrees a second, the MG 75, -10 to +50). Both seats are OPEN (8.1): a round that strikes a rider (within 14 units of the line from his seat up to his eye) hurts him and not the buggy, and a blast reaches him; riders in closed seats stay safe. The model shows its crew while their seats are taken (bodyparts: pev-&gt;body = driver + 2 x gunner), and bounces on its long springs after a landing harder than 280 a second. Built at the factory (.request buggy, 136 credits; St_ChassisType: the buggy chassis is reTS's buggy), and by an admin's amx_st_vehicle buggy. Its sounds: buggy_idle.wav and buggy_rev.wav (a small petrol engine), tools\make-vehicle-sounds.py. THE ARTILLERY (reTS h9_veh_arty, type 5; mp.dll change 86; its model export-weapons\strategy\vehicles\arty): 8.4 and 8.9.7's stock Artillery, SELF-PROPELLED (simpler to drive to a firing spot and away than a towed piece, and one vehicle for the factory's caps): a wheeled 6x6, 383 a second, hull 1000 and 1/1/1 plates (1600), a howitzer in a gun house at the rear. Seats: 1 Driver, 2 Gunner.
+8.10.11 As built: the buggy, the artillery, the Mech walker, heat and ammunition, track marks (M3, third pass) THE BUGGY (reTS h9_veh_buggy, type 4; mp.dll change 85; its model export-weapons\\strategy\\vehicles\\buggy): 8.9.7's stock Buggy. Wheeled, 3 t, the chassis's 900 at a third of its weight: 975 a second, the fastest, and quick off the mark (560 a second squared) and to stop; 32 degrees of steering. Hull 400 and one front plate: 550 in all; bullets do half (8.1). Seats: 1 Driver (fires nothing), 2 Gunner on the ring MG (33 a round, 9 a second; the ring turns 150 degrees a second, the MG 75, -10 to +50). Both seats are OPEN (8.1): a round that strikes a rider (within 14 units of the line from his seat up to his eye) hurts him and not the buggy, and a blast reaches him; riders in closed seats stay safe. The model shows its crew while their seats are taken (bodyparts: pev-&gt;body = driver + 2 x gunner), and bounces on its long springs after a landing harder than 280 a second. Built at the factory (.request buggy, 136 credits; St_ChassisType: the buggy chassis is reTS's buggy), and by an admin's amx_st_vehicle buggy. Its sounds: buggy_idle.wav and buggy_rev.wav (a small petrol engine), tools\\make-vehicle-sounds.py. THE ARTILLERY (reTS h9_veh_arty, type 5; mp.dll change 86; its model export-weapons\\strategy\\vehicles\\arty): 8.4 and 8.9.7's stock Artillery, SELF-PROPELLED (simpler to drive to a firing spot and away than a towed piece, and one vehicle for the factory's caps): a wheeled 6x6, 383 a second, hull 1000 and 1/1/1 plates (1600), a howitzer in a gun house at the rear. Seats: 1 Driver, 2 Gunner.
 
 - DEPLOY: Q (or the middle mouse) for its driver or gunner, or st_vehicle_act(id, "deploy"), standing still: st_arty_deploy (6) seconds to lower the two legs and the spade, the same to pack up; from the first moment of a deploy to the end of a pack-up it cannot move (turning back halfway goes from where the legs are). Not deployed, the gun rests in its travel lock over the cab and cannot fire.
 - TARGET: its gunner's own aim (the point he looks at, within his sight; not the sky) or one of the side's MARKS: the commander's attack marks (st_arty_radar 1: not these) and the players' order marks (st_units' dots: the spotters'). attack2 picks the next (his aim, then each mark in slot order). st_vehicles hands reTS the side's marks as they change (h9_veh_marks).
@@ -1145,6 +1158,7 @@ Tests: vehicle_drive_test.cpp TestBuildings (a base of four buildings on Rustwat
 - THE BLAST: st_arty_damage (300) within st_arty_radius (400), whole to a quarter of the radius, then down to nothing (the Mech rocket's falloff, TSExplosion); a double burst, a column of smoke and earth, the ground shaking for those within three radii; the kill feed's "Artillery". Firing: the flash, smoke out of the brake, dust off the ground, the report heard far, the crew's and those near's screens shaken, the recoil; the reload's sound before the next. Its gunner's HUD: the legs' state, his target and its kind, the range, the flight or why it cannot fire, and where the shells will land marked on the ground with the splash's ring.
 - The commander builds it at a factory once Ballistics is researched (.request artillery, 700 credits; cap 2). Its sounds: arty_idle, arty_rev, arty_fire, arty_whistle, arty_impact, arty_deploy, arty_reload. An RCBot in its gunner's seat fires at what it aims at (its own aim) when in range.
 - A vehicle's top speed is now always a whole eighth (WireTop), as H9VehSt carries it: a top that was not (the artillery's, many a factory design's) had its driver's client corrected now and then.
+
 HEAT, AMMUNITION, STALLS, WEAPON GROUPS (8.9.2, 8.9.4 to 8.9.6; mp.dll change 87; h9_vehicle_calc.h Heat, HeatShot, HeatTick, Rearm, StallChance, RestartChance, GroupFire, NextGroup; every rule a cvar of st_vehicles' that reTS reads):
 
 - HEAT (st_veh_heat): every shot adds its weapon's heat (an MG 0.4, the cannon 18, the artillery gun 20), full throttle st_veh_throttle_heat (2) a second (a Performance engine's twice), and the vehicle sheds its heat out a second (the buggy 15, the APC, the tank and the truck 12, the artillery 10; a factory design's chassis and engine: the key "heatout"). At st_veh_heat_warn (80) the crew's heat bar flashes and a tone sounds; at 100 it OVERHEATS: steam, the engine cuts out, for st_veh_overheat_time (4) seconds no seat fires and it cannot move; then it comes back with 40. An MG alone never overheats; a cannon fired flat out does after its sixth shot.
@@ -1152,28 +1166,32 @@ HEAT, AMMUNITION, STALLS, WEAPON GROUPS (8.9.2, 8.9.4 to 8.9.6; mp.dll change 87
 - STALLS (st_veh_stall): a hit that gets through the REAR armour into the hull has the engine's stall chance (5%; a design's engine: the key "stall", a Performance engine 15%), and any hit into the hull of a vehicle under a third of its health st_veh_stall_damaged (15%). Stalled, the engine is out: it rolls on and slows, a wheeled one still steers, every seat still fires; the driver's client is told (H9VehSt's flag 4) and holds it too. After st_veh_stall_time (3) the starter turns every 1.2 s (and at once on h9_veh_act restart) and catches with st_veh_restart (50) percent, more on a sound hull, less on a wrecked one; the crank and the catch are heard.
 - WEAPON GROUPS: in a seat with two guns (the tank's when he lays the turret) F picks what attack fires: the first (attack2 the second), the second (attack2 the first), or both (attack2 the second).
 - For the menus: h9_veh_act group / restart; st_vehicle_act(id, "group"|"restart"), st_vehicle_rearm, st_vehicle_fix, st_vehicle_status (heat, stalled, overheated, each gun's rounds). pev fuser1 the heat, vuser1 and vuser2[0] the rounds of weapons 0 to 3, vuser2[1] bits 1 stalled, 2 overheated.
-TRACK AND TYRE MARKS (client.dll item 198; the client's alone, no server cost): every vehicle in view leaves dark marks on the ground behind it: a tracked one's two tracks as links dark and light in turn (a segment every 7 units, 32 wide), a wheeled one's rear tyres as soft ribbons (every 12 units; the buggy's narrower). A segment is laid only where the point is within 14 units of floor (none in the air or over a ledge, none on a wall), so a vehicle standing still leaves nothing and a tank pivoting scrubs its tracks round. All the vehicles' marks share one ring of 2400 segments (the oldest go first); each is whole for most of cl_h9_veh_marks_life (30) seconds and fades over the last six; none is drawn past 4500 units. One trace a segment; drawn through sprites/ombra.spr as the rally's marks are (h9_racefx_calc.h PlaceSegment). cl_h9_veh_marks 0 turns them off. THE MENUS (st_vehicles' rows in the Strategy window and the E menu, include\st_menu.inc; 15.8):
+
+TRACK AND TYRE MARKS (client.dll item 198; the client's alone, no server cost): every vehicle in view leaves dark marks on the ground behind it: a tracked one's two tracks as links dark and light in turn (a segment every 7 units, 32 wide), a wheeled one's rear tyres as soft ribbons (every 12 units; the buggy's narrower). A segment is laid only where the point is within 14 units of floor (none in the air or over a ledge, none on a wall), so a vehicle standing still leaves nothing and a tank pivoting scrubs its tracks round. All the vehicles' marks share one ring of 2400 segments (the oldest go first); each is whole for most of cl_h9_veh_marks_life (30) seconds and fades over the last six; none is drawn past 4500 units. One trace a segment; drawn through sprites/ombra.spr as the rally's marks are (h9_racefx_calc.h PlaceSegment). cl_h9_veh_marks 0 turns them off. THE MENUS (st_vehicles' rows in the Strategy window and the E menu, include\\st_menu.inc; 15.8):
 
 - IN A SEAT, the window's Team tab (the commander's: the Vehicles tab's "Side's vehicles" page) starts with "Your &lt;vehicle&gt;" and its state (health, heat, the rounds of its emptiest gun as a share, stalled / overheated / deployed), then what his seat can do: Deploy / Pack up (the artillery's driver and gunner), Next target and Fire at your aim (the artillery's gunner, deployed; the note says his aim or which mark of how many), Weapon group (a seat with two guns: what attack fires now), Restart engine (the driver, only while it is stalled). The keys in the seat do the same (Q, attack2, F).
 - THE COMMANDER's Vehicles tab has "Side's vehicles" first (how many stand, how many are stalled or overheated): a page of each vehicle of the side, its health the bar, its heat, rounds and state, how many aboard; a click says where it is. (st_factory now lists one design under Order beside Every design, so the page keeps its twelve rows.)
 - E ON A VEHICLE: a "State" line, and for an ENGINEER of its side "Rearm a quarter" (8.9.4): a quarter of each gun's load (a walker's rounds and rockets too), once every tsm_eng_cooldown (30) seconds an Engineer, standing at it; the row says when his pack is ready again, or "full".
 - For the rows: pev impulse on a vehicle (reTS, mp.dll change 88): bits 0..15 each seat's weapon-group mode, 16..19 the artillery gunner's target (0 his aim, else a mark's slot + 1), 20..27 the seats that have two guns.
-THE ARTILLERY'S RECOIL BY ITS ELEVATION (mp.dll change 89): laid high, a full recoil drove the breech down through the gun house's floor. It now has four fire sequences (export-weapons\strategy\vehicles\arty\build\arty.mjs): the barrel recoils 36 under 14 degrees, 18 to 22, 6 to 32 and 2.5 above, each the room its band leaves at its top, the hull and the legs rocking the harder the less the barrel takes; reTS plays the band's (h9_vehicle_calc.h FireSeqFor; the preview smak_fire_elev.png shows each at its band's top and at 70). THE COMMAND SEAT (15.7, the owner's word): h9_veh_truck has a fifth seat, "Command" (ROLE_HQ: closed, fires nothing, in the cab behind the front seats). The commander in his top-down view sits in it (st_command seats him and puts him out); it is never the use key's nearest seat, no seat key goes to or from it (the seat keys are 1-4 still, KeySeats), no AI takes it, and in it his client does none of a seat's (its camera, HUD and keys are the command view's) but flash the view's red edge when the truck is hit. A destroyed truck kills him with its crew. THE MECH WALKER (8.5; st_mech.amxx, GPL; no reTS entity, no new model): the Mech as a vehicle, never a class here. A walker stands in the world as the Mech's own model of its side (mech_msr_bot, mech_ins_bot; neutral mech_bm_bot), an entity of class h9_veh_walker that st_vehicles keeps in its table (type 7: its side, health, pilot), so the radar, the caps, the factory and st_menu's context menu ("Drive") take it as a vehicle.
+
+THE ARTILLERY'S RECOIL BY ITS ELEVATION (mp.dll change 89): laid high, a full recoil drove the breech down through the gun house's floor. It now has four fire sequences (export-weapons\\strategy\\vehicles\\arty\\build\\arty.mjs): the barrel recoils 36 under 14 degrees, 18 to 22, 6 to 32 and 2.5 above, each the room its band leaves at its top, the hull and the legs rocking the harder the less the barrel takes; reTS plays the band's (h9_vehicle_calc.h FireSeqFor; the preview smak_fire_elev.png shows each at its band's top and at 70). THE COMMAND SEAT (15.7, the owner's word): h9_veh_truck has a fifth seat, "Command" (ROLE_HQ: closed, fires nothing, in the cab behind the front seats). The commander in his top-down view sits in it (st_command seats him and puts him out); it is never the use key's nearest seat, no seat key goes to or from it (the seat keys are 1-4 still, KeySeats), no AI takes it, and in it his client does none of a seat's (its camera, HUD and keys are the command view's) but flash the view's red edge when the truck is hit. A destroyed truck kills him with its crew. THE MECH WALKER (8.5; st_mech.amxx, GPL; no reTS entity, no new model): the Mech as a vehicle, never a class here. A walker stands in the world as the Mech's own model of its side (mech_msr_bot, mech_ins_bot; neutral mech_bm_bot), an entity of class h9_veh_walker that st_vehicles keeps in its table (type 7: its side, health, pilot), so the radar, the caps, the factory and st_menu's context menu ("Drive") take it as a vehicle.
 
 - IN: the use key on it (the game's own use, as a door: st_menu passes a tap on, a hold opens its menu). It is ARP_H9Mech's climb_in without the roleplay: his kit is taken (each weapon's state kept), his health and armour kept; he stands where it stood and IS the Mech: its health (st_mech_health, 300), every hit x st_mech_resist (0.25; the laser rifle and the red laser MG42 x tsm_mech_laser_mult first), st_mech_speed (0.60) of the run speed, the M60E3 (32) with what is left in it and the rocket launcher (41, ts_mechrocket's 4-rocket salvo) with its rockets, reTS's mark in pev fuser4 (no drop, no disarm, no death scatter). The Mech's model is drawn on him for everyone (over the class model the match mode enforces) in the skin its health asks for (ts_mechwarrior's tsm_mech_wear rule); pev model names it, so the match mode's Mech code gives him the Mech's steps, hum, minigun view, flash and tracers and no pick-ups. ts_mechwarrior's effects, ported: the thruster while he stunts or super-jumps, the ring of dust where he lands hard, sparks and smoke under tsm_mech_smoke percent. The Apollo RP mech's power-on and power-off sounds.
 - OUT: the use key again (on the ground, a free place beside him): the walker stands where he stood with its health, rounds and rockets; his own health, armour, model and kit come back. A pilot killed: the walker explodes (its debris, his side's soldier thrown out dead) and is gone. A pilot who leaves: it stands where he was. A standing walker can be shot (x st_mech_resist) and explodes at 0; the Sapper's Torch repairs it (st_vehicle_repair).
 - Built at a factory once Walker Program is researched: the stock Walker (8.9.7: 530 credits, cap 2), nothing to design or refit (St\_DesignCheck takes the stock design alone). An AI side's bots pilot it with st\_ai\_walker 1 (3.8). amx\_st\_walker [side] for an admin. Natives st\_walker\_spawn, \_board, \_leave, \_remove, \_rearm, \_repair, \_ammo (st\_api.inc); st\_vehicles' own natives route walkers to them. ARP's mech (ARP\_H9Mech.sma) is untouched: st\_mech does nothing off h9\_st\_ maps.
+
 8.10.12 As built: which vehicles a map offers, their price, caps and models
 
 - OFFERED: st_veh_allow is a list of words (buggy apc light tank heavy artillery transport gunship walker; "all" or empty: every type); st_veh_allow1 / st_veh_allow2, when not empty, replace it for that side. A type not listed is hidden from the factory's lists, the Designer and requests; a saved design of it shows as unavailable and stays in the library.
 - PRICE: every design's price times st_veh_cost_scale times st_veh_cost_&lt;type&gt; (the same words). Refits are priced from the same numbers.
 - CAPS: st_veh_max_&lt;type&gt; 0 keeps the game's cap (8.1), a number replaces it, -1 removes it. st_veh_max_tanks (4) holds the three tank types together; st_veh_max and st_veh_scale the side's total. 0 switches either off. At most 64 vehicles and wrecks exist at once whatever the caps say.
-- MODELS (st_vmod.amxx): st_veh_model_&lt;type&gt; and st_veh_wreck_&lt;type&gt;, with 1 or 2 after the type for one side. Named in ts_strategy.cfg or the map's mapconfig when the map loads, each is checked against the type's profile and precached; one that fails is logged and the stock model stays. docs\strategy\STRATEGY_VEHICLE_MODELS.txt is the guide.
+- MODELS (st_vmod.amxx): st_veh_model_&lt;type&gt; and st_veh_wreck_&lt;type&gt;, with 1 or 2 after the type for one side. Named in ts_strategy.cfg or the map's mapconfig when the map loads, each is checked against the type's profile and precached; one that fails is logged and the stock model stays. docs\\strategy\\STRATEGY_VEHICLE_MODELS.txt is the guide.
+
 8.11 As built: the helicopter's flight (M4's feasibility spike) A helicopter flies in this engine and this mod: reTS's h9\_veh\_heli, type 6, a STAND-IN transport (a box model with a main and a tail rotor bone; six seats: 1 Pilot, 2 Co-pilot, 3-4 Door gunners, 5-6 Passengers). A door gunner has an MG of his own, fired along his look as the tank commander's is (33 a round, 9 a second, 60 down to 20 up; left door and right); the others fire nothing. It is one more type of the vehicle framework (8.10), so its seats, the use key, the crew's HUD, damage by facing, the wreck and every h9\_veh\_ command and st\_vehicle\_ native are the framework's own. Hull 600 and plates 1/1/0: 1,050 in all; bullets do half (8.1: light). Admins: amx\_st\_vehicle heli [side] at the aim. mp.dll change 115, client.dll item 220. FLOWN IN THE ENGINE ONLY FROM THE SERVER'S SIDE so far (8.11.6): nobody aboard, no pilot's client. No player has flown it yet.
 
 8.11.1 The controls (the assist: anyone can fly it with a mouse and a keyboard) The mouse looks, and the nose turns to where you look (115 degrees a second at most). W / S: nose down / up, it flies forward / back. A / D: it banks and slides left / right. Jump: up (420 a second). Duck: down (360 a second). No key: it brakes itself to a hover and keeps its height. R: the camera, behind it (cl_h9_heli_chase 1, the default for a helicopter) or the seat's eye. Use: out (in the air too: you fall). Taking off: the rotor needs four seconds from a stop (it starts when a pilot sits down); then hold jump. On its skids it stays down, whatever else is pressed, until jump. Landing: hold duck: it levels itself and slows its descent near the ground (a flare), and touches down unhurt, on a slope and across a roof's edge too; let go once it is down. Lifting off a slope it drifts downhill about a body's width.
 
-8.11.2 The flight model (reTS: dlls\h9_heli_move.h, no engine in it; the numbers are its Spec) Under the assist nothing moves it but lift along the rotor's axis, gravity (800) and drag by the body's own axes; the assist only turns keys into an attitude and a collective. So:
+8.11.2 The flight model (reTS: dlls\\h9_heli_move.h, no engine in it; the numbers are its Spec) Under the assist nothing moves it but lift along the rotor's axis, gravity (800) and drag by the body's own axes; the assist only turns keys into an attitude and a collective. So:
 
 - INERTIA. The attitude follows the keys as a critically damped spring (no overshoot; about half a second to lean 27 degrees), the blades follow the collective over 0.22 s, and speed builds and bleeds by thrust against drag: 0 to 750 in 3 s, about 1,050 flat out (the buggy does 975), 6 s to stop.
 - It weathercocks: drag is three times stronger sideways than ahead, so the flight comes round to the nose in a turn, and it banks into a turn at speed.
@@ -1183,6 +1201,7 @@ THE ARTILLERY'S RECOIL BY ITS ELEVATION (mp.dll change 89): laid high, a full re
 - THE FENCE (h9_heli_fence 1): it is held inside the players' clip round the map, 270 units short of it. The server finds the clip as the helicopter spawns (a body traced four ways out at the ceiling's height) and sends it in H9HeliSt, so the pilot's client flies the same. It may fly toward the fence at 0.6 of the room left a second at most, so it slows from about 1,700 units off and stops there; past it, it is brought back. The pilot is told once in 5 s: "The edge of the battlefield: turn back".
 - MEN (the server's alone; they do not stop it): the turning rotor does 200 to a man it touches (a man stands upright under the disc of one on level ground; a rise, a slope or a nose down brings it to him), the hull coming down or flying into him does what a ground vehicle of its mass does at that speed; each at most once in 0.4 s. Both throw him aside. Its own side is thrown and not hurt unless friendlyfire is on.
 - It meets the map, its brushes, Strategy's buildings and other vehicles (three boxes along the body, four rotor-tip rays, a line down under each box). The assist flies by the lowest of the three boxes, so that the nose or the boom over a roof is flared for as the skids are.
+
 Frame rate: a command longer than 16 ms is flown in equal parts, and every lag is stepped exactly, so 20 and 250 frames a second fly the same flight within 0.3% of its length.
 
 8.11.3 Crashes Onto its skids, upright (within 35 degrees), or level on its belly (within 8 degrees: the nose's or the boom's box on a roof's edge, where it then stands): unhurt under 300 a second down, then 1.4 a unit a second over; destroyed from 800. Into anything else (a wall, a roof from below, the ground nose first, boom first or on its side): unhurt under 110, 2.2 a unit over, destroyed from 720, and it bounces off with a quarter of the speed. Sliding on its skids faster than 240: 0.8 a second for each unit over. A rotor tip in the map: 420 a second, a shove away, and the rotor slows. The damage is the framework's (the facing it struck with, plates then hull), blamed on the pilot. Destroyed in the air, the wreck falls, turning and trailing smoke, and lies where it lands.
@@ -1194,6 +1213,7 @@ Frame rate: a command longer than 16 ms is flown in equal parts, and every lag i
 - The wire rounds nothing (floats as they are), so while the two agree they agree to the bit and there is never a correction: none in five minutes of flying at 30,000 -30,000 2,000.
 - EVERYONE ELSE sees the entity as any vehicle (8.10.3's cl_h9_veh_lerp): its place in eighths of a unit to +/-32,768 and its angles in 16 bits, drawn between its packets.
 - The rotor is a sequence played at the rotor's speed (sent again only when the rate steps by a sixteenth); its loop's pitch and loudness change at most every 0.15 s.
+
 8.11.5 What it costs (measured: heli_test measure, and delta.lst's widths) Bandwidth, each helicopter in flight:
 
 ```text
@@ -1222,7 +1242,7 @@ Frame rate: a command longer than 16 ms is flown in equal parts, and every lag i
     needs the same fence (8.11.7).
 ```
 
-8.11.6 Tests and tools dlls\tests\heli_test.cpp (138 checks; no game): the hover (a minute within a unit), every key, no overshoot, the look's rate, the cushion, a duck-held landing unhurt, a slope, the rotor's and the ceiling's limits, the downwash, the engine out with nobody and with a pilot, every crash threshold, into a wall, tips on a wall, a run-on landing, a roof's edge (found in the engine, below); the same commands the same body bit for bit; six frame rates; prediction with 80 and 250 ms of ping at the origin and at 30,000 (no correction; a shove, a lost command and a teleport corrected and eased); the wire; the look through the command's field; anyone else's view; the far corner. "heli_test measure" prints 8.11.5's numbers; "heli_test csv" with tools\strategy\heli_plot.py draws a flight (export-weapons\strategy\previews\heli\flight_telemetry.png). The stand-in model: export-weapons\strategy\vehicles\heli\build\heli.mjs (previews beside the plot). Its rotor's loop: tools\make-vehicle-sounds.py (heli_rotor.wav). In the game without a client (the server's console): h9_heli_spawn &lt;x&gt; &lt;y&gt; &lt;z&gt; [yaw] [side] puts one down, h9_heli_fly &lt;helicopter&gt; &lt;buttons&gt; [look yaw] flies it with nobody aboard as a pilot holding those keys would, h9_heli_demo &lt;helicopter&gt; flies a minute's set flight, and h9_heli_state &lt;helicopter&gt; says in one line where it is, how it flies, what a step costs (traces and all) and who last hurt it. FLOWN SO, on a -dedicated server on h9_st_rustwater (2026-12-18; the build before the roof's-edge change; nobody aboard, flown through h9_heli_fly, sampled through rcon):
+8.11.6 Tests and tools dlls\\tests\\heli_test.cpp (138 checks; no game): the hover (a minute within a unit), every key, no overshoot, the look's rate, the cushion, a duck-held landing unhurt, a slope, the rotor's and the ceiling's limits, the downwash, the engine out with nobody and with a pilot, every crash threshold, into a wall, tips on a wall, a run-on landing, a roof's edge (found in the engine, below); the same commands the same body bit for bit; six frame rates; prediction with 80 and 250 ms of ping at the origin and at 30,000 (no correction; a shove, a lost command and a teleport corrected and eased); the wire; the look through the command's field; anyone else's view; the far corner. "heli_test measure" prints 8.11.5's numbers; "heli_test csv" with tools\\strategy\\heli_plot.py draws a flight (export-weapons\\strategy\\previews\\heli\\flight_telemetry.png). The stand-in model: export-weapons\\strategy\\vehicles\\heli\\build\\heli.mjs (previews beside the plot). Its rotor's loop: tools\\make-vehicle-sounds.py (heli_rotor.wav). In the game without a client (the server's console): h9_heli_spawn &lt;x&gt; &lt;y&gt; &lt;z&gt; [yaw] [side] puts one down, h9_heli_fly &lt;helicopter&gt; &lt;buttons&gt; [look yaw] flies it with nobody aboard as a pilot holding those keys would, h9_heli_demo &lt;helicopter&gt; flies a minute's set flight, and h9_heli_state &lt;helicopter&gt; says in one line where it is, how it flies, what a step costs (traces and all) and who last hurt it. FLOWN SO, on a -dedicated server on h9_st_rustwater (2026-12-18; the build before the roof's-edge change; nobody aboard, flown through h9_heli_fly, sampled through rcon):
 
 ```text
     - took off after the rotor's four seconds and climbed at 420; hovered still on 0.60 of collective;
@@ -1249,14 +1269,15 @@ Frame rate: a command longer than 16 ms is flown in equal parts, and every lag i
 
 8.11.7 The decision, and what is next FEASIBLE. Nothing in the engine had to change: no engine patch, no delta.lst change, no new entity field. The big-world patch already carries a flying entity to +/-32,768. Risks, in order:
 
-- No player has flown it. From the server's side it flies in the engine as it does in the test, and the one difference found (a roof's edge) was a fault of the model, not of the engine. The pilot's prediction has run only in the test; the feel (the camera, the rates, the sounds) needs the owner's hands on it, and the numbers of the Spec are there to be tuned.
-- DONE: vehicles and buildings (mp.dll changes 140 and 146), men under it (8.11.2).
-- DONE: the map's fence (8.11.2).
-- PVS reach (8.11.5), and with it the anti-air balance: bullets do half, there is no missile yet.
-- A sped-up or stalled pilot: handled as for a driver (the command budget; with no commands for half a second it holds itself), but a pilot who disconnects in the air leaves an engine-out landing for his passengers.
+1. No player has flown it. From the server's side it flies in the engine as it does in the test, and the one difference found (a roof's edge) was a fault of the model, not of the engine. The pilot's prediction has run only in the test; the feel (the camera, the rates, the sounds) needs the owner's hands on it, and the numbers of the Spec are there to be tuned.
+2. DONE: vehicles and buildings (mp.dll changes 140 and 146), men under it (8.11.2).
+3. DONE: the map's fence (8.11.2).
+4. PVS reach (8.11.5), and with it the anti-air balance: bullets do half, there is no missile yet.
+5. A sped-up or stalled pilot: handled as for a driver (the command budget; with no commands for half a second it holds itself), but a pilot who disconnects in the air leaves an engine-out landing for his passengers.
+
 The transport helicopter (next, cheaper work): the art on the vehicles' library (a rotor bone and a blur disc swapped in at speed; the wreck), the seats' places and exits from rig.json, doors as a sequence, passengers who drop out at a hover (and fast-rope later), the cabin's load felt in the lift (Env.load is there), rotor-wash dust under it on the client (the height is known), the fence, hull and rotor against things, the factory's design and price (st_factory, the vehicles engineer's ST_VEH_HELI), bots as passengers (8.10.7's seats work as they are). The gunship: the same flight with its own Spec (lighter, quicker), a chin gun as the framework's turret (the gunner's seat lays it: TurretStepOf and Fire work on a helicopter unchanged, the muzzle rides the hull; the stand-in's door guns are rows of that same code; none has been fired in a game yet), rockets as the cannon's shell fired along the nose, heat and ammunition from M3's item 4, and an answer on the ground: the tank commander's MG and the MG tower are what could reach it today (untried); a guided missile is the open design question.
 
-8.11.8 The AI crew (mp.dll: dlls\h9_heli_pilot.h, no engine in it, and h9_heli_ai.h). NOT RUN IN A GAME YET. THE PILOT is a bot in the pilot's seat or an AI driver (h9_veh_aidriver: Strategy's soldier), told by h9_veh_pilot. h9_heli_pilot 0: no AI flies.
+8.11.8 The AI crew (mp.dll: dlls\\h9_heli_pilot.h, no engine in it, and h9_heli_ai.h). NOT RUN IN A GAME YET. THE PILOT is a bot in the pilot's seat or an AI driver (h9_veh_aidriver: Strategy's soldier), told by h9_veh_pilot. h9_heli_pilot 0: no AI flies.
 
 ```text
   go x y z [arrive] [share]   there, and hover.
@@ -1313,41 +1334,48 @@ The transport helicopter (next, cheaper work): the art on the vehicles' library 
 - THE FLASH AT THE MUZZLE (client.dll h9_vehflash.cpp; cl_h9_veh_flash 1, 0 none): each shot of a vehicle's gun sends H9VehFire (13 bytes, the PVS; an MG's every second round) and each game draws the fire at the barrel's end as it stands there: ahead, out of both sides of the brake, the light on what is near, then the smoke. By size: MG, light cannon, rocket, cannon, howitzer. It replaces TS's muzzle1.spr, too dark a brown to be seen on sand, snow or sky.
 - WHAT THE WHEELS THROW UP (client.dll h9_vehdust.cpp; cl_h9_veh_dust 2, 1 half, 0 none; cl_h9_veh_fx 0 none): behind both rear wheels or tracks of every ground vehicle that moves, by what lies there: snow white, sand and dirt in the colour of the map's own ground texture, spray on wet ground, nothing on bare concrete or metal. More with speed and weight, a little from a tank that pivots; nothing standing or in the air. It grows, thins and drifts with the wind, is lit as the ground is, and there is a cap for all vehicles together with less far away.
 - COST: an MG tracer is one TE_BEAMFOLLOW and one entity for dist/2000 seconds, to the muzzle's PVS; a tank shot is one broadcast TE_BEAMFOLLOW and four PVS TE_SMOKEs, once in 5.5 seconds. A message is sent in the frame after it was held back (a 0.01 s task: nothing begins a message inside a message's hook). Cvars: st_vfx_mg, st_vfx_cannon, st_vfx_bullets_max (ts_strategy.cfg).
-8.13 As built: vehicle friendly fire (cvar st_vehicle_ff, default 0; st_vff.amxx, include\st_vff.inc)
+
+8.13 As built: vehicle friendly fire (cvar st_vehicle_ff, default 0; st_vff.amxx, include\\st_vff.inc)
 
 - 0: nothing fired from a vehicle (hull and turret MGs, passengers' guns, the tank's shell and its splash, the artillery, rockets) and no vehicle's wheels hurt a teammate, a faction soldier of the side, a friendly vehicle and its crew, or a friendly building, sentry, tower or mech; a teammate's own weapons do nothing to his side's vehicles. 1: all of that hurts its own side. Live.
 - THE SIDE is the one the shot was fired for (a shell carries it), so a gunner who died, left or changed side changes nothing. An unmanned or AI gun follows the same rule. Shots still stop at friendly things and show their effects; only the damage goes, and a blocked hit pays no credits and counts no kill. A friendly hit let through with 1 is credited to the shell or vehicle: no player.
 - THE FIRER'S OWN SPLASH keeps the game's rules (it hurts him on foot, never the vehicle it was fired from). mp_friendlyfire still governs men's hand weapons against men. A vehicle blowing up is not its fire and is left as it was.
 - LIMIT: mp.dll is unchanged, and it never runs a friendly man down while mp_friendlyfire is 0, whatever st_vehicle_ff says.
 - An enemy's AI or unmanned vehicle gun now damages a sentry (before, only a man's or a monster's shot did).
+
 8.14 As built: anti-tank mines (st_mines.amxx; research 18)
 
 - A Combat Engineer lays one: "Lay a mine" in the Build tab, .mine, or st_mine on a key. He stands still 2.5 seconds; it costs 60 credits; 10 a side. On open level ground only, not near either base or another mine.
 - An enemy vehicle over it takes 400 to the belly, which wears the rear plates. Men, friendly vehicles and a helicopter in the air do not set it off. Any explosion beside it does.
 - The AI's drivers go round the mines their side's people saw (st_ai_mines, 3.8).
 - The other side sees it from 300 units; an Engineer of either side lifts it with the same command. Its own side gets the credits back.
-- It uses the demolition charge's model until a mine's own (models\h9\strategy\st_mine.mdl) is there. amx_st_mines [clear] lists them.
+- It uses the demolition charge's model until a mine's own (models\\h9\\strategy\\st_mine.mdl) is there. amx_st_mines [clear] lists them.
+
 8.15 As built: anti-air (st_aa.amxx, mp.dll; research 19)
 
 - THE ROCKET LAUNCHER (the Heavy's): with the research, the sight held on an enemy helicopter within 6000 units for 1.5 seconds locks. The rocket fired then follows it. The pilot hears and sees the lock. Looking away, losing sight of it or its flares end the lock.
 - A missile does 800: two bring down a transport, three a gunship. It turns 126 degrees a second, so a hard turn close by sheds it.
 - FLARES: every helicopter carries 2 charges (G in the pilot's seat), one back every 20 seconds.
 - mp.dll has the missile for the Anti-Air Tower too (h9_veh_missile). The Mech's launcher has no lock.
+
 8.16 The gunship (mp.dll and client.dll: h9_veh_gunship) Pilot: a salvo of 8 rockets, 4 from each wing. Gunner: the heavy MG under the nose. Two door gunners with an MG each. 1600 hull, lighter and quicker than the transport. Ordered at the Helipad (st_tech_gunship 1).
 
 - The plugins have it as vehicle type 8: seats and their menu rows, the side's gun rounds, anti-air locks it as it does a helicopter, nobody gets out of it in the air, AI soldiers ride it first and man its guns next (never the pilot's seat). st_gunship 0: none is made. A test: amx_st_vehicle gunship. Not seen in a game yet.
+
 8.17 As built: shells and bodies (mp.dll, cvar h9_veh_shell_gib, default 1)
 
 - Whom a tank's or artillery's shell or a rocket STRIKES and kills is blown apart: the gore's own pieces and blood, no body left whole. Of those killed close beside a shell (the inner quarter of its blast) three in four are. Farther off as any blast does it.
 - Players, bots and soldiers alike. h9_gore 0 leaves bodies whole, and a player's low violence settings show no pieces. A shield that keeps him alive keeps him whole. Kill credit is unchanged.
 - POINT BLANK: a man or a wall between the hull and the muzzle, in the barrel's line, is hit.
-8.18 As built: people and bots share the seats (st_seats.amxx, include\st_seats.inc)
+
+8.18 As built: people and bots share the seats (st_seats.amxx, include\\st_seats.inc)
 
 - TAKE A BOT'S SEAT (st_veh_take_bot_seat 1): the vehicle's E menu has a row for each seat a bot or soldier of your side holds. The bot moves to a free seat behind the wheel; with none it gets out and does not climb back for 20 seconds. Never a person's seat, never an enemy's vehicle; the command truck's wheel is the commander's. With the vehicle full, a TAP of E takes a bot passenger's seat. From another seat of the same vehicle you change places. A helicopter in the air puts nobody out.
 - PUT THE BOTS OUT (the same menu): every bot and soldier out.
 - CALL A CREW (st_veh_call 1): the side's nearest idle bots within st_veh_call_radius (1500) walk to the free seats and get in; the wheel stays yours. Bots under an order of the commander do not come. The side's people nearby are told and see an arrow over it (15 s). A bot gives up after 25 seconds or if the vehicle drives off, and gets out when you do. One call each st_veh_call_cooldown (10) seconds. With too few bots near the side's soldiers come too: they ride as passengers. A soldier at a turret's gun needs an mp.dll with h9_veh_aigunner (h9_veh_soldier_gun 1); without it soldiers only ride.
 - Commands: st_takeseat, st_botsout, st_crew; in chat .takeseat, .botsout, .crew.
-8.19 As built: supplies (st_supply.amxx, include\st_supply.inc; st_supply 0, the default, is off; not yet run in a game)
+
+8.19 As built: supplies (st_supply.amxx, include\\st_supply.inc; st_supply 0, the default, is off; not yet run in a game)
 
 - START: each side's home stock is full (st_supply_home_start 200, the cap st_supply_home_cap), and so is every building that stands as the match begins. The home base makes nothing by itself (st_supply_rate 0; a host may give it a rate).
 - MADE BY DEPOTS: each finished Supply Depot makes st_supply_depot_rate (12) a minute, st_supply_zone_pct (10) percent more for each zone held, up to what it holds; none while it is a frame, being razed or full. A depot in the home base makes them into the home stock. The commander is told when the home stock is under a quarter and his side has no depot.
@@ -1375,12 +1403,12 @@ The transport helicopter (next, cheaper work): the art on the vehicles' library 
       - Crates set down by hand lie st_supply_hand_secs (600); the AI drivers leave their own side's alone for st_supply_hand_wait
         (300). Nothing vanishes: with no room for another crate the load goes into the oldest ones.
       - On foot, looking at a crate or your side's supply truck close by, the screen says what it holds.
-  * ON THE MAP (client.dll, the full map and the MAP tab; own side only, only with st_supply 1): each place's stock beside its mark,
-    amber under a third, red and blinking when empty; the supply trucks with their load and where they go; the lost crates. On the
-    full map SUPPLIES is a panel of its own under the legend and TRUCKS one under the zones; the legend, the keys and the zoom are
-    lower then, with all their lines.
-  * SENT TO THE GAMES (for the map and the list): three ops of the message H9StRadar, only to a game whose
-    _h9st is "12", only its own side's, at most once a second.
+```
+
+- ON THE MAP (client.dll, the full map and the MAP tab; own side only, only with st_supply 1): each place's stock beside its mark, amber under a third, red and blinking when empty; the supply trucks with their load and where they go; the lost crates. On the full map SUPPLIES is a panel of its own under the legend and TRUCKS one under the zones; the legend, the keys and the zoom are lower then, with all their lines.
+- SENT TO THE GAMES (for the map and the list): three ops of the message H9StRadar, only to a game whose \_h9st is "12", only its own side's, at most once a second.
+
+```text
       11 SUPPLY     byte parts (1 first, 2 last), byte n (at most 18 a part), n x { short place (the building's handle as in BUILD,
                     0 the home stock), short amount, short cap, byte bits (1 depot, 2 low: a fifth or less, 4 empty, 8 makes none:
                     a frame or being razed), byte rate (a depot and home with a home depot: made a minute, 0 full; else used in the
@@ -1390,10 +1418,10 @@ The transport helicopter (next, cheaper work): the art on the vehicles' library 
                     none), byte driver (0 none, 1-128 a player, 255 a soldier) }. Every second while a truck lives, then once n 0.
       13 SUPCRATES  byte n, n x { short x, short y, byte amount, byte the side that lost it }: the side's own lost crates and the
                     enemy's it has found (a player within 1500 who sees one). Every second while any, then once n 0.
-  * The commander's click on a place sends "st_sup_send <place>": the next free truck goes there (once a second at most).
-  * For other plugins (st_api.inc): st_supply_places/place/from/trucks/truck/order/truck_buy/danger/price/check/take/give/crates/crate and the forwards
-    st_supply_delivered and st_supply_truck_lost.
 ```
+
+- The commander's click on a place sends "st_sup_send &lt;place&gt;": the next free truck goes there (once a second at most).
+- For other plugins (st_api.inc): st_supply_places/place/from/trucks/truck/order/truck_buy/danger/price/check/take/give/crates/crate and the forwards st_supply_delivered and st_supply_truck_lost.
 
 8.20 As built: the Helipad (st_build.amxx, building kind 16; not yet seen in a game)
 
@@ -1401,40 +1429,47 @@ The transport helicopter (next, cheaper work): the art on the vehicles' library 
 - Offered only while st_tech_heli is 1 (the default). It is the commander's: the command window's Base list, or Research, vehicles, truck (row 6). A deck 480 x 480, 4 high, that helicopters can set down on.
 - ORDERING (st_factory): a Transport helicopter (Rotor Flight) or a Gunship (Gunship Armament as well, one a side) is ordered at the side's finished Helipad alone, from the same vehicle list as the rest; without one the row reads "Needs a Helipad". Credits and supplies as for every design. It has its own queue, is made on the deck when it is free and waits while a machine stands there. The pad's E menu has "Order helicopter" and "Order gunship" (Request.. for a player who may only ask), with the price or why not; .request transport / gunship stay. A Helipad destroyed with orders open gives their price back; machines in the air fly on.
 - ON THE DECK (landed, still): repaired at st_depot_repair hp a second with a bar for the pilot, and rearmed as on a factory's pad. A flying machine is repaired, rearmed and refitted nowhere else.
+
 8.21 As built: the Anti-Air Tower (st_build.amxx, building kind 17; not yet seen in a game)
 
 - 500 credits, 1200 health, 30 s, st_aa_tower_max (2) a side. Needs a finished Barracks and Anti-Air research; an Engineer places it too. Offered only with st_aa 1 (st_aa.amxx loaded).
 - It takes the nearest enemy helicopter or gunship within st_aa_range that it can see (haze counts, flares hide), turns to it, locks for st_aa_lock_time (the crew is warned as the lock grows) and fires a guided missile (st_aa_damage), then another every st_aa_tower_reload (8) seconds while it holds it.
+
 8.22 Tracks shot off (st_vehicles.amxx, mp.dll)
 
 - A tracked vehicle loses a track only when that side's armour is 0, to shells, rockets, explosives, charges and mines that hit low. One off: about a third of its speed, and it pulls to that side. Both off: it cannot move. A piece of the track lies behind it, the HUD's figure shows the bare side, and a full repair at a depot puts it back too.
 - The crew is told. Fixed from outside with the Sapper's Torch, st_veh_track_fix seconds (8), an Engineer st_build_eng_rate times as fast; the torch starts over after a second away. The track on the side he stands at first.
 - mp.dll keeps the tracks in pev vuser2.y (64 left off, 128 right off) and takes "h9_veh_track &lt;ent&gt; &lt;0 left|1 right&gt; &lt;0|1 off&gt;". An AI commander's gunner (a bot) gets out to fix one when no enemy it knows of is near, with both off also under fire, while the vehicle stands (not run).
+
 8.23 The satchel charge and the light rocket launcher (st_antiveh.amxx; both on by default since 22 Dec 2026, not tried in a game; 0 turns it off)
 
 - Both are taken at the side's Armory (E on it, or st_take_satchel / st_take_rocket beside it), paid from the pool, never into the respawn reserve. No research, any class. Lost at death.
 - CLASS KIT, free, at every spawn and class change, once a life: a Combat Engineer has st_satchel_kit (1) satchels; a Heavy has the light launcher with 1 rocket loaded and 1 spare (st_rocket_light_kit 1), or, once Anti-Armour Rockets is researched, the four-rocket launcher with 4 spare in its place, never both. A second satchel and the light launcher's full spares are bought at the Armory, as is either by a man of any other class. No item while st_satchel / st_rocket_light is 0. A re-arm at the Armory gives the launcher again (as it refills every gun). A bot Engineer carries his satchel unseen and sticks it on an enemy vehicle or building he stands beside, with nobody of his own side within the blast; he goes there by himself and runs from it (14.14); a bot Heavy is given his launcher only with an rcbot that aims it at vehicles (the cvar rcbot_st_rockets above 0; the built rcbot_mm.dll has it, on by default since 22 Dec 2026, 0 turns it off). Rules tested; not tried in a game.
 - SATCHEL (st_satchel 1): 150 credits, two carried. st_satchel (say .satchel) sticks it to the vehicle, wall or building looked at within 96 units, else throws it a short way. Off after 12 s, or at st_satchel_fire. 700 to a vehicle, 400 to a building, 200 to men close by. It beeps and blinks; the crew is told, bots aboard get out (not from the air). An enemy Combat Engineer takes it off with st_satchel (3 s). The kill feed says "Satchel". Own side's: only with st_vehicle_ff 1.
 - LIGHT ROCKET (st_rocket_light 1): 100 credits, one loaded and 2 spare, 400 a rocket, 8 s to reload, filled for 40, no lock-on. Offered only while mp.dll has the cvar h9_rocket_light_has; the command "h9_rocket_light &lt;player&gt; &lt;0|1&gt;" gives him the launcher (1 again fills it, 0 takes it). It is never dropped, and not given beside the big launcher or a Barrett, whose rounds it shares.
-- IN THE HAND (weapon 51 of mp.dll and client.dll, group 1 of the weapon bar): a carried satchel is a weapon of its own. Attack sticks or throws it, attack2 sets off all of his. With none carried and some still out he holds the detonator alone; with none out either it leaves his hand. Exists while models\h9\v\_, p\_ and w\_satchel.mdl are there (h9\_satchel, the library's, says 1). st\_antiveh tells the library "h9\_satchel\_set &lt;player&gt; &lt;count&gt; &lt;select|place|fire|-&gt; &lt;out&gt;". A charge wears w\_satchel.mdl, its back on what it is stuck to, and turns with a vehicle. Never for a bot.
+- IN THE HAND (weapon 51 of mp.dll and client.dll, group 1 of the weapon bar): a carried satchel is a weapon of its own. Attack sticks or throws it, attack2 sets off all of his. With none carried and some still out he holds the detonator alone; with none out either it leaves his hand. Exists while models\\h9\\v\_, p\_ and w\_satchel.mdl are there (h9\_satchel, the library's, says 1). st\_antiveh tells the library "h9\_satchel\_set &lt;player&gt; &lt;count&gt; &lt;select|place|fire|-&gt; &lt;out&gt;". A charge wears w\_satchel.mdl, its back on what it is stuck to, and turns with a vehicle. Never for a bot.
 - THE LIGHT LAUNCHER has its own model and icon; its reload is seen in the last 3 of its 8 seconds. Soldiers hold both launchers on the shoulder; a Mech keeps its own hold.
 - Bots on foot use either launcher while rcbot_st_rockets is 1 (rcbot-patch CHANGE 38 and 49), and run from a satchel (14.14). Not tried in a game.
-8.24 As built: the parachute (reTS: pm_shared\h9_parachute.h, dlls\h9_parachute.cpp, client.dll h9_parachute_view.cpp)
+
+8.24 As built: the parachute (reTS: pm_shared\\h9_parachute.h, dlls\\h9_parachute.cpp, client.dll h9_parachute_view.cpp)
 
 - Everybody on a Strategy map has one, free. Falling, with st_parachute_height (400) units under his feet, HOLD jump: it opens, brakes in about 0.4 second and falls at st_parachute_speed (200) units a second, steered with the movement keys (up to 250). Letting go closes it; again after one second, if he is still high enough. It closes on the ground, in water, on a ladder and in a seat.
 - After getting out of a vehicle: not for 0.4 second, and jump must be pressed anew. A landing under it hurts nobody. Lower than the limit nothing about jump, wall moves or falling is different.
 - He may shoot; the spread is 1.8 times as wide. The canopy stops no bullet. Bots open it by themselves.
 - The server decides whether it may open (the physinfo key "para": the speed, 0 no, less than 0 open without a key) and both sides' player movement does the rest, so his own game predicts it. H9Para (2 bytes) tells the others, again each second in the PVS.
-- Seen: models\h9\strategy\st_parachute.mdl, skins 1 and 2 for the two sides, the pale skin 0 tinted for any other; heard: h9\strategy\para_open.wav (tools\make-para-sound.py). "Hold SPACE: parachute" stands on the screen while it can open.
+- Seen: models\\h9\\strategy\\st_parachute.mdl, skins 1 and 2 for the two sides, the pale skin 0 tinted for any other; heard: h9\\strategy\\para_open.wav (tools\\make-para-sound.py). "Hold SPACE: parachute" stands on the screen while it can open.
 - st_parachute 0: none. Test: parachute_test. AI soldiers (not bots) have none.
-8.25 The helicopters' damage and voices (client.dll h9_helifx.cpp; sounds by tools\make-vehicle-sounds.py)
+
+8.25 The helicopters' damage and voices (client.dll h9_helifx.cpp; sounds by tools\\make-vehicle-sounds.py)
 
 - Under two thirds of its health a helicopter trails light smoke, under one third thick dark smoke with sparks from the engine and the tail; burning, it is black. The smoke follows its path. The transport and the gunship have their own places for it.
 - The turbine leads on the ground and at a slow rotor; the blades grow louder in a climb and at speed. A start, a shutdown, a rough engine under one third, and a tone for the crew under a fifth. The gunship is deeper. Heard further than a ground vehicle, muffled inside. cl_h9_heli_sounds 0: the blades alone.
 - THE GUNSHIP'S CHIN GUN follows its gunner's look: 90 degrees to each side, 50 down, 5 up.
+
 8.26 The supply truck (mp.dll: h9_veh_supply, type 9)
 
-- A driver and one beside him, no weapons. 10 t, hull 4000, top speed 320, slower to start and turn than the command truck. The model shows its load, empty to full (pev fuser4, 0 to 3). Blown up, it throws crates about. Without models\h9\strategy\st_supply.mdl it wears the command truck's body.
+- A driver and one beside him, no weapons. 10 t, hull 4000, top speed 320, slower to start and turn than the command truck. The model shows its load, empty to full (pev fuser4, 0 to 3). Blown up, it throws crates about. Without models\\h9\\strategy\\st_supply.mdl it wears the command truck's body.
+
 8.27 The Anti-Tank Gun (st_build.amxx, building kind 19; mp.dll change 164, client.dll item 344; compiled and its rules tested, not tried in a
 
 ```text
@@ -1467,7 +1502,7 @@ The transport helicopter (next, cheaper work): the art on the vehicles' library 
 
 ## 9. THE ORBITAL LANCE (laser barrage)
 
-AS BUILT (M4: st_lance.amxx, include\st_lance.inc; client.dll items 210 to 214; tools\make-lance-sounds.py, tools\strategy\lance_sprite.py)
+AS BUILT (M4: st_lance.amxx, include\\st_lance.inc; client.dll items 210 to 214; tools\\make-lance-sounds.py, tools\\strategy\\lance_sprite.py)
 
 ```text
   WHO, WHERE
@@ -1532,7 +1567,7 @@ AS BUILT (M4: st_lance.amxx, include\st_lance.inc; client.dll items 210 to 214; 
 - The kit window, an H9 VGUI window, opens at the countdown, at death (for the next spawn), at an Armory and on .loadout.
 - CLASSES ARE PICKED ONLY THERE (its Loadout tab). ts_matchmode's siege class menu never shows on a Strategy map, with the match mode as it is on main: it offers that menu only to someone on a side without a class in its record (or to anyone under tsm_classchange 1), so st_loadout keeps every person's class in that record (tsm_set_class four times a second and at the round's start: the class he plays, else his last where his side has room, else the Assault), holds tsm_classchange at 0 for the map, and answers .class itself with the window. Before, the siege menu opened over the window and picked first (the owner's playtest, 2026-12-19).
 - A class picked before the match is in play (the lobby, the vote, the countdown) goes on at once, as the siege menu's pick in the freeze did; after that, at once at an Armory, else at the next spawn. One picked in the lobby is also the class the match's start puts him in.
-- THE TOOLS (the build tool, the construction kit, the medpack) are handed over by st_loadout a moment after the match mode's arm (tsm_armed), whatever he held left in his hands; the match mode's loadout takes no weapon past the launcher (41). They wear the side's hands (h9_customhands) as every other view model does: st_tools draws them from models\matchmode\&lt;set&gt;\h9\.
+- THE TOOLS (the build tool, the construction kit, the medpack) are handed over by st_loadout a moment after the match mode's arm (tsm_armed), whatever he held left in his hands; the match mode's loadout takes no weapon past the launcher (41). They wear the side's hands (h9_customhands) as every other view model does: st_tools draws them from models\\matchmode\\&lt;set&gt;\\h9\\.
 - "Apply now" takes the carried weapons off one by one (ts_takeweapon) and leaves the game's arsenal and the bare hands; it no longer strips the player whole, which left him unable to fire, switch weapons or use kung fu (the same playtest).
 - A changed kit applies:
 
@@ -1540,18 +1575,11 @@ AS BUILT (M4: st_lance.amxx, include\st_lance.inc; client.dll items 210 to 214; 
       - at your next spawn;
       - at once while you stand at an Armory (or in the base in the lobby);
       - at once at a Barracks only when you have just spawned there (within 5 seconds).
-  * CLASS CHANGE is allowed (unlike today's tsm match lock), alive or dead, anywhere: PICKING a class (or a kit option) is
-    saved at once and never refused for want of an Armory ("You are Medic from your next spawn", "You respawn as ..."). The
-    ARMORY is how a living player's loadout changes AT ONCE: standing at an Armory of his side, a picked class goes on in place
-    (tsm_set_class, the class's health, the kit and its tools given again, the model asked again; never a kill, a team change or
-    a respawn), also on walking up to an Armory with a class picked. Away from an Armory the window's Apply row is information
-    ("Next spawn"; clicking it repeats that it is saved). Class limits still apply (10.5).
-  * The INVENTORY is separate from ARP and adventure. A player's last kit for each class is saved per
-    server, under his havoc9.org id (or his userid if he is not signed in), in the st_loadout vault. It is
-    never touched by the ARP inventory, and the ARP inventory is never touched by it.
-  * Ammunition: each weapon comes with the clip count shown. An Armory or an engineer's E resupplies, as
-    the engineer does today.
 ```
+
+- CLASS CHANGE is allowed (unlike today's tsm match lock), alive or dead, anywhere: PICKING a class (or a kit option) is saved at once and never refused for want of an Armory ("You are Medic from your next spawn", "You respawn as ..."). The ARMORY is how a living player's loadout changes AT ONCE: standing at an Armory of his side, a picked class goes on in place (tsm_set_class, the class's health, the kit and its tools given again, the model asked again; never a kill, a team change or a respawn), also on walking up to an Armory with a class picked. Away from an Armory the window's Apply row is information ("Next spawn"; clicking it repeats that it is saved). Class limits still apply (10.5).
+- The INVENTORY is separate from ARP and adventure. A player's last kit for each class is saved per server, under his havoc9.org id (or his userid if he is not signed in), in the st_loadout vault. It is never touched by the ARP inventory, and the ARP inventory is never touched by it.
+- Ammunition: each weapon comes with the clip count shown. An Armory or an engineer's E resupplies, as the engineer does today.
 
 10.2 Kits by class Weapon ids are from [docs\\WEAPON_DAMAGES.txt](WEAPON_DAMAGES) / ts_weapon_info. "MSR / Ins" is the side split today's class lines already have. [R n] means research item n unlocks it. Clips are spare clips.
 
@@ -1631,9 +1659,11 @@ AS BUILT (M4: st_lance.amxx, include\st_lance.inc; client.dll items 210 to 214; 
         whose order is to attack one plants a charge as it stands at its wall, one every st_ai_charge_gap (40)
         seconds, three at most on one building at a time; a bot plants those of its kit. On the enemy command
         truck too, for half the damage; a truck that drives off leaves the charge behind.
-  * COMBAT SHIELDING (every class; research 14; st_shield.amxx, include\st_shield.inc; NOT YET RUN LIVE). Apollo
-    RP's worn field (docs\ARP_SHIELDING.txt) as a kit gadget: the same field, sounds and rules of the game
-    library (reTS dlls\h9_shielding.cpp), blue for side 1 and yellow for side 2.
+```
+
+- COMBAT SHIELDING (every class; research 14; st_shield.amxx, include\\st_shield.inc; NOT YET RUN LIVE). Apollo RP's worn field ([docs\\ARP_SHIELDING.txt](ARP_SHIELDING)) as a kit gadget: the same field, sounds and rules of the game library (reTS dlls\\h9_shielding.cpp), blue for side 1 and yellow for side 2.
+
+```text
       - Each spawn with it takes st_shield_cost (75) credits from the side's pool, in play only. A pool that is
         short keeps nobody from spawning: he spawns without it and is told. A kit changed in place (an Armory)
         gives none before the next spawn; changing away from it takes it off.
@@ -1650,14 +1680,12 @@ AS BUILT (M4: st_lance.amxx, include\st_lance.inc; client.dll items 210 to 214; 
       - Bots: st_shield_bots (25) percent of the spawns of a side's bots take it once it is researched; theirs is
         up from the spawn. The AI commander researches it late, with three refineries or more.
       - st_tech_shield 0: the research and the option are not shown and nobody has one.
-  * RESPAWN RADIO (Officer): see 11.2.
-  * THE MEDPACK (Medic; weapon 49, export-weapons\medpack; st_medic.amxx; AS BUILT 2026-12-18). H9's own field
-    medkit: an off-white hard case on a graphite frame held by a pistol grip, a green pulse display on top, a
-    status screen on its back, a window on a green nanogel vial and a green plus on each flank (a plus, not a
-    red cross: that emblem is protected), and a graphite emitter collar with a green ring and a chrome
-    injector nozzle at the front. Its model and its four sounds are original (SMAK and arithmetic). st_loadout
-    gives it to every Medic at each spawn (st_medpack_weapon 49), outside the kit's slots; like the torch it
-    exists on h9_st_ maps alone, is never sold or dropped, and bots never choose it.
+```
+
+- RESPAWN RADIO (Officer): see 11.2.
+- THE MEDPACK (Medic; weapon 49, export-weapons\\medpack; st\_medic.amxx; AS BUILT 2026-12-18). H9's own field medkit: an off-white hard case on a graphite frame held by a pistol grip, a green pulse display on top, a status screen on its back, a window on a green nanogel vial and a green plus on each flank (a plus, not a red cross: that emblem is protected), and a graphite emitter collar with a green ring and a chrome injector nozzle at the front. Its model and its four sounds are original (SMAK and arithmetic). st\_loadout gives it to every Medic at each spawn (st\_medpack\_weapon 49), outside the kit's slots; like the torch it exists on h9\_st\_ maps alone, is never sold or dropped, and bots never choose it.
+
+```text
       - LEFT CLICK on a wounded teammate (reTS looks along the aim, then with a head-sized hull, 96 units):
         a HEAL. RIGHT CLICK: a heal of himself at st_medpack_self (50) percent. E on a teammate (the
         Strategy UI's context menu) calls the same heal (st_medpack_heal; st_medpack_can_heal shows it).
@@ -1687,10 +1715,11 @@ AS BUILT (M4: st_lance.amxx, include\st_lance.inc; client.dll items 210 to 214; 
       - The game and the plugin meet through events\h9_stwork.sc only: a press is iparam2 3 (reTS plays it,
         st_medic reads it), and st_medic plays 4 START, 5 DONE, 6 STOP and 7 DENIED back for the clients
         (reTS cl_dll\h9_medpack_fx.cpp draws them).
-  * THE ENGINEER'S CONSTRUCTION KIT (SETTLED by the owner). The Engineer's kit menu (st_build_menu; until
-    the kit is a held weapon, .build) offers the DEFENCES, each placed with the same ghost as the
-    commander's buildings (green where it may stand, red where not, and why) and paid from the team pool
-    (never below st_respawn_reserve, nothing while the chair is empty):
+```
+
+- THE ENGINEER'S CONSTRUCTION KIT (SETTLED by the owner). The Engineer's kit menu (st_build_menu; until the kit is a held weapon, .build) offers the DEFENCES, each placed with the same ghost as the commander's buildings (green where it may stand, red where not, and why) and paid from the team pool (never below st_respawn_reserve, nothing while the chair is empty):
+
+```text
       - the SENTRY TURRET (st_sentry, 5.1: one of his sentry kits; E on it repairs, picks up or scraps
         it), at most st_eng_turret_max (6) a side, and not for an Engineer whose kit carries the ammo pack;
       - the match mode's TRANSPORTER PADS (.transporter: tpad_*, its pairs and teleporting), at most
@@ -1702,17 +1731,16 @@ AS BUILT (M4: st_lance.amxx, include\st_lance.inc; client.dll items 210 to 214; 
     match mode's, unchanged. The sentries and pads are registered with the core as buildings
     (ST_BLD_SENTRY, ST_BLD_PAD) for the radar, and do not count toward st_win_buildings (13.1). The
     commander's kit menu shows the base buildings first, the defences on its second page, and research.
-  * M1: the demolition charge is planted with .demo (st_demo) on the enemy building, frame or barricade
-    the Breacher aims at within st_eng_range, at once; its fuse beeps each second; it does st_demo_damage
-    to that building and the blast of a destroyed building round it. Holding E and the disarm come with
-    the held gadget.
 ```
+
+- M1: the demolition charge is planted with .demo (st_demo) on the enemy building, frame or barricade the Breacher aims at within st_eng_range, at once; its fuse beeps each second; it does st_demo_damage to that building and the blast of a destroyed building round it. Holding E and the disarm come with the held gadget.
 
 10.4 The Armory It is the only place, other than a spawn, to change kit or class during play. It also RESTOCKS: the kit armed again in full (every gun's spare clips, the throwables such as frags up to the kit's count, the class tools, the armour), the class's health and the Medic's medpack. On walking up, and again every st_loadout_resupply (30) seconds while the player stays; the cooldown is the player's, so walking away and back does not refill sooner. The note says what came back ("Armory: restocked M4A1 x3, Glock-20C x2, 1 frag; health and armour. Again in 30 s."). Gadget charges of the match mode's own pieces (the Engineer's turret) are not refilled here (owner, 2026-12-21; STRATEGY_FIX_LOG #25).
 
 10.5 Class caps per side (tsm_class_limits, raised by the core's player tiers) Assault no cap - Engineer 6 - Marksman 3 - Heavy 4 - Breacher 4 - Medic 4 - Officer 1 for every 8 players on the side (at most 4) - Recon 4. Strategy sets these at the countdown, in its own st_class_limits. The match-mode tiers then add to them as usual, but only to a cap above 0. The Assault is never capped, whatever the lists say: its row in the class list reads "no limit". THE BOTS' CLASSES (st_bot_classes 1; not yet run live). Each side's bots are a mix, about 18 in 100 Combat Engineers, 11 each Medics, Heavies and Breachers, 5 each Marksmen and Recon, the rest Assault, within the caps above. On a side of 32 bots: 6, 4, 4, 4, 2, 2 and
 
-- No bot is an Officer. People go first: with a person on the side one place of every capped class stays open, and when people take
+10. No bot is an Officer. People go first: with a person on the side one place of every capped class stays open, and when people take
+
 it a bot of that class changes at its next respawn. A class changes only before play or between two lives, so the body, the kit and the scoreboard agree. What the bots do with it: Engineers build at twice the pace, and the AI commander sends them to the frames first; Medics heal with the medpack (st_medpack_bots); Breachers plant their kit's demolition charges on enemy buildings they stand at; Heavies carry the M60E3, and after Energy Weapons some the Red Laser MG42. A bot Heavy is not given the rocket launcher: rcbot aims it at players and turrets only, and only with an M60 beside it. 0: every bot plays the class tsm_bot_class names, as in the other modes; that cvar is never changed. THE BOTS' KITS (the owner, 2026-12-22; seen in a 41 minute match with 40 bots: no foreign gun left). A bot carries its class's kit and nothing else. Until then two things gave it other guns: a bot that joined while the match was in play was armed by nobody (the match mode arms at the round's start and at the waves), and rcbot made every bot three guns of its own choice at each spawn. Now st_bots looks at each living bot once a second: one nobody armed this life is put on its class and armed where it stands, about a second after it stood up; one whose class was changed is armed again; a gun that is not its kit's is taken off and the kit's first gun put in its hands. rcbot makes none while its rcbot_kit_only is 1, which st_bots sets on Strategy's maps alone, and then a bot picks a gun up only when it has nothing to shoot with. A bot no longer throws a loaded gun away by mistake (RCBot CHANGE 45, not tried in a game), and an empty one stays on him: he takes out his next gun, then a blade, and the first one again once an Armory has given him rounds. A gun knocked out of its hands stays lost. The log says how many were armed and how many guns were taken off. For plugins: st_kit_look, st_kit_owns, st_kit_give, st_kit_tidy (st_api.inc).
 
 ## 11. RESPAWNING
@@ -1724,12 +1752,14 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - The command truck is NOT a spawn point. The barracks is the side's only spawn root.
 - START BARRACKS: so that a side can respawn from the first second, each side starts the match with one finished barracks beside its truck, free. Its spot comes from the map (info_st_base's "barracks" key) or is placed at the countdown (st_start_barracks 1). It counts toward the cap of 4, and the commander can raze it like any other (SETTLED: confirmed by the owner).
 - A side cut off can still come back: the commander places a new barracks (he is alive in the truck), and living engineers build it up. If no engineer is alive, the frame builds itself at st_build_auto speed. A side with no barracks, nobody alive outside the truck, and no credits for a barracks has lost in practice, but the match is not over until the winner has met every goal (13.1). The beaten side can end it sooner with .forfeit.
+
 11.1 Waves
 
 - Each side has a respawn wave every st_respawn_wave (25) seconds. A dead player comes back on the next wave after at least st_respawn_min (5) seconds dead. (PENDING: the core does not register st_respawn_min. ts_matchmode's tsm_respawn_seconds already does this job, so that is the cvar to set for now.)
 - Before the match is in play (the vote and the countdown), a side respawns at its own base, barracks or not, while st_base_respawn is 1 (the default). At 0, the barracks rule holds from the vote on.
 - Each respawn is paid as st_respawn_mode says (4.4): by default, credits from the pool (11.4). If the pool cannot pay, the dead wait in order of death until it can.
 - Spawn protection is 2 seconds, as TS has. It is st_spawn_protect_forward (3) at a radio or an APC.
+
 11.2 Spawn points
 
 ```text
@@ -1760,27 +1790,28 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - DEFAULT: his last pick, if it is still open. Otherwise the open spawn NEAREST THE FRONT. The front is the open spawn closest to the zone the commander has marked, or, with no mark, the one closest to the nearest zone the side does not hold. A rally point the commander sets counts as the mark.
 - A player who does nothing respawns at the default on the next wave.
 - If the chosen spawn closes before the wave, the player goes to the open spawn nearest to it, and is told.
+
 11.3b The commander's forced respawn wave (st_forcewave.amxx; the owner, 2026-12-21)
 
 - .forcewave: the commander brings everybody of his side who is waiting back at once, at the side's spawn points (the AI commander through st_force_wave). The match mode's own forced wave does it; the wave timer starts again.
 - Its one price is st_forcewave_cost (500) from the pool, never under st_respawn_reserve. Those who come back pay no respawn cost. It needs a standing Barracks, st_forcewave_min (1) waiting, and st_forcewave_cooldown (180 s) since the side's last. A refusal costs nothing. st_forcewave 0 turns it off. The side is told how many came back; the enemy is told nothing.
 - HUD: H9StNote op 14 to the commander of a game with \_h9stn 2: byte flags (1 on, 2 usable now), short price / 10, short cooldown left, short cooldown length, byte waiting, string why not. Sent on every change; 0 flags on leaving the chair.
+
 11.4 What a respawn costs (SETTLED: credits from the commander's pool, by default)
 
 - Class weights, st_class_cost, in tsm_class1..8 order:
 
 ```text
       Assault 1 - Engineer 1 - Marksman 1 - Heavy 2 - Breacher 1 - Medic 1 - Officer 2 - Recon 1
-  * credits mode (the default): st_respawn_cost (10) x the weight. Most classes cost 10, and the Heavy
-    and the Officer cost 20. st_respawn_cost 0 makes respawns free in this mode too.
-  * tickets mode: the weight in tickets.
-  * free mode: nothing.
-  * The charge is made when the wave takes the player, not at death. A player who waits because there is no
-    barracks or no money has not been charged.
-  * Pilots and drivers pay nothing extra for a vehicle: the vehicle was already paid for.
-  * The lobby is always free.
-  * The sums behind 10 credits are in 4.5.
 ```
+
+- credits mode (the default): st_respawn_cost (10) x the weight. Most classes cost 10, and the Heavy and the Officer cost 20. st_respawn_cost 0 makes respawns free in this mode too.
+- tickets mode: the weight in tickets.
+- free mode: nothing.
+- The charge is made when the wave takes the player, not at death. A player who waits because there is no barracks or no money has not been charged.
+- Pilots and drivers pay nothing extra for a vehicle: the vehicle was already paid for.
+- The lobby is always free.
+- The sums behind 10 credits are in 4.5.
 
 ## 12. ZONES, AND HOW THEY TIE TO NODES
 
@@ -1789,6 +1820,7 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - A control zone is a circle on the ground, as in Assault. Its radius is st_zone_radius (512) unless the map gives its own, and it has a height window of 192 up or down. Each zone has a letter, a ring in its holder's colour and a flag.
 - A map has 6 to 10 zones, counting one BASE zone for each side.
 - At the countdown each base zone is held by its side. Every FIELD zone is neutral and defended (12.5).
+
 12.2 Taking a zone (Assault's capture logic, with its own cvars)
 
 - One player alone takes a neutral zone in st_zone_time (30) seconds. Each extra player makes it faster by st_zone_speedup (0.5), counting up to st_zone_maxcap (6) players. A zone the enemy holds is worn down to neutral first, so it takes twice as long. Both sides inside means the zone is contested and nothing moves.
@@ -1801,9 +1833,9 @@ it a bot of that class changes at its next respawn. A class changes only before 
       - A tank trap has no body for bullets (6.1): blasts bring it down (charges, grenades, rockets, vehicles' guns, artillery).
       - The AI commander attacks these buildings first, one after the other, sends more troops for them and marks the one it wants down;
         st_zone_barring tells other plugins which they are. In a base zone its side's truck counts however it stands.
-  * A capture gives st_zone_score (5) scoreboard points to each capturer. In tickets mode it also gives
-    st_zone_capture_tickets (5) tickets.
 ```
+
+- A capture gives st_zone_score (5) scoreboard points to each capturer. In tickets mode it also gives st_zone_capture_tickets (5) tickets.
 
 12.3 Zones and nodes
 
@@ -1811,6 +1843,7 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - A refinery can be PLACED only on a node whose zone the side holds, or that is neutral, cleared of its defenders (12.5) and not being taken.
 - A refinery PAYS only while its zone is held by its own side or is neutral (4.2). If the enemy takes the zone, the refinery is cut off. The enemy still has to destroy it to use the node.
 - So the fight runs: take the zone, then hold it, then build or destroy the refinery.
+
 12.4 What else zones give Barricade reach (6.2), objective dots, and in tickets mode tickets (4.4). Zones are not spawn points: spawns come from barracks, and from radios and APCs while a barracks stands (11.0).
 
 12.5 Neutral defenders (SETTLED in intent; the numbers are first guesses)
@@ -1823,42 +1856,23 @@ it a bot of that class changes at its next respawn. A class changes only before 
       mutants   msscript mutants (lurkers)
       mixed     half and half, rounded towards soldiers
     BASE zones never get defenders. A map can change the count or the kind for one zone (20.2).
-  * Defenders fight BOTH sides: players, bots, AI soldiers, vehicles and buildings (buildings at a third
-    of normal damage, as mutants do). They never fight each other.
-  * They are leashed to their zone. They chase at most 256 units past its edge, then walk back.
-  * A NEUTRAL ZONE CANNOT BE CAPTURED while any of its defenders is alive INSIDE its radius. Players in it
-    make no progress, and the ring shows grey with a skull and the count left ("Defended: 4").
-    Killing the defenders, or drawing them out past the edge, opens it. Once it is open, the zone is taken
-    as in 12.2.
-  * A refinery cannot be placed on a node in a defended zone (12.3).
-  * Respawn: st_neutral_respawn (0) seconds. 0 means cleared defenders never come back. Above 0, a zone that
-    is neutral and has had no player of either side in it for that long gets its full set of defenders
-    back. A zone a side holds never respawns defenders.
-  * ONCE A SIDE HAS CAPTURED A ZONE, its soldiers are gone for the rest of the match, also when it is neutral again or changes
-    hands (whatever st_neutral_respawn says). One still alive outside it walks off and goes when nobody sees it.
-  * While the zone is neutral and not cleared, a killed soldier comes back after arp_h9_guard_respawn (300) seconds, but not
-    while a player, bot or soldier of either side is within 1500 units of its place, or a player or bot sees it from within 3000.
-  * A soldier whose place is not free (a rock, a building, a comrade) stands on free ground up to 320 units beside it.
-  * Roaming mutants (16) do not come into being within 1800 units of a neutral zone's soldiers.
-  * The log says how many stand after 10 s, 2, 5 and 10 minutes, and who killed each. (All of this: not run live yet.)
-  * Killing a defender gives scoreboard points (as a bot kill does), but no credits and no rating.
-  * Budget: on a map with 6 field zones, 6 mixed ones a zone give 18 soldiers and 18 mutants. The mutants share
-    LURK_MAX 32 with the roaming hordes (st_mutant_max, 12 by default; section 16). If a map would pass 32,
-    the extra mutant defenders become soldiers.
-  * Milestone: both kinds work in M1. The core sends the soldiers as msscript guard posts of side 99, and
-    the foes line (st_foes, arp_h9_guard_foes) makes them fight both sides' players and soldiers. The
-    mutants are msscript_monster_at "mutant" at a point of the zone, tagged with the zone's number and
-    leashed to its radius plus 256; msscript_monster_at_end sends a cleared or taken zone's off.
-  * Bots: the plugin publishes each zone's "defended" state and its defenders as attack targets, so RCBots
-    clear a zone before trying to stand in it.
-  * THE CORE (ts_strategy.sma) sends the soldiers as msscript guard posts of side 99 (four a post) at the
-    countdown, counts them each second (st_zone_defenders in include\st_api.inc, for the radar and the
-    markers) and calls a cleared zone's posts off. They wear st_neutral_model ("soldier", the green soldier,
-    models\player\soldier), which msscript dresses them in only when the map's own guards.ini
-    (configs\arp\maps\<map>\guards.ini) names it. The mutants are counted the same way, from msscript's
-    ms_placed bodies tagged with the zone's number. A zone's own "defenders" and "kind" keys (20.2) win
-    over st_neutral_defenders and st_neutral_kind.
 ```
+
+- Defenders fight BOTH sides: players, bots, AI soldiers, vehicles and buildings (buildings at a third of normal damage, as mutants do). They never fight each other.
+- They are leashed to their zone. They chase at most 256 units past its edge, then walk back.
+- A NEUTRAL ZONE CANNOT BE CAPTURED while any of its defenders is alive INSIDE its radius. Players in it make no progress, and the ring shows grey with a skull and the count left ("Defended: 4"). Killing the defenders, or drawing them out past the edge, opens it. Once it is open, the zone is taken as in 12.2.
+- A refinery cannot be placed on a node in a defended zone (12.3).
+- Respawn: st_neutral_respawn (0) seconds. 0 means cleared defenders never come back. Above 0, a zone that is neutral and has had no player of either side in it for that long gets its full set of defenders back. A zone a side holds never respawns defenders.
+- ONCE A SIDE HAS CAPTURED A ZONE, its soldiers are gone for the rest of the match, also when it is neutral again or changes hands (whatever st_neutral_respawn says). One still alive outside it walks off and goes when nobody sees it.
+- While the zone is neutral and not cleared, a killed soldier comes back after arp_h9_guard_respawn (300) seconds, but not while a player, bot or soldier of either side is within 1500 units of its place, or a player or bot sees it from within 3000.
+- A soldier whose place is not free (a rock, a building, a comrade) stands on free ground up to 320 units beside it.
+- Roaming mutants (16) do not come into being within 1800 units of a neutral zone's soldiers.
+- The log says how many stand after 10 s, 2, 5 and 10 minutes, and who killed each. (All of this: not run live yet.)
+- Killing a defender gives scoreboard points (as a bot kill does), but no credits and no rating.
+- Budget: on a map with 6 field zones, 6 mixed ones a zone give 18 soldiers and 18 mutants. The mutants share LURK_MAX 32 with the roaming hordes (st_mutant_max, 12 by default; section 16). If a map would pass 32, the extra mutant defenders become soldiers.
+- Milestone: both kinds work in M1. The core sends the soldiers as msscript guard posts of side 99, and the foes line (st_foes, arp_h9_guard_foes) makes them fight both sides' players and soldiers. The mutants are msscript_monster_at "mutant" at a point of the zone, tagged with the zone's number and leashed to its radius plus 256; msscript_monster_at_end sends a cleared or taken zone's off.
+- Bots: the plugin publishes each zone's "defended" state and its defenders as attack targets, so RCBots clear a zone before trying to stand in it.
+- THE CORE (ts_strategy.sma) sends the soldiers as msscript guard posts of side 99 (four a post) at the countdown, counts them each second (st_zone_defenders in include\\st_api.inc, for the radar and the markers) and calls a cleared zone's posts off. They wear st_neutral_model ("soldier", the green soldier, models\\player\\soldier), which msscript dresses them in only when the map's own guards.ini (configs\\arp\\maps\\&lt;map&gt;\\guards.ini) names it. The mutants are counted the same way, from msscript's ms_placed bodies tagged with the zone's number. A zone's own "defenders" and "kind" keys (20.2) win over st_neutral_defenders and st_neutral_kind.
 
 ## 13. WINNING
 
@@ -1905,8 +1919,9 @@ it a bot of that class changes at its next respawn. A class changes only before 
       3. more finished refineries that are paying;
       4. more value in finished buildings still standing (the sum of their costs).
     If all four are equal, it is a draw.
-  * The HUD shows the clock only when a limit is set.
 ```
+
+- The HUD shows the clock only when a limit is set.
 
 13.3 How long a match will take -- an honest note
 
@@ -1921,13 +1936,14 @@ it a bot of that class changes at its next respawn. A class changes only before 
 
 - RCBots and msscript soldiers of the commander's side. Human players never are. Mutants never are.
 - Officer squads (.follow) belong to their Officer. The commander can still give those bots an order, which takes them out of the squad.
+
 14.2 Selecting
 
 - In the RTS view: click to select one, drag a box to select many, double-click to select every AI unit of that kind on screen, and Ctrl+click to add or remove.
 - Groups: Ctrl+1..9 saves a group, 1..9 picks it, and double-tapping 1..9 moves the camera to it.
 - At most st_select_max (32) units at once.
 - In M1, without the RTS view: the Strategy menu has "All AI within 1500 of my mark" and "Nearest 8 AI" as the selection.
-- BUILT (M2, st_units.amxx; include\st_units.inc and st_api.inc's ST_UNITS block). A unit is a living RCBot or msscript faction soldier (noise1 ms_guard, iuser3 -1) of side 1 or 2, known by its entity index; humans are never units. The view asks the server, which keeps the selection, with console commands only the side's commander may send, in play:
+- BUILT (M2, st_units.amxx; include\\st_units.inc and st_api.inc's ST_UNITS block). A unit is a living RCBot or msscript faction soldier (noise1 ms_guard, iuser3 -1) of side 1 or 2, known by its entity index; humans are never units. The view asks the server, which keeps the selection, with console commands only the side's commander may send, in play:
 
 ```text
         st_sel_box <x1> <y1> <x2> <y2> [mode] [kinds]  the units of his side whose x, y lie in the floor rectangle under a
@@ -2025,6 +2041,7 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - RCBots: through a new rcbot-patch CHANGE. The plugin writes the order on the bot's own record, as [docs\\BOT_OBJECTIVES.txt](BOT_OBJECTIVES) does for points. A bot with an order plays it ahead of its own plan.
 - The order contract (st_api.inc) is fixed in M2. Board and Unload switch on in M3.
 - BUILT (M2). A soldier gets one msscript_soldier_order: move &lt;x y z&gt;, attack &lt;x y z&gt; &lt;leash&gt; (attack-move, attack, capture: a zone's middle and its radius, a building's foot), defend &lt;x y z&gt; &lt;st_ai_leash&gt;, stay (hold), follow &lt;player&gt;, free (release). A bot gets an st_order entity that rcbot_mm.dll (rcbot-patch CHANGE 30) reads once a second ([docs\\BOT_OBJECTIVES.txt](BOT_OBJECTIVES) 2.7): it plays the order ahead of its objectives and is left out of the side's plan. The natives (st_api.inc's ST_UNITS block): st_units_list, st_unit_info, st_unit_order, st_group_set, st_group_get, st_group_order, st_units_selected, st_units_select, st_order_dot, and the forward st_unit_order_end(unit, kind, reason).
+
 14.5 When an order ends
 
 - It is done (the point is reached, the target is destroyed, the zone is held).
@@ -2032,15 +2049,18 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - It LAPSES after st_order_timeout (60) seconds with no progress, or sooner when it cannot get there (14.10), and the unit releases itself.
 - Its unit dies. A respawned unit has no order.
 - BUILT (M2, st_units.inc St_OrderEnd, checked twice a second): a move or attack-move within 96 of its point across the floor (and 128 up or down), an attack when its building falls (a wreck, or gone), a capture when the side holds the zone; a follow ends when its player dies or leaves. Defend and hold end only by a new order, release or death. A done order leaves the unit HOLDING there (a captured zone: defending it, its radius the leash), as msscript's soldiers hold their point, until the next order. Progress is coming 64 nearer the point; standing at it, or inside its zone, is holding, and a holder never lapses. The match leaving play releases every order. Each end sends st_unit_order_end with its reason: done, replaced, released, lapsed, died, or lost (a followed player).
+
 14.6 Barracks guards
 
 - When a side's Barracks FINISHES BUILDING, st_barracks_guards (2) of that side's msscript soldiers appear beside it for free and hold it (a defend order, leash 600). Guards that die do not come back by themselves.
 - The commander's menu has "Reinforce barracks guards": it refills the guard of the finished Barracks nearest him up to st_barracks_guards_max (4), each soldier costing st_barracks_guard_cost (50; 0 free) from the team pool, as a purchase does (never below the respawn reserve). With too few credits it brings as many as it can pay for.
 - When the Barracks is destroyed its guards stay, as ordinary soldiers. Strategy maps only.
+
 14.6b Haze and sandstorms hide from the AI too
 
 - With h9_ai_fog 1 (the default) bots, soldiers and a side's spotting see no farther than a player can make out a man at that moment (h9_ai_sight, [docs\\WEATHER.txt](WEATHER) 5c): in clear air that is farther than any of them looks anyway, in a sandstorm it is not. The Radar Mast sees through the storm, but a contact on the radar does not let anybody shoot at what is hidden. Artillery and the laser go by their spotter, as before.
 - A ground vehicle's smoke hides too, for bots, soldiers, the MG Tower and the sentry, while it lasts: what stands in the cloud (210 units about the vehicle) and what is behind it. h9_ai_fog 0 does not change that.
+
 14.6c Units that hang, and a player's own orders (st_units.amxx) 14.10 STUCK. A unit under an order that gets no nearer for 4 seconds, with no enemy near, looks for a new way from where it stands; after 7 it
 
 ```text
@@ -2058,7 +2078,7 @@ it a bot of that class changes at its next respawn. A class changes only before 
     unfinished building, gets into the player's vehicle or out of it, or goes back to the commander.
 ```
 
-14.7 Squads from the Barracks (st_squads.amxx; include\st_squads.inc)
+14.7 Squads from the Barracks (st_squads.amxx; include\\st_squads.inc)
 
 - The commander orders a SQUAD of st_squad_size (4) msscript faction soldiers of his side (the Strategy window's Units tab, its page "Squads and drivers"; or .squad), dressed in the side's models and colours as every soldier of the side is. It costs st_squad_cost (200) from the pool at once (the respawn reserve kept) and joins the side's queue (st_squad_queue, 3, at the most).
 - A finished Barracks is needed. The side's squad soldiers standing and queued stay within st_squad_max (16). A squad trains st_squad_time (20) seconds at the side's finished Barracks nearest the commander when he ordered it, a second Barracks halving it and a third making it a third (no faster past three). Squads train one after another; one whose Barracks falls trains at another, and with none left the queue's credits come back.
@@ -2067,6 +2087,7 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - The Barracks' own guards (14.6) are not squads and do not count. A new match clears the queues, the counts and the rally.
 - A BOT COMMANDER (st_squad_bot 1) orders squads itself: every 10 seconds, with nothing queued, when the pool holds twice a squad's price above the respawn reserve; its squads attack-move to the nearest zone its side does not hold.
 - An admin orders one for a side with amx_st_squad &lt;1|2&gt;: the same rules and price, from the pool, with no commander needed.
+
 14.8 HOW WELL THE SOLDIERS SHOOT AT PEOPLE (msscript_mm.dll, guards.cpp Steady; the owner, 2026-12-21)
 
 - On Strategy's maps only, and only at players and bots. At another soldier, a mutant, a building or a vehicle a round hits as before (60 of 100), so the war between the soldiers and their charges is not slowed. Apollo RP and the adventure maps are as before.
@@ -2080,9 +2101,12 @@ it a bot of that class changes at its next respawn. A class changes only before 
       until it aims its best (half as well at first)    2.5 s         1.5 s         at once
       so many shoot at one person their best            3             5             all
       damage on a person                                x0.75         x0.8          x1
-  * With 1 and 2: a person who runs is hit x0.6 as often, in the air or sliding x0.5, standing still x1.15, crouched x0.85. Three seconds
-    out of its sight and it has to find its aim again. The fourth soldier on one person and those after it hit half as often.
-  * How long a person with 100 health and no armour lives (worked out, AK-47, all of them seeing him at once: msscript\test\soldier_aim.mjs):
+```
+
+- With 1 and 2: a person who runs is hit x0.6 as often, in the air or sliding x0.5, standing still x1.15, crouched x0.85. Three seconds out of its sight and it has to find its aim again. The fourth soldier on one person and those after it hit half as often.
+- How long a person with 100 health and no armour lives (worked out, AK-47, all of them seeing him at once: msscript\\test\\soldier_aim.mjs):
+
+```text
                                                         1             2             3
       one soldier, 800 units, he stands                 15 s          10 s          6.5 s
       one soldier, 800 units, he runs                   28 s          20 s          6.5 s
@@ -2090,7 +2114,7 @@ it a bot of that class changes at its next respawn. A class changes only before 
       eight soldiers, 400 units, he stands              2.6 s         2.1 s         0.3 s
 ```
 
-14.14 The bots' first duty: go to who needs you (st_duty.amxx; include\st_duty.inc). ON in ts_strategy.cfg (the plugin's own default is st_duty 0)
+14.14 The bots' first duty: go to who needs you (st_duty.amxx; include\\st_duty.inc). ON in ts_strategy.cfg (the plugin's own default is st_duty 0)
 
 - MEASURED, 2026-12-22, h9_st_rustwater, 40 bots, two matches of 11 minutes, one side with the duties and the other without, then the other way round: no better. Badly hurt men well again: 21 with, 18 without (after 8.9 s and 20.3 s); badly hurt men lost: 97 and 82; zones equal. 19 of the 27 ways to a wounded man were cut off by another order: st_aicmdr looked at st_duty_has only when it listed its units. It asks before every order now; not run again since. No repair was ever begun there: one thing in 22 minutes fell below the 75 percent that counted then, one enemy in sight sent the Engineer away, 25 seconds were too short for a truck, and a lost track was not recognised. Mended since, not tried in a game.
 - A bot MEDIC goes to the wounded of his side, bots, AI soldiers and people alike: below 70 percent of their health, within 1500 units, the worst hurt and nearest first, a person before a bot. He heals with the medpack by a person's rules (10.3) until the other has 90 percent or his charges are gone. Almost there (350 units), a wounded bot or soldier who neither fights nor is under a player's order stands still for him, 8 seconds at most. Nobody is sent where the side sees three enemies or more round the wounded.
@@ -2103,13 +2127,15 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - ROUNDS (st_duty_rearm 1, the default, also with st_duty 0; not tried in a game): a bot whose guns are all empty, or who lost them, goes to the nearest finished Armory of his side within 5000 units, waits there for the restock a person gets (st_loadout_resupply, 30 seconds between two) and is given back. With 20 percent or less left in every gun he goes too, but not with an enemy near, in a fight, on an attack's last way or alone on guard. A sixth of a side's bots at once (at least one, at most six), the empty first. No Armory in reach, or three enemies round it: he goes on with his blade. A player's order comes first and ends it; bots in vehicles and Mechs are left alone.
 - SATCHELS (st_duty_satchel 1, the default; needs st_duty 1 and st_satchel 1, both on; not tried in a game): a bot ENGINEER with nothing to repair carries his satchel to an enemy vehicle that stands and is in his side's sight, or to an enemy building his side knows: within 2200 units, 1000 while he has an order to attack or move; not under a tower or sentry his side knows of, not with three enemies round it, one man a target, two of a side at once. Beside it the satchel goes on (8.23) as soon as nobody of his own side is within the blast (200 units); after 12 seconds he gives it up. Then he runs, and from 450 units on he sets it off if nobody of his side is near it; else the fuse does. Below half his health he turns back. A bot who sticks his on something in passing, on an attack for example, runs the same way and then goes on.
 - amx_st_duty prints who is out and the map's numbers; the log has them once a minute.
-14.15 The target designator, and the bot at the artillery's gun (st_designator.amxx; include\st_designator.inc). ON in ts_strategy.cfg (the plugin's own default is st_designator 0), not yet run live
+
+14.15 The target designator, and the bot at the artillery's gun (st_designator.amxx; include\\st_designator.inc). ON in ts_strategy.cfg (the plugin's own default is st_designator 0), not yet run live
 
 - A bot MARKSMAN or RECON marks what it has in sight and in front of it for a second: three enemies or more together, a vehicle that stands, a building; within 4000 units and no farther than the haze lets a player see. Only while a manned artillery piece of its side reaches the place, never with anybody or anything of its side within 600 units of it (the shell's reach and its spread), two marks of bots a side at once. The mark stays 30 seconds; it goes earlier when its target is destroyed or 400 units away, or its own side comes near.
 - A PERSON holds attack2 on a point for a second, or uses st_designate (10.3). His mark stays until its time is over.
 - It is one of the side's eight marks (kind "order", which sends no unit anywhere) and never takes another mark's place; the AI commander's own are slots 0 to 2, the designator's 3 to 7 (the last first; the AI commander's fire plan, 3.8, takes the first free one from 3 on).
 - THE BOT AT THE GUN: until now it fired as soon as its side had any mark, at wherever it happened to look. Now it is given a mark once a second: a designator's before the commander's attack mark, in the piece's range, none with its own side near. With none it does not fire. With st_designator 0 it fires as before, as soon as its side has any mark. A piece that stands deploys when there is one. The bot DLL's half is rcbot-patch CHANGE 40.
 - Not done: gunships and the Orbital Lance do not look at designator marks.
+
 14.16 What bots can do with their kit once it is switched on (rcbot_mm.dll, rcbot-patch CHANGES 38, 39 and 42; the rockets on, the rest off, not tried in a game)
 
 - rcbot_st_frags 1: frags at groups or behind cover. rcbot_st_rockets 1: the launcher against vehicles and buildings. rcbot_st_wptfree 1: no way over a waypoint that a building or a parked vehicle stands on.
@@ -2128,6 +2154,7 @@ it a bot of that class changes at its next respawn. A class changes only before 
 - "CMDR &lt;name&gt;" ("CMDR --" when the chair is empty);
 - the clock, only when st_timelimit is set;
 - the vote or mutiny bar while one runs.
+
 WHAT HE CARRIES (client.dll h9_sthud_v2.h DrawCarried): while the weapon bar is shut a row of the carried weapons' pictures stands over the weapon's box at the bottom right, in the bar's order with the columns' keys, a line of the clip under a gun, red when it is empty, the combat shield too. TS's own switch: cl_showequipment 1 faint (default), 2, 3 full, 0 none. Fists are left out as in TS.
 
 15.2 World markers (SETTLED in intent)
@@ -2141,15 +2168,19 @@ WHAT HE CARRIES (client.dll h9_sthud_v2.h DrawCarried): while the weapon bar is 
       - a skull and the defenders' count while neutral defenders hold it (12.5).
     The glow lies 2 units over the floor under the zone's point, like the zone's ring (a node's too); before it hung 4 units over
     the point itself, on Rustwater 12 over the pad, and tinted the feet and wheels standing in it.
-  * Each RESOURCE NODE has a smaller glow and icon:
+```
+
+- Each RESOURCE NODE has a smaller glow and icon:
+
+```text
       - a grey diamond when it is free;
       - your side's colour over your refinery, or a red ring on it when that refinery is cut off;
       - the enemy colour over an enemy refinery;
       - a frame symbol while a refinery is being built.
-  * Icons keep a readable size at any distance, fade from 12,000 units, and are hidden past 16,000. They
-    are drawn through walls, like the objective dots.
-  * Client cvar cl_h9_st_markers: 1 (default) glow and icons; 2 icons only; 0 off.
 ```
+
+- Icons keep a readable size at any distance, fade from 12,000 units, and are hidden past 16,000. They are drawn through walls, like the objective dots.
+- Client cvar cl_h9_st_markers: 1 (default) glow and icons; 2 icons only; 0 off.
 
 15.2b Name plates and the commander's star (client.dll h9_stplates.cpp, h9_stplates_v2.h)
 
@@ -2158,6 +2189,7 @@ WHAT HE CARRIES (client.dll h9_sthud_v2.h DrawCarried): while the weapon bar is 
 - A star in the side's colour stands over its commander, farther than the plates, and on the radar and the map. In a vehicle it is on the vehicle's plate. An AI commander has no body, so no star. st_cmd_star 0: none.
 - The other side gets none of it: the server sends health and who commands to one's own side only (delta.lst: health).
 - cl_h9_st_plates 1; 0: TS's green names and dots, and the server's line under the crosshair.
+
 15.3 The radar (top right) (SETTLED in intent)
 
 - A round radar at the top right of the screen, turning with the player. It shows a radius of cl_h9_st_radar_range (4000) units, and the zoom key steps it through 2000, 4000 and 8000.
@@ -2170,11 +2202,12 @@ WHAT HE CARRIES (client.dll h9_sthud_v2.h DrawCarried): while the weapon bar is 
       - SPOTTED enemies only. An enemy is spotted while a teammate sees him (refreshed every second, for 5
         seconds after), while the Radar Mast covers him, or while a designator mark is on him;
       - the commander's marks and your own order.
-  * The KILL FEED moves to the left of the radar, so the two never overlap.
-  * Client cvar cl_h9_st_radar: 1 (default) on, 0 off.
 ```
 
-15.3b As built: the Radar Mast and the strict fog (st_build.amxx, st_radar.amxx, include\st_radar.inc)
+- The KILL FEED moves to the left of the radar, so the two never overlap.
+- Client cvar cl_h9_st_radar: 1 (default) on, 0 off.
+
+15.3b As built: the Radar Mast and the strict fog (st_build.amxx, st_radar.amxx, include\\st_radar.inc)
 
 - THE BUILDING: the commander's, on the Build tab (in the old menu: the second page, 5), when the side has a finished Research Lab. 400 credits, 1500 hit points, 45 seconds to build, one a side (st_cost radar 400 1500 45 1; building kind 15, ST_BLD_RADAR in the core's table). models/h9/strategy/st_radar.mdl; its dish (st_radar_dish.mdl) turns while the mast is finished and standing. While it is being placed, its ring (st_radar_mast_radius) is drawn round the ghost to the one placing it.
 - A side's finished, standing mast marks every enemy player and vehicle within st_radar_mast_radius (6000) units across the ground as spotted, every st_radar_mast_rate (1.0) seconds: they show on the side's radar, Map tab and commander's minimap for st_spot_hold seconds after the last sweep that had them. The mast destroyed, its dots run out. st_radar_mast 0 turns the coverage off.
@@ -2183,11 +2216,13 @@ WHAT HE CARRIES (client.dll h9_sthud_v2.h DrawCarried): while the weapon bar is 
 - st_fog_strict 1: the top-down command view is sent no enemy player (nor what he holds), no enemy vehicle, no AI soldier that is not the side's and no mutant that it has not spotted (FM_AddToFullPack, only for the commander while he is in the view). First-person play is untouched.
 - The message H9StRadar op 10 (short radius, 0 off) tells the game the mast's radius, for the map's ring.
 - SEEN LIVE: the mast built with its dish; an enemy 4000 units off seen at radius 6000, not at 2000 or with the mast off. The command view's fog and the map ring were not judged by eye. Bots do not yet take a mast as a target.
+
 15.4 Team chat window (SETTLED in intent)
 
 - say_team goes to a VGUI window that is a copy of ARP's OOC panel (ARP_TalkArea's OOC box in h9_arphud), with the same frame, size cvars and wrapping. It is titled "[TEAM]".
 - Global chat (say) is shown in the same window, each line in its sender's team colour (blue, red, or grey for a spectator), while cl_h9_teamchat_global is 1 (the default). At 0, the window holds team chat only, and global chat stays in the normal chat area.
 - The window is used only on h9\_st\_ maps. It is ON THE SCREEN only while the player types in it (the say\_team key) and for 10 seconds after a line comes into it, as the chat area's lines fade; at all other times it is hidden, never a box standing open.
+
 15.5 Objective dots Small coloured dots drawn on the world, at screen positions, with the distance under each:
 
 - your own order or the commander's nearest mark for you;
@@ -2195,6 +2230,7 @@ WHAT HE CARRIES (client.dll h9_sthud_v2.h DrawCarried): while the weapon bar is 
 - buildings under attack (red, for 10 seconds);
 - frames waiting to be built (orange, for engineers only);
 - designator marks (white crosshair).
+
 A player sees at most st_dots_max (8), nearest first. Every dot is a mark the server sends. The client never makes one up.
 
 15.6 M: the Strategy map (AS BUILT: the Strategy window's MAP tab, 15.8, with the map's overview, 15.9)
@@ -2203,6 +2239,7 @@ A player sees at most st_dots_max (8), nearest first. Every dot is a mark the se
 - A CLICK ON THE MAP is a point of the world, found through the overview's transform (h9_strategy_calc.h MapDisc and MapPoint: the radar's transform inverted, north up; the ground's height by a trace, else the server finds the floor). The commander's click opens a small MARK MENU at the point: ATTACK, DEFEND, MOVE, RALLY (as the view's marks, st_mark_set), ORBITAL LANCE (once researched; greyed with its cooldown while it cools; 9), CAMERA HERE (in the top-down view: the camera moves there) and PING. Anyone else's click PINGS the point for his side: a cyan diamond with his name and the distance on the world, pulsing on the radars, the minimap and the map for six seconds, with a blip (st_map_pings in ten seconds, one a second at most; a game without the map's clicks gets a chat line naming the nearest zone). st_menu.amxx checks every point again (st_map_mark, st_map_ping; sttab_hello 2).
 - IN THE NEW LOOK (cl_h9_st_ui 1; client.dll h9_fullmap_v2.h, h9_fullmap.cpp) the MAP tab's map is a square with the letters A to H across and 1 to 8 down, and the same map fills the screen: N opens and closes it (while the player has bound nothing to N; bind a key to h9_st_map otherwise), as does EXPAND on the tab. The wheel zooms to the cursor (up to 8 times), a drag moves it, HOME turns between the whole map and where the player stands, ESC closes it, a click marks or pings as above. The movement keys go on working. Soldiers and vehicles are drawn over the zones' names. It shows what st_radar sends and no more: an enemy, his headquarters and his truck only once the side has seen them. A finished Radar Mast of the side has its reach as a green ring (15.3b). THE MOUSE OVER something names it: a building with its kind and health (own side), a frame with its percent, a vehicle with its type (an enemy's once spotted), a zone, a node, a mark, a crate. The zones' names come from st_menu as the game says hello: H9StNote op 15, a count, then a letter and a name each.
 - On ARP and adventure maps, M stays arp_menu exactly as it was: st_menu answers arp_menu only on a map Strategy claimed (st_active()) and passes it on everywhere else, where Apollo RP's ARP_Core takes it.
+
 15.7 The commander's top-down view (M2: st_command.amxx, client.dll item 180) GOING IN AND OUT
 
 - The commander, alive, standing within st_cmd_view_reach (300) of his side's standing command truck, presses the use key on it (or types st_command_view, or says .view). The same again takes him out, as do death, losing the chair, the truck falling, the match's end, or being taken out of the truck's reach. It works from the countdown to the end of play, only on Strategy maps (st_cmd_view 0 turns it off), and only for a game that has the view: client.dll says so (st_cmd_hello) as it starts on a Strategy map; an older game is told and stays out, so nobody is held still with no camera.
@@ -2211,12 +2248,14 @@ A player sees at most st_dots_max (8), nearest first. Every dot is a mark the se
 - OUT (the use key, .view, losing the chair, the match's end, the truck packing up): he is put out at the truck's door as from any seat (beside his seat's side, else round the hull). The truck destroyed with him in it: as every closed seat's crew of a destroyed vehicle (8.1, 8.10.1): killed in its explosion (st_veh_crew_dies 0: put out beside it). Killed, he is out of the view.
 - st_cmd_view_god is moot in the seat (a closed seat takes no damage); it is kept only for an mp.dll before the command seat, where his body still stands at the truck and can be shot (0 by default).
 - What the server sends him is seen from his camera as well as from his body: every entity within st_cmd_view_see (8000) of the point the camera looks at, so far buildings, players and his ghost show.
+
 THE CAMERA (client.dll: h9_commander_view.cpp; the arithmetic h9_commander_calc.h)
 
 - High over the map, looking down at cl_h9_st_cam_pitch degrees (60; 90 straight down, 35 the lowest), toward the enemy (MSR's view north, the Insurgents' south), starting cl_h9_st_cam_dist (5000) units from the truck. The movement keys (as the player bound them) or the arrows pan; the cursor at the screen's edge pans too (cl_h9_st_cam_edge 1); Shift pans faster; cl_h9_st_cam_speed scales it. The wheel zooms (800 to 14000). The camera's middle is held inside the map's box and its eye under the map's top; the middle's height follows the ground under it. Space goes back to the truck.
 - The view is clear: no map haze, no storm fog, no view distance fog and no rain, snow or sand in the air while it is up (the renderer draws as far as the server's sv_zmax); the snow and puddles on the ground stay. Whom he may see is st_fog_strict's, not the weather's.
 - The cursor is free (the same cursor H9's windows and menus use). The gun, health and ammo of TS's HUD are hidden; the server's menus (build, research, raze) still come up over the view and take their number keys and clicks.
 - The ground under the cursor is found with the engine's own trace through the pixel, with the FOV measured from the engine's own projection each frame, so the click lands where the picture shows.
+
 THE HUD OF THE VIEW (h9_commander_draw.h)
 
 - A strip at the top: credits (amber at the respawn reserve or under), income a minute, refineries and nodes, buildings standing and frames (amber at st_frames_max), the research under way and its percent; the zones' letters in their holders' colours (amber while taken) and the count held; and "COMMAND VIEW", with a reminder that his body stands at the truck.
@@ -2224,22 +2263,26 @@ THE HUD OF THE VIEW (h9_commander_draw.h)
 - A row of BUTTONS along the bottom, each with its key: BUILD [B] (st_build's build menu), RESEARCH [R], RAZE [X] (then a click on one of the side's buildings: the raze menu confirms), the marks ATTACK [Q], DEFEND [F], MOVE [V], RALLY [C] (then a click on the ground), LANCE [L] (9: the Orbital Lance, greyed with its cooldown until it is ready; then a click on the ground, its ring under the cursor), CLEAR [Delete] (every mark of the side), LEAVE [E] (the use key). Two rows on a narrow screen.
 - The INFO box at the bottom right: the ghost (kind, cost, the server's verdict in green or red), the tool in hand, the selected AI (how many, bots and soldiers, the group), or a selected building.
 - The zones' and nodes' icons (15.2) are drawn from the camera, never faded; the marks as dots (15.5).
+
 PLACING FROM ABOVE
 
 - BUILD opens st_build's menu; the kind picked stands as a GHOST at the point under the cursor (the client sends it, st_cmd_aim, as the cursor moves), green where it may stand and red where not. Every rule is st_build's own and the server's alone (3.2, 3.3: the commander, at his truck, the pool, the ground): the client only draws the footprint where the server put it and the verdict's words.
 - A click places it (st_cmd_place), every rule checked again; a barricade stays in hand for the next. Right click or Escape takes it away (st_cmd_cancel). "," and "." turn it 15 degrees (Ctrl+wheel too); a building faces the camera, a barricade lies across the view.
 - RAZE: a click on one of the side's buildings, frames or barricades opens st_build's raze menu (3.4).
+
 MARKS
 
 - Q, F, V, C (or the buttons) take an attack, defend, move or rally mark in hand; a click puts it on the floor there (st_cmd_mark); Shift keeps it in hand for another. A right click on a mark (with no AI selected) takes it away (st_cmd_unmark); Delete takes all the side's away. Out of the view the commander can mark too: st_cmd_mark &lt;kind&gt; puts it at his aim.
 - A side has 8 marks (the core: st_mark_set, st_mark_info). A new one of a kind within st_mark_merge (512) of one of its kind moves that one; else it takes an empty slot, else the oldest's. They stay until taken away, a new match, or st_mark_life seconds (0: never).
 - The whole side sees them: on the radar (st_radar's MARKS) and as dots on the world (15.5) in their kind's colour, attack red, move green, defend blue, rally white, with the distance under each.
 - They are the hook for the AI's orders: st_mark_placed(side, slot, kind, origin) is sent for each, and st_units gives the selection (or the group st_mark_group chose) the matching order (14.3).
+
 THE AI FROM ABOVE (st_units.amxx, 14.2)
 
 - With nothing in hand, a click selects the side's unit under it (st_sel_pick) and a drag draws a box that selects the units under it (st_sel_box, the floor rectangle round the box's four ground corners); Shift adds, Ctrl adds or removes. The selected units have green rings and their group's number.
 - A right click on the ground orders the selection there: MOVE, Ctrl ATTACK-MOVE, and on an enemy building ATTACK (st_order). Escape lets go of the selection.
 - 1 to 9 picks a group, Ctrl+1 to 9 saves the selection as one (not while a server menu has the number keys).
+
 15.8 The Strategy window and the E context menus (st_menu.amxx, client.dll items 184, 185 and 187) Every Strategy action is a menu now; the chat commands stay as shortcuts. One look: the ARP windows' (the dark panel, the lit rail, the purple band the player's theme colour moves), with corner brackets, tab icons and a scan line that sweeps it as it opens. THE WINDOW (the menu key: arp_menu, M by default; also st_menu and .menu)
 
 - Tabs: MAP, LOADOUT, SPAWN, TEAM for everyone; BUILD, VEHICLES, RESEARCH, UNITS, RAZE for the commander (an amber mark on each, hidden from the others: 19's rule). A dot on a tab says something waits there (a vote or a mutiny on TEAM, a request on VEHICLES).
@@ -2275,20 +2318,21 @@ THE AI FROM ABOVE (st_units.amxx, 14.2)
   .requests and .raze. tools\st_hudtext_check.py fails on a Strategy plugin's menu with no such question first (UNGATED), unless a
   "// st-window: fallback -- why" line in its function says why the window has no page for it or why every way in has asked.
   THE CONTEXT MENU (the use key; the ARP context menu's window, H9Ctx, for a game at _h9vgui 10)
-  * A tap of E opens it on a teammate, an AI unit of the side, a finished building, a frame or a node; holding E on a frame or a
-    damaged building still builds and repairs. On a teammate or a unit a hold opens it too (at st_menu_hold), and the crosshair need
-    only pass within 20 units of the body, with no wall between (a man is narrow, and one who moves slips off the crosshair). On a
-    vehicle or the truck a tap still boards it (or opens the commander's view at the truck): HOLDING E for st_menu_hold (0.4) seconds
-    opens the menu instead (the press is held back until it is known to be a tap, then given to the game). Every press the game itself
-    would board with counts as on the vehicle, the crosshair on it or not (within 64 of it and before the player, as the game's own use
-    key reaches), so a hold for the menu never boards. Holding E on open ground inside a zone opens the zone's.
-  * What it offers:
+```
+
+- A tap of E opens it on a teammate, an AI unit of the side, a finished building, a frame or a node; holding E on a frame or a damaged building still builds and repairs. On a teammate or a unit a hold opens it too (at st_menu_hold), and the crosshair need only pass within 20 units of the body, with no wall between (a man is narrow, and one who moves slips off the crosshair). On a vehicle or the truck a tap still boards it (or opens the commander's view at the truck): HOLDING E for st_menu_hold (0.4) seconds opens the menu instead (the press is held back until it is known to be a tap, then given to the game). Every press the game itself would board with counts as on the vehicle, the crosshair on it or not (within 64 of it and before the player, as the game's own use key reaches), so a hold for the menu never boards. Holding E on open ground inside a zone opens the zone's.
+- What it offers:
+
+```text
       teammate      Heal (only when st_medpack_can_heal: the Medic's medpack, its charges in the note, st_medic.amxx), Shove
                     (h9_shovemod's, with its wait in the note; on an h9_st_ map with these menus the use key alone shoves nobody)
       AI unit       for everyone of the side Heal and Shove, on a soldier as on a bot; below them the commander's orders to it:
                     follow me, hold here, defend this spot, release (an RCBot teammate too)
-  * A SOLDIER UNDER THE CROSSHAIR reads as a teammate does ("Soldier / AI soldier / N HP" over a bar, within 2000 units;
-    tsm_hover_info 0 none); an enemy's shows nothing. Not yet seen in a game.
+```
+
+- A SOLDIER UNDER THE CROSSHAIR reads as a teammate does ("Soldier / AI soldier / N HP" over a bar, within 2000 units; tsm_hover_info 0 none); an enemy's shows nothing. Not yet seen in a game.
+
+```text
       vehicle       Drive (the truck's for the commander only), Gunner, Passenger / Second gun with the seats free; Refit on a pad
       truck         Command view (the commander, with why not), deploy or pack up, the Strategy menu
       building      its name, health and percent; Repair it (hold E) when hurt; Change kit (Armory), Respawn here (Barracks),
@@ -2298,19 +2342,19 @@ THE AI FROM ABOVE (st_units.amxx, 14.2)
       node          free, yours or the enemy's, its richness: Place a refinery (the commander, with the reason when not)
       zone          its holder or who takes it and how far: the commander's marks (attack, defend, rally)
     A destructive row in it is chosen twice: the first choice turns it red with "again to confirm" for 3 seconds.
-  * It closes when its target dies, leaves, falls or is more than st_menu_range + 400 away, or the player dies.
-  THE WIRE (the plugins are GPLv3, client.dll HL SDK: they meet only in these messages and commands)
-  * H9StTab (server to client): OPEN serial flags tabs active rows title sub; TABS; CHIPS; ROWS (flags, key, progress 0-200 or 255,
-    label, note); TIP (a row's help line); NOTE (level 0 plain, 1 refused, 2 done); CLOSE. reTS cl_dll\h9_sttab_model.h has the bytes.
-  * The game: "sttab_hello 1" once Strategy's HELLO comes (it draws the window; cl_h9_sttab 0 says nothing and gets the H9 VGUI menu);
-    "sttab pick <serial> <row>", "sttab tab <serial> <tab>", "sttab close <serial>"; the context menu's "h9ctx pick|close". A serial
-    changes whenever the rows change, so a click on rows that are gone is refused ("The menu changed: choose again").
-  * For plugin writers: include\st_menu.inc (st_menu_row, st_menu_build, st_menu_ctx, st_menu_status, st_menu_do). Only the plugin
-    that added a row hears of its choice, after st_menu checked it is still on offer and enabled.
-  CHAT COMMANDS AS SHORTCUTS: .loadout/.kit, .spawn, .vote, .build, .research, .factory/.vehicles, .units open their tab where the game
-  draws the window, else the menus they always opened; .volunteer, .mutiny, .resign, .request <name>, .approve, .deny, .raze (at the
-  aim), .deploy, .view and the rest act at once as before.
+```
 
+- It closes when its target dies, leaves, falls or is more than st_menu_range + 400 away, or the player dies.
+
+THE WIRE (the plugins are GPLv3, client.dll HL SDK: they meet only in these messages and commands)
+
+- H9StTab (server to client): OPEN serial flags tabs active rows title sub; TABS; CHIPS; ROWS (flags, key, progress 0-200 or 255, label, note); TIP (a row's help line); NOTE (level 0 plain, 1 refused, 2 done); CLOSE. reTS cl_dll\\h9_sttab_model.h has the bytes.
+- The game: "sttab_hello 1" once Strategy's HELLO comes (it draws the window; cl_h9_sttab 0 says nothing and gets the H9 VGUI menu); "sttab pick &lt;serial&gt; &lt;row&gt;", "sttab tab &lt;serial&gt; &lt;tab&gt;", "sttab close &lt;serial&gt;"; the context menu's "h9ctx pick|close". A serial changes whenever the rows change, so a click on rows that are gone is refused ("The menu changed: choose again").
+- For plugin writers: include\\st_menu.inc (st_menu_row, st_menu_build, st_menu_ctx, st_menu_status, st_menu_do). Only the plugin that added a row hears of its choice, after st_menu checked it is still on offer and enabled.
+
+CHAT COMMANDS AS SHORTCUTS: .loadout/.kit, .spawn, .vote, .build, .research, .factory/.vehicles, .units open their tab where the game draws the window, else the menus they always opened; .volunteer, .mutiny, .resign, .request &lt;name&gt;, .approve, .deny, .raze (at the aim), .deploy, .view and the rest act at once as before.
+
+```text
   NEARBY AI (st_menu.amxx's menu; the orders are st_units', 14): orders to the side's own bots and soldiers near a player,
   for everybody, on foot or from a vehicle's seat.
   * Key: st_nearby, F4 while F4 has no bind and st_nearby no key (client.dll; nothing is written to a config), chat .ai; a key
@@ -2323,14 +2367,15 @@ THE AI FROM ABOVE (st_units.amxx, 14.2)
   * The first time a player sits in a vehicle with free seats on a map, one notice names his key.
 ```
 
-15.9 The map's overview (client.dll items 186 and 230; tools\radar_maker; tools\strategy\overview_sprite.py)
+15.9 The map's overview (client.dll items 186 and 230; tools\\radar_maker; tools\\strategy\\overview_sprite.py)
 
-- export-map\st_overview.mjs draws a map's overview (export-map\&lt;map&gt;\overview.png and overview.json); tools\strategy\ overview_sprite.py makes what the game loads: gfx\overviews\&lt;map&gt;.spr (one 8-bit frame, 1024 square, cropped to the playable clip square and its outer band faded into the radar's dark, so the clip edge's vignette never shows as a border) and gfx\overviews\&lt;map&gt;.txt ("edge &lt;units&gt;": half the square, round the map's origin, north up).
+- export-map\\st_overview.mjs draws a map's overview (export-map\\&lt;map&gt;\\overview.png and overview.json); tools\\strategy\\ overview_sprite.py makes what the game loads: gfx\\overviews\\&lt;map&gt;.spr (one 8-bit frame, 1024 square, cropped to the playable clip square and its outer band faded into the radar's dark, so the clip edge's vignette never shows as a border) and gfx\\overviews\\&lt;map&gt;.txt ("edge &lt;units&gt;": half the square, round the map's origin, north up).
 - The client lays it under the radar's disc, turned with the view (15.3), under the commander's minimap (15.7) and under the window's MAP tab (15.6), dimmed a little so the marks read. A map without the two files keeps today's plain dark radar.
 - h9_st_rustwater has one (edge 27904).
-- ANY MAP: H9 Radar Maker (tools\radar_maker, dist\H9RadarMaker\H9RadarMaker.exe once built) makes both files from the compiled map (.bsp, BSP2 too) or its .map, with nothing installed: drag the map onto the exe, press Save next to map and Install into game. By default it draws the inside of buildings (the floors players reach, walls as lines, roofs as a veil); one picture per storey on request. h9radar make &lt;map&gt; --install is the command line. tools\radar_maker\README.txt is the map maker's guide: the files, the steps, the options, checking it in the game, what to ship, troubleshooting.
+- ANY MAP: H9 Radar Maker (tools\\radar_maker, dist\\H9RadarMaker\\H9RadarMaker.exe once built) makes both files from the compiled map (.bsp, BSP2 too) or its .map, with nothing installed: drag the map onto the exe, press Save next to map and Install into game. By default it draws the inside of buildings (the floors players reach, walls as lines, roofs as a veil); one picture per storey on request. h9radar make &lt;map&gt; --install is the command line. tools\\radar_maker\\README.txt is the map maker's guide: the files, the steps, the options, checking it in the game, what to ship, troubleshooting.
 - The .txt may have a third line, "centre &lt;x&gt; &lt;y&gt;" (client.dll item 230): the square's middle, for a map that is not round the world's origin. Without it the square is round 0,0, as before.
-15.10 The notices: popups, the status panel and the live bars (client.dll item 240; ts_strategy's st_notify, include\st_api.inc) What the plugins used to print in the chat, the centre of the screen or as AMX Mod X HUD text is drawn by the client in the H9 look.
+
+15.10 The notices: popups, the status panel and the live bars (client.dll item 240; ts_strategy's st_notify, include\\st_api.inc) What the plugins used to print in the chat, the centre of the screen or as AMX Mod X HUD text is drawn by the client in the H9 look.
 
 - TOASTS, under the radar at the right (and under anything else the HUD shows there: the WAITING FOR A WAVE list, a server panel), newest on top: an icon, a short title in capitals, a line (two at most) of detail, a rail in the colour of the side the news is about (MSR blue, INS red), and a priority: INFO (5 s, a soft chime; green title for good news), WARNING (7 s, amber, a double beep) or ALERT (9 s, red, the frame flashes, three falling beeps). They rise in from the right, slide up as others go, fade out, and a thin bar along the bottom shows the time left.
 - THE SAME NEWS AGAIN (same kind, side and title) while its toast shows merges into it: "x3", the detail becomes the sender's plural ("3 of our vehicles destroyed") or the latest line, the time starts again, and a higher priority raises it. A BURST: three new toasts at once, then one more every 1.25 s; the rest go into one "MORE NOTICES +N" toast. An alert never waits. At most cl_h9_st_notices_max (3) show; a fuller stack drops its oldest lowest toast. The player's own notices (a refusal, a heal) are shorter (3.6 s) and never held back.
@@ -2339,20 +2384,22 @@ THE AI FROM ABOVE (st_units.amxx, 14.2)
 - LIVE BARS under the crosshair (what st_build and st_zones printed there as HUD text): a frame being built, a zone being taken, where a building would stand, the Orbital Lance's warning: an icon, the line, a bar and its percent, in four slots.
 - WHERE: the column keeps clear of the radar's square, the kill feed, the H9 VGUI's panels and notices, the team chat window, the crosshair's box and TS's own HUD at the bottom; with the Strategy window up it narrows into the strip at the window's right (down to 250 px at 1080) or waits; in the commander's view it stands under the view's strip and above its info box. When the room runs short the older toasts collapse to one row each, then "+N more (st_notices)". Designed at 1920x1080 and scaled from the screen's height (2560x1440, 1280x720 and 800x600 tested); the text is the HUD font, never scaled. The look is a set of style tokens (h9_stnote_draw.h Style). With cl_h9_st_ui 1 (the default: Strategy's UI v2) they are drawn through the command UI instead (h9_stnote_v2.h over h9_cmdui.h and h9_cmdui_kit.h, client.dll item 243): the toast 420 x 66 (42 without its detail), 10 apart, chamfered, a wash of its level's colour (info purple, warning amber, alert red with a halo, good news green), the side's rail, a line icon, the title in Orbitron, the detail in Rajdhani, the count in Share Tech Mono, a segmented life bar; the kill feed's rows 40 tall with the weapon's icon, "KILLED YOU" and "TEAM KILL" tags, an orange frame for your own kill; the live bars on plates; another plugin's HUD text on a plate; the status panel and the history on the command slab. Three toasts at most by default.
 - TRANSPORT: the user message H9StNote (ts\_strategy registers it; begun with EngFunc\_MessageBegin, [docs\\PITFALLS.txt](PITFALLS) 2) to a human whose userinfo says \_h9stn 1 (cl\_h9\_st\_notices 1). Any other game gets the old line: "[STRATEGY] &lt;detail&gt;" in the chat, or the centre print, or the old HUD text. Ops: 1 NOTE (kind, flags = level | 4 good | 8 personal, side, title, detail, plural), 2 CLEAR, 3 STATUS, 4 PROGRESS (slot, kind, flags, permille or -1, hold in tenths, text), 5 STATUS\_OFF.
-- FOR A PLUGIN: st_notify(to, kind, flags, side, title[], plural[], fmt[], ...) with to a player, ST_TO_SIDE(1|2) or ST_TO_ALL; st_notify_progress(id, slot, kind, flags, permille, Float:hold, fmt[], ...) answers false for a game without the notices (the plugin keeps its own HUD text); st_notify_has(id). include\st_api.inc has the kinds (ST_NK_*) and flags (ST_NL_*, ST_NF_*).
-- Client: cl_h9_st_notices, cl_h9_st_notices_sound, cl_h9_st_notices_max, st_notices, cl_h9_st_notices_demo (samples on any map), cl_h9_st_notices_state. Previews: reTS\cl_dll\tests\render_stnote.cpp; tests: tests\stnote_test.cpp. The sounds are H9's own (tools\strategy\note_sounds.py makes sound\h9\strategy\note_info, note_good, note_warn and note_alert.wav).
+- FOR A PLUGIN: st_notify(to, kind, flags, side, title[], plural[], fmt[], ...) with to a player, ST_TO_SIDE(1|2) or ST_TO_ALL; st_notify_progress(id, slot, kind, flags, permille, Float:hold, fmt[], ...) answers false for a game without the notices (the plugin keeps its own HUD text); st_notify_has(id). include\\st_api.inc has the kinds (ST_NK_*) and flags (ST_NL_*, ST_NF_*).
+- Client: cl_h9_st_notices, cl_h9_st_notices_sound, cl_h9_st_notices_max, st_notices, cl_h9_st_notices_demo (samples on any map), cl_h9_st_notices_state. Previews: reTS\\cl_dll\\tests\\render_stnote.cpp; tests: tests\\stnote_test.cpp. The sounds are H9's own (tools\\strategy\\note_sounds.py makes sound\\h9\\strategy\\note_info, note_good, note_warn and note_alert.wav).
+
 15.10b Every other plugin's lines on a Strategy map (client.dll item 241: the router) Strategy's own plugins send notices (15.10a). Whatever else prints on a Strategy map (the match mode's banners and countdowns, h9_presence, h9_compete, the admin's and the votes' lines, the game's own centre texts) is turned by the client, on a Strategy map with cl_h9_st_notices 1 only:
 
 - a plugin's chat line (TextMsg to the chat; "[TAG] " gives the title and the kind: TSM / MATCH / H9 the match, AMXX / ADMIN the admin, VOTE / RTV a vote, LANCE, PING, ST / STRATEGY; any other tag is the title as it is) into a notice, its colour codes and line breaks taken out; a centre line into the player's own notice (short; the same line again merges, so a countdown is one toast that counts down).
-- a SayText line that is not a player's own chat (client_print_color, a server's or the console's say, a plugin's coloured line sent under a player's index for its colour) into a notice the same way (client.dll item 242). A player's chat is the game's own Host_Say line: "\x02" ["(TEAM) "] &lt;his name&gt;: from his own index (h9_stnote_calc.h IsPlayerSay); only that stays chat.
+- a SayText line that is not a player's own chat (client_print_color, a server's or the console's say, a plugin's coloured line sent under a player's index for its colour) into a notice the same way (client.dll item 242). A player's chat is the game's own Host_Say line: "\\x02" ["(TEAM) "] &lt;his name&gt;: from his own index (h9_stnote_calc.h IsPlayerSay); only that stays chat.
 - a HUD text (set_hudmessage, show_hudmessage, ShowSyncHudMsg: the engine's TE_TEXTMESSAGE) into an H9 panel where the plugin put it (the slab, the rail in its colour, the brackets; centred lines centred), for its fade-in, hold and fade-out; the same channel or place said again replaces it and a line said again unchanged does not come up again, so a HUD block refreshed every second is a steady panel.
 - a plugin's print_notify line (TextMsg to the notify area) the same way, and TS's own notices (TSMessage: a headshot, a blade kill, the slow motion) as notices ("Headshot" with a skull), not as TS's text at the top (client.dll item 244).
 - a line the server prints to the console (svc_print: the server console's say, "&lt;hostname&gt;: text") while the console is closed: the engine hands it to client.dll as H9Print (engine-h9-printhook.patch) and it is a notice titled "Server says"; with the console open it stays in the console (a plugin's console_print answering the player). engine-h9-consoleoverlay.patch keeps the engine's own notify lines off the screen everywhere.
-Off a Strategy map, or with cl_h9_st_notices 0, every line is drawn as it always was. tools\st_hudtext_check.py lists the AMX Mod X text calls a Strategy map can still reach and what carries each (15.10c).
+
+Off a Strategy map, or with cl_h9_st_notices 0, every line is drawn as it always was. tools\\st_hudtext_check.py lists the AMX Mod X text calls a Strategy map can still reach and what carries each (15.10c).
 
 15.10d The kill feed on a Strategy map (client.dll item 242, mp.dll change 130) With cl_h9_st_notices 1 on a Strategy map, TS's kill feed (DeathNotice) draws nothing; the notices draw it instead, as compact rows at the top of their column under the radar (the notices stand under it, never over it): the killer in his side's colour, a vehicle's icon before a vehicle's weapon, the weapon's name (amber "team kill" for a team kill), a red skull for a headshot, the victim in his side's colour, and "+N" for a burst: the same killer with the same weapon within 4 s is one row that counts on, its victim the latest. A fresh kill flashes; a row stays hud_deathnotice_time seconds (6) after its last kill; 5 rows at most. DeathMsg carries a byte of flags after the weapon's name when one is set (mp.dll change 130): 1 the killer is a monster (as before), 2 a headshot (the killer's own shot or blow, some of it in the victim's head: one pellet is enough; a later kill by a vehicle, a blast, fire or a fall is none), 4 a vehicle's kill. An older client reads 1 alone; a vehicle is also known by its weapon's name (Tank Cannon, Artillery, the vehicles' titles).
 
-15.10e Text menus and MOTD windows left (for the UI v2 redesign) tools\st_hudtext_check.py lists them as MENU (47 on 2026-12-21): ts_strategy 5 (the commander vote's and the mutiny's menus: on an H9 game st_menu's window stands for them), st_factory 5, st_build 2, st_units 1 (text menus a game without the Strategy window gets), ts_matchmode 3, ts_rtv 1, mapchooser 1, AMX Mod X's own admin menus (plmenu 5, mapsmenu 5, pluginmenu 4, adminvote 4, menufront 2, cmdmenu 2, statscfg 1, pausecfg 1, multilingual 1) and three of Apollo RP's (idle on Strategy maps). They are windows, not text popups; the H9 VGUI draws a menu as a panel where the plugin sends its twin ([docs\\H9_VGUI.txt](H9_VGUI)), on a Strategy map in Strategy's look (client.dll h9_panel_v2.h). The check of 15.10c fails on a text menu of Strategy's own that a game with the window could get.
+15.10e Text menus and MOTD windows left (for the UI v2 redesign) tools\\st_hudtext_check.py lists them as MENU (47 on 2026-12-21): ts_strategy 5 (the commander vote's and the mutiny's menus: on an H9 game st_menu's window stands for them), st_factory 5, st_build 2, st_units 1 (text menus a game without the Strategy window gets), ts_matchmode 3, ts_rtv 1, mapchooser 1, AMX Mod X's own admin menus (plmenu 5, mapsmenu 5, pluginmenu 4, adminvote 4, menufront 2, cmdmenu 2, statscfg 1, pausecfg 1, multilingual 1) and three of Apollo RP's (idle on Strategy maps). They are windows, not text popups; the H9 VGUI draws a menu as a panel where the plugin sends its twin ([docs\\H9_VGUI.txt](H9_VGUI)), on a Strategy map in Strategy's look (client.dll h9_panel_v2.h). The check of 15.10c fails on a text menu of Strategy's own that a game with the window could get.
 
 15.10f The respawn screen, the vote strip and the wave count (st\_loadout, ts\_strategy; client.dll h9\_respawn\_v2.h, h9\_vote\_v2.h, h9\_force\_v2.h) For a game with cl\_h9\_st\_ui 1 (userinfo \_h9stn 2); any other game keeps the window's tabs, the text menus and the spectator notice.
 
@@ -2360,11 +2407,13 @@ Off a Strategy map, or with cl_h9_st_notices 0, every line is drawn as it always
 - WATCHING: one strip at the bottom: whom you watch, the camera, the keys. TS's spectator menu (its black bar with the buttons camera, options, next and previous player) takes the strip's place with the DUCK key, and goes with it again; spec_menu 1 and 0 do the same. Only with the cards put away (0) or for one without a side: while the cards are up duck does nothing. In every other mode the menu is as it was: spec_menu alone.
 - A VOTE (commander or mutiny) is a strip under the zones, answered with F1 to F4; no window opens. H9StNote op 9 once a second; the answers are st_vote_for &lt;user id&gt; (0 the AI commander), st_volunteer and st_mutiny_say &lt;1|2&gt;.
 - THE COMMANDER's top-down view has the FORCE WAVE button (11.3b), key G, with its price and cooldown.
+
 15.10g The team select window (client.dll h9_teamsel_v2.h, h9_teamsel_pics.h) One card a side in play, two to four (cl_h9_st_ui 1). Everything of a side is the server's: tag, name and colour, and what stands in the card's head:
 
 - THE SOLDIER: the side's own picture, gfx/vgui/h9_sides/&lt;picture&gt;.tga; else the ready one of its soldiers' model, gfx/vgui/h9_sides/&lt;model&gt;.tga (the shipped models have one); else the game draws the model itself, once, from models/player/&lt;model&gt;/&lt;model&gt;.mdl, aiming a rifle, and keeps the picture. With none of them the side's sign stands there.
 - THE EMBLEM: gfx/vgui/h9_sides/emblem_&lt;name&gt;.tga, white on clear, drawn in the side's colour: another colour needs no file.
-A picture is a 32-bit .tga (run-length coding allowed), 512 pixels a side at most: a soldier 332 x 360, an emblem 256 x 256. A side with neither has the big sign; when no side has either, and on a screen under 540 lines, the window is the low one it was. The names come in H9StRadar op 15 LOOK (h9\_strategy\_calc.h) to a game that says \_h9st 123; without it gfx/vgui/h9\_sides/sides.txt gives model and emblem by the side's tag. Keys: 1 to n the sides; with two, 3 spectate and 4 auto-assign; with three or four, 5 and 6; 0 close. "Full" counts against the smallest other side. Auto-assign takes the smallest side, of equals the one with the fewest people. How to change a team's name, tag, colour, icon and soldier (a map's mapconfigs\&lt;map&gt;.cfg; "" leaves the game's own):
+
+A picture is a 32-bit .tga (run-length coding allowed), 512 pixels a side at most: a soldier 332 x 360, an emblem 256 x 256. A side with neither has the big sign; when no side has either, and on a screen under 540 lines, the window is the low one it was. The names come in H9StRadar op 15 LOOK (h9\_strategy\_calc.h) to a game that says \_h9st 123; without it gfx/vgui/h9\_sides/sides.txt gives model and emblem by the side's tag. Keys: 1 to n the sides; with two, 3 spectate and 4 auto-assign; with three or four, 5 and 6; 0 close. "Full" counts against the smallest other side. Auto-assign takes the smallest side, of equals the one with the fewest people. How to change a team's name, tag, colour, icon and soldier (a map's mapconfigs\\&lt;map&gt;.cfg; "" leaves the game's own):
 
 ```text
     tsm_team1_name_h9 "Iron League"   tsm_team1_tag_h9 "IRL"   st_side1_color "200 120 40"
@@ -2389,9 +2438,10 @@ A picture is a 32-bit .tga (run-length coding allowed), 512 pixels a side at mos
 - THE SCOREBOARD: the sides beside each other, each with its totals under its name; two over two where a side would get narrower than can be read (four sides at 1024 x 768). 32 a side are all in sight at 1920 x 1080. A longer list takes a second column where the screen has the room, else the lists scroll (wheel), each to its own end; the player's own row stays on the first or the last line.
 - The reinforcements of sides 3 and 4 come as those of 1 and 2 do: H9Pool, byte side (1 to 4), short left, short of how many.
 - The old scoreboard (cl_h9_st_ui 0) has a block a side, two columns of them.
+
 15.10i The zone he stands in (client.dll h9_sthud_v2.h ZoneStrip; item 343) st_zones' live bar (contested, taken with its percent, defended, linked zone first, destroy buildings first) is a strip in the cluster at the top, under NEXT WAVE and over the warnings; without a wave's strip it stands in that place. A zone being taken has the taker's colour and its bar; the zone's own box in the bar pulses. What stands under it slides. Under the commander's FORCE WAVE button when it is too wide to stand beside it. While the cluster is not on the screen (no match yet, the scoreboard, a spectator) and with cl_h9_st_ui 0 the bar is under the crosshair as it was; so are the other live bars (building, repairing, aiming).
 
-15.10j Vehicles and buildings in their team's colour (client.dll h9_teampaint.cpp; item 345) cl_h9_st_teamcolors 1 (0: every model as shipped). HOW: a host sets a side's red, green and blue, 0 to 255, in ts_strategy.cfg or the map's mapconfigs\&lt;map&gt;.cfg: st_side1_color "200 120 40" .. st_side4_color; its vehicles, buildings, defences, cards and signs take it. The models of models/h9/strategy are painted blue and red. A side in another colour - 3 and 4 always, 1 and 2 with st_side1_color / st_side2_color - gets its paint made by the client, from the blue and the red picture of the same texture: rust, dirt, damage and light stay, the paint becomes the side's colour, and its emblem (gfx/vgui/h9_sides/emblem_&lt;name&gt;.tga) stands where the badge was; a side with no emblem has a plain plate, and so has a place under 12 pixels with no room for a bigger one. A side in its usual blue or red is drawn exactly as shipped.
+15.10j Vehicles and buildings in their team's colour (client.dll h9_teampaint.cpp; item 345) cl_h9_st_teamcolors 1 (0: every model as shipped). HOW: a host sets a side's red, green and blue, 0 to 255, in ts_strategy.cfg or the map's mapconfigs\\&lt;map&gt;.cfg: st_side1_color "200 120 40" .. st_side4_color; its vehicles, buildings, defences, cards and signs take it. The models of models/h9/strategy are painted blue and red. A side in another colour - 3 and 4 always, 1 and 2 with st_side1_color / st_side2_color - gets its paint made by the client, from the blue and the red picture of the same texture: rust, dirt, damage and light stay, the paint becomes the side's colour, and its emblem (gfx/vgui/h9_sides/emblem_&lt;name&gt;.tga) stands where the badge was; a side with no emblem has a plain plate, and so has a place under 12 pixels with no room for a bigger one. A side in its usual blue or red is drawn exactly as shipped.
 
 - What takes it: every vehicle and its guns, wrecks in a side's skin, the base's buildings and frames with their flags and lamps, the Radar Mast's dish, the towers and the Anti-Tank Gun, the zones' beacon, the parachute. Burnt-out vehicles and barricades have no side's paint. Players' models do not: a side's soldiers are chosen by model (st_faction3, st_side3_picture ...).
 - Yellow and orange are painted light, a very dark colour is lifted until it shows, a grey side is painted nearly black or light, so it does not look like bare steel. On light paint the marks turn dark. The numbers on the hulls are the first side's for every new colour.
@@ -2401,7 +2451,8 @@ A picture is a 32-bit .tga (run-length coding allowed), 512 pixels a side at mos
 - PAINTED AHEAD: once the sides are known, every whole building and vehicle of the map, for each side that needs paint, buildings first, a texture a frame (about 90 a side, 32 MB; at most 96 MB ahead). Damaged ones and wrecks when they are first seen, before the rest.
 - cl_h9_st_teamcolors_state in the console: how many there are, their size, each side's colour and emblem.
 - The plugins and mp.dll set the entity's side in pev_team; a building, vehicle or dish of side 3 or 4 comes in nobody's skin of its damage. A model with skins of its own for them (15 skins, 3 x side + stage: the Anti-Tank Gun) wears those with the cvar off, and is painted with it on.
-- A new model: its pictures' names end \_msr or \_blue and \_ins or \_red, pixel for pixel alike; where its badge stands goes into h9\_teampaint\_marks.h. tests\render\_teampaint.cpp paints every model on disk and draws a sheet.
+- A new model: its pictures' names end \_msr or \_blue and \_ins or \_red, pixel for pixel alike; where its badge stands goes into h9\_teampaint\_marks.h. tests\\render\_teampaint.cpp paints every model on disk and draws a sheet.
+
 15.10a The messages converted (kept in step with the plugins: every line here is a notice now; anything not here is still a line) Each row: a piece of the old line (the chat's "[STRATEGY] " left out), the kind (its icon), the priority and flags (OWN: the player's own, short and never held back; GOOD: good news), the popup's title. "a / b": what each side gets. A game without the popups (_h9stn not 1) gets the old line as before; the HUD texts' old form stays for it too. ts_strategy
 
 ```text
@@ -2626,7 +2677,7 @@ A picture is a 32-bit .tga (run-length coding allowed), 512 pixels a side at mos
     ORBITAL STRIKE IN %.1f -- LEAVE THE RED RING (centre, a game w live bar 3  ALERT             Orbital strike in %.1f s
 ```
 
-15.10c What is left: tools\st_hudtext_check.py (CI: the pitfalls job) It reads every plugin H9XASH's configs\plugins.ini loads and sorts each AMX Mod X text call (client_print, client_print_color, the HUD text and dhud calls, h9vgui_notice*): NOTICE (Strategy's own, only in the branch a game without the popups takes), ROUTED (a shared plugin's: the router, 15.10b, draws it on a Strategy map), OFF (a plugin that does nothing on a Strategy map, with its reason in the tool), REMAINING (Strategy's own raw text to every game: CI fails on any). Text menus and MOTD windows are listed apart as MENU (windows, not popups: the Strategy window stands for st_menu's on an H9 game). A menu of Strategy's own must be the fallback of a game without the window: UNGATED (its function never asks) and OLDLOOK (AMX Mod X's text menu where a window game could get it) fail CI too. 2026-12-19: before the notices (c762e71e) REMAINING 177; after this change REMAINING 0, NOTICE 12, ROUTED 346, OFF 702, MENU 45; 2026-12-21: REMAINING 0, UNGATED 0, WINDOW 16, NOTICE 12, ROUTED 346 (client_print_color and a server's say now too, through SayText), OFF 704, MENU 47.
+15.10c What is left: tools\\st_hudtext_check.py (CI: the pitfalls job) It reads every plugin H9XASH's configs\\plugins.ini loads and sorts each AMX Mod X text call (client_print, client_print_color, the HUD text and dhud calls, h9vgui_notice*): NOTICE (Strategy's own, only in the branch a game without the popups takes), ROUTED (a shared plugin's: the router, 15.10b, draws it on a Strategy map), OFF (a plugin that does nothing on a Strategy map, with its reason in the tool), REMAINING (Strategy's own raw text to every game: CI fails on any). Text menus and MOTD windows are listed apart as MENU (windows, not popups: the Strategy window stands for st_menu's on an H9 game). A menu of Strategy's own must be the fallback of a game without the window: UNGATED (its function never asks) and OLDLOOK (AMX Mod X's text menu where a window game could get it) fail CI too. 2026-12-19: before the notices (c762e71e) REMAINING 177; after this change REMAINING 0, NOTICE 12, ROUTED 346, OFF 702, MENU 45; 2026-12-21: REMAINING 0, UNGATED 0, WINDOW 16, NOTICE 12, ROUTED 346 (client_print_color and a server's say now too, through SayText), OFF 704, MENU 47.
 
 ## 16. BOTS, MSSCRIPT SOLDIERS AND MUTANTS
 
@@ -2650,19 +2701,16 @@ A picture is a 32-bit .tga (run-length coding allowed), 512 pixels a side at mos
         at the end.
       - It lasted at least st_rank_min_minutes (15) minutes. It is one round, so it reports oneRound.
       - The server is authenticated and runs the official Strategy preset.
-  * BOTS ARE IGNORED. Unlike the other modes, bots on the sides do not make a Strategy match unrated. They
-    are left out of the sides, as unproven humans already are. Kills of bots and by bots move nothing, as
-    in every mode.
-  * A player counts if he played at least half the match, or left after 5 minutes or more (a leaver
-    loses).
-  * Win +100, loss -70, as for every match.
-  * The commander's result is the same as everyone's. The website shows "commanded" on his match line, and
-    keeps a count of matches commanded and won.
 ```
+
+- BOTS ARE IGNORED. Unlike the other modes, bots on the sides do not make a Strategy match unrated. They are left out of the sides, as unproven humans already are. Kills of bots and by bots move nothing, as in every mode.
+- A player counts if he played at least half the match, or left after 5 minutes or more (a leaver loses).
+- Win +100, loss -70, as for every match.
+- The commander's result is the same as everyone's. The website shows "commanded" on his match line, and keeps a count of matches commanded and won.
 
 ## 18. CVARS
 
-Every default is a first guess. They live in configs\ts_strategy.cfg, the Strategy preset, and ts\mapconfigs\&lt;map&gt;.cfg for one map. "Live" means a change counts within a second. "Next" means at the next countdown.
+Every default is a first guess. They live in configs\\ts_strategy.cfg, the Strategy preset, and ts\\mapconfigs\\&lt;map&gt;.cfg for one map. "Live" means a change counts within a second. "Next" means at the next countdown.
 
 18.1 Mode and flow
 
@@ -3148,7 +3196,7 @@ Every default is a first guess. They live in configs\ts_strategy.cfg, the Strate
   people's numbers alone.
 ```
 
-18.11 Ranking (h9_compete.amxx registers these and configs\h9_compete.cfg sets them; havoc9.org holds its own 4 and 15 as
+18.11 Ranking (h9_compete.amxx registers these and configs\\h9_compete.cfg sets them; havoc9.org holds its own 4 and 15 as
 
 ```text
       the floor, so a server can raise them and not lower them; docs\H9_COMPETITIVE.txt section 5a)
@@ -3159,7 +3207,7 @@ Every default is a first guess. They live in configs\ts_strategy.cfg, the Strate
 
 Chat and console commands (shortcuts: every one is a row of the Strategy window or a context menu, 15.8): .menu, .volunteer, .unvolunteer, .command, .resign, .mutiny, .loadout, .request &lt;type&gt;, .forfeit (the core's); admin commands amx_st_start, amx_st_end &lt;side&gt;, amx_st_commander &lt;player&gt;.
 
-18.12 Only in Strategy: what is gated, and how (SETTLED: everything made for Strategy appears only in Strategy) THE ONE CHECK is st\_active() in include\st\_api.inc: true only where ts\_strategy.amxx claimed the map from the match mode (a map named h9\_st\_, or one whose mapconfig sets st\_enabled 2). Every st\_\* plugin asks it first, and with ts\_strategy missing its native filter makes it false.
+18.12 Only in Strategy: what is gated, and how (SETTLED: everything made for Strategy appears only in Strategy) THE ONE CHECK is st\_active() in include\\st\_api.inc: true only where ts\_strategy.amxx claimed the map from the match mode (a map named h9\_st\_, or one whose mapconfig sets st\_enabled 2). Every st\_\* plugin asks it first, and with ts\_strategy missing its native filter makes it false.
 
 - Commands and chat lines (.volunteer, .vote, .command, .mutiny, .resign, .spawn and the st\_\* console commands): off a Strategy map they do nothing and pass the line on (PLUGIN\_CONTINUE), as before.
 - Menus, the HUD lines, the votes, the pools and the win check: run only from the core's timer, which starts only on a claimed map.
@@ -3172,7 +3220,7 @@ Chat and console commands (shortcuts: every one is a row of the Strategy window 
 - The AI's orders (st\_units, 14): behind st\_active() and st\_units, given only in ST\_PHASE\_PLAY; its commands pass the line on elsewhere, and its message H9StUnits goes only to a commander whose game says \_h9st 1. rcbot\_mm.dll reads the st\_order entities only while tsm\_pres\_mode is "strategy" (CHANGE 30). Humans are never moved.
 - The AI drivers and the squads (8.10.10, 14.7): st_units' drivers and st_squads behind st_active(), in play only; reTS's pilot only in a vehicle (h9_veh_*: Strategy maps alone), the drive net read only when a pilot is first told to go; msscript's board and unload only for a faction soldier and a reTS vehicle; rcbot CHANGE 32 only in VehThink (StratOn). Every other map is as it was.
 - Outside the plugins: ts\_matchmode and tsm\_api.inc are main's, unchanged (Strategy names itself by its claim, "strategy"; an h9\_st\_ name holds no ctb\_/ctf\_, so TS's own capture game never takes one). h9\_presence, havoc9.org and the engine name h9\_st\_ maps and the key "strategy" "Strategy", and the Strategy preset is its own tag. No other mode's behaviour changes.
-- The core's own cvars are all in the lists above (synced with core 2ef664aa's configs\ts_strategy.cfg). Those marked PENDING are in this sheet but not yet registered by the core.
+- The core's own cvars are all in the lists above (synced with core 2ef664aa's configs\\ts_strategy.cfg). Those marked PENDING are in this sheet but not yet registered by the core.
 
 ## 19. MILESTONES: WHAT EACH ONE SWITCHES ON
 
@@ -3205,6 +3253,7 @@ Chat and console commands (shortcuts: every one is a row of the Strategy window 
 - Brush models: at most 400. Buildings, barricades and vehicles are studio models, not brush models.
 - Map entities: at most 800 at run time. A full 128-player match has to fit under reTS's 2048-entity send cap ([docs\\PLAYER_LIMIT_128.txt](PLAYER_LIMIT_128) 6.2) together with: 128 players and their weapons; about 120 buildings and 120 barricades for each side; 32 vehicles; up to 64 AI soldiers; up to 48 neutral defenders; 12 roaming mutants; and projectiles.
 - Ground everywhere a vehicle must go is no steeper than 30 degrees. Ramps are at least 256 wide. Roads and passes are at least 384 wide.
+
 20.2 Entities. Every key is checked at load; a bad key is reported in the server log and the map still loads if it can.
 
 ```text
@@ -3257,16 +3306,17 @@ Chat and console commands (shortcuts: every one is a row of the Strategy window 
 - The zone links make at least two routes from base to base, so the front can turn.
 - Every node can be reached by ground vehicles.
 - Every zone has open ground at least 512 x 512 for a helicopter to land.
-- RCBot waypoints come from export-map\waypoints.mjs. msscript points and the lurk net are no more than 4000 apart (16). Dark spots and the spawn file come from the export-map tools.
+- RCBot waypoints come from export-map\\waypoints.mjs. msscript points and the lurk net are no more than 4000 apart (16). Dark spots and the spawn file come from the export-map tools.
 - Theme: HAVOC 9's apocalyptic wasteland. Ruined H9 industry, scorched craters, toxic pools, wrecks, ridges and a dry riverbed. No faction art from any studied game.
 - Previews (top-down, both bases and a middle zone) are sent to the owner before the map is installed.
-- The radar's overview, gfx\overviews\&lt;map&gt;.spr and .txt (15.9): drag the .bsp onto H9 Radar Maker (tools\radar_maker); its [README.txt](README) says how to make, check and ship it.
+- The radar's overview, gfx\\overviews\\&lt;map&gt;.spr and .txt (15.9): drag the .bsp onto H9 Radar Maker (tools\\radar_maker); its [README.txt](README) says how to make, check and ship it.
+
 20.4 The view distance (st_viewdist)
 
 - Every Strategy map is seen to st_viewdist units at most (60,000 by default; 0 the map's own far clip). When the mode claims the map, ts_strategy brings sv_zmax down to st_viewdist / 1.73 if the map's own (its MaxRange) is farther: the renderer stops drawing at 1.73 x sv_zmax. client.dll pulls the map's haze in to end there, or brings one in the colour of the sky's horizon where the map has none, so the cut is all haze and no edge shows (client.dll item 340). A Strategy map's haze FOLLOWS st_viewdist both ways: a map haze that ends nearer is pushed out to it (its start in the same proportion; a storm's fog never is), so 90,000 is a long clear view with the haze at its edge. A player's cl_h9_viewdist (Video options) can only shorten it.
 - The whole account, for players, hosts and mappers: [docs\\VIEW_DISTANCE.txt](VIEW_DISTANCE).
-- THE PLAYER'S OWN (owner, 2026-12-21): Video options' View distance slider (cl_h9_viewdist, saved; 0 = as far as the server allows, the default) can be moved at any time, in a game or in the menu, and takes effect only on a map listed in ts\viewdistance_maps.ini. On every other map it does nothing at all: the map looks and runs as before. The file is the source of truth, read once when a map loads (one map a line, * and ? wildcards, any case, ; # // comments; a line that is no map name is skipped; a missing or broken file lists no map). It ships with h9_st_*, so every Strategy map is covered. ADDING A MAP: a map maker adds its name (or a pattern) on a line of its own; the file's header says the same. SAFETY: the server's far clip (sv_zmax: st_viewdist here, the map's own elsewhere) is the ceiling and always wins; the player's value is clamped to [4096, the ceiling]. 4096 is the half-size of GoldSrc's own world box: a fight on a stock-size map is never farther, the haze the distance brings starts at 0.4 of it (1,638), so it never covers the player's near surroundings, and the far clip never comes nearer than a stock map's own ends. A player who edits his own copy of the file can only shorten his own view. When the server's ceiling changes in a match, the clamp follows at once (it is worked out every frame from the movevars). Haze, the far cull and the sky follow the effective distance on both renderers (TriFog kind 3 has the sky in the fog; h9_r_fogcull culls at the fog's end).
-- A map picks its own with a line in its mapconfig (mapconfigs\&lt;map&gt;.cfg): st_viewdist 45000, 60000, 90000. A change during the match (an admin's st_viewdist) is applied within 2 seconds, nearer or farther, never past the map's own far clip. The options measured on h9_st_rustwater are in STRATEGY_FIX_LOG #23 (fps and epoly for each).
+- THE PLAYER'S OWN (owner, 2026-12-21): Video options' View distance slider (cl_h9_viewdist, saved; 0 = as far as the server allows, the default) can be moved at any time, in a game or in the menu, and takes effect only on a map listed in ts\\viewdistance_maps.ini. On every other map it does nothing at all: the map looks and runs as before. The file is the source of truth, read once when a map loads (one map a line, * and ? wildcards, any case, ; # // comments; a line that is no map name is skipped; a missing or broken file lists no map). It ships with h9_st_*, so every Strategy map is covered. ADDING A MAP: a map maker adds its name (or a pattern) on a line of its own; the file's header says the same. SAFETY: the server's far clip (sv_zmax: st_viewdist here, the map's own elsewhere) is the ceiling and always wins; the player's value is clamped to [4096, the ceiling]. 4096 is the half-size of GoldSrc's own world box: a fight on a stock-size map is never farther, the haze the distance brings starts at 0.4 of it (1,638), so it never covers the player's near surroundings, and the far clip never comes nearer than a stock map's own ends. A player who edits his own copy of the file can only shorten his own view. When the server's ceiling changes in a match, the clamp follows at once (it is worked out every frame from the movevars). Haze, the far cull and the sky follow the effective distance on both renderers (TriFog kind 3 has the sky in the fog; h9_r_fogcull culls at the fog's end).
+- A map picks its own with a line in its mapconfig (mapconfigs\\&lt;map&gt;.cfg): st_viewdist 45000, 60000, 90000. A change during the match (an admin's st_viewdist) is applied within 2 seconds, nearer or farther, never past the map's own far clip. The options measured on h9_st_rustwater are in STRATEGY_FIX_LOG #23 (fps and epoly for each).
 - The renderer leaves out what the haze hides (h9_r_fogcull), the smallest far models (h9_r_studio_minpx) and, with the new renderer, far lamps' shadow maps (h9_nr_shadow_dist); engine-h9-farcull.patch.
 
 ## 21. OPEN QUESTIONS FOR THE OWNER
@@ -3297,6 +3347,7 @@ Chat and console commands (shortcuts: every one is a row of the Strategy window 
 - ts\_matchmode.sma and tsm\_api.inc on strategy-mode are main's (4a62d969), plus two generic match-mode fixes meant for main (22.4). Nothing in them names Strategy. Every Strategy behaviour lives in ts\_strategy.amxx and the st\_\* plugins.
 - Strategy talks to the match mode only through: tsm_api.inc's natives and forwards; the match mode's cvars, held while the map is Strategy's and put back at its end (22.3); its console commands (amx_match_start, amx_match_cancel; callfunc cmd_transporter_console); and client commands answered before it hears them (plugins listed before ts_matchmode in plugins.ini).
 - The claim: tsm_mode_claim("strategy", st_gamedesc, TSM_MODE_ENDLESS or TSM_MODE_LIFE_POOL | NO_CLOCK | NO_SUDDEN | ONE_ROUND | LATE_JOIN | NO_REINFORCE). It names the mode for the browser, h9_presence and the engine.
+
 22.2 What moved out of the match mode
 
 ```text
@@ -3328,11 +3379,13 @@ Chat and console commands (shortcuts: every one is a row of the Strategy window 
 
 - plugin_cfg: a hostname of "Half-Life" counts as unnamed, so a listen server is named "Havoc 9 Server".
 - end_watchdog: a no-clock run that cannot end, with nobody on either side at all, goes back to warmup with the map kept and tsm_match_forfeit(0), instead of ending as a lost run (a match end and a map vote). ts_strategy's own empty_watch cancels such a Strategy match after 10 s, before the match mode's tsm_end_watchdog (20 s); whichever acts first, Strategy goes back to its lobby once.
+
 22.5 Classes, the lobby and .ready
 
 - The match mode offers its class menu to anyone on a side without a class in its record, and clears the record at a match's start and when a side is picked again in warmup. st_loadout writes every human's class into it four times a second and at tsm_round_start (before the offer): the class he plays, else his last stored class where his side has room, else the Assault. Bots keep the match mode's own class.
 - .class (say, say_team) opens the Strategy window. A class picked before the match is in play (lobby, vote, countdown) goes on at once; one picked in the lobby holds through the match's start; after that it goes on at an Armory, or at the next spawn.
 - .ready in the lobby is refused ("No .ready in Strategy"). The lobby begins the match itself (2.1).
+
 22.6 For plugin authors
 
 - Use tsm_api.inc only: no new flags, natives or callfuncs into ts_matchmode for Strategy. A cvar of the match mode a plugin must change is saved on the claim and put back in plugin_end.

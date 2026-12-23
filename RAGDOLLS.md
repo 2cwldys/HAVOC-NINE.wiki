@@ -2,7 +2,7 @@
 
 The body of a dead player, bot or monster of human shape plays its death animation and then falls, slumps and comes to rest as a body does. Every game works it out and draws it alone: nothing of it goes over the network, nothing of it is solid, and the server's body does not move for it.
 
-Code: reTS\cl_dll\h9_ragdoll_solve.h (the solver, no engine), h9_ragdoll.cpp (the game's side), the hooks in StudioModelRenderer.cpp, h9_gore.cpp, entity.cpp and hud.cpp; the server's switch and its hits on bodies in reTS\dlls\h9_gore.cpp. Test: reTS\cl_dll\tests\ragdoll_test.cpp. client.dll item 121, mp.dll item 52 (first built 12-09, removed on 12-10, back on 12-11).
+Code: reTS\\cl_dll\\h9_ragdoll_solve.h (the solver, no engine), h9_ragdoll.cpp (the game's side), the hooks in StudioModelRenderer.cpp, h9_gore.cpp, entity.cpp and hud.cpp; the server's switch and its hits on bodies in reTS\\dlls\\h9_gore.cpp. Test: reTS\\cl_dll\\tests\\ragdoll_test.cpp. client.dll item 121, mp.dll item 52 (first built 12-09, removed on 12-10, back on 12-11).
 
 ## The switches
 
@@ -56,9 +56,9 @@ A body falls only when both say yes.
 
 ## The blacklist
 
-ts\ragdoll_blacklist.txt (the owner, 12-11: "make them all ragdoll, except for the ones we keep in a list") names the monsters' models that never lie as ragdolls: one a line, the model's file name without its folder and ".mdl", in any case; what follows a semicolon is a comment. The server reads it at every map start (dlls/h9_gore.cpp, H9Gore_MapStart) and every game when it joins a map (cl_dll/h9_ragdoll.cpp, H9Ragdoll_VidInit), so both agree: a creature on it keeps its death animation, and the server takes shots on its body by its death pose. Without the file the same names hold, built into both DLLs (h9gore::BLACKLIST_BUILT_IN in dlls/h9_gore_parts.h).
+ts\\ragdoll_blacklist.txt (the owner, 12-11: "make them all ragdoll, except for the ones we keep in a list") names the monsters' models that never lie as ragdolls: one a line, the model's file name without its folder and ".mdl", in any case; what follows a semicolon is a comment. The server reads it at every map start (dlls/h9_gore.cpp, H9Gore_MapStart) and every game when it joins a map (cl_dll/h9_ragdoll.cpp, H9Ragdoll_VidInit), so both agree: a creature on it keeps its death animation, and the server takes shots on its body by its death pose. Without the file the same names hold, built into both DLLs (h9gore::BLACKLIST_BUILT_IN in dlls/h9_gore_parts.h).
 
-It ships with the bosses (boss_mech, boss_tubequeen, cyclopus, insanecancer) and the six whose skeleton the ragdoll does not hold well (ragdoll_test models: garg, firereaver, firereaver2, k_childre, k_childre_black, skeleton). To leave another model out: add its name on a line of its own with a comment why, in TSM\xash3d-h9-patches\overlay\ts\ragdoll_blacklist.txt (xash.bat copies it into H9XASH\ts, from where it ships), or in a server's and its players' ts folder by hand; it holds from the next map. A server and a game with different lists disagree only on those models. Players and bots are never on it. Its ragdoll stays on its own entity while the
+It ships with the bosses (boss_mech, boss_tubequeen, cyclopus, insanecancer) and the six whose skeleton the ragdoll does not hold well (ragdoll_test models: garg, firereaver, firereaver2, k_childre, k_childre_black, skeleton). To leave another model out: add its name on a line of its own with a comment why, in TSM\\xash3d-h9-patches\\overlay\\ts\\ragdoll_blacklist.txt (xash.bat copies it into H9XASH\\ts, from where it ships), or in a server's and its players' ts folder by hand; it holds from the next map. A server and a game with different lists disagree only on those models. Players and bots are never on it. Its ragdoll stays on its own entity while the
 
 ```text
                        entity is there (also while it is out of sight and out of the packets,
@@ -114,6 +114,7 @@ A ragdoll ends, and the body is drawn where its entity is as it would be without
 
 - its entity jumps more than 96 units between two frames (a body entity of TS's used again for another body, also of the same player; a creature's entity used again);
 - its middle is farther from its entity than the leash and one and a half times the body's height (it lay still while its entity moved on, or it went through the world).
+
 The box against the view always holds the entity's own box (above), so a ragdoll can only make a body seen more.
 
 ## The server's body
@@ -140,11 +141,12 @@ At most cl_h9_ragdoll_max bodies move in a frame, at most 3 steps each, about on
 - for a shot at a body: which part it struck is the server's death pose's guess, not the ragdoll's;
 - monsters whose death is not told by a blow, and monsters of no human shape;
 - sound when a body strikes the ground.
+
 Removed on 12-10 (floating view model hands and a held camera under h9_newrenderer 1 were blamed on it; they were the new renderer's ground layer, fixed in engine-h9-bodysand.patch), back on 12-11 with the box against the view, the traces and the lost bodies above. Not seen in a game yet since.
 
 ## Blood after the fight
 
-What the bodies bleed stays in the world for a while, in every game for itself (nothing of it goes over the network: the server's H9Gore message says where a hit went, and each game works out the rest). Code: reTS\cl_dll\h9_gore_blood.h (pools, splashes, spurts, trails), h9_gore_wade.h (feet, prints, a cloud in water), h9_gore_stain.h (blood on bodies) and h9_gore.cpp (the game's side); the liquid look is the renderer's, engine-h9-bloodpools.patch (gl_nrblood.c). Tests: reTS\cl_dll\tests\gore_test.cpp (gore_test rules, with gore_blood_checks.h) and gore_pic.cpp (pictures of the blood without a game).
+What the bodies bleed stays in the world for a while, in every game for itself (nothing of it goes over the network: the server's H9Gore message says where a hit went, and each game works out the rest). Code: reTS\\cl_dll\\h9_gore_blood.h (pools, splashes, spurts, trails), h9_gore_wade.h (feet, prints, a cloud in water), h9_gore_stain.h (blood on bodies) and h9_gore.cpp (the game's side); the liquid look is the renderer's, engine-h9-bloodpools.patch (gl_nrblood.c). Tests: reTS\\cl_dll\\tests\\gore_test.cpp (gore_test rules, with gore_blood_checks.h) and gore_pic.cpp (pictures of the blood without a game).
 
 ```text
  Pools          a body that bleeds lies in a pool from the moment it is seen dead: a puddle at once

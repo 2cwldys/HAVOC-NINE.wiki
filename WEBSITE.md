@@ -1,4 +1,4 @@
-=============================================================================== THE H9 WEBSITE -- how it is built from this repository, and how to launch it ===============================================================================
+# THE H9 WEBSITE -- how it is built from this repository, and how to launch it
 
 havoc9.org is the site players use: the pages, accounts, the forum, the web client (H9XASH in a browser) and the server list the game's Internet tab reads. This file says what it is made of, how to run all of it on your own PC, how the host package (the "artifact") is built from a checkout, and how that package is launched on a Linux VPS or a Windows server.
 
@@ -28,8 +28,7 @@ CONTENTS
     8. When something fails
 ```
 
-- WHAT THE WEBSITE IS MADE OF, AND WHERE EACH PART LIVES
----------------------------------------------------------------------------
+## 1. WHAT THE WEBSITE IS MADE OF, AND WHERE EACH PART LIVES
 
 ```text
    h9web\                  THE SERVER. One Node.js 24 program: nothing to
@@ -97,13 +96,12 @@ CONTENTS
    h9web serves the pages and the package itself, on one port (section 2).
 ```
 
-```text
- 2. LAUNCH IT ON YOUR OWN PC                         h9web\local-site.cmd
-```
-
---------------------------------------------------------------------------- You need Node.js 24 or newer on PATH (node --version) and a checkout. Nothing to install or build, no administrator rights, no HTTPS.
+## 2. LAUNCH IT ON YOUR OWN PC                         h9web\\local-site.cmd
 
 ```text
+   You need Node.js 24 or newer on PATH (node --version) and a checkout.
+   Nothing to install or build, no administrator rights, no HTTPS.
+
    From the root of the checkout (this repository, or the TSM folder):
 
        node h9web/bin/local-site.js --port 8090
@@ -191,12 +189,14 @@ CONTENTS
    with another.
 ```
 
-- BEFORE A RESTART
---------------------------------------------------------------------------- Whenever h9web gets new code or new settings, on this PC or on a host, do these three things in this order.
-
-- THE TESTS. All of them, one at a time, in h9web\:
+## 3. BEFORE A RESTART
 
 ```text
+   Whenever h9web gets new code or new settings, on this PC or on a host, do
+   these three things in this order.
+
+   1. THE TESTS. All of them, one at a time, in h9web\:
+
           cd h9web
           node --test --test-concurrency=1 "test/*.test.js"
 
@@ -248,13 +248,14 @@ CONTENTS
       layout runs at the start, after one more copy into the backups folder.
 ```
 
-```text
- 4. BUILD THE HOST PACKAGE (THE ARTIFACT)             make-vps-package.cmd
-```
-
---------------------------------------------------------------------------- make-vps-package.cmd packs the site for a server. It runs make-vps-package.ps1 in Windows PowerShell 5.1, which comes with Windows. From a terminal at the root of the checkout, or by double-click (it then waits for a key at the end):
+## 4. BUILD THE HOST PACKAGE (THE ARTIFACT)             make-vps-package.cmd
 
 ```text
+   make-vps-package.cmd packs the site for a server. It runs
+   make-vps-package.ps1 in Windows PowerShell 5.1, which comes with Windows.
+   From a terminal at the root of the checkout, or by double-click (it then
+   waits for a key at the end):
+
        make-vps-package.cmd                      both host ZIPs
        make-vps-package.cmd -Target linux        the Linux one only
        make-vps-package.cmd -WebClient           and the web client's ZIP
@@ -347,13 +348,11 @@ CONTENTS
    says where they go on a host, which keeps the ones it has.
 ```
 
-```text
- 5. LAUNCH THE PACKAGE                 README-VPS.txt, README-WINDOWS.txt
-```
-
---------------------------------------------------------------------------- The two READMEs are the full procedure, step by step, and either can be followed by hand without its setup script. The shape is the same on both:
+## 5. LAUNCH THE PACKAGE                 README-VPS.txt, README-WINDOWS.txt
 
 ```text
+   The two READMEs are the full procedure, step by step, and either can be
+   followed by hand without its setup script. The shape is the same on both:
      * DNS first: A records (AAAA too, when the host has IPv6) for havoc9.org
        and www.havoc9.org, pointing at the host. A TTL of 300 makes a later
        move quick.
@@ -454,10 +453,25 @@ CONTENTS
    log: C:\havoc9\logs\havoc9-caddy*.log.
 ```
 
-- UPDATE A RUNNING INSTALL; THE DOWNLOADS; BACK UP AND RESTORE
---------------------------------------------------------------------------- UPDATE. Build the new package (section 4), copy it over, unpack it beside the old one and run its setup script again: sudo bash setup.sh on Linux, setup.cmd as administrator on Windows (-WhatIf first shows what it would do). It takes a backup of a running h9web first, puts in the new code, site and services (on Windows, the tools too), keeps every setting, key and all data, and keeps what is on the host and not in the package: the downloads (H9XASH.zip, H9XASH-linux.zip, H9XASH-Updater.exe), the downloads' file index (downloads/files/), H9XASH-Updater's files/ and the web client's files. It then restarts the services. A change to the database's layout runs when h9web starts, after one more copy into the backups folder. Check with sudo bash setup.sh --check (Windows: .\setup.ps1 -Check) and the site. To go back, run the older package's setup script, then restore the backup the newer one took (list shows it). A change to settings alone is an edit of /etc/h9web/config.json (Windows: C:\havoc9\etc\config.json) and a restart (section 3).
+## 6. UPDATE A RUNNING INSTALL; THE DOWNLOADS; BACK UP AND RESTORE
 
 ```text
+   UPDATE. Build the new package (section 4), copy it over, unpack it beside
+   the old one and run its setup script again: sudo bash setup.sh on Linux,
+   setup.cmd as administrator on Windows (-WhatIf first shows what it would
+   do). It takes a backup of a running h9web first, puts in the new code,
+   site and services (on Windows, the tools too), keeps every setting, key
+   and all data, and keeps what is on the host and not in the package: the
+   downloads (H9XASH.zip, H9XASH-linux.zip, H9XASH-Updater.exe), the
+   downloads' file index (downloads/files/), H9XASH-Updater's files/ and the
+   web client's files. It then restarts the services. A change to the
+   database's layout runs when h9web starts, after one more copy into the
+   backups folder. Check with sudo bash setup.sh --check (Windows:
+   .\setup.ps1 -Check) and the site. To go back, run the older package's
+   setup script, then restore the backup the newer one took (list shows it).
+   A change to settings alone is an edit of /etc/h9web/config.json (Windows:
+   C:\havoc9\etc\config.json) and a restart (section 3).
+
    DOWNLOADS. The DOWNLOADS page's buttons, and ALL FILES behind them, show
    files you put in the site folder yourself, from dist\ on the PC that
    builds them. Step 13 of README-VPS.txt and README-WINDOWS.txt has the
@@ -551,13 +565,13 @@ CONTENTS
    restore brings back the sessions the backup holds.
 ```
 
-```text
- 7. THE WEB CLIENT                                       build-webclient.cmd
-```
-
---------------------------------------------------------------------------- HOW IT IS BUILT. From a fresh clone, on Windows 10 or later, with nothing installed but Windows PowerShell 5.1 and a network connection the first time:
+## 7. THE WEB CLIENT                                       build-webclient.cmd
 
 ```text
+   HOW IT IS BUILT. From a fresh clone, on Windows 10 or later, with nothing
+   installed but Windows PowerShell 5.1 and a network connection the first
+   time:
+
        build-webclient.cmd
 
    BUILDING.txt section 9 has the versions, sizes and checksums. The first
@@ -621,10 +635,12 @@ CONTENTS
    havoc9.org\webclient\DEPLOY.txt, section 7.
 ```
 
-- WHEN SOMETHING FAILS
---------------------------------------------------------------------------- The scripts say what is wrong in their own words. These are the usual ones. Every setup step is safe to repeat: fix the cause, run it again.
+## 8. WHEN SOMETHING FAILS
 
 ```text
+   The scripts say what is wrong in their own words. These are the usual
+   ones. Every setup step is safe to repeat: fix the cause, run it again.
+
    make-vps-package
      "[FAIL] <file> is missing beside this script"
          It was not run from a whole checkout. Run the copy that sits beside
@@ -714,7 +730,7 @@ CONTENTS
      .\setup.ps1 -Check shows what runs and what answers.
 ```
 
-WHERE TO READ MORE ---------------------------------------------------------------------------
+## WHERE TO READ MORE
 
 ```text
    docs\HAVOC9_SETUP.txt                from nothing to a live site: domain,

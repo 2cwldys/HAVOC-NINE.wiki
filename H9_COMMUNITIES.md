@@ -1,4 +1,4 @@
-=============================================================================== H9 COMMUNITIES: SERVERS THAT TALK TO EACH OTHER, AND TO HAVOC9.ORG ===============================================================================
+# H9 COMMUNITIES: SERVERS THAT TALK TO EACH OTHER, AND TO HAVOC9.ORG
 
 Who this is for: whoever runs an H9 game server or a community of them, whoever writes an AMX Mod X plugin that keeps data for players, and whoever runs the havoc9.org VPS.
 
@@ -10,8 +10,9 @@ The short version
 - A community has members: anyone signed in joins an open one, asks to join one that takes requests, or is invited (section 2a). It can be listed, unlisted (by link) or private (members only), and its servers can be for members only.
 - Players chat across all the community's servers and its page: ".relay &lt;text&gt;" in game, the chat box on the site for its members (or for every signed-in player, when the owner opens it). H9's site admins can bridge that chat with a Discord channel (section 3a). "/find &lt;name&gt;" says where a player is. Portals on a map lead to the community's other servers.
 - The community's admins ban, mute and kick across all its servers, and announce to all of them. H9's site admins do the same H9-wide.
-- Plugins keep per-account data for the community through include\h9_community.inc: shared by every server of the community, safe against a server that is not in it.
+- Plugins keep per-account data for the community through include\\h9_community.inc: shared by every server of the community, safe against a server that is not in it.
 - Two plugins do the game's side: h9_presence.amxx (enrollment, the key, reports, kicks and mutes) and h9_community.amxx (everything else here), in that order in plugins.ini. Both are in every H9 preset; until a server has a key they do nothing and print nothing.
+
 CONTENTS
 
 ```text
@@ -34,33 +35,33 @@ CONTENTS
    15. Files
 ```
 
-- SETTING UP A SERVER
-----------------------
+## 1. SETTING UP A SERVER
 
-- Enrollment first: [docs\\H9_PRESENCE.txt](H9_PRESENCE), sections 4 and 4a. A dedicated server with h9_presence.amxx enrolls by itself. "h9_presence_status" in its console says "enrollment: live" and the public server id once it has a live key. A server on h9web's servers.json goes live as soon as havoc9.org has seen its enrollment code; any other waits for an H9 admin to approve it (on havoc9.org/community/, H9 ADMIN).
-- h9_community.amxx in plugins and in plugins.ini, on the line after h9_presence.amxx. build.bat builds, deploys and registers it; the H9 presets (H9XASH\presets) list it.
-- include\h9_community.inc goes into scripting\include (build.bat syncs it), for plugins that use the shared data.
-- addons\amxmodx\configs\h9_community.cfg: the settings (section 13). Nothing in it is secret; build.bat copies TSM's over the server's on every build.
-- Link the server to a community (section 2).
-- "h9_community_status" in the server's console says whether h9web is answering, which community the server is in, and its portals.
+1. Enrollment first: [docs\\H9_PRESENCE.txt](H9_PRESENCE), sections 4 and 4a. A dedicated server with h9_presence.amxx enrolls by itself. "h9_presence_status" in its console says "enrollment: live" and the public server id once it has a live key. A server on h9web's servers.json goes live as soon as havoc9.org has seen its enrollment code; any other waits for an H9 admin to approve it (on havoc9.org/community/, H9 ADMIN).
+2. h9_community.amxx in plugins and in plugins.ini, on the line after h9_presence.amxx. build.bat builds, deploys and registers it; the H9 presets (H9XASH\\presets) list it.
+3. include\\h9_community.inc goes into scripting\\include (build.bat syncs it), for plugins that use the shared data.
+4. addons\\amxmodx\\configs\\h9_community.cfg: the settings (section 13). Nothing in it is secret; build.bat copies TSM's over the server's on every build.
+5. Link the server to a community (section 2).
+6. "h9_community_status" in the server's console says whether h9web is answering, which community the server is in, and its portals.
+
 h9_community needs nothing else: no key of its own and no address. It signs every call with h9_presence's key through h9_presence's natives; the key itself never leaves h9_presence. Without h9_presence loaded it stays inert.
 
-- MAKING A COMMUNITY AND LINKING SERVERS
------------------------------------------ Making one. Signed in on havoc9.org/community/: a short name (3 to 32 of a to z, 0 to 9 and -, starting with a letter or digit; it never changes and is the page's address) and a name (up to 40 characters). The account that makes it owns it. An account owns at most 3 (communitiesPerAccount); H9's site admins have no limit.
+## 2. MAKING A COMMUNITY AND LINKING SERVERS
+
+Making one. Signed in on havoc9.org/community/: a short name (3 to 32 of a to z, 0 to 9 and -, starting with a letter or digit; it never changes and is the page's address) and a name (up to 40 characters). The account that makes it owns it. An account owns at most 3 (communitiesPerAccount); H9's site admins have no limit.
 
 Linking a server.
 
-- On the server's console, or over rcon: h9_community_claim (in game: amx_h9_claim, for admins with the rcon flag). It prints
+1. On the server's console, or over rcon: h9_community_claim (in game: amx_h9_claim, for admins with the rcon flag). It prints
 
 ```text
         [H9] Link code: abcd-2345 (good for 15 more minutes, once).
       Over rcon the answer comes after the command has returned, so it shows
       on the server's own console; run the command again to see the same code
       (h9_community_claim new asks for a fresh one).
-   2. On the community's page, RUNNING IT, LINK A SERVER: the code and a tag
-      for the server (1 to 12 letters, digits, space, _ . -, starting with a
-      letter or digit). The tag marks its players' chat lines: [Tag] Name.
 ```
+
+2. On the community's page, RUNNING IT, LINK A SERVER: the code and a tag for the server (1 to 12 letters, digits, space, _ . -, starting with a letter or digit). The tag marks its players' chat lines: [Tag] Name.
 
 The code is only a proof that whoever enters it can see the server's console. It works once, for 15 minutes (claimMinutes), and h9web keeps only its hash. A server is in one community at a time: one linked elsewhere stays there until that community's staff unlink it. Linking it again to the same community changes its tag.
 
@@ -72,7 +73,9 @@ Admins: the owner names them by username (ADMINS) and removes them. They do ever
 
 Deleting: the owner types the short name. The community, its servers' links, its members, requests and invitations, its chat, its bans and mutes and its shared data go; the servers stay enrolled with havoc9.org.
 
-2a. MEMBERS, JOINING AND PRIVATE COMMUNITIES -------------------------------------------- Members. The owner and every admin always belong. Anyone else becomes a member as the community's JOIN setting allows:
+## 2a. MEMBERS, JOINING AND PRIVATE COMMUNITIES
+
+Members. The owner and every admin always belong. Anyone else becomes a member as the community's JOIN setting allows:
 
 ```text
    open      (the default) JOIN on the community's page: a member at once
@@ -113,6 +116,7 @@ What someone who is not a member can still learn of a private community:
 - that its members are in game (not where), if their own switches show it; their playtime still counts in their totals, without the server;
 - from inside one of its servers: the server itself, its players and everything a game server shows anyone, the community's tag on relayed lines and its announcements, and with members-only servers its name and short name in the kick message;
 - a server it has that is on h9web's servers.json stays on the site's server list (/api/servers is H9's own list, set by servers.json); leave such a server off servers.json, or set "listed": false there.
+
 Members-only servers (MEMBERS-ONLY SERVERS, off by default). The answer to each report from the community's servers names everyone who is not a member, and h9_presence kicks them through the same path a ban uses:
 
 ```text
@@ -121,8 +125,9 @@ Members-only servers (MEMBERS-ONLY SERVERS, off by default). The answer to each 
 
 Turned away: players whose h9_clientid is no account's or no member's, and every player with no h9_clientid (a Steam client). The owner, the admins and H9's site admins always get in. h9_presence 1.2 or later lists players without an h9_clientid while the server is members-only (older ones do not, so those players would stay); turning it on makes the servers report at once, and anyone already on who is not a member is kicked then. WITHOUT THE PROOF SWITCH THE WHITELIST CAN BE FOOLED: an h9_clientid is the same on every visit and every player on a server can read it, so a copy passes as the member it was copied from. WHITELIST NEEDS PROVEN PLAYERS (off by default) lets in only games that proved the player id in the last 10 minutes ([docs\\H9_PRESENCE.txt](H9_PRESENCE) section 8), staff included: H9XASH with the ID proof (engine-h9-idproof.patch) on a server with h9_presence_challenge 1, and the web client, which its relay vouches for. An older H9XASH cannot prove and is turned away while the switch is on, so turn it on once the community's players have the H9XASH build with the proof.
 
-- COMMUNITY CHAT
------------------ In game: ".relay &lt;text&gt;" in say or say_team (h9_community_prefix sets the prefix). The line goes to every other server of the community and to its page, and shows here for everyone as the others see it:
+## 3. COMMUNITY CHAT
+
+In game: ".relay &lt;text&gt;" in say or say_team (h9_community_prefix sets the prefix). The line goes to every other server of the community and to its page, and shows here for everyone as the others see it:
 
 ```text
      [Tag] Username: text
@@ -146,7 +151,9 @@ Moderation: the community's staff delete a line on its page (it goes from the pa
 
 h9_community_chat 0 on a server shows none of the community's chat there and lets nobody relay from it; announcements still show.
 
-3a. THE DISCORD BRIDGE ---------------------- H9's site admins may bridge a community's chat with one Discord channel, on the community's own page (DISCORD BRIDGE (H9 ADMIN): the channel's id, then BRIDGE; STOP ends it) or with PUT /api/presence/communities/&lt;name&gt;/discord { "channel": "&lt;id&gt;" or null }. It is H9's to give, not the community's: the bot posts as H9. Each change goes into the audit log. A channel serves one community.
+## 3a. THE DISCORD BRIDGE
+
+H9's site admins may bridge a community's chat with one Discord channel, on the community's own page (DISCORD BRIDGE (H9 ADMIN): the channel's id, then BRIDGE; STOP ends it) or with PUT /api/presence/communities/&lt;name&gt;/discord { "channel": "&lt;id&gt;" or null }. It is H9's to give, not the community's: the bot posts as H9. Each change goes into the audit log. A channel serves one community.
 
 - Out: every line of the community's chat goes to the channel -- ".relay" lines from any of its servers, its page's chat, and its announcements -- as
 
@@ -158,8 +165,11 @@ h9_community_chat 0 on a server shows none of the community's chat there and let
      link previews. Lines that come together go in one message; the bot posts
      at most one message a channel every 1.2 seconds (relaySendMs) and keeps at
      most 50 lines waiting.
-   * In: what people write in the channel goes to every server of the
-     community and to its page, as
+```
+
+- In: what people write in the channel goes to every server of the community and to its page, as
+
+```text
          [Discord] Name: text
      with the game chat's own cleaning (section 3: no colour codes, % made a
      space, at most 120 characters) and mentions written out as @name,
@@ -171,15 +181,15 @@ h9_community_chat 0 on a server shows none of the community's chat there and let
      lines while the community's chat is off. The channel is read every 3
      seconds (relayPollSeconds), from the last message relayed, kept across
      restarts.
-   * Who can mute or ban a Discord writer: nobody in the community; they are
-     not accounts here. The community's staff delete a [Discord] line on the
-     page like any other, and Discord's own moderators keep the channel.
 ```
+
+- Who can mute or ban a Discord writer: nobody in the community; they are not accounts here. The community's staff delete a [Discord] line on the page like any other, and Discord's own moderators keep the channel.
 
 What it needs, on Discord's side: H9's application (the discord module's, [README.txt](README) section 18; its bot token stays in that module's secrets file and nowhere else) in the server that has the channel, with View Channel, Read Message History and Send Messages there, and MESSAGE CONTENT INTENT switched on for the bot in Discord's developer portal (Bot, Privileged Gateway Intents): without it every message reads empty, and the page says "The channel does not answer: message_content_intent". The page shows H9's admins how the channel last answered (no_access: the bot cannot see or write there; no_such_channel: a wrong id; bad_token: the token). The bridge needs h9web's discord module loaded with its secrets file; the Discord account linking it also does is not needed for it.
 
-- FINDING A PLAYER
-------------------- In game: "/find &lt;name&gt;" or "/where &lt;name&gt;" (".find" and ".where" too; h9_community_find 0 turns them off). The answer, to the asker only, for the exact username and up to four that start with what was typed, this community's players first:
+## 4. FINDING A PLAYER
+
+In game: "/find &lt;name&gt;" or "/where &lt;name&gt;" (".find" and ".where" too; h9_community_find 0 turns them off). The answer, to the asker only, for the exact username and up to four that start with what was typed, this community's players first:
 
 ```text
      [H9] Neo is on HAVOC 9 RP -- to join, type in the console:
@@ -191,8 +201,9 @@ What it needs, on Discord's side: H9's application (the discord module's, [READM
 
 Each account's own switches on its ACCOUNT page decide what shows ([docs\\H9_PRESENCE.txt](H9_PRESENCE), section 6), exactly as on the site. A private community's server shows only when the player asking is that community's member (h9_community 1.1 sends who asks, 1.2 only for a proven game: an announced id is not proof of being a member); to anyone else that player is "in game". A player is placed only by a proven game: an account whose only sighting on a server is a game that did not prove its player id (a copy of the id, say) reads as not in game, not on that server. A server cannot move a player to another server (section 9), so the address is given to type. One search every 5 seconds per player; 60 a minute per server.
 
-- BANS, MUTES, KICKS AND ANNOUNCEMENTS
---------------------------------------- On the community's page (staff), BANS, MUTES AND KICKS: a username, what, why and for how long.
+## 5. BANS, MUTES, KICKS AND ANNOUNCEMENTS
+
+On the community's page (staff), BANS, MUTES AND KICKS: a username, what, why and for how long.
 
 ```text
    ban    kicked from every server of the community and kept out, until
@@ -215,8 +226,9 @@ Announcements: ANNOUNCE on the community's page sends a line to every server of 
 
 Every sanction, revoke, announcement, deleted line and link is in h9web's audit log ([docs\\H9WEB_ADMIN.txt](H9WEB_ADMIN)), with who did it.
 
-- SHARED DATA FOR PLUGINS (H9_COMMUNITY.INC)
---------------------------------------------- A community keeps a small store per account: named text values that every server of the community reads and writes for its players, so a roleplay server's money, a rank or a preference follows the player across the community's servers. A plugin uses it through include\h9_community.inc, with h9_community.amxx loaded:
+## 6. SHARED DATA FOR PLUGINS (H9_COMMUNITY.INC)
+
+A community keeps a small store per account: named text values that every server of the community reads and writes for its players, so a roleplay server's money, a rank or a preference follows the player across the community's servers. A plugin uses it through include\\h9_community.inc, with h9_community.amxx loaded:
 
 ```text
    h9c_ready()                          in a community, and h9web answering
@@ -324,8 +336,9 @@ An example (a balance kept with the version, so two servers never undo each othe
    }
 ```
 
-- THE TRUST MODEL: WHO CAN DO WHAT
------------------------------------ A game server (whoever holds its key: the server, its host, anyone with its files)
+## 7. THE TRUST MODEL: WHO CAN DO WHAT
+
+A game server (whoever holds its key: the server, its host, anyone with its files)
 
 ```text
    can   report the players it really has, under the names they use;
@@ -389,8 +402,7 @@ A player: chats where not muted (on the site, in communities it is a member of),
 
 A members-only server trusts the h9_clientid a player's game sends unless WHITELIST NEEDS PROVEN PLAYERS is on (section 2a): without it, membership keeps out the honest, not a copied id. The same holds for chat and shared data once their proof switches are off (section 2).
 
-- HOW THE SHARED DATA IS PROTECTED
------------------------------------
+## 8. HOW THE SHARED DATA IS PROTECTED
 
 - Every call is signed with the server's own key: HMAC-SHA256 over the exact body, a time within 2 minutes of h9web's clock, and a one-time nonce h9web keeps for 10 minutes in its database (a restart forgets none). A forged, changed, stale or replayed call is refused.
 - Nothing in a call names a community. h9web takes the community from the server the key belongs to, so a server reaches only its own.
@@ -400,8 +412,10 @@ A members-only server trusts the h9_clientid a player's game sends unless WHITEL
 - Versions: a write can be made to fail if anything changed since it was read (section 6).
 - Every write is logged: the account, the key, the value before and after, both versions, the server that wrote it, and when; kept 30 days (dataLogRetentionDays). Staff read the log on the community's page (SHARED DATA); the owner puts every value, or one account's, back as it was at a time in those 30 days, and that too is logged and audited. h9web's daily database backup ([docs\\H9WEB_ADMIN.txt](H9WEB_ADMIN)) is the rest of the safety net.
 - A key stops at once: an H9 site admin revokes or blocks an enrolled server (H9 ADMIN, ENROLLED SERVERS), presence-key.js removes a hand-made one, and unlinking a server cuts it off from its community.
-- PORTALS
----------- A portal is a ring on a map that leads to another server of the community. It is placed with a line in ts\mapconfigs\&lt;map&gt;.cfg, which h9_autoconfig runs once the map is up ([docs\\GAME_MODES.txt](GAME_MODES), section 4), the way spawns are placed for the match mode:
+
+## 9. PORTALS
+
+A portal is a ring on a map that leads to another server of the community. It is placed with a line in ts\\mapconfigs\\&lt;map&gt;.cfg, which h9_autoconfig runs once the map is up ([docs\\GAME_MODES.txt](GAME_MODES), section 4), the way spawns are placed for the match mode:
 
 ```text
    h9_portal <tag|server id> <x> <y> <z> [yaw] [radius] [walk]
@@ -419,7 +433,7 @@ for example h9_portal "RP 2" 1024 -512 100 90 48 0
 
 amx_h9_portal_add &lt;tag|server id&gt; [radius] [walk] (admins with the cfg flag) places one where the admin stands, facing where the admin looks, and prints its line to paste into the mapconfig; amx_h9_portal_list prints every portal's line. At most 16 portals a map.
 
-In game: the ring (sprites\tsm_zone_ring_0.spr, the uplink zones' ring, stood upright) shows only while the destination is one of the community's servers; a portal to an unknown tag, or to this server, is hidden. Near it a player sees its name and players ("HAVOC 9 RP / 5 / 16 players / Press E to travel"), refreshed with each poll. E, or walking in with walk 1, opens a confirm menu (1. Go, 2. Stay); after Go the player waits h9_community_portal_wait seconds (10) before the next. The ring is precached only for a map whose mapconfig has an h9_portal line, and only if the sprite is on the server (a missing precached file stops a map from loading). A Steam hlds server does not run mapconfigs, so it shows no portals.
+In game: the ring (sprites\\tsm_zone_ring_0.spr, the uplink zones' ring, stood upright) shows only while the destination is one of the community's servers; a portal to an unknown tag, or to this server, is hidden. Near it a player sees its name and players ("HAVOC 9 RP / 5 / 16 players / Press E to travel"), refreshed with each poll. E, or walking in with walk 1, opens a confirm menu (1. Go, 2. Stay); after Go the player waits h9_community_portal_wait seconds (10) before the next. The ring is precached only for a map whose mapconfig has an h9_portal line, and only if the sprite is on the server (a missing precached file stops a map from loading). A Steam hlds server does not run mapconfigs, so it shows no portals.
 
 What moves a client: the player's own YES.
 
@@ -430,10 +444,11 @@ What moves a client: the player's own YES.
          h9_travel <a.b.c.d:port> [name]
      Their userinfo says they have it: _h9travel "1" (a key that starts
      with _ goes to the server only, never to the other players).
-   * After Go the plugin sends h9_travel, with the address and the
-     destination's name, to a client that says _h9travel "1", and puts the
-     address in its console. The engine draws its own prompt over the game:
+```
 
+- After Go the plugin sends h9\_travel, with the address and the destination's name, to a client that says \_h9travel "1", and puts the address in its console. The engine draws its own prompt over the game:
+
+```text
        Travel to HAVOC 9 RP?
        Address: 203.0.113.10:27016
        Offered by the server you are on: HAVOC 9 Siege, 203.0.113.10:27015
@@ -446,11 +461,9 @@ What moves a client: the player's own YES.
      the console. The prompt takes its keys before the game and any server
      menu see them, so a server can neither press YES nor answer for the
      player.
-   * Every other client (Steam Half-Life, an older H9XASH, or cl_h9_travel
-     0) is given the address to type: "[H9] HAVOC 9 RP is at
-     203.0.113.10:27016 -- open the console (~) and type: connect
-     203.0.113.10:27016", in chat and in the console.
 ```
+
+- Every other client (Steam Half-Life, an older H9XASH, or cl_h9_travel 0) is given the address to type: "[H9] HAVOC 9 RP is at 203.0.113.10:27016 -- open the console (~) and type: connect 203.0.113.10:27016", in chat and in the console.
 
 The engine refuses an offer, with an "H9 TRAVEL:" line in its console, when:
 
@@ -458,6 +471,7 @@ The engine refuses an offer, with an "H9 TRAVEL:" line in its console, when:
 - the address is not a plain IPv4 address and port: decimal octets without leading zeros, no names, no IPv6, a port from 1 to 65535;
 - it is a loopback, private, CGNAT or link-local address and the server the player is on is not itself on a LAN or the same machine (LAN play still works), or it is multicast or reserved;
 - another offer is up, the last one ended less than 10 seconds ago, or the server the player is on has made 4 offers in the last 120 seconds.
+
 An offer to the server the player is already on, or one that comes while the game is not in play or a demo is playing, is dropped silently. "Offered by" is the name the server gave itself at join (its hostname) and the address the game is connected to, which comes from the engine, not from the server. The name after "Travel to" is the server's word; the address under it is where YES goes.
 
 Players: cl\_h9\_travel 1 (the default; archived, and no server can set it) shows offers; 0 ignores them, with a console line for each, and sets \_h9travel "0", so servers give the address to type instead.
@@ -466,8 +480,9 @@ The web client shows the same prompt. Its connects go through havoc9.org's relay
 
 Hosts set nothing. h9\_community\_travel 1 sends h9\_travel after Go to every client, also to those without \_h9travel "1" (they still get the chat line; an engine without the command prints that it is unknown). Leave it 0.
 
-- LATENCY AND COST
--------------------- Each server keeps one call open to havoc9.org: a long-poll that h9web holds up to 20 seconds (pollHoldSeconds) and answers at once when there is something for it. The next one goes out a second after an answer, or after 5 seconds to 5 minutes when havoc9.org did not answer (each failure waits longer). A server that is waiting for a key or an approval asks nothing.
+## 10. LATENCY AND COST
+
+Each server keeps one call open to havoc9.org: a long-poll that h9web holds up to 20 seconds (pollHoldSeconds) and answers at once when there is something for it. The next one goes out a second after an answer, or after 5 seconds to 5 minutes when havoc9.org did not answer (each failure waits longer). A server that is waiting for a key or an approval asks nothing.
 
 ```text
    game to game     a line reaches the community's other servers in about
@@ -482,17 +497,20 @@ Hosts set nothing. h9\_community\_travel 1 sends h9\_travel after Go to every cl
 
 Cost per server: about 3 small HTTPS requests a minute when nothing happens, one held connection on h9web, and one more request for each line, search or data call. On h9web, a waiting poll is a few hundred bytes of memory; 100 servers are 100 open connections through nginx. A chat line is one database row, kept 7 days.
 
-- THE VPS
------------ Nothing to install: communities are part of the presence module (h9web\modules\presence); migration 2 makes their tables on the first start after an update. Check:
+## 11. THE VPS
 
-- nginx's /api/ location keeps proxy_read_timeout 30s or more (havoc9.org\deploy\nginx-setup.sh does): pollHoldSeconds (20) must stay under it. nginx's own limit, 10 requests a second per address with a burst of 60, covers a server's calls; servers sharing one address share it.
+Nothing to install: communities are part of the presence module (h9web\\modules\\presence); migration 2 makes their tables on the first start after an update. Check:
+
+- nginx's /api/ location keeps proxy_read_timeout 30s or more (havoc9.org\\deploy\\nginx-setup.sh does): pollHoldSeconds (20) must stay under it. nginx's own limit, 10 requests a second per address with a burst of 60, covers a server's calls; servers sharing one address share it.
 - config.json "trustProxy": true behind nginx (as deployed), so h9web sees a server's real address: enrollment checks it (enrollSameIp).
 - The VPS may send UDP out to the game servers' ports: that is how h9web reads an enrolling server's rules (A2S_RULES).
-- The site page: havoc9.org\community\index.html with havoc9.org\assets\community.js, deployed with the rest of the site.
+- The site page: havoc9.org\\community\\index.html with havoc9.org\\assets\\community.js, deployed with the rest of the site.
+
 Settings (moduleSettings.presence; all have defaults): pollHoldSeconds 20, chatMaxChars 120, chatRetentionDays 7, chatCooldownSeconds 2, dataValueMax 512, dataKeysPerAccount 64, dataRowsPerCommunity 200000, dataLogRetentionDays 30, communitiesPerAccount 3, claimMinutes 15 limits: serverCallsPerIp, pollPerServer, chatPerServer, chatPerAccount, chatWebPerAccount, findPerServer, dataReadPerServer, dataWritePerServer, dataWritePerAccount, claimPerServer, communityPerAccount, membershipPerAccount, invitePerAccount Enrollment's own settings are in [docs\\H9_PRESENCE.txt](H9_PRESENCE), section 3.
 
-- THE API
------------ Game servers (signed; h9_community.sma makes these calls):
+## 12. THE API
+
+Game servers (signed; h9_community.sma makes these calls):
 
 ```text
    POST /api/presence/server/poll      { since, hold }   the long-poll
@@ -548,8 +566,9 @@ H9's site admins: GET  /api/presence/admin/servers?status=all|pending_approval|a
         discordChannel and discordStatus for H9's site admins
 ```
 
-- COMMANDS AND CVARS
----------------------- Players (say or say_team):
+## 13. COMMANDS AND CVARS
+
+Players (say or say_team):
 
 ```text
    .relay <text>             a line to the whole community
@@ -589,36 +608,44 @@ The player's game (H9XASH and the web client):
    h9_travel <a.b.c.d:port> [name]   the offer: a server sends it, it asks
 ```
 
-- TROUBLESHOOTING
-------------------- h9_community_status says "key not live"
+## 14. TROUBLESHOOTING
+
+h9_community_status says "key not live"
 
 - h9_presence_status says why: not enrolled (h9web cannot reach the server over UDP: a LAN or NAT server stays so), waiting for an H9 admin, or no key at all on a listen server. [docs\\H9_PRESENCE.txt](H9_PRESENCE), section 12.
+
 "havoc9.org: not answering"
 
 - HTTP 0: the server cannot reach havoc9.org (DNS, firewall, the AmxxEasyHttp module or its CA bundle missing).
 - 401 stale: the server's clock is more than 2 minutes off: fix NTP.
 - 401 bad_signature or 403 no_key: the key changed or was revoked; h9_presence enrolls again by itself.
+
 "community: none"
 
 - Link it (section 2). A code that "is wrong or has run out": ask the console for a new one (h9_community_claim new).
+
 ".relay" says "havoc9.org has not seen you on this server yet"
 
 - Wait a few seconds after joining; and the player's game must send the account's player id ([docs\\H9_PRESENCE.txt](H9_PRESENCE), section 2).
+
 ".relay" says "Community chat needs a game havoc9.org has proven is yours"
 
 - The game has not proven its player id: link it (.link, or Link your Account in the main menu), and wait a few seconds after joining. A Steam client and an H9XASH from before the proof cannot; the server's own chat still works for them. "...asks no game to prove its account" means the server has h9_presence_challenge 0: nobody is proven there, so .relay is off until it is 1 (or the community's owner switches CHAT NEEDS PROVEN PLAYERS off).
+
 A portal does not show
 
-- Its tag or server id must be one of the community's other servers (h9_community_status counts the portals "leading somewhere"); the mapconfig must have the line, on an H9XASH server (Steam hlds runs no mapconfigs); the ring needs sprites\tsm_zone_ring_0.spr on the server.
+- Its tag or server id must be one of the community's other servers (h9_community_status counts the portals "leading somewhere"); the mapconfig must have the line, on an H9XASH server (Steam hlds runs no mapconfigs); the ring needs sprites\\tsm_zone_ring_0.spr on the server.
+
 Go shows no travel prompt (H9XASH or the web client)
 
 - The player's console says why, on an "H9 TRAVEL:" line: cl_h9_travel 0, not a public address (a portal to a LAN address works only from a LAN server), too soon after the last offer, or 4 offers from this server in two minutes. No such line and the address in chat: that game has no h9_travel (Steam, or an H9XASH from before it).
 - In the web client, "The browser cannot reach this server": the destination is not one of H9's listed servers (the SERVERS page).
+
 A plugin's h9c\_ call returns false
 
 - No live key, the player has no h9_clientid, a key name with capitals or spaces, 24 calls in flight, or a player whose game has not proven the player id (h9_community_status says whether the community asks for it).
-- FILES
----------
+
+## 15. FILES
 
 ```text
  TSM\h9_community.sma            the plugin (chat, find, data, portals, links)
@@ -627,7 +654,7 @@ A plugin's h9c\_ call returns false
  TSM\h9_presence.sma             enrollment, the key, reports, kicks, mutes
 ```
 
-TSM\xash3d-h9-patches\patches\engine-h9-travel.patch
+TSM\\xash3d-h9-patches\\patches\\engine-h9-travel.patch
 
 ```text
                                  h9_travel and its prompt (cl_travel.c), in
@@ -638,4 +665,4 @@ TSM\xash3d-h9-patches\patches\engine-h9-travel.patch
  h9web\test\community.test.js    their tests
 ```
 
-havoc9.org\community\index.html  the page; havoc9.org\assets\community.js On a game server: addons\amxmodx\data\h9\_presence.key holds the server's enrolled key: a secret, never shared or committed (client packages and git leave \*.key out).
+havoc9.org\\community\\index.html  the page; havoc9.org\\assets\\community.js On a game server: addons\\amxmodx\\data\\h9\_presence.key holds the server's enrolled key: a secret, never shared or committed (client packages and git leave \*.key out).

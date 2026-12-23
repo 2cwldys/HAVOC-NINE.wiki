@@ -1,4 +1,4 @@
-# THE ARP HUD PANELS -- TO CHECK (docs\APOLLO_RP.txt 2 says what they are)
+# THE ARP HUD PANELS -- TO CHECK (docs\\APOLLO_RP.txt 2 says what they are)
 
 (nothing here has been seen in a game; each step names what to look at)
 
@@ -6,24 +6,25 @@ A. Deploy (the lead's builds): ARP_Core.amxx and ARP_HUD.amxx together (build.ba
 
 B. Server only, nobody at a screen (the point: no client needed to know what the server does).
 
-- AMX Mod X log on h9_tsrp_hive: no ARP error; no "native not found".
-- Join with a bot, an older H9 game and any other game: arp\_hudstate lists the bot as "a bot, sent no HUD", the older H9 game as TEXT HUD with "his game sends no \_h9arphud" and the other game as TEXT HUD with "his game draws no H9 panels". The log has the "[ARP] HUD: &lt;name&gt; is sent the text HUD: ..." line with the reason for each human.
-- h9_overflow.log (ts\logs): note whether it names "Datagram overflowed" for human players. If it does, the old text HUD is dropped with the datagram on this map and the panel (reliable) is the way round it; if it does not, that is not the cause.
+1. AMX Mod X log on h9_tsrp_hive: no ARP error; no "native not found".
+2. Join with a bot, an older H9 game and any other game: arp\_hudstate lists the bot as "a bot, sent no HUD", the older H9 game as TEXT HUD with "his game sends no \_h9arphud" and the other game as TEXT HUD with "his game draws no H9 panels". The log has the "[ARP] HUD: &lt;name&gt; is sent the text HUD: ..." line with the reason for each human.
+3. h9_overflow.log (ts\\logs): note whether it names "Datagram overflowed" for human players. If it does, the old text HUD is dropped with the datagram on this map and the panel (reliable) is the way round it; if it does not, that is not the cause.
+
 C. With H9's client on h9_tsrp_hive.
 
-- Within a few seconds of the join: log "[ARP] HUD: &lt;you&gt; is sent the HUD panel: \_h9arphud is 1" and "[ARP] HUD panel: first update sent to &lt;you&gt; (HUD 1: 7 line(s) ...)"; arp\_hudstate shows PANEL, "\_h9arphud is 1" and the last lines "&lt;&lt; city &gt;&gt;| |Wallet: $..|Bank..". If it says TEXT HUD with "sends no \_h9arphud" while his cl\_h9\_arphud is 1, his userinfo is full: arp\_hudstate shows the key as missing; shorten something else in the userinfo (docs\CUSTOM\_XASH\_USERID.txt, budget).
-- On the screen: a purple panel at the top left with the city as the heading and a rail under it; Wallet, Bank, Payday, Salary and Job under, each label dimmer than its value. cl_h9_arphud_list in the console: key "1", messages read &gt; 0, HUD 1 shown. If arp_hudstate says PANEL and messages were sent but cl_h9_arphud_list says "0 message(s) read": the message does not reach the game (hook or network); if it says some read but "no lines held" or another reason, the reason is the thing to read.
-- Earn or spend money: Wallet changes within two seconds. Walk into another zone: Location changes (h9_tsrp_hive has three zones, one for each city and so each level: Alexandria, Paradise City, Xenon City, so take a lift between levels; h9_tsrp_newbyzantium has one, New Byzantium; Location says Unknown only on a map whose zones.ini names none: [docs\\ARP_CONTENT.txt](ARP_CONTENT), 7). Eat or starve (hunger on): the Needs panel at the top right changes (13). Wait on the spot a minute: the panel does not blink (the refresh sends the same lines and changes nothing).
-- Each switch: cl\_h9\_arphud\_wallet 0 (the wallet line goes, the rest stay), \_title 0 (the heading and the blank go, no empty heading), \_job 0, \_status 0 then die (only the heading is left of the panel while dead, the line that says so is gone), \_extra 0 (location goes), every kind 0 (the panel goes), then back to 1. cl\_h9\_arphud\_left 0: the whole panel goes and no text takes its place.
-- cl_h9_arphud 0: within two seconds arp_hudstate says TEXT HUD ("_h9arphud is 0"), the panel is gone and the text HUD (if the game draws it at all) returns; 1: the panel is back within two seconds. cl_h9_vgui 0 does the same. arp_hud_panel 0 on the server: everyone is TEXT HUD ("arp_hud_panel is 0 on this server"), even with cl_h9_arphud 1; 1: panels again.
-- Dead or spectating: the panel holds the title and "You are currently dead/spectating..." only.
-- Open /menu, /items, a shop: a menu at the left (the panel menu from a third of the height, the text menu centred) and the HUD panel above it stays if it ends above a quarter of the height, else it goes and returns when the menu closes; the buy menu and the scoreboard hide it; nohud 1 hides it.
-- cl_h9_vgui_scale 0.5 and 2, and a resize: the panel follows; no gap in the art at any size. Try 640x480 and 1920x1080.
-- arp_ooc 2 and a "(( hello ))" in chat: the third HUD appears at the right, its first line as a heading, then the lines; two lines from two players stack; it does not cover the kill feed. Look at another player or a property with arp_hud4_type 2: a short notice under the crosshair box ("Name: ... Job: ..."), gone three seconds after you look away.
-- A long hostname (set hostname to 80 characters, change the map): the title wraps inside the panel, nothing runs past the art. The default title's guillemets: shown as quotation marks if the font has them, else left out (unverified).
-- Other plugins' lines: jail someone (Jailed: No Salary, Cuffed), drink (Blood Alcohol Level): they are \_extra lines.
-- Web client: the same, with its own cl_h9_arphud_list.
-- The needs (hunger). With the live database backed up, on the server arp_hunger_enabled 1 (the shipped arp.cfg has 1; if the server has set it
+1. Within a few seconds of the join: log "[ARP] HUD: &lt;you&gt; is sent the HUD panel: \_h9arphud is 1" and "[ARP] HUD panel: first update sent to &lt;you&gt; (HUD 1: 7 line(s) ...)"; arp\_hudstate shows PANEL, "\_h9arphud is 1" and the last lines "&lt;&lt; city &gt;&gt;| |Wallet: $..|Bank..". If it says TEXT HUD with "sends no \_h9arphud" while his cl\_h9\_arphud is 1, his userinfo is full: arp\_hudstate shows the key as missing; shorten something else in the userinfo ([docs\\CUSTOM_XASH_USERID.txt](CUSTOM_XASH_USERID), budget).
+2. On the screen: a purple panel at the top left with the city as the heading and a rail under it; Wallet, Bank, Payday, Salary and Job under, each label dimmer than its value. cl_h9_arphud_list in the console: key "1", messages read &gt; 0, HUD 1 shown. If arp_hudstate says PANEL and messages were sent but cl_h9_arphud_list says "0 message(s) read": the message does not reach the game (hook or network); if it says some read but "no lines held" or another reason, the reason is the thing to read.
+3. Earn or spend money: Wallet changes within two seconds. Walk into another zone: Location changes (h9_tsrp_hive has three zones, one for each city and so each level: Alexandria, Paradise City, Xenon City, so take a lift between levels; h9_tsrp_newbyzantium has one, New Byzantium; Location says Unknown only on a map whose zones.ini names none: [docs\\ARP_CONTENT.txt](ARP_CONTENT), 7). Eat or starve (hunger on): the Needs panel at the top right changes (13). Wait on the spot a minute: the panel does not blink (the refresh sends the same lines and changes nothing).
+4. Each switch: cl\_h9\_arphud\_wallet 0 (the wallet line goes, the rest stay), \_title 0 (the heading and the blank go, no empty heading), \_job 0, \_status 0 then die (only the heading is left of the panel while dead, the line that says so is gone), \_extra 0 (location goes), every kind 0 (the panel goes), then back to 1. cl\_h9\_arphud\_left 0: the whole panel goes and no text takes its place.
+5. cl_h9_arphud 0: within two seconds arp_hudstate says TEXT HUD ("_h9arphud is 0"), the panel is gone and the text HUD (if the game draws it at all) returns; 1: the panel is back within two seconds. cl_h9_vgui 0 does the same. arp_hud_panel 0 on the server: everyone is TEXT HUD ("arp_hud_panel is 0 on this server"), even with cl_h9_arphud 1; 1: panels again.
+6. Dead or spectating: the panel holds the title and "You are currently dead/spectating..." only.
+7. Open /menu, /items, a shop: a menu at the left (the panel menu from a third of the height, the text menu centred) and the HUD panel above it stays if it ends above a quarter of the height, else it goes and returns when the menu closes; the buy menu and the scoreboard hide it; nohud 1 hides it.
+8. cl_h9_vgui_scale 0.5 and 2, and a resize: the panel follows; no gap in the art at any size. Try 640x480 and 1920x1080.
+9. arp_ooc 2 and a "(( hello ))" in chat: the third HUD appears at the right, its first line as a heading, then the lines; two lines from two players stack; it does not cover the kill feed. Look at another player or a property with arp_hud4_type 2: a short notice under the crosshair box ("Name: ... Job: ..."), gone three seconds after you look away.
+10. A long hostname (set hostname to 80 characters, change the map): the title wraps inside the panel, nothing runs past the art. The default title's guillemets: shown as quotation marks if the font has them, else left out (unverified).
+11. Other plugins' lines: jail someone (Jailed: No Salary, Cuffed), drink (Blood Alcohol Level): they are \_extra lines.
+12. Web client: the same, with its own cl_h9_arphud_list.
+13. The needs (hunger). With the live database backed up, on the server arp_hunger_enabled 1 (the shipped arp.cfg has 1; if the server has set it
 
 ```text
       to 0, set it in the server console and change the map) and join on h9_tsrp_hive as a living player. Within a few seconds a purple panel headed "Needs" at
@@ -53,7 +54,11 @@ C. With H9's client on h9_tsrp_hive.
       E. cl_h9_vgui_scale 0.5 and 2, 640x480 and 1920x1080: the label is whole, the bar keeps a width, nothing runs out of the panel.
       Wrong: the panel with no bar (a line of text "Hunger: 40%" in the panel: the game is older than the server), the bar green at 80, a
       panel with nothing in it, the panel still there after death or after arp_hunger_enabled 0.
-   14. The weapon bar and the left panel. With the default cl_showequipment 1 (a faint row of the weapons carried at the top left of the
+```
+
+14. The weapon bar and the left panel. With the default cl_showequipment 1 (a faint row of the weapons carried at the top left of the
+
+```text
       screen, five columns: melee and grenades, pistols, sub machine guns, rifles and shotguns, akimbo guns) the first panel starts
       under the lowest weapon over the columns it covers, with a small gap: carry a pistol and a rifle and it stands just under their row.
       Pick up more guns of one kind (the pistols are the second column from the left): the panel slides down a row as you pick them up,
@@ -72,12 +77,12 @@ C. With H9's client on h9_tsrp_hive.
 
 E. THE ADDITIONS OF 2026-11-11 (a full server restart first: the new cvars; a map change after arp_h9_restraints)
 
-- The handcuff symbol: as police (arp_setjob "&lt;you&gt;" "Cadet") say /cuff at a second player within 200 units. A handcuff picture floats over his head (everybody sees it, he does not see his own); it stays over him as he walks and crouches, and goes when the cuffs come off (/cuff again), when he dies and when he leaves. arp_h9_cuffsprite 0: no symbol. Wrong: the picture at his waist, on the floor, or dark in a dark room.
-- Cuffs, Tape and Rope are items (arp_itemlist): the Ministry Quartermaster, the Black Market and the Hardware Counter list them with prices and no longer say BAD ITEM ID. A civilian with one Cuffs (arp_createitems "&lt;him&gt;" "Cuffs" 1) cuffs another civilian by using the item (inventory window) or /cuff: his count goes down by one; whoever frees the prisoner gets it back (but not when police cuffed him). Police need none. Tape: used at a player within 100 units, his chat and team chat are refused ("Your mouth is taped"), nobody hears his voice (arp_voice 1); /removetape frees him; death and leaving free him. Rope: used on a player, he is pulled along when you walk more than 150 units from him (arp_h9_rope_length), flat on the floor; /untie, or the rope used on him again, frees him; the rope snaps at 600 units and ends with either's death. arp_h9_restraints 0 and a map change: the three are gone.
-- Popups: buy a Soda at a shop, try to buy with no money, use an item: each "[ARP] ..." line shows as a panel over the crosshair that holds a few seconds and fades, the latest lowest, up to three; a refusal in a warm colour; no copy in the chat (arp_h9_toast 2 gives both, 0 only the chat). A game that does not draw H9 panels still gets chat.
-- /me opens a door (or any action) on a roleplay map: the other players near you read it in the chat as before, and over your head a RED "*opens a door*" floats (the one your crosshair is on, as the chat bubbles do). /action and /m the same. On a map that is not a roleplay one /me does nothing new.
-- The panel colour: cl_h9_vgui_color 40 160 255 recolours the menus, notices, ARP's HUD panels, chat bubbles and the inventory windows; cl_h9_vgui_color default is the purple again ([docs\\H9_VGUI.txt](H9_VGUI), 4k; [COMMANDS.txt](COMMANDS), H9XASH CLIENT).
-- The look-at plaque ([docs\\APOLLO_RP.txt](APOLLO_RP) 2; arp_h9_plaque 1, arp_hud4_type 2, a game with the panels; each map's .sql has put its properties in the database at the map's
+1. The handcuff symbol: as police (arp_setjob "&lt;you&gt;" "Cadet") say /cuff at a second player within 200 units. A handcuff picture floats over his head (everybody sees it, he does not see his own); it stays over him as he walks and crouches, and goes when the cuffs come off (/cuff again), when he dies and when he leaves. arp_h9_cuffsprite 0: no symbol. Wrong: the picture at his waist, on the floor, or dark in a dark room.
+2. Cuffs, Tape and Rope are items (arp_itemlist): the Ministry Quartermaster, the Black Market and the Hardware Counter list them with prices and no longer say BAD ITEM ID. A civilian with one Cuffs (arp_createitems "&lt;him&gt;" "Cuffs" 1) cuffs another civilian by using the item (inventory window) or /cuff: his count goes down by one; whoever frees the prisoner gets it back (but not when police cuffed him). Police need none. Tape: used at a player within 100 units, his chat and team chat are refused ("Your mouth is taped"), nobody hears his voice (arp_voice 1); /removetape frees him; death and leaving free him. Rope: used on a player, he is pulled along when you walk more than 150 units from him (arp_h9_rope_length), flat on the floor; /untie, or the rope used on him again, frees him; the rope snaps at 600 units and ends with either's death. arp_h9_restraints 0 and a map change: the three are gone.
+3. Popups: buy a Soda at a shop, try to buy with no money, use an item: each "[ARP] ..." line shows as a panel over the crosshair that holds a few seconds and fades, the latest lowest, up to three; a refusal in a warm colour; no copy in the chat (arp_h9_toast 2 gives both, 0 only the chat). A game that does not draw H9 panels still gets chat.
+4. /me opens a door (or any action) on a roleplay map: the other players near you read it in the chat as before, and over your head a RED "*opens a door*" floats (the one your crosshair is on, as the chat bubbles do). /action and /m the same. On a map that is not a roleplay one /me does nothing new.
+5. The panel colour: cl_h9_vgui_color 40 160 255 recolours the menus, notices, ARP's HUD panels, chat bubbles and the inventory windows; cl_h9_vgui_color default is the purple again ([docs\\H9_VGUI.txt](H9_VGUI), 4k; [COMMANDS.txt](COMMANDS), H9XASH CLIENT).
+15. The look-at plaque ([docs\\APOLLO_RP.txt](APOLLO_RP) 2; arp_h9_plaque 1, arp_hud4_type 2, a game with the panels; each map's .sql has put its properties in the database at the map's
 
 ```text
       start: the log line says "[ARP] map SQL: 267 statements, 0 errors, jobs now 26, properties now 91, doors now 155" on the hive (the 91 are the 90 of the file and the jail's;
@@ -127,4 +132,4 @@ E. THE ADDITIONS OF 2026-11-11 (a full server restart first: the new cvars; a ma
       the other panels moving when a plaque appears.
 ```
 
-D. What to send back if it fails: the AMX log lines "[ARP] HUD ...", arp_hudstate, cl_h9_arphud_list, and ts\logs\h9_overflow.log (for a plaque also the map SQL log line and what arp_query SELECT * FROM arp_property_&lt;map&gt; says).
+D. What to send back if it fails: the AMX log lines "[ARP] HUD ...", arp_hudstate, cl_h9_arphud_list, and ts\\logs\\h9_overflow.log (for a plaque also the map SQL log line and what arp_query SELECT * FROM arp_property_&lt;map&gt; says).

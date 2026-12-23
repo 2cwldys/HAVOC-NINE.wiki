@@ -10,7 +10,7 @@
     node tools/status-check.mjs --install-hook  put a git pre-commit hook in .git/hooks (it runs --staged --fast)
 ```
 
-It reads, never edits. It prints one line for each check ([ ok ], [FAIL], [warn], [skip]) with what to fix under a failure, and exits 1 when something failed, so it can stand in front of a commit (the hook) or in a workflow. Run it from the repository (the git copy); the mirror check only runs where the master tree exists (D:\Downloads\TSM, or the folder in the environment variable H9_MASTER).
+It reads, never edits. It prints one line for each check ([ ok ], [FAIL], [warn], [skip]) with what to fix under a failure, and exits 1 when something failed, so it can stand in front of a commit (the hook) or in a workflow. Run it from the repository (the git copy); the mirror check only runs where the master tree exists (D:\\Downloads\\TSM, or the folder in the environment variable H9_MASTER).
 
 THE CHECKS
 

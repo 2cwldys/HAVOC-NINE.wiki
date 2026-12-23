@@ -1,4 +1,6 @@
-=============================================================================== LINUX SUPPORT -- H9XASH on Linux today, and the plan for a native client and a Linux dedicated server ===============================================================================
+# LINUX SUPPORT -- H9XASH on Linux today, and the plan for a native client
+
+and a Linux dedicated server
 
 For whoever takes H9XASH to Linux next. Section 2 is what ships now, and the STATUS block below is what has been built since. Sections 3 to 9 are the study and plan written 2026-11-01; where the STATUS block disagrees with them, it wins.
 
@@ -18,20 +20,89 @@ CONTENTS
    10. P2P join: the plugin, the helper and the launchers on Linux
 ```
 
-- STATUS, 2026-11-09: THE NATIVE LINUX SERVER IS BUILT AND RUNS
---------------------------------------------------------------- Built (build-linux.cmd on Windows, which runs linux\build-linux.sh in the WSL2 distro h9build that wsl\_install.bat makes; build-linux.sh alone on a Linux machine; [docs\\BUILDING.txt](BUILDING) 7b): reTS's ts\_i386.so, Metamod-R (installed as metamod.so, because FWGS strips \_i386 from a game library's name), the dedicated engine xashds with filesystem\_stdio.so (the whole patch chain, a CL\_Presence\_Frame stub for the dedicated build in engine-h9-presence.patch), AMX Mod X with reTSX through AMBuild (12 modules from source), RCBot with its ten patches (clang++ -m32, plus a Linux HasSubDirectories), and the third-party easy\_http module (section 5). The folder is H9XASH-linux\ (git-ignored, a .patch note beside every library built here, BUILDINFO.txt with hashes and glibc floors). Tested on a headless server in the distro (h9\_te\_neuropolis, unpacked server ZIP with H9XASH-linux laid over it, ./h9xash\_server.sh -port 27099, rcon over UDP from a script): the engine, Metamod, AMX Mod X, RCBot and ts\_i386.so load, 40 of 53 plugins run (the Apollo RP plugins pause on a map that is not a roleplay one), ts\_advertise, h9\_presence, h9\_community, h9\_compete and h9\_rank run with easy\_http, and an HTTP and an HTTPS request through it both succeed. No client has joined it yet and no match has been played on it. Packaged: stage-h9xash writes dist\H9XASH-linux-server.zip from this folder (section 8); the last staging was 2026-11-09 21:57, after the tenth RCBot patch, AMX Mod X and easy\_http. docs\LINUX\_BUILD\_LAYOUT.txt is the map of H9XASH-linux, the three ZIPs and the rules that keep them in step with H9XASH; node tools\linux-sync.mjs checks it (the libraries against BUILDINFO.txt, the three files derived from H9XASH's own, the Linux counterpart of every module the configuration loads, the sources each step was built from, the ZIPs). dist\H9XASH-linux.zip is the Wine/Proton package (the Windows game with the launcher h9xash.sh) until a native client exists; it holds no native client. Not done: a native Linux client (the blockers of section 1 stand); text to speech (speech is compiled in for Windows SAPI and the browser only, so a native client, and a Wine client with no SAPI voice, are silent and are sent nothing, while the web client speaks: docs\TEXT\_TO\_SPEECH.txt, 3); the WebView2 MOTD page; Discord presence. The loadout rework's buy window (docs\LOADOUT\_REWORK.txt, section 12) is plain engine-API code in cl\_dll, with nothing platform specific: the Wine package's client.dll and the web client have it, a native client would build it with the rest of cl\_dll, and the Linux server's plugin sends it to them. The same holds for Apollo RP's client side (the HUD panels, the inventory and exchange windows, the item pictures, the credit sign, and the colour a player gives H9's panels with cl\_h9\_vgui\_r, \_g and \_b: docs\APOLLO\_RP.txt, docs\ARP\_INVENTORY\_WINDOW.txt, docs\H9\_VGUI.txt 4k): plain engine-API and VGUI code in cl\_dll, the colour arithmetic a header with no platform file. The Wine package's client.dll has it, the web client once it is rebuilt, a native client would build it with the rest of cl\_dll, and the Linux server's ARP plugins send it to them. The engine's renderer upscaler (h9\_upscale, docs\H9\_UPSCALE.txt: AMD FSR 1 in ref\_gl, GLSL 1.10 through the ARB shader-object calls the renderer already loads) is plain OpenGL code with nothing platform specific, and client-only: a Linux player runs the Wine package's ref\_gl.dll, where Wine hands the shaders to the host's OpenGL driver; a native client would carry it in libref\_gl.so, which builds for Linux i386 and x86-64 with no warning and whose shaders run on Mesa's llvmpipe (checked there with a test harness, not in a game). The web client's renderer compiles it out and keeps the cvars. Strategy's screen ([docs\\STRATEGY.txt](STRATEGY) 15.2 to 15.4: the radar, the world markers over the zones and nodes, the kill feed left of the radar, the team chat window, the fair haze) is plain engine-API, TriAPI and VGUI code in cl\_dll, its rules in h9\_strategy\_calc.h with no platform file and their own test (strategy\_test). The Wine package's client.dll has it, the web client once it is rebuilt, a native client would build it with the rest of cl\_dll, and the Linux server's st\_radar.amxx sends it the feed (H9StRadar, to a game whose \_h9st is 1). msscript's client side (Master Sword Classic's systems in an adventure map: [docs\\COMMANDS.txt](COMMANDS), msscript\README.md) is reTS's cl\_dll\ms: the character screen, the ability meters, a strike boss's health bar, the shield bar, the event log at the bottom left (the server's MSLog lines: the blows dealt and taken, pickups, objectives; the chat moves up over it in saytext.cpp) and the weapon slots (keys 1 to 4 are the character's four slots, read by ts\_weaponbar.cpp). Each is a user message the client asks for with a userinfo key (MSChar \_mschar, MSAbil \_msabil, MSBoss \_msboss, MSShield \_msshield, MSLog \_mslog, MSSlots \_msslots; the implants' MSImp, MSImpGhost, MSScan and MSSmart (the Smart Link's lock brackets, ms\smartlock) share \_msimp), so a server never sends one to an older client; all are plain engine-API code in cl\_dll with their rules in \*\_calc.h headers that have no platform file and their own tests (eventlog\_test and the others in cl\_dll\CMakeLists.txt). The Wine package's client.dll has them, the web client once it is rebuilt, and a native client would build them with the rest of cl\_dll. The plugin itself (msscript\_mm.dll, built by msscript\build.mjs) is Windows only for now: no Linux .so has been built, and tsgame.cpp hooks TS's member functions as the Windows ts.dll lays them out (\_\_thiscall, its vtable slots), which a Linux build would have to find again in ts\_i386.so. A Linux server runs no adventure until then; its other plugins are not affected. Its line in Metamod's plugins.ini is win32 only: linux\build-linux.sh's assemble gives it no linux line. Known oddity: at load AMX Mod X logs "Unable to load library engine (gameconf common.games)" five times. It finds an engine function by opening the engine's file as a library; xashds is a program (a PIE executable), which glibc will not dlopen and which exports no symbols, so Cvar\_DirectSet (cvar-change hooks) and SV\_DropClient cannot be resolved. Those two are unavailable on Windows with this engine as well (plugins poll their cvars), nothing else is affected, and none of the Windows logs has the line. Decisions made: i386 like H9XASH, the server first and the client later or never, the WebView2 MOTD falls back to the picture view, AMBuild (BSD 3-Clause) installed with its license kept in linux\, and a WSL2 distro in place of the Docker images of section 7.
+## 0. STATUS, 2026-11-09: THE NATIVE LINUX SERVER IS BUILT AND RUNS
 
-- THE SHORT VERSION
---------------------
+```text
+   Built (build-linux.cmd on Windows, which runs linux\build-linux.sh in the WSL2
+   distro h9build that wsl_install.bat makes; build-linux.sh alone on a Linux
+   machine; docs\BUILDING.txt 7b): reTS's ts_i386.so, Metamod-R (installed as
+   metamod.so, because FWGS strips _i386 from a game library's name), the dedicated
+   engine xashds with filesystem_stdio.so (the whole patch chain, a
+   CL_Presence_Frame stub for the dedicated build in engine-h9-presence.patch), AMX Mod X with
+   reTSX through AMBuild (12 modules from source), RCBot with its ten patches
+   (clang++ -m32, plus a Linux HasSubDirectories), and the third-party easy_http
+   module (section 5). The folder is H9XASH-linux\ (git-ignored, a .patch note beside
+   every library built here, BUILDINFO.txt with hashes and glibc floors).
+   Tested on a headless server in the distro (h9_te_neuropolis, unpacked server ZIP
+   with H9XASH-linux laid over it, ./h9xash_server.sh -port 27099, rcon over UDP
+   from a script): the engine, Metamod, AMX Mod X, RCBot and ts_i386.so load, 40 of
+   53 plugins run (the Apollo RP plugins pause on a map that is not a roleplay one),
+   ts_advertise, h9_presence, h9_community, h9_compete and h9_rank run with easy_http,
+   and an HTTP and an HTTPS request through it both succeed. No client has joined it
+   yet and no match has been played on it.
+   Packaged: stage-h9xash writes dist\H9XASH-linux-server.zip from this folder
+   (section 8); the last staging was 2026-11-09 21:57, after the tenth RCBot patch,
+   AMX Mod X and easy_http. docs\LINUX_BUILD_LAYOUT.txt is the map of H9XASH-linux,
+   the three ZIPs and the rules that keep them in step with H9XASH; node
+   tools\linux-sync.mjs checks it (the libraries against BUILDINFO.txt, the three
+   files derived from H9XASH's own, the Linux counterpart of every module the
+   configuration loads, the sources each step was built from, the ZIPs).
+   dist\H9XASH-linux.zip is the Wine/Proton package (the Windows game with the
+   launcher h9xash.sh) until a native client exists; it holds no native client.
+   Not done: a native Linux client (the blockers of section 1 stand); text to
+   speech (speech is compiled in for Windows SAPI and the browser only, so a native
+   client, and a Wine client with no SAPI voice, are silent and are sent nothing, while the
+   web client speaks: docs\TEXT_TO_SPEECH.txt, 3); the WebView2 MOTD page; Discord
+   presence.
+   The loadout rework's buy window (docs\LOADOUT_REWORK.txt, section 12) is plain engine-API code in cl_dll,
+   with nothing platform specific: the Wine package's client.dll and the web client have it, a native client
+   would build it with the rest of cl_dll, and the Linux server's plugin sends it to them.
+   The same holds for Apollo RP's client side (the HUD panels, the inventory and exchange windows, the item pictures, the credit sign, and the
+   colour a player gives H9's panels with cl_h9_vgui_r, _g and _b: docs\APOLLO_RP.txt, docs\ARP_INVENTORY_WINDOW.txt, docs\H9_VGUI.txt 4k): plain
+   engine-API and VGUI code in cl_dll, the colour arithmetic a header with no platform file. The Wine package's client.dll has it, the web client
+   once it is rebuilt, a native client would build it with the rest of cl_dll, and the Linux server's ARP plugins send it to them.
+   The engine's renderer upscaler (h9_upscale, docs\H9_UPSCALE.txt: AMD FSR 1 in ref_gl, GLSL 1.10 through the ARB shader-object calls the
+   renderer already loads) is plain OpenGL code with nothing platform specific, and client-only: a Linux player runs the Wine package's
+   ref_gl.dll, where Wine hands the shaders to the host's OpenGL driver; a native client would carry it in libref_gl.so, which builds for
+   Linux i386 and x86-64 with no warning and whose shaders run on Mesa's llvmpipe (checked there with a test harness, not in a game). The web
+   client's renderer compiles it out and keeps the cvars.
+   Strategy's screen (docs\STRATEGY.txt 15.2 to 15.4: the radar, the world markers over the zones and nodes, the kill feed left of the
+   radar, the team chat window, the fair haze) is plain engine-API, TriAPI and VGUI code in cl_dll, its rules in h9_strategy_calc.h with no
+   platform file and their own test (strategy_test). The Wine package's client.dll has it, the web client once it is rebuilt, a native client
+   would build it with the rest of cl_dll, and the Linux server's st_radar.amxx sends it the feed (H9StRadar, to a game whose _h9st is 1).
+   msscript's client side (Master Sword Classic's systems in an adventure map: docs\COMMANDS.txt, msscript\README.md) is reTS's cl_dll\ms: the
+   character screen, the ability meters, a strike boss's health bar, the shield bar, the event log at the bottom left (the server's MSLog lines:
+   the blows dealt and taken, pickups, objectives; the chat moves up over it in saytext.cpp) and the weapon slots (keys 1 to 4 are the
+   character's four slots, read by ts_weaponbar.cpp). Each is a user message the client asks for with a userinfo key (MSChar _mschar, MSAbil
+   _msabil, MSBoss _msboss, MSShield _msshield, MSLog _mslog, MSSlots _msslots; the implants' MSImp, MSImpGhost, MSScan and MSSmart (the Smart Link's lock brackets, ms\smartlock) share _msimp), so a server never sends one to an older client; all are
+   plain engine-API code in cl_dll with their rules in *_calc.h headers that have no platform file and their own tests (eventlog_test and the
+   others in cl_dll\CMakeLists.txt). The Wine package's client.dll has them, the web client once it is rebuilt, and a native client would build
+   them with the rest of cl_dll. The plugin itself (msscript_mm.dll, built by msscript\build.mjs) is Windows only for now: no Linux .so has been
+   built, and tsgame.cpp hooks TS's member functions as the Windows ts.dll lays them out (__thiscall, its vtable slots), which a Linux build
+   would have to find again in ts_i386.so. A Linux server runs no adventure until then; its other plugins are not affected. Its line in
+   Metamod's plugins.ini is win32 only: linux\build-linux.sh's assemble gives it no linux line.
+   Known oddity: at load AMX Mod X logs "Unable to load library engine (gameconf
+   common.games)" five times. It finds an engine function by opening the engine's file as
+   a library; xashds is a program (a PIE executable), which glibc will not dlopen and which
+   exports no symbols, so Cvar_DirectSet (cvar-change hooks) and SV_DropClient cannot be
+   resolved. Those two are unavailable on Windows with this engine as well (plugins poll
+   their cvars), nothing else is affected, and none of the Windows logs has the line.
+   Decisions made: i386 like H9XASH, the server first and the client later or never, the
+   WebView2 MOTD falls back to the picture view, AMBuild (BSD 3-Clause) installed with its
+   license kept in linux\, and a WSL2 distro in place of the Docker images of section 7.
+```
+
+## 1. THE SHORT VERSION
 
 - Players: H9XASH runs on Linux now as the Windows game under Wine or Proton, started by h9xash.sh (section 2). Its scripts are tested here against the Windows ones; the game itself has not yet run on a Linux machine.
 - The VPS: the shortest real road is a native 32-bit (i386) dedicated server: FWGS built with -d, reTS's ts_i386.so, Metamod-R, AMX Mod X with reTSX, and RCBot, all from source in Docker (section 6, road B): about 2 to 4 days. A stopgap with no builds at all: the Windows server under Wine on the VPS (road A, untested).
 - A native Linux client is the long road (1 to 2 weeks). Its blockers: freevgui has no Linux font backend (every VGUI1 letter draws as a box with hex digits), Discord presence speaks only Windows pipes, SDL2, FFmpeg and 32-bit libraries must ship with it, and Edge WebView2 has no Linux build.
 - So: the server first, the client later or never, while Wine and Proton serve players. One blocker for any build: C: has about 2 GB free, and Docker Desktop keeps its disk image on C: unless it is moved to D:.
-- TODAY: THE WINDOWS CLIENT UNDER WINE OR PROTON
-------------------------------------------------- In H9XASH, from xash3d-h9-patches\overlay (xash.bat assets copies them):
+
+## 2. TODAY: THE WINDOWS CLIENT UNDER WINE OR PROTON
 
 ```text
+   In H9XASH, from xash3d-h9-patches\overlay (xash.bat assets copies them):
      h9xash.sh          the launcher: what h9xash.bat does, in bash
      h9_userid.sh       the client id: h9_userid.ps1, enter_userid.cmd and
                         h9_regenerate_userid.bat in one (--set, --new)
@@ -81,10 +152,10 @@ CONTENTS
         README_LINUX.txt says.
 ```
 
-- THE ENGINE ON LINUX, AND H9'S PATCHES ONE BY ONE
---------------------------------------------------- FWGS builds on Linux with the same waf as on Windows:
+## 3. THE ENGINE ON LINUX, AND H9'S PATCHES ONE BY ONE
 
 ```text
+   FWGS builds on Linux with the same waf as on Windows:
      ./waf configure -T release [-8] [-d] ...; ./waf build; ./waf install
    * Bitness: 32-bit by default on x86 (-4 forces it), 64-bit with -8. The
      engine, the game libraries, Metamod, AMX Mod X and RCBot must all be
@@ -154,10 +225,11 @@ CONTENTS
    Committed on the h9 branch (spraywad and the base commits): portable C.
 ```
 
-- THE GAME LIBRARIES: RETS, FREEVGUI, MAINUI
---------------------------------------------- reTS (TSM\reTS) is CMake, and builds Linux i386, amd64 and aarch64 as well as Win32:
+## 4. THE GAME LIBRARIES: RETS, FREEVGUI, MAINUI
 
 ```text
+   reTS (TSM\reTS) is CMake, and builds Linux i386, amd64 and aarch64 as
+   well as Win32:
      scripts/build.sh i386 all    -> build-i386/dlls/hl.so, cl_dll/client.so
    inside the goldsrc-net/buildchain image hlds64-buildchain:debian10
    (Debian 10, glibc 2.28 floor; built once with "make image" in a
@@ -184,10 +256,16 @@ CONTENTS
    patches are portable.
 ```
 
-- HOSTING ON LINUX: METAMOD-R, AMX MOD X AND RETSX, RCBOT
----------------------------------------------------------- Metamod-R. H9 chose it (2026-11-01); its source is TSM\metamod-r (rehlds/metamod-r 56590c5), with CMakeLists.txt and build.sh for Linux: metamod_i386.so. The shipped Windows build (goldsrc-net's) runs on FWGS; the core does not require ReHLDS (only its example plugin asks for the ReHLDS API), so the Linux build should load on FWGS too: test it first. buildchain also builds it ("make metamod-r-i386").
+## 5. HOSTING ON LINUX: METAMOD-R, AMX MOD X AND RETSX, RCBOT
 
 ```text
+   Metamod-R. H9 chose it (2026-11-01); its source is TSM\metamod-r
+   (rehlds/metamod-r 56590c5), with CMakeLists.txt and build.sh for Linux:
+   metamod_i386.so. The shipped Windows build (goldsrc-net's) runs on FWGS;
+   the core does not require ReHLDS (only its example plugin asks for the
+   ReHLDS API), so the Linux build should load on FWGS too: test it first.
+   buildchain also builds it ("make metamod-r-i386").
+
    AMX Mod X. Linux i386 builds of 1.10 exist, but H9 needs reTSX: the TS
    module that asks reTS for player data. goldsrc-net/amxmodx (public) has
    the TSX work for TS 3.0 and reTS on its 64bit branch, and buildchain
@@ -221,10 +299,10 @@ CONTENTS
    (Python) runs as it is; h9xash_server.bat becomes h9xash_server.sh.
 ```
 
-- THREE ROADS TO A LINUX DEDICATED SERVER
------------------------------------------- A. Stopgap, no builds: the Windows server under Wine on the VPS.
+## 6. THREE ROADS TO A LINUX DEDICATED SERVER
 
 ```text
+   A. Stopgap, no builds: the Windows server under Wine on the VPS.
         wine "HAVOC 9.exe" -dedicated -game ts -port 27015 +map ...
       (27015, or the port= under [server] in networking.ini the Windows
       launchers use; vps\linux\setup.sh opens it with H9XASH_DIR set)
@@ -240,10 +318,16 @@ CONTENTS
       on the server.
 ```
 
-- TOOLCHAIN: DOCKER IMAGES, NOT THE USER'S OWN UBUNTU
------------------------------------------------------- (Superseded 2026-11-09: the build runs in the WSL2 distro h9build, made by wsl_install.bat, and never touches the user's own Ubuntu or Docker; see the STATUS block. The rest of this section is the original plan.) Docker Desktop (installed, stopped) with its WSL2 backend: reproducible images, and nothing installed into the user's Ubuntu. WSL2 Ubuntu would need apt installs in the user's own distribution: not preferred. Images:
+## 7. TOOLCHAIN: DOCKER IMAGES, NOT THE USER'S OWN UBUNTU
 
 ```text
+   (Superseded 2026-11-09: the build runs in the WSL2 distro h9build, made by
+   wsl_install.bat, and never touches the user's own Ubuntu or Docker; see the
+   STATUS block. The rest of this section is the original plan.)
+   Docker Desktop (installed, stopped) with its WSL2 backend: reproducible
+   images, and nothing installed into the user's Ubuntu. WSL2 Ubuntu would
+   need apt installs in the user's own distribution: not preferred.
+   Images:
      1. hlds64-buildchain:debian10, from goldsrc-net/buildchain ("make
         image"; it starts from ghcr.io/goldsrc-net/build-containers/
         debian10): reTS, Metamod-R, AMX Mod X, RCBot.
@@ -260,13 +344,39 @@ CONTENTS
    One heavy build at a time, -j8, as everywhere on this PC.
 ```
 
-- PACKAGING A NATIVE BUILD
---------------------------- Built: stage-h9xash.ps1 takes the native build as a folder laid out like H9XASH -- H9XASH-linux beside the script, or -LinuxNative &lt;folder&gt; -- and writes, in the same run as the Windows ZIP, dist\H9XASH-linux.zip: one H9XASH/ folder with the game's data from H9XASH, the build's files laid over it, and none of H9XASH's Windows files (\*.exe, \*.dll, \*.bat, \*.cmd, \*.ps1, webview2\) or its stock Linux ones (the old ts.so, client.so, rcbot\_mm.so, the Wine launcher): the build brings its own. The writer is Python's zipfile; .sh files and every ELF binary go in at mode 0755, .sh files with LF; the read-back refuses a Windows file, a binary without 0755 and a CR in a script. The same final scan as the Windows ZIP runs first. A folder with xash3d is a client build; one with only xashds also writes dist\H9XASH-linux-server.zip, and the players' ZIP stays the Wine package. The run warns when the build has no ts\dlls\\*.so, no h9xash.sh, or no ts\gameinfo.txt and liblist.gam (Xash reads gameinfo.txt; the build's own say gamedll\_linux "addons/metamod/dlls/metamod\_i386.so", as the Windows ones name metamod.dll, and Metamod then loads dlls/ts\_i386.so). What the folder holds: the engine (xash3d, xashds, libxash.so, libref\_gl.so, libmenu.so, filesystem\_stdio.so, vgui.so), libSDL2-2.0.so.0 and the FFmpeg .so files; ts\cl\_dlls\client.so, ts\dlls\ts\_i386.so, the Metamod .so, amxmodx\_mm\_i386.so and the \*\_amxx\_i386.so modules, rcbot\_mm.so; h9xash.sh with a native mode (./xash3d), its README\_LINUX.txt and ts\liblist.gam. Each rebuilt .so carries a .patch beside it (H9's rule for rebuilt libraries); easy\_http\_amxx\_i386.so, the Next21 Team's release as published, does not.
-
-- THE PLAN: ORDER, EFFORT, BLOCKERS, DECISIONS
------------------------------------------------ Order
+## 8. PACKAGING A NATIVE BUILD
 
 ```text
+   Built: stage-h9xash.ps1 takes the native build as a folder laid out like
+   H9XASH -- H9XASH-linux beside the script, or -LinuxNative <folder> -- and
+   writes, in the same run as the Windows ZIP, dist\H9XASH-linux.zip: one
+   H9XASH/ folder with the game's data from H9XASH, the build's files laid
+   over it, and none of H9XASH's Windows files (*.exe, *.dll, *.bat, *.cmd,
+   *.ps1, webview2\) or its stock Linux ones (the old ts.so, client.so,
+   rcbot_mm.so, the Wine launcher): the build brings its own. The writer is
+   Python's zipfile; .sh files and every ELF binary go in at mode 0755, .sh
+   files with LF; the read-back refuses a Windows file, a binary without 0755
+   and a CR in a script. The same final scan as the Windows ZIP runs first.
+   A folder with xash3d is a client build; one with only xashds also writes
+   dist\H9XASH-linux-server.zip, and the players' ZIP stays the Wine package.
+   The run warns when the build has no ts\dlls\*.so, no h9xash.sh, or no
+   ts\gameinfo.txt and liblist.gam (Xash reads gameinfo.txt; the build's own
+   say gamedll_linux "addons/metamod/dlls/metamod_i386.so", as the Windows
+   ones name metamod.dll, and Metamod then loads dlls/ts_i386.so).
+   What the folder holds: the engine (xash3d, xashds, libxash.so,
+   libref_gl.so, libmenu.so, filesystem_stdio.so, vgui.so), libSDL2-2.0.so.0
+   and the FFmpeg .so files; ts\cl_dlls\client.so, ts\dlls\ts_i386.so,
+   the Metamod .so, amxmodx_mm_i386.so and the *_amxx_i386.so modules,
+   rcbot_mm.so; h9xash.sh with a native mode (./xash3d), its README_LINUX.txt
+   and ts\liblist.gam. Each rebuilt .so carries a .patch beside it (H9's
+   rule for rebuilt libraries); easy_http_amxx_i386.so, the Next21 Team's
+   release as published, does not.
+```
+
+## 9. THE PLAN: ORDER, EFFORT, BLOCKERS, DECISIONS
+
+```text
+   Order
      0. Now: a tester runs section 2's checklist (Linux PC, Steam Deck).
      1. Free C:, or move Docker's disk to D:; the user OKs starting Docker
         Desktop and the image pulls.
@@ -296,10 +406,12 @@ CONTENTS
         text, OPEN PAGE), or a WebKitGTK helper?
 ```
 
-- P2P JOIN ON LINUX ([docs\\P2P_JOIN.txt](P2P_JOIN))
------------------------------------------- h9_p2p.amxx is platform independent and the helper is a Node.js 20 program, so a Linux host runs both as they are; no engine change is involved (the browser build, which has no raw UDP, cannot use the path). The launchers have Linux twins in the overlay:
+## 10. P2P JOIN ON LINUX (docs\\P2P_JOIN.txt)
 
 ```text
+   h9_p2p.amxx is platform independent and the helper is a Node.js 20 program, so a Linux
+   host runs both as they are; no engine change is involved (the browser build, which has
+   no raw UDP, cannot use the path). The launchers have Linux twins in the overlay:
      h9_p2p_host.sh        the helper beside your game (reads p2p.ini)
      h9_p2p_join.sh <code> redeems a code and starts h9xash.sh (the game under Wine) with
                            +connect <address>; --no-game only prints the address

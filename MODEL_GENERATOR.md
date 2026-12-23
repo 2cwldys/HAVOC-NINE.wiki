@@ -1,29 +1,23 @@
-=============================================================================== MODEL GENERATOR: A PLAYERMODEL FROM AN IMAGE GENERATOR'S PICTURES ALONE ===============================================================================
+# MODEL GENERATOR: A PLAYERMODEL FROM AN IMAGE GENERATOR'S PICTURES ALONE
 
 Who this is for: whoever wants a Specialists 3.0 playermodel of a character that an image generator drew, with no 3D mesh from anywhere else and no donor model, by hand on the command line or through an AI client.
 
 The short version
 
-- One tool, offline, in tools\model_generator (h9modelgen). It imports the H9 BMP Generator (tools\bmp_generator) for cutting the figures out and for painting, and runs SMAK (the repository's SMAK submodule) with Node.js to write the .mdl.
+- One tool, offline, in tools\\model_generator (h9modelgen). It imports the H9 BMP Generator (tools\\bmp_generator) for cutting the figures out and for painting, and runs SMAK (the repository's SMAK submodule) with Node.js to write the .mdl.
 - The body is carved from the pictures' outlines and then shaped toward the character (numpy only, on the CPU). The skeleton (the game's own or a donor's) gives only the bones and the animations, never the shape.
 - A self-repair runs on every make, donor or not: the rig, the mesh and the texture are tried again in many ways, each try kept only when it makes its score better.
 - One command:
 
 ```text
        h9modelgen make turnaround.png --out D:\h9work\models --name officer
-   * In: one picture of the character from several sides on a flat backdrop
-     (or several pictures). Out: NAME.mdl on The Specialists' own skeleton
-     with all 171 of its animations, the mesh as an .obj, the texture as
-     .png and 8 bit .bmp, before and after pictures of the self-repair, check
-     pictures and a JSON report.
-   * No donor needed. A donor .mdl (--donor) only gives ITS skeleton and
-     animations instead of the game's.
-   * Nothing made this way has been seen in a game yet. Say so when you
-     report a model made with it.
 ```
 
-- WHAT YOU NEED
-----------------
+- In: one picture of the character from several sides on a flat backdrop (or several pictures). Out: NAME.mdl on The Specialists' own skeleton with all 171 of its animations, the mesh as an .obj, the texture as .png and 8 bit .bmp, before and after pictures of the self-repair, check pictures and a JSON report.
+- No donor needed. A donor .mdl (--donor) only gives ITS skeleton and animations instead of the game's.
+- Nothing made this way has been seen in a game yet. Say so when you report a model made with it.
+
+## 1. WHAT YOU NEED
 
 - The pictures. The same character in the same standing pose, seen from two lines of sight at least: the front and the back are ONE line of sight (they show one outline, mirrored), so add a side or a three quarter view. A good set, and what image generators usually draw as a "turnaround" or "character sheet":
 
@@ -34,22 +28,13 @@ The short version
      a little away from the body and the legs a little apart.
      A PNG with a transparent background is the best thing to give it; else
      a flat backdrop that differs from the clothes.
-   * Python 3.10 or newer: setup.cmd in tools\model_generator makes its
-     .venv with numpy and Pillow. The H9 BMP Generator beside it
-     (tools\bmp_generator), and for the .mdl: Node.js and SMAK (the SMAK
-     submodule; git submodule update --init SMAK). Or the built folder
-     (build.cmd): no Python.
-   * The skeleton: The Specialists' models\player.mdl, from the game folder
-     (--game "D:\Games\Half-Life\ts") or the repository's copy
-     (H9XASH\ts\models\player.mdl). h9modelgen --check says which it found.
-   * Optional, for --shape blender (3j): Blender and MakeHuman's base body.
-     setup.cmd --with-blender fetches both into the tool's own folder (a
-     portable Blender 5.3.1, about 430 MB, and 9 MB of CC0 base body), each
-     checked by its hash; nothing is installed anywhere else.
 ```
 
-- THE COMMAND
---------------
+- Python 3.10 or newer: setup.cmd in tools\\model_generator makes its .venv with numpy and Pillow. The H9 BMP Generator beside it (tools\\bmp_generator), and for the .mdl: Node.js and SMAK (the SMAK submodule; git submodule update --init SMAK). Or the built folder (build.cmd): no Python.
+- The skeleton: The Specialists' models\\player.mdl, from the game folder (--game "D:\\Games\\Half-Life\\ts") or the repository's copy (H9XASH\\ts\\models\\player.mdl). h9modelgen --check says which it found.
+- Optional, for --shape blender (3j): Blender and MakeHuman's base body. setup.cmd --with-blender fetches both into the tool's own folder (a portable Blender 5.3.1, about 430 MB, and 9 MB of CC0 base body), each checked by its hash; nothing is installed anywhere else.
+
+## 2. THE COMMAND
 
 ```text
      h9modelgen make turnaround.png --out D:\h9work\models --name officer
@@ -65,10 +50,9 @@ The short version
    tools\model_generator\CLI.txt has every option.
 ```
 
-- WHAT IT DOES, STEP BY STEP
------------------------------
+## 3. WHAT IT DOES, STEP BY STEP
 
-3a. The figures Every figure is cut off the backdrop (the BMP generator's sheet code: the backdrop is read from the picture's edge, the figures split apart, the edges matted) and given its side. Each figure is then cut again in passes, on every make (core\cutout.py of the BMP generator, shared by both tools). A pass measures the backdrop's colour and noise round the figure, asks of every pixel whether it could be a piece of that backdrop, takes out what is (open backdrop, closed gaps between an arm and the body, rims, the floor's shadow, a JPEG's noise, specks) and puts back figure pixels the first cut had taken. The next pass measures closer to the figure. It stops when a pass finds nothing more or is not better, after 12 at most. On a coloured backdrop its hue goes last, lighter or darker (a glow, a shadow, a haze between the legs). The line "matte: figure N: ..." says what each pass removed and whether any backdrop is left; a backdrop that is not plain (a photo) is cut once and reported as NOT checked. A picture with a transparent background is cut out by its transparency instead, after a look at it (corelpha.py of the BMP generator): edge pixels take the nearest solid colour, so nothing hidden under the transparency reaches the texture; a haze and specks go; a closed hole in the figure is filled when the picture from the other side shows the figure there and the hole still holds a colour (else the log says HOLES LEFT); a gap both sides show stays open. A transparent frame round a picture with a backdrop, or a painted checkerboard, goes the ordinary way, and the log says so. Pictures with and without transparency can be mixed.
+3a. The figures Every figure is cut off the backdrop (the BMP generator's sheet code: the backdrop is read from the picture's edge, the figures split apart, the edges matted) and given its side. Each figure is then cut again in passes, on every make (core\\cutout.py of the BMP generator, shared by both tools). A pass measures the backdrop's colour and noise round the figure, asks of every pixel whether it could be a piece of that backdrop, takes out what is (open backdrop, closed gaps between an arm and the body, rims, the floor's shadow, a JPEG's noise, specks) and puts back figure pixels the first cut had taken. The next pass measures closer to the figure. It stops when a pass finds nothing more or is not better, after 12 at most. On a coloured backdrop its hue goes last, lighter or darker (a glow, a shadow, a haze between the legs). The line "matte: figure N: ..." says what each pass removed and whether any backdrop is left; a backdrop that is not plain (a photo) is cut once and reported as NOT checked. A picture with a transparent background is cut out by its transparency instead, after a look at it (corelpha.py of the BMP generator): edge pixels take the nearest solid colour, so nothing hidden under the transparency reaches the texture; a haze and specks go; a closed hole in the figure is filled when the picture from the other side shows the figure there and the hole still holds a colour (else the log says HOLES LEFT); a gap both sides show stays open. A transparent frame round a picture with a backdrop, or a painted checkerboard, goes the ordinary way, and the log says so. Pictures with and without transparency can be mixed.
 
 3b. Carving (the visual hull) The figures are scaled to one height with their feet on one line, each centred on its middle line (the middle of its torso band). In a grid of voxels 160 tall, a voxel is kept only when it falls inside the figure of every line of sight, each seen from its own side (orthographic, turned about the upright axis by the view's angle). Before that, each figure's middle line is shifted, by search (on a half size grid, then finer), until the carved body's outline agrees best with all the figures. Two figures from opposite sides count as one line of sight: a voxel is inside it when either has it inside, so a cut-out mistake in one of them (dark trousers taken for a dark backdrop) carves nothing away. Pieces of the carving apart from the body are left out.
 
@@ -95,7 +79,7 @@ The short version
 
 3c. The surface Surface nets (a point in every voxel cell the surface crosses, placed where the figures' soft outlines cross, and two triangles across every crossing edge), smoothed with Taubin's method, which keeps the volume.
 
-3d. The mesh Feet on z = 0, the middle on x = y = 0, cut down to the triangle budget (2000 by default; mg\cut.py: edge collapses by the least change of shape, never one that would weld two sheets, so narrow gaps stay; the head finer), laid out on a 512 x 512 picture (charts of faces that look the same way, flattened and packed; the head gets 2.2 times the texels).
+3d. The mesh Feet on z = 0, the middle on x = y = 0, cut down to the triangle budget (2000 by default; mg\\cut.py: edge collapses by the least change of shape, never one that would weld two sheets, so narrow gaps stay; the head finer), laid out on a 512 x 512 picture (charts of faces that look the same way, flattened and packed; the head gets 2.2 times the texels).
 
 3e. The paint Every texel is a point on the mesh. It takes its colour from each picture that sees it (nothing in front of it, its normal toward the camera), weighted by how squarely it faces that picture (cos squared) and by the cut-out, the pictures blended at the seams. The place of each picture is known exactly from the carving (scale, middle line and shift, feet), so nothing is fitted again. What no picture sees (the top of the head, the soles, a side no view shows) is spread from what was seen. Slow changes of light in the pictures are evened out (the game lights the model).
 
@@ -137,6 +121,7 @@ The short version
 - smak: ... check PASS
 - read back: the .mdl read again with the BMP generator's reader, posed as it was bound: its points against the mesh put in.
 - checks: one for each fault seen so far, each with a limit, and the failed ones named plainly: webs (15), triangles (the budget), open edges (0), feet (open edges, 0), flipped (4%), creases (0.30), bloat (0.20), coat on calves (0), hem flare (1.12), background in the outline (1%), gaps filled (15% of the gaps the pictures show), backdrop on the texture (0.3%), backdrop left in the cut-out (0.05% of a figure), cut-out not checked (0 views), hands on the legs (10%), slits (0.15% of a figure), texture used twice (0.05%), worn pieces lost (50% of the worst patch), paint of another part (5%), face profile (the nose tip at most 2 voxels short of the side picture's), face texture (6% of the head's pixels far off), texture (35% filled).
+
 3h'. The self-repair (on every make; --no-repair turns it off) Scores, before and after, in the log and NAME_report.json:
 
 ```text
@@ -177,7 +162,7 @@ The short version
    _crouchwalk, _idle (the animation frame by frame, before above after).
 ```
 
-3i. Install Copy NAME.mdl to &lt;game&gt;\ts\models\player\NAME\NAME.mdl. The tool never writes into the game.
+3i. Install Copy NAME.mdl to &lt;game&gt;\\ts\\models\\player\\NAME\\NAME.mdl. The tool never writes into the game.
 
 3j. The Blender body (--shape blender; optional) A visual hull is right in every picture and too big where no picture looks, and it bends like a lump. With --shape blender the body is not carved: MakeHuman's base human (CC0) is fitted to the pictures and bound in Blender, run in the background (blender --background).
 
@@ -208,7 +193,7 @@ The short version
    own model\ from source); setup fetches them, build copies them.
 ```
 
-3k. The sweep and the polish (after the self-repair) The sweep plays every animation the skeleton has on the made model (150 poses out of 118 or so sequences) and chooses the seam points' bones again over all of them, one part of the body at a time, each kept only when the deformation goes down and no region gets worse (mg\sweep.py). --polish MINUTES then keeps trying, a kick and a mend at a time, for that long (mg\polish.py); --focus walk,run,crouch samples those animations more densely. Numpy only: no network, no download, no tokens. A search, not a neural net. Off by default.
+3k. The sweep and the polish (after the self-repair) The sweep plays every animation the skeleton has on the made model (150 poses out of 118 or so sequences) and chooses the seam points' bones again over all of them, one part of the body at a time, each kept only when the deformation goes down and no region gets worse (mg\\sweep.py). --polish MINUTES then keeps trying, a kick and a mend at a time, for that long (mg\\polish.py); --focus walk,run,crouch samples those animations more densely. Numpy only: no network, no download, no tokens. A search, not a neural net. Off by default.
 
 ```text
    The mend (mg\blmend.py, when Blender is found; --no-mend: never) then cuts
@@ -247,8 +232,7 @@ The short version
    and --name).
 ```
 
-- WHAT A GOOD RUN PRINTS
--------------------------
+## 4. WHAT A GOOD RUN PRINTS
 
 ```text
    The self test (h9modelgen --selftest; about a minute and a half) draws
@@ -278,8 +262,7 @@ The short version
    stays whole.
 ```
 
-- LIMITS
----------
+## 5. LIMITS
 
 - Image-to-3D models were tried for the shape and ruled out: their licences (or their parts' licences) restrict their use or their outputs, or they need a 16 GB card.
 - A visual hull is the largest body that fits every outline. A hollow that no picture sees through stays filled: the space under arms that hang against the body, between legs that overlap in every view, the inside of a coat's flare, eye sockets, the chest between two arms held in front of it. More views carve more, the three quarter views most.
@@ -292,8 +275,8 @@ The short version
 - Where the pictures disagree the paint does too: a cuff stripe steps or breaks where two pictures meet, buttons come twice, a badge gets a band through it.
 - Small things beside the arms (a pouch behind a hand) can be lost, and small gaps can stay between a hand and the thigh.
 - Not seen in a game yet.
-- AN AI DOING THIS (the fewest calls)
---------------------------------------
+
+## 6. AN AI DOING THIS (the fewest calls)
 
 ```text
    With a shell (one or two commands):
@@ -327,8 +310,7 @@ The short version
    finish(blend=NAME.blend, pictures=[...], name=NAME).
 ```
 
-- WHERE THINGS ARE
--------------------
+## 7. WHERE THINGS ARE
 
 ```text
    tools\model_generator    README.txt, CLI.txt, h9modelgen.py; mg\views.py

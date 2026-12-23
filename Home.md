@@ -63,9 +63,9 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [ARP_GATE](ARP_GATE): THE ADVENTURE GATE
 - [ARP_GUARDS](ARP_GUARDS): FACTION GUARDS AND HUNTERS (APOLLO RP + MSSCRIPT) -- how they work
 - [ARP_H9_ADDITIONS](ARP_H9_ADDITIONS): APOLLO RP ON HAVOC 9: EVERYTHING H9 ADDED TO IT
-- [ARP_HUD_CHECKS](ARP_HUD_CHECKS): THE ARP HUD PANELS -- TO CHECK (docs\APOLLO_RP.txt 2 says what they are)
+- [ARP_HUD_CHECKS](ARP_HUD_CHECKS): THE ARP HUD PANELS -- TO CHECK (docs\\APOLLO_RP.txt 2 says what they are)
 - [ARP_INVENTORY](ARP_INVENTORY): APOLLO RP'S INVENTORY -- cells and stacks, the window, and the exchange of goods
-- [ARP_INVENTORY_CHECKS](ARP_INVENTORY_CHECKS): THE ARP INVENTORY -- TO CHECK (docs\ARP_INVENTORY.txt says what it is, docs\APOLLO_RP.txt 9 and 10 t
+- [ARP_INVENTORY_CHECKS](ARP_INVENTORY_CHECKS): THE ARP INVENTORY -- TO CHECK (docs\\ARP_INVENTORY.txt says what it is, docs\\APOLLO_RP.txt 9 and 10 t
 - [ARP_INVENTORY_WINDOW](ARP_INVENTORY_WINDOW): APOLLO RP INVENTORY AND EXCHANGE, THE WINDOW -- what the player sees and does (the plugin's rules an
 - [ARP_ITEMS](ARP_ITEMS): ARP ITEMS: THE CATALOGUE OF H9'S APOLLO RP
 - [ARP_MECH](ARP_MECH): THE MECH (APOLLO RP AND THE ADVENTURE) -- how it works
@@ -77,7 +77,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [ARP_SPACE_ADVENTURE_PLAN](ARP_SPACE_ADVENTURE_PLAN): ARP in space, and adventure mode: the plan
 - [ARP_STALLS](ARP_STALLS): MARKET STALLS
 - [ARP_TAGS](ARP_TAGS): TAGS
-- [ARP_TAX_CHECKS](ARP_TAX_CHECKS): THE ARP PROPERTY TAX -- TO CHECK (docs\APOLLO_RP.txt 11 says what it is, 10 the table of switches)
+- [ARP_TAX_CHECKS](ARP_TAX_CHECKS): THE ARP PROPERTY TAX -- TO CHECK (docs\\APOLLO_RP.txt 11 says what it is, 10 the table of switches)
 - [ARP_TRANSPORTERS](ARP_TRANSPORTERS): TRANSPORTER PADS
 - [ARP_TREASURY](ARP_TREASURY): TOWN TREASURIES AND TAXES
 - [ARP_UNIFORMS](ARP_UNIFORMS): ARP UNIFORMS -- uniform items that put a faction's model on
@@ -144,7 +144,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [H9_RELEASE](H9_RELEASE): THE RELEASE GATE -- one release of HAVOC 9 at a time on a server
 - [LINUX_BUILD_LAYOUT](LINUX_BUILD_LAYOUT): H9XASH-LINUX -- what the folder is, what is in it, and how it stays in step
 - [LINUX_SUPPORT](LINUX_SUPPORT): LINUX SUPPORT -- H9XASH on Linux today, and the plan for a native client
-- [PATCH_CHAIN_HARNESS](PATCH_CHAIN_HARNESS): PATCH CHAIN HARNESS (tools\h9chain)
+- [PATCH_CHAIN_HARNESS](PATCH_CHAIN_HARNESS): PATCH CHAIN HARNESS (tools\\h9chain)
 - [PATCH_NOTES_CHECK](PATCH_NOTES_CHECK): THE PATCH-NOTES CHECK
 - [README](README): TS MATCH MODE -- SERVER PACKAGE
 - [RELEASE_NOTES](RELEASE_NOTES): THE PATCH NOTES ON THE DOWNLOADS PAGE

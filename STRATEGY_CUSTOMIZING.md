@@ -56,7 +56,7 @@ A model must have what mp.dll moves (turret, guns, seats) where mp.dll expects i
   h9_weather 0|1                          all weather off or on (configs\h9_weather.cfg)
 ```
 
-What a map may have at all: its worldspawn key h9_weather, or a line in configs\h9_weather_maps.ini ([WEATHER.txt](WEATHER) 2).
+What a map may have at all: its worldspawn key h9_weather, or a line in configs\\h9_weather_maps.ini ([WEATHER.txt](WEATHER) 2).
 
 ## 5. VIEW DISTANCE AND HAZE
 
@@ -102,7 +102,7 @@ Off until they have been tested in a game:
 
 ## 8. TWO MAPCONFIGS
 
-ts\mapconfigs\h9_st_wasteland.cfg -- other sides, no heavy vehicles, shorter sight:
+ts\\mapconfigs\\h9_st_wasteland.cfg -- other sides, no heavy vehicles, shorter sight:
 
 ```text
   tsm_team1_name_h9 "Free Army"
@@ -115,7 +115,7 @@ ts\mapconfigs\h9_st_wasteland.cfg -- other sides, no heavy vehicles, shorter sig
   st_viewdist       40000
 ```
 
-ts\mapconfigs\h9_st_rustwater.cfg -- a rich, long match in foul weather (add to the file that ships):
+ts\\mapconfigs\\h9_st_rustwater.cfg -- a rich, long match in foul weather (add to the file that ships):
 
 ```text
   st_start_credits    4000

@@ -1,6 +1,6 @@
 # GAME MODES -- what each H9 map plays, and how to set a map up for each
 
-ts_matchmode is the core: rounds, sides, lives and respawn waves, classes, the HUD. Six mode plugins sit on top of it, each on the maps that are its own: ts_uplink.amxx (Capture the Uplink), ts_survival.amxx (Wave Survival), ts_mechwarrior.amxx (Mech Warrior), ts_assault.amxx (Assault), ts_ctf.amxx (Capture the Flag) and ts_strategy.amxx (Strategy). They talk to the core through a small API (include\tsm_api.inc) and do nothing without it.
+ts_matchmode is the core: rounds, sides, lives and respawn waves, classes, the HUD. Six mode plugins sit on top of it, each on the maps that are its own: ts_uplink.amxx (Capture the Uplink), ts_survival.amxx (Wave Survival), ts_mechwarrior.amxx (Mech Warrior), ts_assault.amxx (Assault), ts_ctf.amxx (Capture the Flag) and ts_strategy.amxx (Strategy). They talk to the core through a small API (include\\tsm_api.inc) and do nothing without it.
 
 Everything a mapper needs is here: what a map's NAME does, the entities and configs each mode reads, and the in-game commands that write those configs for you. Nothing is needed beyond the map editor and the game itself.
 
@@ -41,7 +41,7 @@ Apollo RP runs on roleplay and adventure maps. Whether such a map plays with HAV
 
 LEGACY ROLEPLAY is no map name but a server's choice: with h9_rp_legacy 1 a server runs stock Apollo RP in place of HAVOC 9's, on any map, and every server list, the browser, the card and the scoreboard call it Legacy Roleplay whatever the map is named ([docs\\LEGACY_ROLEPLAY.txt](LEGACY_ROLEPLAY)).
 
-CAPTURE THE BRIEFCASE AND CAPTURE THE FLAG are one game in TS. Its flag is the briefcase: a map carries two ts_briefcase entities, one a team (ownerteam 1 and 2), and whoever carries the enemy's to their own scores (reTS dlls\ts_briefcase.h: CTSBriefcase, "the CTF base + flag registry"). TS has no second flag mode, and the stock game decides nothing from a map's name (the one stock map, ctb_deadheat, is teamplay by its own worldspawn "gamemode 2"). So the name only decides what H9 does around it: a name of the capture kind above puts the map on teamplay rules (mp_teamplay 1) with the match mode out, and the Discord card, the website and the server list call it Capture the Briefcase (ctb_) or Capture the Flag (ctf_).
+CAPTURE THE BRIEFCASE AND CAPTURE THE FLAG are one game in TS. Its flag is the briefcase: a map carries two ts_briefcase entities, one a team (ownerteam 1 and 2), and whoever carries the enemy's to their own scores (reTS dlls\\ts_briefcase.h: CTSBriefcase, "the CTF base + flag registry"). TS has no second flag mode, and the stock game decides nothing from a map's name (the one stock map, ctb_deadheat, is teamplay by its own worldspawn "gamemode 2"). So the name only decides what H9 does around it: a name of the capture kind above puts the map on teamplay rules (mp_teamplay 1) with the match mode out, and the Discord card, the website and the server list call it Capture the Briefcase (ctb_) or Capture the Flag (ctf_).
 
 "As the game ships" means the match mode stays out entirely: no warmup or ready-up, no side or class menus, no bots of its own (tsm\_bots is 0 there, or tsm\_briefcase\_bots on a ctb\_ or ctf\_ map), TS's own cash (usecash 0), no mutants (msscript's come only where the match mode plays: tsm\_enabled 1), powerups and weapon rules (weaponrestriction 0, which H9's server.cfg sets to 1 for the match mode: the buy menu works, as in TS's own team deathmatch), and the server browser shows TS's own game name. TS's capture game (ctb\_, ctf\_) is such a map: team deathmatch with the flags. A map's own worldspawn "gamemode" key (1 deathmatch, 2 teamplay, 3 last man standing, 4 The One) still wins over the rules column, as it does in the stock game.
 
@@ -60,7 +60,7 @@ The server log says what each map got: "[TSM] &lt;map&gt;: an H9 map, the match 
 
 ## 2. THE MODES
 
-TEAM ELIMINATION  (ts_matchmode.amxx, configs\ts_matchmode.cfg) Two sides, MSR and the Insurgents, in elimination rounds: wipe the other side out. Each player picks a class at the freeze; every class has lives (tsm_class_lives), and the fallen come back with their side's respawn wave (every tsm_respawn_wave, 60, seconds) while their lives last. The last minute is sudden death (tsm_sudden_death). A match is best of tsm_rounds (9). Everyone readies up with .ready in chat; [COMMANDS.txt](COMMANDS) has every command and cvar.
+TEAM ELIMINATION  (ts_matchmode.amxx, configs\\ts_matchmode.cfg) Two sides, MSR and the Insurgents, in elimination rounds: wipe the other side out. Each player picks a class at the freeze; every class has lives (tsm_class_lives), and the fallen come back with their side's respawn wave (every tsm_respawn_wave, 60, seconds) while their lives last. The last minute is sudden death (tsm_sudden_death). A match is best of tsm_rounds (9). Everyone readies up with .ready in chat; [COMMANDS.txt](COMMANDS) has every command and cvar.
 
 SIEGE  (ts_matchmode.amxx) Team elimination with objectives: the attacking side (tsm_obj_team) plants charges on the map's objectives in order (tsm_linear_obj 0 in a map's mapconfig: in any order), and the last one falling wins the round. Every fall but the last gives lives and time back (tsm_siege_rewardlives, tsm_siege_extratime). A map is a siege map because it has objectives, whatever its name; no mode may claim one.
 
@@ -71,7 +71,7 @@ SIEGE  (ts_matchmode.amxx) Team elimination with objectives: the attacking side 
                deathmatch map a locked door is a way through, not an attack.
 ```
 
-CAPTURE THE UPLINK  (ts_uplink.amxx, configs\ts_uplink.cfg) Both sides fight over one carried objective, the uplink.
+CAPTURE THE UPLINK  (ts_uplink.amxx, configs\\ts_uplink.cfg) Both sides fight over one carried objective, the uplink.
 
 ```text
   The uplink   appears each round at the map's uplink point. Walk over it to take it; the
@@ -106,7 +106,7 @@ CAPTURE THE UPLINK  (ts_uplink.amxx, configs\ts_uplink.cfg) Both sides fight ove
                to test).
 ```
 
-WAVE SURVIVAL  (ts_survival.amxx, configs\ts_survival.cfg) Side 1 are the survivors; side 2 is a wave of bots that never runs out. A person picking side 2 is made a spectator. tsm_ws_human_side 2 swaps them: the people play side 2 (the Insurgents) and the mutants are side 1's bots, in the MSR models. The map's spawn areas follow the roles: the people still start in the survivors' area.
+WAVE SURVIVAL  (ts_survival.amxx, configs\\ts_survival.cfg) Side 1 are the survivors; side 2 is a wave of bots that never runs out. A person picking side 2 is made a spectator. tsm_ws_human_side 2 swaps them: the people play side 2 (the Insurgents) and the mutants are side 1's bots, in the MSR models. The map's spawn areas follow the roles: the people still start in the survivors' area.
 
 ```text
   Waves        a wave is over only when its last mutant is dead. Then a breather of
@@ -145,7 +145,7 @@ WAVE SURVIVAL  (ts_survival.amxx, configs\ts_survival.cfg) Side 1 are the surviv
                amx_tsm_ws_mechs (how many mutants play the Mech class).
 ```
 
-MECH WARRIOR  (ts_mechwarrior.amxx, configs\ts_mechwarrior.cfg) The match as in team elimination -- rounds, respawn waves, sudden death -- with the classes cut down: one Officer a side on two lives, as many Mechs as a side likes on three lives each, and the Combat Engineer. Every other class is gone from the class menu, and every bot plays a Mech. A Mech has TS's superjump and takes no fall damage, as every mech's pilot does in any mode (the game library, by the Mech's mark). ts_matchmode puts the mech models (mech_bm_bot, mech_ins_bot, mech_msr_bot) on the Mechs, here and in the other modes with a Mech class. A bot never picks one for itself, so no bot walks as a mech in deathmatch (rcbot-patch\README.txt, CHANGE 27).
+MECH WARRIOR  (ts_mechwarrior.amxx, configs\\ts_mechwarrior.cfg) The match as in team elimination -- rounds, respawn waves, sudden death -- with the classes cut down: one Officer a side on two lives, as many Mechs as a side likes on three lives each, and the Combat Engineer. Every other class is gone from the class menu, and every bot plays a Mech. A Mech has TS's superjump and takes no fall damage, as every mech's pilot does in any mode (the game library, by the Mech's mark). ts_matchmode puts the mech models (mech_bm_bot, mech_ins_bot, mech_msr_bot) on the Mechs, here and in the other modes with a Mech class. A bot never picks one for itself, so no bot walks as a mech in deathmatch (rcbot-patch\\README.txt, CHANGE 27).
 
 ```text
   Classes      found by their perks in ts_matchmode.cfg's tsm_classN lines (the Officer's,
@@ -225,7 +225,7 @@ MECH WARRIOR  (ts_mechwarrior.amxx, configs\ts_mechwarrior.cfg) The match as in 
   Admin        amx_tsm_mw (the state).
 ```
 
-ASSAULT  (ts_assault.amxx, configs\ts_assault.cfg) Both sides fight over the map's capture points, and a side's lives are ONE pool.
+ASSAULT  (ts_assault.amxx, configs\\ts_assault.cfg) Both sides fight over the map's capture points, and a side's lives are ONE pool.
 
 ```text
   The points   up to 24, each a wide circle on the floor (tsm_as_radius, 384 units, where an
@@ -295,7 +295,7 @@ ASSAULT  (ts_assault.amxx, configs\ts_assault.cfg) Both sides fight over the map
                to test); amx_tsm_debug prints the reinforcements and the spawn sets that are open.
 ```
 
-CAPTURE THE FLAG  (ts_ctf.amxx, configs\ts_ctf.cfg) Each side has a flag standing on its own flag pad. Take the enemy's, carry it to your own pad, and it scores.
+CAPTURE THE FLAG  (ts_ctf.amxx, configs\\ts_ctf.cfg) Each side has a flag standing on its own flag pad. Take the enemy's, carry it to your own pad, and it scores.
 
 ```text
   The flags    models\tsm_flag.mdl (made with SMAK, export-map\h9_drainage\flag.mjs): a banner on a
@@ -351,7 +351,7 @@ CAPTURE THE FLAG  (ts_ctf.amxx, configs\ts_ctf.cfg) Each side has a flag standin
                <pad> (a person of that side walks onto a pad).
 ```
 
-STRATEGY  (ts_strategy.amxx, configs\ts_strategy.cfg; milestone M1 in progress) Two sides on a huge wasteland. Each votes a COMMANDER, who alone spends the side's CREDIT POOL (filled by refineries on the map's resource nodes) on buildings; a barracks is where the side respawns, and respawns cost credits. A side wins by meeting EVERY goal switched on at once for st_win_hold seconds: every node refined, the enemy truck destroyed, every zone held, every enemy building gone. Neutral defenders hold the field zones at the start.
+STRATEGY  (ts_strategy.amxx, configs\\ts_strategy.cfg; milestone M1 in progress) Two sides on a huge wasteland. Each votes a COMMANDER, who alone spends the side's CREDIT POOL (filled by refineries on the map's resource nodes) on buildings; a barracks is where the side respawns, and respawns cost credits. A side wins by meeting EVERY goal switched on at once for st_win_hold seconds: every node refined, the enemy truck destroyed, every zone held, every enemy building gone. Neutral defenders hold the field zones at the start.
 
 ```text
   Guides       docs\strategy\: STRATEGY_OVERVIEW.txt is the place to start (player, commander, admin and
@@ -370,7 +370,7 @@ STRATEGY  (ts_strategy.amxx, configs\ts_strategy.cfg; milestone M1 in progress) 
   Admin        amx_st_status (the state), amx_st_commander, amx_st_credits, amx_st_end.
 ```
 
-LATE JOINERS AND CLASS CHANGES  (ts_matchmode.amxx; tsm_latejoin, tsm_classchange) Core behaviour in every mode, each behind a cvar read live: 0 is off everywhere (the match plays exactly as it always has: a person who arrives mid-match waits for the next one, a class is locked once picked), 1 (the default) is on in every mode, 2 is on in the modes that ask for it. Wave Survival asks for both (its claim carries TSM_MODE_LATE_JOIN and TSM_MODE_CLASS_CHANGE, include\tsm_api.inc); no other mode does, so at 2 every other mode plays as it always did. A ranked or competitive server that wants the match as it was set up sets 2, or 0.
+LATE JOINERS AND CLASS CHANGES  (ts_matchmode.amxx; tsm_latejoin, tsm_classchange) Core behaviour in every mode, each behind a cvar read live: 0 is off everywhere (the match plays exactly as it always has: a person who arrives mid-match waits for the next one, a class is locked once picked), 1 (the default) is on in every mode, 2 is on in the modes that ask for it. Wave Survival asks for both (its claim carries TSM_MODE_LATE_JOIN and TSM_MODE_CLASS_CHANGE, include\\tsm_api.inc); no other mode does, so at 2 every other mode plays as it always did. A ranked or competitive server that wants the match as it was set up sets 2, or 0.
 
 ```text
   The rule     a person comes in, or comes back as his new class, at the NEXT RESPAWN OF HIS
@@ -429,8 +429,8 @@ LATE JOINERS AND CLASS CHANGES  (ts_matchmode.amxx; tsm_latejoin, tsm_classchang
 
 Build and compile the map as for any TS map, then:
 
-- NAME IT for its mode (section 1): h9\_te\_, h9\_siege\_, h9\_up\_, h9\_ws\_, h9\_mw\_, h9\_as\_, h9\_ctf\_ or h9\_st\_.
-- SPAWNS. Place info_player_deathmatch points in the map as for any TS map, then give each side its own, at least as many as players it will have (16 a side is a comfortable number): stand on each spot in the game, facing the way players should face, and use the commands, which write configs\tsm_spawns_&lt;map&gt;.cfg:
+1. NAME IT for its mode (section 1): h9\_te\_, h9\_siege\_, h9\_up\_, h9\_ws\_, h9\_mw\_, h9\_as\_, h9\_ctf\_ or h9\_st\_.
+2. SPAWNS. Place info_player_deathmatch points in the map as for any TS map, then give each side its own, at least as many as players it will have (16 a side is a comfortable number): stand on each spot in the game, facing the way players should face, and use the commands, which write configs\\tsm_spawns_&lt;map&gt;.cfg:
 
 ```text
          amx_tsm_spawn_add 1 [tier]  (or 2) a point for that side where you stand
@@ -442,9 +442,11 @@ Build and compile the map as for any TS map, then:
      by where they stand, which is only a guess. Leave 64 units between points: a player is
      never placed on top of somebody standing there. docs\CUSTOM_SPAWNPOINTS.txt has the
      rest (forward tiers for siege maps, pruning).
+```
 
-  3. WHAT THE MODE NEEDS
-     Team Elimination  nothing more.
+3. WHAT THE MODE NEEDS Team Elimination  nothing more.
+
+```text
      Siege             the objectives: brush entities named tsm_obj_1 .. tsm_obj_9, in the
                        order they fall, and optionally tsm_obj_N_reset relays and
                        Engineer-only doors named tsm_eng_door. MAP_ENTITIES.txt is the full
@@ -508,27 +510,13 @@ Build and compile the map as for any TS map, then:
                        flat open floor with room round it for the carrier to be seen and
                        to reach. A copy of an Uplink map keeps that map's zones: tsm_uplink_mode 0
                        in its mapconfig (h9_ctf_drainage has it).
-
-  4. A MAPCONFIG (section 4) for anything this map plays differently: respawns, round time,
-     how many bots.
-
-  5. BOTS need waypoints to find their way: rcbot\waypoints\ts\<map>.rcw. Make them with
-     rcbot's own waypoint editor in the game (its documentation is in the rcbot folder).
-     Without them bots stand around.
-
-  6. CONTENT a player may not have -- a sky, sounds, models, sprites, a wad -- goes in a
-     <map>.res file beside the .bsp, one path per line relative to ts\ (gfx/env/<sky>rt.tga
-     and so on), so the server sends it with the map. Textures can instead be put inside the
-     .bsp by the compiler (-wadinclude).
-
-  7. TEST IT: load the map, check the server log's line for which game it plays, and use
-     amx_tsm_debug (the core), amx_tsm_obj (siege), amx_tsm_uplink (uplink), amx_tsm_ws
-     (survival), amx_tsm_mw (Mech Warrior), amx_tsm_assault (Assault) or amx_tsm_ctf (Capture the Flag) to see the mode's state. tsm_test_solo 1 lets a
-     match run with only one side filled.
-
-  8. THE DISCORD CARD shows a picture of the map when the HAVOC 9 Discord application has an
-     art asset named after the map (docs\RICH_PRESENCE.txt).
 ```
+
+4. A MAPCONFIG (section 4) for anything this map plays differently: respawns, round time, how many bots.
+5. BOTS need waypoints to find their way: rcbot\\waypoints\\ts\\&lt;map&gt;.rcw. Make them with rcbot's own waypoint editor in the game (its documentation is in the rcbot folder). Without them bots stand around.
+6. CONTENT a player may not have -- a sky, sounds, models, sprites, a wad -- goes in a &lt;map&gt;.res file beside the .bsp, one path per line relative to ts\\ (gfx/env/&lt;sky&gt;rt.tga and so on), so the server sends it with the map. Textures can instead be put inside the .bsp by the compiler (-wadinclude).
+7. TEST IT: load the map, check the server log's line for which game it plays, and use amx_tsm_debug (the core), amx_tsm_obj (siege), amx_tsm_uplink (uplink), amx_tsm_ws (survival), amx_tsm_mw (Mech Warrior), amx_tsm_assault (Assault) or amx_tsm_ctf (Capture the Flag) to see the mode's state. tsm_test_solo 1 lets a match run with only one side filled.
+8. THE DISCORD CARD shows a picture of the map when the HAVOC 9 Discord application has an art asset named after the map ([docs\\RICH_PRESENCE.txt](RICH_PRESENCE)).
 
 THE TITLE AND THE LOADING PICTURE
 
@@ -574,9 +562,9 @@ THE TITLE AND THE LOADING PICTURE
       tsm_roundtime 420
 ```
 
-## 5. THE DRAINAGE MAPS  (export-map\h9_drainage)
+## 5. THE DRAINAGE MAPS  (export-map\\h9_drainage)
 
-h9_up_drainage, h9_ws_drainage and h9_mw_drainage are one place: the city's storm-drain works at night, a canal 704 deep with a basin at each end, two box culverts with open decks over them, a pumping station in the middle, service galleries inside the walls, a filter room and a generator room. Rain falls from high over the city's toxic storm sky, dirty haze lies along the floors, and litter is everywhere. The sky gives little light; the lamps give the rest, their lit faces shining. Over each basin the city's elevated line crosses on a steel bridge between two tunnels, and every two minutes or so a train comes through: the north basin's waits 110 seconds in its tunnel between crossings and the south's 136, so the two keep no beat, and a crossing takes about 7 seconds. The train makes no sound of its own. What is heard is the rumble, TS's own sound\ambience\cg_rdmsubway.wav at full volume and 92 percent pitch, from the middle of the bridge, within about 1250 units: it starts a second and a half before the train leaves its tunnel, and as the train leaves, the ground shakes under everyone within 1100 units of the bridge's middle.
+h9_up_drainage, h9_ws_drainage and h9_mw_drainage are one place: the city's storm-drain works at night, a canal 704 deep with a basin at each end, two box culverts with open decks over them, a pumping station in the middle, service galleries inside the walls, a filter room and a generator room. Rain falls from high over the city's toxic storm sky, dirty haze lies along the floors, and litter is everywhere. The sky gives little light; the lamps give the rest, their lit faces shining. Over each basin the city's elevated line crosses on a steel bridge between two tunnels, and every two minutes or so a train comes through: the north basin's waits 110 seconds in its tunnel between crossings and the south's 136, so the two keep no beat, and a crossing takes about 7 seconds. The train makes no sound of its own. What is heard is the rumble, TS's own sound\\ambience\\cg_rdmsubway.wav at full volume and 92 percent pitch, from the middle of the bridge, within about 1250 units: it starts a second and a half before the train leaves its tunnel, and as the train leaves, the ground shakes under everyone within 1100 units of the bridge's middle.
 
 ```text
   h9_up_drainage   MSR on the north basin's platform, the Insurgents on the south's (16
@@ -609,7 +597,7 @@ h9_up_drainage, h9_ws_drainage and h9_mw_drainage are one place: the city's stor
     node preview.mjs             a reel of stills and a flythrough with its sound
 ```
 
-## 6. THE SKYLIFT  (export-map\h9_siege_lift)
+## 6. THE SKYLIFT  (export-map\\h9_siege_lift)
 
 A skylift car climbing its tether to orbit over the burning city: one car, four maps, as the drainage works are five. The world outside streams down past the windows (conveyor cloud cards, the tether, drifting cloud banks) under a still, toxic red sky; red radiated haze clings to the gantry and the dock; the car groans, creaks and sways, everyone's view rolling with it.
 
@@ -661,7 +649,7 @@ A skylift car climbing its tether to orbit over the burning city: one car, four 
 
 ## 7. NEUROPOLIS  (the city; h9_te_neuropolis and its twins)
 
-The long east-west city map, MSR at the west end and the Insurgents at the east (36 spawn points a side), is the match mode's h9_te_neuropolis (and h9_siege_neuropolis, which has no objectives yet). Two copies of it, made by tools\make_assault_maps.py with the same bsp, spawns and waypoints, play the other modes:
+The long east-west city map, MSR at the west end and the Insurgents at the east (36 spawn points a side), is the match mode's h9_te_neuropolis (and h9_siege_neuropolis, which has no objectives yet). Two copies of it, made by tools\\make_assault_maps.py with the same bsp, spawns and waypoints, play the other modes:
 
 ```text
   h9_up_neuropolis  Capture the Uplink: four zones of 128 units, one near each end and two in the
@@ -677,8 +665,8 @@ The long east-west city map, MSR at the west end and the Insurgents at the east 
                     tsm_spawns_h9_as_neuropolis.cfg). Mapconfig: tsm_respawns 1, tsm_roundtime 900.
 ```
 
-The points were PROPOSED from the map's own geometry (node tools/assault-spawns/cli.mjs h9_as_neuropolis --suggest 7 --levels auto --overview &lt;folder&gt;: a walk of the map through its doors, panes and stairs, and down any drop a player would take, finds its floors; open floor with room for the whole reach on each, spread along the walk, two points of a floor never nearer than a reach and a quarter) and the sets placed by the same tool (--plan &lt;folder&gt;). They are a start: walk the map, move a point with amx_tsm_as_add &lt;n&gt; and amx_tsm_as_save (or edit the cfg), and run the tool again (docs\ai_context\ASSAULT_SPAWNS.txt). The Uplink zones and the uplink's point have not been walked either: amx_tsm_cap_add, amx_tsm_uplink_set and amx_tsm_uplink_save adjust them.
+The points were PROPOSED from the map's own geometry (node tools/assault-spawns/cli.mjs h9_as_neuropolis --suggest 7 --levels auto --overview &lt;folder&gt;: a walk of the map through its doors, panes and stairs, and down any drop a player would take, finds its floors; open floor with room for the whole reach on each, spread along the walk, two points of a floor never nearer than a reach and a quarter) and the sets placed by the same tool (--plan &lt;folder&gt;). They are a start: walk the map, move a point with amx_tsm_as_add &lt;n&gt; and amx_tsm_as_save (or edit the cfg), and run the tool again (docs\\ai_context\\ASSAULT_SPAWNS.txt). The Uplink zones and the uplink's point have not been walked either: amx_tsm_cap_add, amx_tsm_uplink_set and amx_tsm_uplink_save adjust them.
 
-## 8. THE ASTEROID  (export-map\adv_space_asteroid, node build.mjs --mw)
+## 8. THE ASTEROID  (export-map\\adv_space_asteroid, node build.mjs --mw)
 
-h9\_mw\_asteroid is the surface of the adventure map adv\_space\_asteroid without its buildings: no Cinder Station, no landing pads, no mine head or lift heads, no mine below, no crystals; the ground is whole where the mine's openings were. The crater, the crags, the boulders, the light masts of the landing ground and the lamp stakes along the old ways stay. Mech Warrior, 16 spawn points a side, 128 apart: side 1 on the flat landing ground in the south, facing north; side 2 in the old mine head's clearing in the north, facing south: some 10,000 units apart, with the crater between them. Mapconfig: tsm\_respawns 1, tsm\_roundtime 600, sv\_gravity 400 (the asteroid's half gravity, for the whole map; game.cfg sets 800 back at the start of every map, as a map config is not undone). Mechs alone (the owner, 2026-12-15): tsm\_mw\_officers 0 and tsm\_mw\_engineer 0, which ts\_mechwarrior.cfg sets back on the next map. With no Engineer a Mech's ammo bay is filled by .ammo alone. msscript\_mutants\_strong 50: half the mutants that come are of the strongest kinds, the list in ts\addons\msscript\mutants\strong.ini (as shipped every mutant of 600 health or more, 47 kinds; an h9\_mw\_asteroid.strong.ini beside it would be this map's alone); game.cfg sets 0 back on the next map. It is not a vacuum map (that needs the adv\_space\_ name and Apollo RP): nobody needs air here. BSP2 and over the old size limit, as the adventure map: only H9's engine loads it. The bots' waypoints: export-map\adv\_space\_asteroid\waypoints.mjs, a grid laid on the asteroid's own ground (SMAK's walker lays too many on ground this open): 784 waypoints 384 apart, around the boulders, masts and stakes, over no hump, both sides joined.
+h9\_mw\_asteroid is the surface of the adventure map adv\_space\_asteroid without its buildings: no Cinder Station, no landing pads, no mine head or lift heads, no mine below, no crystals; the ground is whole where the mine's openings were. The crater, the crags, the boulders, the light masts of the landing ground and the lamp stakes along the old ways stay. Mech Warrior, 16 spawn points a side, 128 apart: side 1 on the flat landing ground in the south, facing north; side 2 in the old mine head's clearing in the north, facing south: some 10,000 units apart, with the crater between them. Mapconfig: tsm\_respawns 1, tsm\_roundtime 600, sv\_gravity 400 (the asteroid's half gravity, for the whole map; game.cfg sets 800 back at the start of every map, as a map config is not undone). Mechs alone (the owner, 2026-12-15): tsm\_mw\_officers 0 and tsm\_mw\_engineer 0, which ts\_mechwarrior.cfg sets back on the next map. With no Engineer a Mech's ammo bay is filled by .ammo alone. msscript\_mutants\_strong 50: half the mutants that come are of the strongest kinds, the list in ts\\addons\\msscript\\mutants\\strong.ini (as shipped every mutant of 600 health or more, 47 kinds; an h9\_mw\_asteroid.strong.ini beside it would be this map's alone); game.cfg sets 0 back on the next map. It is not a vacuum map (that needs the adv\_space\_ name and Apollo RP): nobody needs air here. BSP2 and over the old size limit, as the adventure map: only H9's engine loads it. The bots' waypoints: export-map\\adv\_space\_asteroid\\waypoints.mjs, a grid laid on the asteroid's own ground (SMAK's walker lays too many on ground this open): 784 waypoints 384 apart, around the boulders, masts and stakes, over no hump, both sides joined.

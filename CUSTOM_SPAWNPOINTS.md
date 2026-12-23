@@ -1,4 +1,4 @@
-=============================================================================== CUSTOM SPAWN POINTS ===============================================================================
+# CUSTOM SPAWN POINTS
 
 Where each team's players are placed: at the start of a round, and when a respawn wave brings a dead player back.
 
@@ -18,13 +18,7 @@ A point with no tier is tier 0. Every spawn file that exists now still loads, an
 
 The command arguments are in [COMMANDS.txt](COMMANDS), under SPAWN POINTS. This file is about how the pieces fit together.
 
-===============================================================================
-
-```text
- PART 1   THE LEGACY SYSTEM
-```
-
-===============================================================================
+## PART 1   THE LEGACY SYSTEM
 
 1.1  WHERE THE SPAWNS COME FROM
 
@@ -101,21 +95,16 @@ Point numbers are per team, in list order. They move down after a delete or a cl
 
 When a player is placed, the plugin picks a point for their team:
 
-- a random point from the team's list
-- if the team has none, a random point from the other team's list
-- if there are no custom points at all, a random map spawn entity
-- otherwise the plugin does not move the player
+1. a random point from the team's list
+2. if the team has none, a random point from the other team's list
+3. if there are no custom points at all, a random map spawn entity
+4. otherwise the plugin does not move the player
+
 A point from the file is placed with its stored facing. A map spawn entity has no stored facing, so the player keeps the facing TS gives them.
 
 With no file, in auto mode, the map's spawn entities are split into two teams. The two spawns furthest apart become anchors, and every spawn goes to the nearer anchor. With fewer than two spawns, both teams share them. That is a guess, because TS maps were not built for two teams. A file is better.
 
-===============================================================================
-
-```text
- PART 2   FORWARD TIERS
-```
-
-===============================================================================
+## PART 2   FORWARD TIERS
 
 2.1  THE IDEA
 
@@ -133,6 +122,7 @@ Objectives fall in order (tsm_linear_obj 1, the default), so "objective N has fa
 - If that is empty too, the map's spawn entities are used. If there are none, the plugin does not move the player.
 - Every round starts on tier 0, because the round start puts the objectives back.
 - A wave spreads its players out. Each one takes the next point of the active tier in list order, starting from a random point.
+
 2.3  THE FILE AND THE COMMANDS
 
 The tier is the optional last number on a tsm_spawn line: tsm_spawn 2 3565.62 980.10 36.03 7.52 -179.70 1 A line without it is tier 0.
@@ -147,39 +137,55 @@ amx_tsm_spawn_add refuses a tier outside 0 to 9.
 
 2.4  TESTING A TIER SET
 
-- amx_tsm_spawn_list: every point shows the tier you meant.
-- In a live round, amx_tsm_obj reset puts the objectives back. Respawns land on tier 0 again.
-- amx_tsm_obj 1: one objective has fallen. Eliminate a player who still has lives (Assault has two) with amx_tsm_simelim [target], then bring the waiting players back with amx_tsm_wave. The respawn should land on a tier 1 point, if their team has one.
-- amx_tsm_obj 2, with tier 2 points in place: tier 2 replaces tier 1.
-- amx_tsm_obj reset when you are done.
-===============================================================================
+1. amx_tsm_spawn_list: every point shows the tier you meant.
+2. In a live round, amx_tsm_obj reset puts the objectives back. Respawns land on tier 0 again.
+3. amx_tsm_obj 1: one objective has fallen. Eliminate a player who still has lives (Assault has two) with amx_tsm_simelim [target], then bring the waiting players back with amx_tsm_wave. The respawn should land on a tier 1 point, if their team has one.
+4. amx_tsm_obj 2, with tier 2 points in place: tier 2 replaces tier 1.
+5. amx_tsm_obj reset when you are done.
 
-```text
- PART 3   CHANGING EXISTING SPAWNS TO TIERS
-```
-
-===============================================================================
+## PART 3   CHANGING EXISTING SPAWNS TO TIERS
 
 Every point in an existing file is tier 0, and stays that way until you change it. Two rules before you start:
 
 - Keep at least one tier 0 point for each team. Without one, that team respawns on the other team's defaults until its first objective falls.
 - Keep tiers between 0 and 9.
+
 3.1  IN GAME (the usual way, with no file editing)
 
-- amx_tsm_spawn_list
+1. amx_tsm_spawn_list
 
 ```text
         note the number n of the point to move
-   2. amx_tsm_spawn_tp <team> <n>
+```
+
+2. amx_tsm_spawn_tp &lt;team&gt; &lt;n&gt;
+
+```text
         stand on it (you must be alive)
-   3. turn to the yaw that amx_tsm_spawn_list shows for that point
-   4. amx_tsm_spawn_add <team> <tier>
+```
+
+3. turn to the yaw that amx_tsm_spawn_list shows for that point
+4. amx_tsm_spawn_add &lt;team&gt; &lt;tier&gt;
+
+```text
         the new point goes to the end of the team's list
-   5. amx_tsm_spawn_del <team> <n>
+```
+
+5. amx_tsm_spawn_del &lt;team&gt; &lt;n&gt;
+
+```text
         removes the old point; the new one was added last, so n is still it
-   6. amx_tsm_spawn_list
+```
+
+6. amx_tsm_spawn_list
+
+```text
         check the tiers
-   7. amx_tsm_spawn_save
+```
+
+7. amx_tsm_spawn_save
+
+```text
         write the file
 ```
 
@@ -197,13 +203,7 @@ The file is read when the map loads, so change map (or amx_map the same map) for
 
 Do not run amx_tsm_spawn_save between the edit and that map change. Save writes the running set over the file, and the edit is lost.
 
-===============================================================================
-
-```text
- PART 4   TROUBLESHOOTING
-```
-
-===============================================================================
+## PART 4   TROUBLESHOOTING
 
 "Refused: you are standing on one of the map's own spawn points."
 
@@ -258,13 +258,7 @@ On an Assault map, respawns land at the side's base
      The side holds no capture point whose set has a point for it. Part 5.4.
 ```
 
-===============================================================================
-
-```text
- PART 5   ASSAULT: SPAWN SETS
-```
-
-===============================================================================
+## PART 5   ASSAULT: SPAWN SETS
 
 5.1  THE IDEA
 
@@ -278,12 +272,13 @@ On an Assault map (ts_assault.amxx, [GAME_MODES.txt](GAME_MODES)) the tiers do n
 - Siege's objectives do not enter into it. Once the mode has claimed the map, the capture points decide a side's tier and nothing else does.
 - Round start and a living player are never moved. Every round starts with every point neutral and every set closed, so it starts on tier 0.
 - The side that has just taken a point gets a respawn wave of its fallen at once (tsm_as_capture_wave 1), and that wave lands on the new set.
+
 5.3  PLACING THEM
 
 Stand where a side should come back when it holds point N, facing the way it should face, and: amx_tsm_spawn_add &lt;1|2&gt; &lt;N&gt; then amx_tsm_spawn_save. A map holds 256 points a side. Keep each set near its capture point but behind it from the enemy's way in, and out of the point's circle where you can: the enemy may be standing in it. Eight points to a set is a fair number for sixteen players a side, and 64 units between points keeps a wave from standing on itself (Part 1.3).
 
 5.4  TESTING
 
-- amx_tsm_assault shows the capture points and who holds each, and amx_tsm_as_give &lt;N&gt; &lt;0|1|2&gt; hands one to a side, or back to nobody.
-- amx_tsm_debug lists how many sets are open for each side ("spawn sets a mode opened").
-- Eliminate a player while their side still has reinforcements with amx_tsm_simelim [target], then bring the waiting players back with amx_tsm_wave. The respawn should land on a point of a set the side holds, and on its tier 0 base when it holds none.
+1. amx_tsm_assault shows the capture points and who holds each, and amx_tsm_as_give &lt;N&gt; &lt;0|1|2&gt; hands one to a side, or back to nobody.
+2. amx_tsm_debug lists how many sets are open for each side ("spawn sets a mode opened").
+3. Eliminate a player while their side still has reinforcements with amx_tsm_simelim [target], then bring the waiting players back with amx_tsm_wave. The respawn should land on a point of a set the side holds, and on its tier 0 base when it holds none.

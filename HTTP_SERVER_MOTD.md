@@ -1,4 +1,4 @@
-=============================================================================== HTTP SERVER MOTD -- A SPLASH PICTURE OR WEB PAGE FOR YOUR H9 SERVER ===============================================================================
+# HTTP SERVER MOTD -- A SPLASH PICTURE OR WEB PAGE FOR YOUR H9 SERVER
 
 For the people who run an H9 game server: how to show players a picture or a web page when they join, in place of TS's text MOTD, and how to serve it from your own web server. The full picture (how each client draws it, how it works inside) is [docs\\H9_MOTD.txt](H9_MOTD).
 
@@ -18,20 +18,25 @@ CONTENTS
     9. Troubleshooting
 ```
 
-- WHAT THE SPLASH MOTD IS
--------------------------- TS shows every player a text window when they join: motd.txt. With the splash MOTD (the h9_motd.amxx plugin) you show a picture or a web page there instead, the way Source servers do. The player closes it with ESC, ENTER, SPACE or CLOSE, and plays.
+## 1. WHAT THE SPLASH MOTD IS
 
 ```text
+   TS shows every player a text window when they join: motd.txt. With the
+   splash MOTD (the h9_motd.amxx plugin) you show a picture or a web page
+   there instead, the way Source servers do. The player closes it with ESC,
+   ENTER, SPACE or CLOSE, and plays.
+
    It is OFF by default. Until you set h9_motd, your players see motd.txt
    as always. Players can switch it off for themselves (cl_h9_motd 0), and
    anyone whose client cannot show it gets motd.txt. So keep motd.txt
    worth reading: it is still the fallback.
 ```
 
-- SETTING IT UP
----------------- The plugin ships loaded: build.bat registers h9_motd.amxx in plugins.ini, and both H9XASH presets list it. Its settings go in
+## 2. SETTING IT UP
 
 ```text
+   The plugin ships loaded: build.bat registers h9_motd.amxx in plugins.ini,
+   and both H9XASH presets list it. Its settings go in
        ts\addons\amxmodx\configs\h9_motd.cfg
    which the plugin runs when it loads. On the H9 build machine edit
    TSM\h9_motd.cfg instead: build.bat copies it over the server's.
@@ -70,10 +75,12 @@ CONTENTS
    cl_h9_motd 0 shows you what Steam players and opted-out players see.
 ```
 
-- WHERE THE PICTURE OR PAGE GOES
---------------------------------- On any web server that answers over https, NOT in the game server's folders: the game server serves no web pages, and its FastDL (sv_downloadurl) is for map content. Good homes:
+## 3. WHERE THE PICTURE OR PAGE GOES
 
 ```text
+   On any web server that answers over https, NOT in the game server's
+   folders: the game server serves no web pages, and its FastDL
+   (sv_downloadurl) is for map content. Good homes:
      * your own site or VPS (section 5 has an nginx example);
      * a static host with https built in (GitHub Pages, Cloudflare Pages,
        Netlify and the like);
@@ -86,10 +93,10 @@ CONTENTS
    and caches may hold the old one for a while (section 5).
 ```
 
-- FORMATS AND LIMITS
---------------------- The picture
+## 4. FORMATS AND LIMITS
 
 ```text
+   The picture
      * PNG, for everyone. H9XASH reads PNG, TGA and BMP only; JPEG, GIF and
        WebP work in the web client but H9XASH shows motd.txt for them.
      * At most 2 MB, and at most 2048 x 2048 pixels. 1280 x 720 or 1024 x
@@ -122,10 +129,14 @@ CONTENTS
    rule, and the players get motd.txt.
 ```
 
-- SERVING IT FROM YOUR OWN WEB SERVER
--------------------------------------- HTTPS ONLY. Plain http is refused by every client: a picture or page that anyone on the way could swap is not shown to players. A free certificate from Let's Encrypt (certbot) is all it takes. H9XASH checks the certificate against a standard CA list, so a self-signed one fails.
+## 5. SERVING IT FROM YOUR OWN WEB SERVER
 
 ```text
+   HTTPS ONLY. Plain http is refused by every client: a picture or page that
+   anyone on the way could swap is not shown to players. A free certificate
+   from Let's Encrypt (certbot) is all it takes. H9XASH checks the
+   certificate against a standard CA list, so a self-signed one fails.
+
    An nginx site for the files, in /var/www/h9motd/h9/:
 
      server {
@@ -179,10 +190,10 @@ CONTENTS
        as Cache-Control says. A new file name is the sure way to change it.
 ```
 
-- WHAT EACH CLIENT SHOWS
-------------------------- H9XASH (the downloadable client)
+## 6. WHAT EACH CLIENT SHOWS
 
 ```text
+   H9XASH (the downloadable client)
      The engine draws a panel over the game: your server's name, "Picture
      from <host>" or "Web page at <host>", the picture or the page, and
      CLOSE (ESC). A page is shown live, with Microsoft Edge WebView2 (part
@@ -209,10 +220,11 @@ CONTENTS
      motd.txt, as always.
 ```
 
-- WHEN THE ADDRESS FAILS
-------------------------- Every failure ends the same way: the player gets motd.txt, as on a server without a splash.
+## 7. WHEN THE ADDRESS FAILS
 
 ```text
+   Every failure ends the same way: the player gets motd.txt, as on a
+   server without a splash.
      * the cvar's address breaks a rule: the plugin sends nothing ("[H9
        MOTD]" in the AMXX log);
      * the server cannot be reached, the certificate is bad, the answer is
@@ -226,13 +238,34 @@ CONTENTS
    in the browser's console (window.h9web.log).
 ```
 
-- SECURITY
------------ What your page can do in the web client: run scripts, take clicks and scrolling, submit forms, open a link in a new tab when the player clicks it, play sound after the player clicks. What it cannot do: read havoc9.org's page or cookies, keep cookies or storage of its own (it runs as an opaque origin), see where the player came from (no referrer), open tabs or popups without a click, navigate the game's page, show alert or confirm dialogs, or use the camera, microphone, location, full screen, payment, USB, screen capture or the clipboard. In H9XASH your page runs in Microsoft Edge WebView2, in a private session locked down further: no downloads, every permission refused, no new windows (their address goes to a confirm box), no other programs (mailto: and the like), no developer tools, no context menu, no autofill or saved passwords; https only, to host names; every connection it makes goes through H9XASH's own proxy, which lets it reach public addresses only. [docs\\H9_MOTD.txt](H9_MOTD) section 8 has the full list. Your server's host name is always on screen. Do not ask players for passwords in a splash page; H9 never does, and players are told so. Every fetch shows your web server the player's IP address and browser or engine version, as any visit to a web site does; nothing more.
-
-- TROUBLESHOOTING
------------------- Players still see the text MOTD
+## 8. SECURITY
 
 ```text
+   What your page can do in the web client: run scripts, take clicks and
+   scrolling, submit forms, open a link in a new tab when the player clicks
+   it, play sound after the player clicks. What it cannot do: read
+   havoc9.org's page or cookies, keep cookies or storage of its own (it
+   runs as an opaque origin), see where the player came from (no
+   referrer), open tabs or popups without a click, navigate the game's
+   page, show alert or confirm dialogs, or use the camera, microphone,
+   location, full screen, payment, USB, screen capture or the clipboard.
+   In H9XASH your page runs in Microsoft Edge WebView2, in a private session
+   locked down further: no downloads, every permission refused, no new
+   windows (their address goes to a confirm box), no other programs
+   (mailto: and the like), no developer tools, no context menu, no
+   autofill or saved passwords; https only, to host names; every connection
+   it makes goes through H9XASH's own proxy, which lets it reach public
+   addresses only. docs\H9_MOTD.txt section 8 has the full list.
+   Your server's host name is always on screen. Do not ask players for
+   passwords in a splash page; H9 never does, and players are told so.
+   Every fetch shows your web server the player's IP address and browser or
+   engine version, as any visit to a web site does; nothing more.
+```
+
+## 9. TROUBLESHOOTING
+
+```text
+   Players still see the text MOTD
      * h9_motd is still "text", or was set in server.cfg: set it in
        h9_motd.cfg and restart or change map.
      * The plugin is not loaded: amxx plugins, in the server console, should

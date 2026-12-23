@@ -4,7 +4,7 @@ Every binary H9 ships that is built from source we changed carries a note beside
 
 .github/workflows/patch-notes.yml runs tools/patch-notes-check.mjs on every push to main and every pull request. It fails when:
 
-- a source changed and none of the notes that belong to it did. Which notes belong to which source is tools/patch-notes-map.json:
+1. a source changed and none of the notes that belong to it did. Which notes belong to which source is tools/patch-notes-map.json:
 
 ```text
        reTS\cl_dll                  -> ts\cl_dlls\client.dll.patch
@@ -16,11 +16,10 @@ Every binary H9 ships that is built from source we changed carries a note beside
        xash3d-h9-patches\webview    -> h9webview.dll.patch
        msscript\src, include, build.mjs -> ts\addons\msscript\msscript_mm.dll.patch
        H9ApolloRP ...\scripting     -> H9ApolloRP\H9-arpfix.patch, H9-menus.patch or ORIGIN.txt
-  2. an engine patch changed (xash3d-h9-patches\patches\*.patch). The paths its diff touches say which binary it lands in, the same
-     lists xash.bat's :dllpatch calls hold: ref\gl is ref_gl.dll, filesystem is filesystem_stdio.dll, 3rdparty\mainui is menu.dll,
-     3rdparty\freevgui is vgui.dll, game_launch is HAVOC 9.exe, the rest is xash.dll. Each of those binaries' notes must change too.
-  3. a binary that has a note changed and its note did not.
 ```
+
+2. an engine patch changed (xash3d-h9-patches\\patches\\*.patch). The paths its diff touches say which binary it lands in, the same lists xash.bat's :dllpatch calls hold: ref\\gl is ref_gl.dll, filesystem is filesystem_stdio.dll, 3rdparty\\mainui is menu.dll, 3rdparty\\freevgui is vgui.dll, game_launch is HAVOC 9.exe, the rest is xash.dll. Each of those binaries' notes must change too.
+3. a binary that has a note changed and its note did not.
 
 Any change to the note passes (it asks that the note was touched, not what it says: xash.bat and the reTS build write the notes, and a build that changed a binary leaves the note changed). Two warnings, which fail only with --strict: a note that records a SHA256 that is not its binary's, and a binary or a note changed without the other.
 
@@ -40,4 +39,4 @@ LOCALLY
   node tools\patch-notes-check.mjs --list               the rules
 ```
 
-A NEW BINARY, MODULE OR SOURCE FOLDER: add a rule to tools/patch-notes-map.json (name, sources, notes, and the binary when it is shipped); the file is plain JSON and \* stays inside a folder, \*\* crosses folders. The plugins' .sma files have no note (they are H9's own source, not a patch of another's) and are not checked here; their hashes are the official preset's (docs\H9\_PRESENCE.txt, 4d).
+A NEW BINARY, MODULE OR SOURCE FOLDER: add a rule to tools/patch-notes-map.json (name, sources, notes, and the binary when it is shipped); the file is plain JSON and \* stays inside a folder, \*\* crosses folders. The plugins' .sma files have no note (they are H9's own source, not a patch of another's) and are not checked here; their hashes are the official preset's ([docs\\H9_PRESENCE.txt](H9_PRESENCE), 4d).

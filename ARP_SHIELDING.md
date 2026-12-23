@@ -1,6 +1,6 @@
 # COMBAT SHIELDING (APOLLO RP AND THE ADVENTURE) -- how it works
 
-Combat shielding is an item that puts a field of light around you. The field takes damage before your armour and your health do. There are four kinds. They are the same items on roleplay maps and on adventure maps, in the same inventory. The switch is arp_h9_shielding: 0 in the plugin (stock Apollo RP), 1 in configs\arp\arp.cfg.
+Combat shielding is an item that puts a field of light around you. The field takes damage before your armour and your health do. There are four kinds. They are the same items on roleplay maps and on adventure maps, in the same inventory. The switch is arp_h9_shielding: 0 in the plugin (stock Apollo RP), 1 in configs\\arp\\arp.cfg.
 
 ## 1. THE FOUR KINDS
 
@@ -14,7 +14,7 @@ Combat shielding is an item that puts a field of light around you. The field tak
 
 One point takes one point of damage. The prices do not go up and down with the market.
 
-MADE AT A CRAFTING BENCH (configs\arp\crafting_craft.ini, [docs\\ARP_CRAFTING.txt](ARP_CRAFTING)). Each colour needs its own crystals from the asteroid ([docs\\ARP_MINING.txt](ARP_MINING)), and nothing else will do:
+MADE AT A CRAFTING BENCH (configs\\arp\\crafting_craft.ini, [docs\\ARP_CRAFTING.txt](ARP_CRAFTING)). Each colour needs its own crystals from the asteroid ([docs\\ARP_MINING.txt](ARP_MINING)), and nothing else will do:
 
 ```text
                               crystals                                 with                                                   skill  chance  price
@@ -37,6 +37,7 @@ A blue one made is still contraband, and Pyrope is a smuggled crystal itself; Vo
 - When nothing is left the field cracks and flies apart, and the item is used up. What the last hit had left over goes through to you.
 - Death, the loss of the item and a map change switch it off. After a login it is off until you use it.
 - Climbing into a mech switches it off, keeping what it has left, and it cannot be switched on while you pilot one: the mech has its own armour ([docs\\ARP_MECH.txt](ARP_MECH)). After you climb out you switch it on again yourself.
+
 What it takes: shots, blades, fists, explosions, fire, what the monsters of the adventure do, in short every damage but
 
 ```text

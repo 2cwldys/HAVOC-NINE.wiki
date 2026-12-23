@@ -1,6 +1,6 @@
 # THE AFK ROOM
 
-ARP_H9Afk.sma, configs\arp\maps\&lt;map&gt;\afk.ini, arp_h9_afk. A sealed room where a player who steps away from the game waits in safety, and a quick way back to the adventure gate. h9_tsrp_hive has one (export-map\h9_tsrp_hive\afkroom.mjs builds it into the map).
+ARP_H9Afk.sma, configs\\arp\\maps\\&lt;map&gt;\\afk.ini, arp_h9_afk. A sealed room where a player who steps away from the game waits in safety, and a quick way back to the adventure gate. h9_tsrp_hive has one (export-map\\h9_tsrp_hive\\afkroom.mjs builds it into the map).
 
 ## 1. A PLAYER'S VIEW
 
@@ -14,12 +14,12 @@ ARP_H9Afk.sma, configs\arp\maps\&lt;map&gt;\afk.ini, arp_h9_afk. A sealed room w
 
 ## 2. HOW IT IS KEPT SAFE
 
-- THE ROOM: export-map\h9_tsrp_hive\afkroom.mjs, the last step of merge.mjs. It stands in the empty space east of Xenon City's shelf, more than 1000 units from any place of the three cities, sealed by its own rock: no door, no teleport, no waypoint. Its spaces fit in the box x 2880..3392, y -3392..-3008, z 2304..2520. The build stops if anything of the cities stands within 64 units of its rock.
+- THE ROOM: export-map\\h9_tsrp_hive\\afkroom.mjs, the last step of merge.mjs. It stands in the empty space east of Xenon City's shelf, more than 1000 units from any place of the three cities, sealed by its own rock: no door, no teleport, no waypoint. Its spaces fit in the box x 2880..3392, y -3392..-3008, z 2304..2520. The build stops if anything of the cities stands within 64 units of its rock.
 - NO DAMAGE: while a player is in the room the game's damage and every shot at him are refused (Ham_TakeDamage, Ham_TraceAttack), he cannot take damage, and every 0.2 seconds he gets back any health he lost some other way (msscript's monsters, hunger).
-- NO MONSTERS: no msscript spawn place is in or near the room. The mutants' dark spots (ts\addons\msscript\mutants\h9_tsrp_hive.txt), the citizens' roam spots (tsrp_roamspots_h9_tsrp_hive.cfg), RCBot's waypoints, the siege spots and every place in configs\arp\maps\h9_tsrp_hive are far from it, and a mutant comes only at a spot it can walk to the player from. Its floor is 512 x 384, so no two points of it are 700 units apart, which is the nearest an msscript hunter may be put round the player it hunts. On top of that the plugin looks in the room every 0.2 seconds: any monster there (FL_MONSTER: msscript's mutants, citizens, guards, hunters, salesmen) is removed as msscript removes its own. A faction soldier that followed somebody in is told to go about its rounds and put at the gate instead. A bot is let stay while a player is AFK there (one that follows him) and sent to the gate when nobody is.
+- NO MONSTERS: no msscript spawn place is in or near the room. The mutants' dark spots (ts\\addons\\msscript\\mutants\\h9_tsrp_hive.txt), the citizens' roam spots (tsrp_roamspots_h9_tsrp_hive.cfg), RCBot's waypoints, the siege spots and every place in configs\\arp\\maps\\h9_tsrp_hive are far from it, and a mutant comes only at a spot it can walk to the player from. Its floor is 512 x 384, so no two points of it are 700 units apart, which is the nearest an msscript hunter may be put round the player it hunts. On top of that the plugin looks in the room every 0.2 seconds: any monster there (FL_MONSTER: msscript's mutants, citizens, guards, hunters, salesmen) is removed as msscript removes its own. A faction soldier that followed somebody in is told to go about its rounds and put at the gate instead. A bot is let stay while a player is AFK there (one that follows him) and sent to the gate when nobody is.
 - NOT STUCK: every 0.2 seconds a player in the room who did not come by /afk is sent to the gate.
 
-## 3. SETTINGS (configs\arp\arp.cfg)
+## 3. SETTINGS (configs\\arp\\arp.cfg)
 
 ```text
    arp_h9_afk 0               1: /afk works on a map that has an afk.ini. The plugin's default is 0 (stock Apollo RP); arp.cfg has 1. arp_h9 0 turns
@@ -28,7 +28,7 @@ ARP_H9Afk.sma, configs\arp\maps\&lt;map&gt;\afk.ini, arp_h9_afk. A sealed room w
    arp_h9_afk_show            the server's console: the room, its places and who is in it
 ```
 
-## 4. afk.ini (configs\arp\maps\&lt;map&gt;\afk.ini)
+## 4. afk.ini (configs\\arp\\maps\\&lt;map&gt;\\afk.ini)
 
 ```text
    [room]   min = x y z   max = x y z       the room's open inside

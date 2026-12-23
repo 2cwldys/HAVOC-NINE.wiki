@@ -41,10 +41,12 @@ Do NOT edit .gitattributes unless adding new patterns.
 
 - The LFS endpoint may be rate-limited or the object was purged.
 - Re-upload from a clone that has it: git lfs push --all origin
+
 "File size exceeds limit" on push:
 
 - GitHub free: 2 GB/file, 1 GB/month bandwidth.
 - Use a self-hosted LFS server or Git LFS on GitLab for larger files.
+
 Working copy dirty before lfs migrate import:
 
 - Commit or stash changes first: git stash git lfs migrate import --include="*.bsp,*.mdl,*.zip,*.7z,*.bsp.ztmp" --everything git stash pop

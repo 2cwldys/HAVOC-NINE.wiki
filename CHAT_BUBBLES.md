@@ -1,4 +1,6 @@
-=============================================================================== CHAT BUBBLES: WHAT A PLAYER SAID, DRAWN OVER HIS HEAD BY THE CLIENT (ts_floatchat.amxx's words for an H9 client; reTS cl_dll\h9_chatbubble.cpp) ===============================================================================
+# CHAT BUBBLES: WHAT A PLAYER SAID, DRAWN OVER HIS HEAD BY THE CLIENT
+
+(ts_floatchat.amxx's words for an H9 client; reTS cl_dll\\h9_chatbubble.cpp)
 
 Who this is for: whoever runs an H9 server (the switches), whoever builds H9's reTS client (the code), and any player who wants to change how it looks.
 
@@ -9,6 +11,7 @@ The short version
 - Every other client is sent the hudmessage. The typing-bubble SPRITE ("..." over a player writing) is the same for everyone.
 - A box never overlaps the typing sprite: while a speaker's sprite shows, his box rests over it (section 3). A player's own line is his own choice: it is sent to him when his client asks (cl_h9_chatbubble_own 1, the default) or the server makes it everyone's (fc_self 1). It is a box over his own head, as anyone's, seen while his view is in third person.
 - Each part has its own switch: the server's h9\_floatchat\_\* cvars and the player's cl\_h9\_chatbubble\_\* cvars (section 6). cl\_h9\_chatbubble\_list prints every client switch and its value.
+
 CONTENTS
 
 ```text
@@ -25,8 +28,9 @@ CONTENTS
    11. Files
 ```
 
-- WHO GETS WHAT
----------------- A client says what it does with the userinfo key \_h9chatbubble (the client sets it, as it sets \_h9tts and \_h9vgui). ts\_floatchat reads it when a player joins and whenever his userinfo changes. The key's value carries two answers: its first character says whether the game draws the words itself, its second whether the player also wants his own line.
+## 1. WHO GETS WHAT
+
+A client says what it does with the userinfo key \_h9chatbubble (the client sets it, as it sets \_h9tts and \_h9vgui). ts\_floatchat reads it when a player joins and whenever his userinfo changes. The key's value carries two answers: its first character says whether the game draws the words itself, its second whether the player also wants his own line.
 
 ```text
    value    who says it                                  the server sends
@@ -58,8 +62,9 @@ The cvar is 0 by default, so by default nobody sees his own line. The client sho
 
 The server does not test distance or sight when it sends: the client does, every frame, with the range the message carries.
 
-- THE MESSAGE: H9Say
---------------------- Registered by ts_floatchat in plugin_precache, variable length, whatever the cvars say (so every game learns it at connect). Sent with fakemeta's EngFunc_MessageBegin, MSG_ONE_UNRELIABLE: a line lost to a bad packet is a line not shown, and a burst of chat never fills a reliable channel.
+## 2. THE MESSAGE: H9Say
+
+Registered by ts_floatchat in plugin_precache, variable length, whatever the cvars say (so every game learns it at connect). Sent with fakemeta's EngFunc_MessageBegin, MSG_ONE_UNRELIABLE: a line lost to a bad packet is a line not shown, and a burst of chat never fills a reliable channel.
 
 ```text
    byte    the speaker's slot, 1 to 128; 0 with a ttl of 0 takes every line down
@@ -74,7 +79,7 @@ The server does not test distance or sight when it sends: the client does, every
            broken into lines (the client breaks them to fit its box)
 ```
 
-The head heights are what ts_floatchat reads from the speaker's model (the idle sequences' bounding box in models\player\&lt;name&gt;\&lt;name&gt;.mdl: 35 to 39 for a human, 48 for the Mech and the ED-209, standing; 23 to 26 ducking), rounded. The client takes the standing or the ducking one by the speaker's hull and stretches it by his scale.
+The head heights are what ts_floatchat reads from the speaker's model (the idle sequences' bounding box in models\\player\\&lt;name&gt;\\&lt;name&gt;.mdl: 35 to 39 for a human, 48 for the Mech and the ED-209, standing; 23 to 26 ducking), rounded. The client takes the standing or the ducking one by the speaker's hull and stretches it by his scale.
 
 The words are what the player said and nothing added: control characters and doubled spaces gone, a line typed all in capitals set in sentence case, cut to the limit with "..." at a space when one is near. At most 188 bytes a message.
 
@@ -82,21 +87,24 @@ A line comes down for every viewer before its time when its speaker dies, leaves
 
 The client reads the message with its own limits whatever it says: at most 24 messages a second, the words cleaned and cut to 160 bytes, a ttl of 30 seconds at most, a range of 64 to 16384 units, a slot in the player range.
 
-- WHAT THE CLIENT DOES WITH A LINE
------------------------------------ It keeps the latest line of each speaker (slot), with when it came and for how long. Each frame, in the HUD's draw (so the boxes are placed in the frame they are painted in; VGUI paints after the HUD), it:
+## 3. WHAT THE CLIENT DOES WITH A LINE
 
-- Drops lines whose time is up, and the lines the player does not want (cl_h9_chatbubble_team 0 drops team lines).
-- For each speaker: needs his entity in this frame's packet (not out of the PVS), drawn (no EF_NODRAW), not cloaked (render mode set and amount 16 or less), not spectating, in front of the view, within the line's range.
-- Aimed mode (cl_h9_chatbubble_aimed 1, the default): the speaker whose BODY the crosshair is on. The body is the rectangle from the point over his head to his feet, as wide as a quarter of its height on each side of his middle, widened all round by cl_h9_chatbubble_aim percent of the screen height (4 by default, 43 px at 1080p; 0 is the body alone). The speaker already shown keeps his box 1.6 times that and 2 px more, so it does not flicker at the edge. Where two bodies are both under the crosshair, the one whose middle is nearer wins. The crosshair is the middle of the screen, also in third person. Every-speaker mode (aimed 0): every speaker whose head point is on the screen, nearest first, at most 4 boxes.
-- Line of sight: a trace from the eye (the one the aim names use) to the point over the head, glass ignored and players ignored (the trace goes on past a player), clear to 95 percent of the way. A speaker behind a wall, a door or the world gets no box, however near the crosshair. At most 8 traces a frame.
-- Draws a box for the first speakers that pass (see the placing below).
+It keeps the latest line of each speaker (slot), with when it came and for how long. Each frame, in the HUD's draw (so the boxes are placed in the frame they are painted in; VGUI paints after the HUD), it:
+
+1. Drops lines whose time is up, and the lines the player does not want (cl_h9_chatbubble_team 0 drops team lines).
+2. For each speaker: needs his entity in this frame's packet (not out of the PVS), drawn (no EF_NODRAW), not cloaked (render mode set and amount 16 or less), not spectating, in front of the view, within the line's range.
+3. Aimed mode (cl_h9_chatbubble_aimed 1, the default): the speaker whose BODY the crosshair is on. The body is the rectangle from the point over his head to his feet, as wide as a quarter of its height on each side of his middle, widened all round by cl_h9_chatbubble_aim percent of the screen height (4 by default, 43 px at 1080p; 0 is the body alone). The speaker already shown keeps his box 1.6 times that and 2 px more, so it does not flicker at the edge. Where two bodies are both under the crosshair, the one whose middle is nearer wins. The crosshair is the middle of the screen, also in third person. Every-speaker mode (aimed 0): every speaker whose head point is on the screen, nearest first, at most 4 boxes.
+4. Line of sight: a trace from the eye (the one the aim names use) to the point over the head, glass ignored and players ignored (the trace goes on past a player), clear to 95 percent of the way. A speaker behind a wall, a door or the world gets no box, however near the crosshair. At most 8 traces a frame.
+5. Draws a box for the first speakers that pass (see the placing below).
+
 PLACING. The box rests on the point 6 units over the top of the speaker's head (over the top of his typing sprite while that shows, below), centred on it, with a pointer from its bottom edge to that point. It is kept inside the screen (4 px from the sides), above the bottom band the H9 panels keep clear (the chat and the HUD's boxes), beneath the top stack of the H9 panels (the notices, the match bar, the row of marks: H9Vgui_StackBottom, [docs\\H9_VGUI.txt](H9_VGUI) 4c) and off the crosshair's box (6 percent of the width by 4 percent of the height round the middle): when it would not fit where the head puts it, it moves, and the pointer goes (it points only from a box that sits on the point). Boxes of two speakers never overlap: the later one goes above. The player's own line (section 1) sits at the middle of the screen's width, 0.30 of its height, the place the hudmessage gives it.
 
-THE TYPING SPRITE. While a player's chat line is open the server shows sprites\tsm_typing.spr over his head (a speech bubble with three dots): an entity ts_floatchat makes for him once and keeps, owned by him, hidden with EF_NODRAW when he is not writing (which keeps it out of the packet). Its frames are 128 x 96 pixels, centred on its origin, and it is drawn at fc_scale (0.20, so 19.2 units tall) with its origin fc_rise (24) units over his eyes. For a standing player (eyes 28 over his origin) its top is 28 + 24 + 9.6 = 61.6 units over his origin, where a box resting on his head (36 + 6) would sit across it. So the box is lifted:
+THE TYPING SPRITE. While a player's chat line is open the server shows sprites\\tsm_typing.spr over his head (a speech bubble with three dots): an entity ts_floatchat makes for him once and keeps, owned by him, hidden with EF_NODRAW when he is not writing (which keeps it out of the packet). Its frames are 128 x 96 pixels, centred on its origin, and it is drawn at fc_scale (0.20, so 19.2 units tall) with its origin fc_rise (24) units over his eyes. For a standing player (eyes 28 over his origin) its top is 28 + 24 + 9.6 = 61.6 units over his origin, where a box resting on his head (36 + 6) would sit across it. So the box is lifted:
 
 - entity.cpp's HUD_AddEntity tells h9_chatbubble.cpp about each typing sprite it lets through (H9ChatBubble_NoteEntity), by the owner field of its entity state: the player it is over.
 - For each speaker with a line, Locate asks (TypingSpriteTop) whether his sprite still shows: the entity is still his and still that model (an entity number can be reused), it is in this frame's packet, it is not EF_NODRAW, and the player has cl_h9_chatbubble_typing 1.
 - If so the box rests 6 units over the sprite's top (its origin's height plus 48 times its scale, a scale of 0 being 1 and one over 4 being 4) when that is higher than the point over the head, and never more than 64 units over that point whatever the server's sprite says.
+
 The line of sight and the aim are still measured to the point over the head, not to the lift. With no sprite showing the box rests exactly where it always did and stands still; it rises when the sprite comes and falls when it goes. The server takes the sprite down the moment a line is sent, so new words appear with no sprite under them. The lift is measured straight up in the world and the sprite faces the camera, so a steep look down at a speaker leaves a smaller gap between the box and the sprite than a level one. The server's own words for a game that cannot draw them (the hudmessage) rest the same way: 6 units over the sprite's top, 48 x fc_scale over its centre, while the sprite is drawn (words_anchor).
 
 FADE. A box comes up over 0.12 s when it begins to show, and with cl_h9_chatbubble_fade 1 fades out over the last 0.8 s of the line.
@@ -105,8 +113,9 @@ LINGER. Whether a speaker's box shows is worked out afresh every frame: he must 
 
 A line is kept until its time is up, whoever is aimed at: a line that arrives while another speaker is aimed at shows when its speaker is, if that is before its time is up.
 
-- WHAT IT LOOKS LIKE
---------------------- Everything is the H9 panels' own, so a box looks like a notice of the match bar ([docs\\H9_VGUI.txt](H9_VGUI), sections 2 and 9):
+## 4. WHAT IT LOOKS LIKE
+
+Everything is the H9 panels' own, so a box looks like a notice of the match bar ([docs\\H9_VGUI.txt](H9_VGUI), sections 2 and 9):
 
 ```text
    art        sprites\tsm_banner.spr ("#banner"), the purple brushed-metal
@@ -147,8 +156,7 @@ A line is kept until its time is up, whoever is aimed at: a line that arrives wh
 
 Text is drawn as the engine's VGUI font draws it, byte by byte: a multi-byte UTF-8 character shows as its bytes, as it does in the scoreboard and the menus. The wrap and the cut never split one.
 
-- THE CASES
-------------
+## 5. THE CASES
 
 ```text
    Speaker behind a wall or a door    no box (the line of sight), whoever is
@@ -201,8 +209,9 @@ Text is drawn as the engine's VGUI font draws it, byte by byte: a multi-byte UTF
    An own line nobody asked for       not sent; a line that is sent is shown
 ```
 
-- THE SWITCHES
---------------- Each does one thing. The client's are saved cvars (FCVAR_ARCHIVE); a changed default reaches new players only. cl_h9_chatbubble_list prints them all.
+## 6. THE SWITCHES
+
+Each does one thing. The client's are saved cvars (FCVAR_ARCHIVE); a changed default reaches new players only. cl_h9_chatbubble_list prints them all.
 
 SERVER (ts\_floatchat; fc\_enabled 0 turns everything off, and the existing fc\_\* and h9\_floatchat\_maxchars are in [COMMANDS.txt](COMMANDS)):
 
@@ -265,29 +274,32 @@ CLIENT:
                                later), with the latest values of the switches
 ```
 
-- LIMITS AND SAFETY
--------------------- A server is untrusted: the client's limits are its own. At most 24 H9Say messages a second are read; a line is cleaned (controls to spaces, runs of spaces to one, never inside a multi-byte character), cut to 160 bytes and held at most 30 seconds; a speaker has one line (a newer one replaces it); at most 4 boxes show; a box is wrapped to at most 5 lines; a text with no word in it is dropped. Nothing a message says can run a command, move the cursor or take a key: the boxes are VGUI panels that never take the mouse or the keyboard (CH9Surface). The line of sight is tested by the client, so H9Say shows no one through a wall; but the text of a line reaches a game within range, whatever stands between (a modified client could read it), which is why a team line goes to the team only.
+## 7. LIMITS AND SAFETY
 
-- THE WEB CLIENT
------------------ The same cl_dll sources are compiled for the browser: h9_chatbubble.cpp uses only the engine's API (GetEntityByIndex, pTriAPI-&gt;WorldToScreen, the event API's trace, the cvars, the VGUI panels of vgui_H9Panel.cpp), with no Windows-only call, so the web client's client.dll draws the boxes as the native one does (its VGUI fonts are the browser's canvas, Arial: the text is not Square 721 there, as [docs\\H9_VGUI.txt](H9_VGUI) 3d says of every panel). No engine patch changes, so xash3d-h9-patches\WEB_PARITY.json has nothing to add. The web client gets it with the client.dll of its next build-webclient.cmd.
+A server is untrusted: the client's limits are its own. At most 24 H9Say messages a second are read; a line is cleaned (controls to spaces, runs of spaces to one, never inside a multi-byte character), cut to 160 bytes and held at most 30 seconds; a speaker has one line (a newer one replaces it); at most 4 boxes show; a box is wrapped to at most 5 lines; a text with no word in it is dropped. Nothing a message says can run a command, move the cursor or take a key: the boxes are VGUI panels that never take the mouse or the keyboard (CH9Surface). The line of sight is tested by the client, so H9Say shows no one through a wall; but the text of a line reaches a game within range, whatever stands between (a modified client could read it), which is why a team line goes to the team only.
 
-- WHAT WAS NOT CHECKED IN A GAME
---------------------------------- The plugin compiles (amxxpc, no warnings) and the client sources pass a syntax-only compile (cl /Zs, the build's flags and include paths); nothing was run in a game. Not seen: that the trace flags behave as read (PM_STUDIO_IGNORE and PM_GLASS_IGNORE with the event API's EV_PlayerTrace), that WorldToScreen is right inside the HUD's draw (the marks and the team dots use it there), that the body rectangle fits every model, the look of the box at every resolution and size, the placing near the screen's edges and the stack, and the number of art bitmaps made. Also not seen: that the typing sprite reaches HUD_AddEntity with its owner and its height where the lift reads them, that the box clears it at every distance and look (it is lifted straight up, so a steep look down leaves less gap), the rise and fall as the sprite comes and goes, that the server sees 1s and keeps it through the engine's userinfo flood penalty, and that the own line shows and the hudmessage words clear the sprite. Section 10 is a check to make in a game.
+## 8. THE WEB CLIENT
+
+The same cl_dll sources are compiled for the browser: h9_chatbubble.cpp uses only the engine's API (GetEntityByIndex, pTriAPI-&gt;WorldToScreen, the event API's trace, the cvars, the VGUI panels of vgui_H9Panel.cpp), with no Windows-only call, so the web client's client.dll draws the boxes as the native one does (its VGUI fonts are the browser's canvas, Arial: the text is not Square 721 there, as [docs\\H9_VGUI.txt](H9_VGUI) 3d says of every panel). No engine patch changes, so xash3d-h9-patches\\WEB_PARITY.json has nothing to add. The web client gets it with the client.dll of its next build-webclient.cmd.
+
+## 9. WHAT WAS NOT CHECKED IN A GAME
+
+The plugin compiles (amxxpc, no warnings) and the client sources pass a syntax-only compile (cl /Zs, the build's flags and include paths); nothing was run in a game. Not seen: that the trace flags behave as read (PM_STUDIO_IGNORE and PM_GLASS_IGNORE with the event API's EV_PlayerTrace), that WorldToScreen is right inside the HUD's draw (the marks and the team dots use it there), that the body rectangle fits every model, the look of the box at every resolution and size, the placing near the screen's edges and the stack, and the number of art bitmaps made. Also not seen: that the typing sprite reaches HUD_AddEntity with its owner and its height where the lift reads them, that the box clears it at every distance and look (it is lifted straight up, so a steep look down leaves less gap), the rise and fall as the sprite comes and goes, that the server sees 1s and keeps it through the engine's userinfo flood penalty, and that the own line shows and the hudmessage words clear the sprite. Section 10 is a check to make in a game.
 
 ## 10. A CHECK IN A GAME
 
-- Join a server running the new ts\_floatchat with the new client.dll. In the console, cl\_h9\_chatbubble\_list: every switch, \_h9chatbubble 1.
-- With a second player (or a bot's say through the console), say a line. Aim at the speaker: a purple banner box with the words rests over his head, a pointer under it. Turn fast: the box stays on his head. Aim away: it goes. Aim back within the line's time: it returns.
-- A long line wraps to three lines and ends in "...". Say one more line from a third player while the second is aimed at: nothing runs into it; aim at the third and his line is there.
-- Stand a wall between you: no box. Open a door or step out: the box.
-- Die, or be eliminated: no box. The speaker dies: his line goes.
-- cl\_h9\_chatbubble\_name 1: the name over the words in the team's colour. \_box 0: words alone with a shadow. \_aimed 0: every speaker in view. \_scale 0.7 and 1.4: smaller and larger text. \_typing 0: the "..." sprite over a player writing is gone. \_team 0: say\_team lines are not shown.
-- cl_h9_chatbubble 0: the hudmessage words return at once (the userinfo key changes), and cl_h9_chatbubble 1 puts the box back.
-- On a server with h9_floatchat_bubble 0, or in a client of another kind, the words show as a hudmessage.
-- cl_h9_chatbubble_test hello there: the words over the player under the crosshair, else over you, with no server plugin.
-- Resize the window (or change cl_h9_vgui_scale) and look at the box again; look at the console for "panel sizes drawn" if boxes lose their art.
-- The sprite: a second player says a line, then opens his chat line again while it shows: his box rises over the "..." sprite, never through it, and falls when he sends or cancels. Sending a line takes the sprite down as the words appear. cl_h9_chatbubble_typing 0: no sprite, no lift.
-- The own line: cl\_h9\_chatbubble\_own 0: cl\_h9\_chatbubble\_list shows \_h9chatbubble 1; go to third person and say something: no box over your head. cl\_h9\_chatbubble\_own 1: the list shows \_h9chatbubble 1s within 2 seconds; say something in third person: a box over your own head. Flick the cvar 0 1 0 1 quickly: the list ends on 1s. A server with fc\_self 1 sends you your line whatever you set; with a game of cl\_h9\_chatbubble 0 and fc\_self 1 you get the hudmessage.
+1. Join a server running the new ts\_floatchat with the new client.dll. In the console, cl\_h9\_chatbubble\_list: every switch, \_h9chatbubble 1.
+2. With a second player (or a bot's say through the console), say a line. Aim at the speaker: a purple banner box with the words rests over his head, a pointer under it. Turn fast: the box stays on his head. Aim away: it goes. Aim back within the line's time: it returns.
+3. A long line wraps to three lines and ends in "...". Say one more line from a third player while the second is aimed at: nothing runs into it; aim at the third and his line is there.
+4. Stand a wall between you: no box. Open a door or step out: the box.
+5. Die, or be eliminated: no box. The speaker dies: his line goes.
+6. cl\_h9\_chatbubble\_name 1: the name over the words in the team's colour. \_box 0: words alone with a shadow. \_aimed 0: every speaker in view. \_scale 0.7 and 1.4: smaller and larger text. \_typing 0: the "..." sprite over a player writing is gone. \_team 0: say\_team lines are not shown.
+7. cl_h9_chatbubble 0: the hudmessage words return at once (the userinfo key changes), and cl_h9_chatbubble 1 puts the box back.
+8. On a server with h9_floatchat_bubble 0, or in a client of another kind, the words show as a hudmessage.
+9. cl_h9_chatbubble_test hello there: the words over the player under the crosshair, else over you, with no server plugin.
+10. Resize the window (or change cl_h9_vgui_scale) and look at the box again; look at the console for "panel sizes drawn" if boxes lose their art.
+11. The sprite: a second player says a line, then opens his chat line again while it shows: his box rises over the "..." sprite, never through it, and falls when he sends or cancels. Sending a line takes the sprite down as the words appear. cl_h9_chatbubble_typing 0: no sprite, no lift.
+12. The own line: cl\_h9\_chatbubble\_own 0: cl\_h9\_chatbubble\_list shows \_h9chatbubble 1; go to third person and say something: no box over your head. cl\_h9\_chatbubble\_own 1: the list shows \_h9chatbubble 1s within 2 seconds; say something in third person: a box over your own head. Flick the cvar 0 1 0 1 quickly: the list ends on 1s. A server with fc\_self 1 sends you your line whatever you set; with a game of cl\_h9\_chatbubble 0 and fc\_self 1 you get the hudmessage.
 
 ## 11. FILES
 

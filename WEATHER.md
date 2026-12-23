@@ -29,7 +29,7 @@ A player whose game does not know the weather, such as version 1.70, can play as
 
 ## 2. WHAT A MAP CAN HAVE, OR NONE
 
-One file says it for every map: configs\h9_weather_maps.ini. A line is the map's name, without .bsp, and what it can have:
+One file says it for every map: configs\\h9_weather_maps.ini. A line is the map's name, without .bsp, and what it can have:
 
 ```text
           adv_mars off                     no weather at all
@@ -47,22 +47,25 @@ One file says it for every map: configs\h9_weather_maps.ini. A line is the map's
 - The first line that fits the map counts, from the next start of that map. A map without a line can have "all". A last line  * rain fog  would be for every map that has none of its own.
 - What the season would bring and the map cannot have becomes the milder sort it can have: a storm becomes rain, a blizzard snow. Else there are clouds.
 - What the map itself asks for (section 3) is held to its line too; a map without a line gets whatever it asks for. Rain or snow that is built into the map stays, and so does what the host sets by hand: h9_weather_set and h9_weather_force.
+
 To add or change a map:
 
-- Open ts\addons\amxmodx\configs\h9_weather_maps.ini in a text editor.
-- Write the map's name and its words on a line of their own, with a space or a tab between them. What stands behind a semicolon is not read. A line for one map goes above a line with * that would fit it too.
-- Start the map again and type  h9_weather_info  in the server's console: it says what the map can have and where that comes from. A word that is not in the table above is named in the AMX Mod X log.
+1. Open ts\\addons\\amxmodx\\configs\\h9_weather_maps.ini in a text editor.
+2. Write the map's name and its words on a line of their own, with a space or a tab between them. What stands behind a semicolon is not read. A line for one map goes above a line with * that would fit it too.
+3. Start the map again and type  h9_weather_info  in the server's console: it says what the map can have and where that comes from. A word that is not in the table above is named in the AMX Mod X log.
+
 The two files before it, h9_weather_off.ini and h9_weather_sand.ini, are not read any more.
 
 As the mapper, inside the map: the worldspawn key  h9_weather  with the same words, for example  rain fog  or  off. 0 means off as well. A line in the file goes before it.
 
-For one map from its ts\mapconfigs\&lt;map&gt;.cfg:  h9_weather 0. The next map has weather again, because h9_weather.cfg sets it to 1 on every map.
+For one map from its ts\\mapconfigs\\&lt;map&gt;.cfg:  h9_weather 0. The next map has weather again, because h9_weather.cfg sets it to 1 on every map.
 
 By itself, there is none on a map in space:
 
 - "space" is a word of the map's name: h9_tsrp_space, but not h9_tsrp_spaceport;
 - or the name of its sky has space, star, nebula, galaxy, cosmos or orbit in it, or is neb with a number;
-- or it is one of Apollo RP's vacuum maps, where a player without a space suit chokes: its name begins with arp_h9_vacuum_prefix (adv_space_), or configs\arp\space_maps.ini has it (a derelict, an asteroid, an underwater map; [docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS)). This holds whether or not arp_h9_spacesuit is on, and on a server without Apollo RP the list is still read.
+- or it is one of Apollo RP's vacuum maps, where a player without a space suit chokes: its name begins with arp_h9_vacuum_prefix (adv_space_), or configs\\arp\\space_maps.ini has it (a derelict, an asteroid, an underwater map; [docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS)). This holds whether or not arp_h9_spacesuit is on, and on a server without Apollo RP the list is still read.
+
 h9_weather_info in the server's console says what the map can have, or why it has none:
 
 ```text
@@ -74,7 +77,7 @@ It cannot tell that a map has no open sky, as that is found by the players' game
 
 ## 3. A MAP WITH ITS OWN WEATHER
 
-Without changing the map, in ts\mapconfigs\&lt;map&gt;.cfg:
+Without changing the map, in ts\\mapconfigs\\&lt;map&gt;.cfg:
 
 ```text
           h9_weather_map snow lock       snow on this map, always
@@ -89,6 +92,7 @@ Sandstorms. They come only on a map that has the word  sandstorm  in h9_weather_
 - the rest of the time the sky is clear, or hazy with sand. With rain or snow in its list as well, the season brings those in between;
 - sand streaks past with the wind and drifts over the ground, the sky and the fog take its colour, and the wind hisses. Under a roof there is none, and the sound is muffled;
 - it hurts nobody and slows nobody. It dries the ground. No sand stays lying.
+
 In the match modes the fog of a sandstorm is never thicker than the other fogs there, and less than half of the sand flies. Who asks for  sandstorm  by its name (h9_weather_set, h9_weather_map, the worldspawn's list, mstrig_weather) gets it on any map with weather that has no line in the list. On a map with a line only the host gets it, unless the line has the word.
 
 Inside the map. The names are those of Master Sword Classic, so a map made for it needs no change.
@@ -120,7 +124,7 @@ Besides the ten kinds, a map, a script and the host can ask for a coloured fog:
           fog_black, fog_white, fog_blue, fog_green, fog_red, fog_brown, and fog_thick
 ```
 
-A map with rain or snow of its own (a ts_particle or a sprite with rain or snow in its picture's name) keeps it. It is then always raining, or always snowing, whatever is asked for. If the map has an ambient_generic with the sound of rain, the weather adds no second one. Whether the weather draws its own drops as well is h9_weather_mapfalls: 0, none anywhere on that map; 1, its own drops too, whatever the map has; 2 (the default), none only within about 640 units (sideways) of one of the map's own rain or snow ts_emitters, its own drops everywhere else. 2 is for a big map whose emitters are few, local, or more than the game holds (512 ts_particle, 512 ts_emitter; it says so once in the console when a map has more, and the rest do not show): there the map's rain does not reach every place, and 0 left a player there with none. With 2, a map whose rain is only sprites (no emitter the game can place) still gets no second set. The same by map, which goes before the cvar: the word  mapfalls  (0),  ownfalls  (1) or  nearfalls  (2)  in configs\h9_weather_maps.ini or in the worldspawn key h9_weather (section 2). A game older than this version has 0.
+A map with rain or snow of its own (a ts_particle or a sprite with rain or snow in its picture's name) keeps it. It is then always raining, or always snowing, whatever is asked for. If the map has an ambient_generic with the sound of rain, the weather adds no second one. Whether the weather draws its own drops as well is h9_weather_mapfalls: 0, none anywhere on that map; 1, its own drops too, whatever the map has; 2 (the default), none only within about 640 units (sideways) of one of the map's own rain or snow ts_emitters, its own drops everywhere else. 2 is for a big map whose emitters are few, local, or more than the game holds (512 ts_particle, 512 ts_emitter; it says so once in the console when a map has more, and the rest do not show): there the map's rain does not reach every place, and 0 left a player there with none. With 2, a map whose rain is only sprites (no emitter the game can place) still gets no second set. The same by map, which goes before the cvar: the word  mapfalls  (0),  ownfalls  (1) or  nearfalls  (2)  in configs\\h9_weather_maps.ini or in the worldspawn key h9_weather (section 2). A game older than this version has 0.
 
 Who goes first when several ask: the host (h9_weather_set, then h9_weather_force), a trigger or script of the map, the worldspawn's list, and last the season, with the sandstorms of a sand map. What section 2 says a map can have goes before all of them but the host.
 
@@ -149,11 +153,12 @@ From all of it to none, by the temperature of the weather, with h9_weather_fade 
 
 The first of these that is known:
 
-- h9_weather_region in h9_weather.cfg: a country ("DE") or a climate ("desert", "cold south");
-- the country havoc9.org gives the server;
-- the country most of its players come from;
-- otherwise a temperate climate in the north.
-configs\h9_weather_regions.ini lists the countries and the climates. Only a country's two letters are kept, never an address.
+1. h9_weather_region in h9_weather.cfg: a country ("DE") or a climate ("desert", "cold south");
+2. the country havoc9.org gives the server;
+3. the country most of its players come from;
+4. otherwise a temperate climate in the north.
+
+configs\\h9_weather_regions.ini lists the countries and the climates. Only a country's two letters are kept, never an address.
 
 ## 5b. ACID RAIN
 
@@ -200,7 +205,7 @@ What lies on the ground takes about 90 seconds to follow. Set the debug cvars ba
  engine-h9-fogplayers.patch                       players and creatures that do not vanish at the fog's end or behind a haze sprite; ref_gl.dll
 ```
 
-configs\h9_weather.cfg, h9_weather_maps.ini, h9_weather_regions.ini
+configs\\h9_weather.cfg, h9_weather_maps.ini, h9_weather_regions.ini
 
 ```text
  modelling\make-weather-art.py                    makes the pictures and the sounds

@@ -103,7 +103,7 @@ tsm_music_volume      "0.5"       // ambient music volume (0.0-1.0); players tog
 
 ## AMBIENT MUSIC
 
-- Five tracks play in a random order, one at a time, never overlapping: itsadream, ihateher, fivefingers, deadinsects, twoplustwo (.wav, in ts\sound on each client).
+- Five tracks play in a random order, one at a time, never overlapping: itsadream, ihateher, fivefingers, deadinsects, twoplustwo (.wav, in ts\\sound on each client).
 - Played client-side with playvol, so nothing is precached or downloaded and each player hears it privately. Volume is tsm_music_volume (default 0.5 = half).
 - Any player can type "tsm_music 0" in their console to turn it off and "tsm_music 1" to turn it back on. On by default.
 

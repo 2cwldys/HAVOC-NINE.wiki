@@ -1,10 +1,10 @@
-# PATCH CHAIN HARNESS (tools\h9chain)
+# PATCH CHAIN HARNESS (tools\\h9chain)
 
-What it is, when to reach for it, and what it refuses to do. The command reference is tools\h9chain\README.txt; the design, the measured git mechanics it rests on and the acceptance budgets are tools\h9chain\SPEC.md. CLAUDE.md's patch-chain section, point 6, is the short version.
+What it is, when to reach for it, and what it refuses to do. The command reference is tools\\h9chain\\README.txt; the design, the measured git mechanics it rests on and the acceptance budgets are tools\\h9chain\\SPEC.md. CLAUDE.md's patch-chain section, point 6, is the short version.
 
 ## 1. WHY IT EXISTS
 
-Every H9 engine change is a .patch file in xash3d-h9-patches\patches\, and xash.bat replays all 64 of them against the pristine xash3d-fwgs submodule on every build. Because the patch set is the whole engine diff, a patch that went stale against someone else's change does not fail until the next full rebuild, and then it fails for whoever runs it with no indication which of the 64 is at fault.
+Every H9 engine change is a .patch file in xash3d-h9-patches\\patches\\, and xash.bat replays all 64 of them against the pristine xash3d-fwgs submodule on every build. Because the patch set is the whole engine diff, a patch that went stale against someone else's change does not fail until the next full rebuild, and then it fails for whoever runs it with no indication which of the 64 is at fault.
 
 It is worse on a development clone. There the engine changes are already committed, so every patch verifies "in place" and is skipped: all 64 read green while a fresh clone would fail. That is why 2026-10-23 (engine-h9-spraypicker.patch) and 2026-11-17 (engine-h9-spraywad.patch) each cost hours. Not because the git work is slow -- rebuilding the tree at any link with plain git takes about six seconds -- but because nothing told anyone which link to look at, or what its pre-image should anchor to.
 
@@ -60,7 +60,7 @@ regen and fold are dry runs only; neither writes a .patch file. adopt does.
 
 It applies patches. It NEVER compiles anything: no code path reaches waf, msvc, gcc, build.bat, export.bat or xash.bat, and "chain selftest" asserts that structurally and fails if it ever stops being true.
 
-Exactly one command writes outside the work area. adopt copies one patch file, needs --yes, needs a proof record written by regen or fold, refuses any destination that is not a patch file in the patches or web directory, and ships DISABLED. To enable it set "allow_patch_writes": true in tools\h9chain\chain.config.json. That line is the only way in; the matching environment variable is read, reported and ignored, because a gate an environment variable can open is not a gate.
+Exactly one command writes outside the work area. adopt copies one patch file, needs --yes, needs a proof record written by regen or fold, refuses any destination that is not a patch file in the patches or web directory, and ships DISABLED. To enable it set "allow_patch_writes": true in tools\\h9chain\\chain.config.json. That line is the only way in; the matching environment variable is read, reported and ignored, because a gate an environment variable can open is not a gate.
 
 The repo and the TSM root are protected roots: the tool refuses (exit 4) to write anything inside them, and refuses to run git apply in any form against either, including --check. The config may ADD protected roots; nothing can remove one.
 
@@ -68,11 +68,11 @@ It never writes xash.bat and never writes PATCH_CHANGELOG.md. adopt prints the c
 
 It reads commit trees, not the pristine submodule's own working tree. A literal xash.bat run applies into exactly that working tree, so a condition there is reported as class WORKTREE and does not fail a run: today it holds 22 untracked files in engine and 1 in freevgui which are precisely the files the chain's new-file patches create, and whether those are work in progress or leftovers is not the tool's call.
 
-It does not replace the Submodule Engine Build Scan (.github\workflows\submodule-engine-build-scan.yml plus tools\submodule-engine-build-scan.sh), which remains the CI gate. The harness is not wired into CI.
+It does not replace the Submodule Engine Build Scan (.github\\workflows\\submodule-engine-build-scan.yml plus tools\\submodule-engine-build-scan.sh), which remains the CI gate. The harness is not wired into CI.
 
 ## 5. ONE RUN PER WORK AREA
 
-A run holds &lt;work&gt;\run.lock. Two runs sharing one work area would corrupt each other's index slots and cache and the survivor would then report failures that are not there, so the second refuses to start (exit 3) and says so. Give a concurrent run its own area with --work DIR, or pass --break-lock if the other run is known dead. A lock older than three times --timeout is treated as stale and broken automatically.
+A run holds &lt;work&gt;\\run.lock. Two runs sharing one work area would corrupt each other's index slots and cache and the survivor would then report failures that are not there, so the second refuses to start (exit 3) and says so. Give a concurrent run its own area with --work DIR, or pass --break-lock if the other run is known dead. A lock older than three times --timeout is treated as stale and broken automatically.
 
 Every apply happens in an index-only shared clone under the work area. "git worktree add" is never used against anything real, because it writes six files into the source .git.
 

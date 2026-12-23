@@ -1,6 +1,6 @@
 # STRATEGY VEHICLE MODELS -- what a vehicle model must have, how to make one, and how a server swaps it in
 
-For modellers and server hosts. The vehicles' rules are in [STRATEGY_VEHICLES.txt](STRATEGY_VEHICLES); the cvars of a server are in [STRATEGY_ADMIN.txt](STRATEGY_ADMIN). Every fact below is read from reTS\dlls\h9_vehicle.cpp and h9_vehicle_calc.h (the type table mp.dll runs on), from client.dll's vehicle code, from st_vmod.sma, and from the stock models in H9XASH\ts\models\h9\strategy.
+For modellers and server hosts. The vehicles' rules are in [STRATEGY_VEHICLES.txt](STRATEGY_VEHICLES); the cvars of a server are in [STRATEGY_ADMIN.txt](STRATEGY_ADMIN). Every fact below is read from reTS\\dlls\\h9_vehicle.cpp and h9_vehicle_calc.h (the type table mp.dll runs on), from client.dll's vehicle code, from st_vmod.sma, and from the stock models in H9XASH\\ts\\models\\h9\\strategy.
 
 ## 1. WHAT A SWAP IS
 
@@ -17,13 +17,14 @@ Read from the model, by number:
 - Skin, by number: skin = colour + 3 x damage, plus 10 x tread phase on a tracked vehicle; a burnt-out hull is 9 (+ 10 x phase). colour 0 neutral, 1 side 1 (blue), 2 side 2 (red); damage 0 whole, 1 damaged, 2 heavily damaged; phase 0..2 (a tank: 30 skin families, every other vehicle 10). A wreck model: skin 0 burnt, 1 to 3 aged (neutral, side 1, side 2).
 - Body, by number: only the buggy's crew. pev-&gt;body = driver + 2 x gunner; body part 1 is the hull, part 2 the driver (2 submodels), part 3 the gunner (2 submodels: none, shown).
 - The bounding box of the model is NOT used for collision. mp.dll fits its own box (length x width x height in section 6, the origin on the ground in the middle) and the model is drawn in it.
+
 NOT read from the model: the muzzles, the seats, the eyes, the turret and gun pivots and the APC's exits. They are numbers in the type table (section 6), in the model's space at rest. The model's attachments with the stock names are the modellers' record of the same points (rig.json holds them); the code never asks the model for them. So a model whose gun stands somewhere else shows its shots coming out of the stock barrel's place, and its crew sitting in the stock seats.
 
-Read by client.dll: the first four attachments of every model ([PITFALLS.txt](PITFALLS), 1). The tank's exhaust smoke comes from attachments 1 and 2, every other vehicle's from attachment 1. Attachments past the fourth are ignored by the client: keep them, if any, after the first four, and do not name them like effects (muzzle, exhaust, flash, smoke): python tools\studio_attachments_check.py fails on that. client.dll also holds the same type table (the view's eye, the prediction): the points of section 6 are the client's too.
+Read by client.dll: the first four attachments of every model ([PITFALLS.txt](PITFALLS), 1). The tank's exhaust smoke comes from attachments 1 and 2, every other vehicle's from attachment 1. Attachments past the fourth are ignored by the client: keep them, if any, after the first four, and do not name them like effects (muzzle, exhaust, flash, smoke): python tools\\studio_attachments_check.py fails on that. client.dll also holds the same type table (the view's eye, the prediction): the points of section 6 are the client's too.
 
 ## 3. THE CHECK A SWAPPED MODEL MUST PASS
 
-st_vmod.amxx runs one function, profile_check, on every model a cvar names, at the map's start. Another plugin can ask the same: st_vmodel_check(path, type, wreck, reason, len) in include\st_api.inc (library st_vmod; type is st_vehicles' number 1 tank, 2 apc, 3 truck, 4 buggy, 5 arty, 6 heli). The designer's looks (section 10) pass it too. The profile is include\st_vprofile.inc, written from the type table by node tools\strategy\gen_vprofile.mjs; node --test tools\strategy fails when the table changed and the include did not.
+st_vmod.amxx runs one function, profile_check, on every model a cvar names, at the map's start. Another plugin can ask the same: st_vmodel_check(path, type, wreck, reason, len) in include\\st_api.inc (library st_vmod; type is st_vehicles' number 1 tank, 2 apc, 3 truck, 4 buggy, 5 arty, 6 heli). The designer's looks (section 10) pass it too. The profile is include\\st_vprofile.inc, written from the type table by node tools\\strategy\\gen_vprofile.mjs; node --test tools\\strategy fails when the table changed and the include did not.
 
 A hull model is REFUSED when any of these fails, checked in this order:
 
@@ -59,7 +60,7 @@ Nothing crashes: the file is read as bytes (its header), and only a model that p
 
 ## 4. WHERE THE FILES GO, AND WHICH CVARS NAME THEM
 
-Put the model under the game folder (ts\models\&lt;yourpack&gt;\tank.mdl; a texture-in-model file as the stock ones are, not a T file), and name it in a cvar as models/&lt;yourpack&gt;/tank.mdl. Players need the file too: add it to the server's download list (the same way as any custom model; a player without it sees the vehicle as an error model).
+Put the model under the game folder (ts\\models\\&lt;yourpack&gt;\\tank.mdl; a texture-in-model file as the stock ones are, not a T file), and name it in a cvar as models/&lt;yourpack&gt;/tank.mdl. Players need the file too: add it to the server's download list (the same way as any custom model; a player without it sees the vehicle as an error model).
 
 ```text
   Cvar                       Default  Meaning
@@ -74,9 +75,9 @@ Put the model under the game folder (ts\models\&lt;yourpack&gt;\tank.mdl; a text
 
 &lt;type&gt; is tank, apc, truck, buggy, arty or heli. Blank is the stock model.
 
-The cvars are READ FROM THE CONFIG FILES at the map's start (configs\ts_strategy.cfg, then ts\mapconfigs\&lt;map&gt;.cfg, the last line of a cvar wins), because a model must be precached while the map loads and a map's own config runs after that. A model first named later (rcon) is refused with a log line and needs a map change; a model named at the start can be switched back to the stock one (blank) or to another model named at the start while the match runs, for vehicles made afterwards.
+The cvars are READ FROM THE CONFIG FILES at the map's start (configs\\ts_strategy.cfg, then ts\\mapconfigs\\&lt;map&gt;.cfg, the last line of a cvar wins), because a model must be precached while the map loads and a map's own config runs after that. A model first named later (rcon) is refused with a log line and needs a map change; a model named at the start can be switched back to the stock one (blank) or to another model named at the start while the match runs, for vehicles made afterwards.
 
-Mapconfig example, ts\mapconfigs\h9_st_rustwater.cfg: side 2 drives tanks in its own colours, with its own burnt-out hull, and side 1 keeps the stock ones:
+Mapconfig example, ts\\mapconfigs\\h9_st_rustwater.cfg: side 2 drives tanks in its own colours, with its own burnt-out hull, and side 1 keeps the stock ones:
 
 ```text
   st_veh_model_tank2  "models/mymod/tank_red.mdl"
@@ -87,12 +88,13 @@ What a swap keeps: the vehicle's own box, health, speed, seats, guns, sounds and
 
 ## 5. HOW TO MAKE ONE
 
-THE REPOSITORY'S OWN WAY (SMAK native design scripts; export-weapons\strategy\vehicles\README.txt). Each vehicle is a folder (tank, apc, truck, buggy, arty, heli) on a shared library:
+THE REPOSITORY'S OWN WAY (SMAK native design scripts; export-weapons\\strategy\\vehicles\\README.txt). Each vehicle is a folder (tank, apc, truck, buggy, arty, heli) on a shared library:
 
-- Blender, headless: &lt;vehicle&gt;\blender\&lt;vehicle&gt;_build.py builds the parts (lib\vehlib.py's lofts, prisms, lathes, plates, track bands), each on a bone, unwraps one 512 x 512 atlas and paints every skin texel. It writes &lt;name&gt;.obj, .mtl and rig.json into &lt;vehicle&gt;\source.
-- SMAK: &lt;vehicle&gt;\build\&lt;vehicle&gt;.mjs with lib\vehicle.mjs puts the parts on their bones, adds the sequences and the controllers, makes every skin family and checks the model for GoldSrc.
-- node export-weapons\strategy\vehicles\run.mjs &lt;vehicle&gt; [model] [mdl] [render] [previews] builds it (it takes the heavy-job lock).
-Needs Blender 5.3 (BLENDER), Node 18+, SMAK (SMAK_DIR, else ..\..\..\SMAK, else C:\GITStorage\smak). A new look for an existing vehicle: copy its folder, change the build script's shapes and paints, keep rig.json's bones and points.
+1. Blender, headless: &lt;vehicle&gt;\\blender\\&lt;vehicle&gt;_build.py builds the parts (lib\\vehlib.py's lofts, prisms, lathes, plates, track bands), each on a bone, unwraps one 512 x 512 atlas and paints every skin texel. It writes &lt;name&gt;.obj, .mtl and rig.json into &lt;vehicle&gt;\\source.
+2. SMAK: &lt;vehicle&gt;\\build\\&lt;vehicle&gt;.mjs with lib\\vehicle.mjs puts the parts on their bones, adds the sequences and the controllers, makes every skin family and checks the model for GoldSrc.
+3. node export-weapons\\strategy\\vehicles\\run.mjs &lt;vehicle&gt; [model] [mdl] [render] [previews] builds it (it takes the heavy-job lock).
+
+Needs Blender 5.3 (BLENDER), Node 18+, SMAK (SMAK_DIR, else ..\\..\\..\\SMAK, else C:\\GITStorage\\smak). A new look for an existing vehicle: copy its folder, change the build script's shapes and paints, keep rig.json's bones and points.
 
 FROM YOUR OWN MESH. Model it in Blender (or any tool) to the stock size and layout of section 6, export a Wavefront .obj with materials, then turn it into a model with SMAK:
 
@@ -100,7 +102,7 @@ FROM YOUR OWN MESH. Model it in Blender (or any tool) to the stock size and layo
   node C:\GITStorage\smak\bin\smak.mjs obj tank.obj -o tank.mdl
 ```
 
-That gives a static model. It still needs: the bones (hull, turret, gun, and for wheeled vehicles the wheels), the controllers on them, the sequences, the skin families and the attachments, which SMAK's scripts add (use lib\vehicle.mjs as the example: it is the one place that does it for all six vehicles). Then check it with the check of section 3 before playing.
+That gives a static model. It still needs: the bones (hull, turret, gun, and for wheeled vehicles the wheels), the controllers on them, the sequences, the skin families and the attachments, which SMAK's scripts add (use lib\\vehicle.mjs as the example: it is the one place that does it for all six vehicles). Then check it with the check of section 3 before playing.
 
 THE RIG THE CODE EXPECTS (every number from the stock models):
 
@@ -233,10 +235,11 @@ The type table also holds, for each type, the turret's traverse and elevation sp
 
 ## 7. TESTING A MODEL
 
-- Name it in a mapconfig (section 4). Start the map. Read the server log for the [ST VMOD] line: "fits the &lt;type&gt;, precached" is a pass.
-- amx_st_vehicle &lt;tank|apc|truck|buggy|arty|heli&gt; [side] spawns one at your aim on the side you give.
-- Climb in (E): drive it, turn the turret and pitch the gun (the controllers), fire (the muzzle's place), take every seat (the eyes), take damage (skins 3 to 8), destroy it (the wreck model). For the APC: the ramp (sequences 3 and 4) and the passengers' exits.
-- python tools\st_models_check.py names every model Strategy uses and checks it is on disk and precached.
+1. Name it in a mapconfig (section 4). Start the map. Read the server log for the [ST VMOD] line: "fits the &lt;type&gt;, precached" is a pass.
+2. amx_st_vehicle &lt;tank|apc|truck|buggy|arty|heli&gt; [side] spawns one at your aim on the side you give.
+3. Climb in (E): drive it, turn the turret and pitch the gun (the controllers), fire (the muzzle's place), take every seat (the eyes), take damage (skins 3 to 8), destroy it (the wreck model). For the APC: the ramp (sequences 3 and 4) and the passengers' exits.
+4. python tools\\st_models_check.py names every model Strategy uses and checks it is on disk and precached.
+
 Common mistakes, and what shows:
 
 - The turret does not turn or the gun does not pitch: the controllers are not 0 and 1, or not on the right bones.
@@ -253,7 +256,7 @@ Common mistakes, and what shows:
 
 ## 9. SOUNDS AND SPRITES
 
-The engine, rev and movement loops of each type are the type table's (h9/vehicles/&lt;type&gt;\_idle.wav, \_rev.wav and the surface loops), the gun's sound and the effects' sprites are mp.dll's (s\_a: muzzleflash2.spr or muzzle1.spr, laserbeam.spr for the shell's trail, sprites\h9\st\_smoke.spr). They are files of the game: replacing the file with a same-named one swaps them for every server that ships it. A cvar for them does not exist (they are precached by name inside mp.dll); the tracers and trails the plugins add are the ones in [STRATEGY.txt](STRATEGY) 8.12.
+The engine, rev and movement loops of each type are the type table's (h9/vehicles/&lt;type&gt;\_idle.wav, \_rev.wav and the surface loops), the gun's sound and the effects' sprites are mp.dll's (s\_a: muzzleflash2.spr or muzzle1.spr, laserbeam.spr for the shell's trail, sprites\\h9\\st\_smoke.spr). They are files of the game: replacing the file with a same-named one swaps them for every server that ships it. A cvar for them does not exist (they are precached by name inside mp.dll); the tracers and trails the plugins add are the ones in [STRATEGY.txt](STRATEGY) 8.12.
 
 ## 10. LOOKS THE DESIGNER OFFERS
 

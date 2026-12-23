@@ -1,16 +1,21 @@
-=============================================================================== NODEMOD H9 IDENTITY: THE XASHID AND THE HAVOC9.ORG ACCOUNT FOR NODEMOD SCRIPTS ===============================================================================
+# NODEMOD H9 IDENTITY: THE XASHID AND THE HAVOC9.ORG ACCOUNT FOR NODEMOD SCRIPTS
 
-Who this is for: anyone writing a NodeMod script (Node.js on a GoldSrc or Xash server, through the NodeMod Metamod plugin) that needs to know who a player is, the way AMX Mod X plugins know it from include\h9_clientid.inc and include\h9_presence.inc.
+Who this is for: anyone writing a NodeMod script (Node.js on a GoldSrc or Xash server, through the NodeMod Metamod plugin) that needs to know who a player is, the way AMX Mod X plugins know it from include\\h9_clientid.inc and include\\h9_presence.inc.
 
 The short version
 
-- nodemod-h9 (TSM\nodemod-h9) is a package a NodeMod script requires. It gives the slot's h9_clientid, the slot's PROVEN havoc9.org account, that account's username and roles, and an event when any of them changes: the same answers h9_clientid.inc and h9_presence.inc give a plugin (section 2).
+- nodemod-h9 (TSM\\nodemod-h9) is a package a NodeMod script requires. It gives the slot's h9_clientid, the slot's PROVEN havoc9.org account, that account's username and roles, and an event when any of them changes: the same answers h9_clientid.inc and h9_presence.inc give a plugin (section 2).
 - h9_clientid is read straight from the player's userinfo, checked exactly as h9_cid_ok checks it. It says who a player CLAIMS to be: anyone on the server can read it and copy it.
 - The account comes from h9_presence.amxx, which holds the server's key and the id proof ([docs\\H9_PRESENCE.txt](H9_PRESENCE), sections 2 and 8). NodeMod cannot call AMX Mod X natives, so a small AMX Mod X plugin, h9_nodemod.amxx, relays what h9_presence knows to the package (section 3).
 - A copied h9_clientid is not an account. Account 0 means: no account, a game that has not proved its player id, a bot, HLTV, an empty slot, or not yet (a second or two after joining, and again after each map change).
 - The server's key never leaves h9_presence. The bridge signs nothing and relays no signing (section 7).
-- WHAT A NODEMOD SCRIPT GETS
------------------------------- const { createH9Identity } = require('nodemod-h9'); const h9 = createH9Identity();
+
+## 1. WHAT A NODEMOD SCRIPT GETS
+
+```text
+   const { createH9Identity } = require('nodemod-h9');
+   const h9 = createH9Identity();
+```
 
 Per slot (slot = the player's entity index, 1 to maxplayers):
 
@@ -72,8 +77,9 @@ A server in no community gets the site's two alone; most players have none.
 
 index.d.ts types all of it for TypeScript.
 
-- HOW EACH ONE MAPS TO THE AMX MOD X SIDE
-------------------------------------------- include\h9_clientid.inc
+## 2. HOW EACH ONE MAPS TO THE AMX MOD X SIDE
+
+include\\h9_clientid.inc
 
 ```text
    h9_cid_ok(s)                  cidOk(s); cidNormalize(s) gives the lowered
@@ -84,7 +90,7 @@ index.d.ts types all of it for TypeScript.
    H9_CID_HEX_LEN, _B36_LEN, _MAX  the same constants
 ```
 
-include\h9_presence.inc
+include\\h9_presence.inc
 
 ```text
    h9p_account(id)               h9.account(slot)
@@ -95,7 +101,7 @@ include\h9_presence.inc
    forward h9p_account_changed   h9.onAccountChanged(fn)
 ```
 
-include\h9_community.inc (h9_presence's part)
+include\\h9_community.inc (h9_presence's part)
 
 ```text
    h9p_ready()                   h9.ready()
@@ -118,12 +124,15 @@ The same edge cases as the AMX Mod X side:
 - hasRole compares whole words, as h9p_has_role does ('staf' is not 'staff').
 - challenge takes only 32 lowercase hex characters and only a human in game, as h9p_challenge does; it sends "h9_idchallenge &lt;nonce&gt;" and the answer comes through onProof (the game answers at most four a minute, h9_presence's own challenges included).
 - onProof gets every well-formed answer (32, 32 and 64 hex characters, A-F lowered), whoever challenged it, from humans in game only, as h9p_proof.
+
 What differs, because a NodeMod script lives across map changes and an AMX Mod X plugin does not:
 
 - At a map's end every slot with an account gets onAccountChanged(slot, 0). An AMX Mod X plugin is reloaded instead and starts with nothing; a NodeMod script must be told to take rights back. The new map starts with nobody proven, as h9_presence does, until its first answer.
 - h9.api() is '' until the bridge has answered; h9p_api always has a value.
-- HOW IT WORKS: THE BRIDGE
----------------------------- h9_presence.amxx owns the server's key, the id proof and h9web's answers. A NodeMod script cannot call its natives, and h9_presence cannot call into Node.js. Both can run server commands, so the two talk through the server's command buffer:
+
+## 3. HOW IT WORKS: THE BRIDGE
+
+h9_presence.amxx owns the server's key, the id proof and h9web's answers. A NodeMod script cannot call its natives, and h9_presence cannot call into Node.js. Both can run server commands, so the two talk through the server's command buffer:
 
 ```text
    nodemod-h9 registers   h9nm_relay   (nodemod.eng.addServerCommand)
@@ -132,20 +141,23 @@ What differs, because a NodeMod script lives across map changes and an AMX Mod X
 
 The exchange
 
-- At each map start (and when the script loads while a map runs) nodemod-h9 makes a token, 16 random bytes as 32 hex characters, and runs
+1. At each map start (and when the script loads while a map runs) nodemod-h9 makes a token, 16 random bytes as 32 hex characters, and runs
 
 ```text
         h9nm_hello <token>
       again 2 and 10 seconds later while nothing answers.
-   2. h9_nodemod keeps the token and answers with
+```
+
+2. h9_nodemod keeps the token and answers with
+
+```text
         h9nm_relay <token> ready <bridge version> <presence 0|1>
         h9nm_relay <token> srv <ready 0|1> <server> <server id> <api>
         h9nm_relay <token> acct <slot> <userid> <account> <name> <roles>
       the last for every human in game, account 0 included.
-   3. From then on it sends an acct line each time h9p_account_changed fires,
-      and a srv line when h9p_ready, h9p_server, h9p_server_id or h9p_api
-      changes (it looks every 2 seconds).
 ```
+
+3. From then on it sends an acct line each time h9p_account_changed fires, and a srv line when h9p_ready, h9p_server, h9p_server_id or h9p_api changes (it looks every 2 seconds).
 
 Text fields (name, roles, server, server id, api) go as lowercase hex of their bytes, "-" for an empty one. A username is h9web's word and may hold any character; as hex it cannot end the command or start another. The bridge says nothing before a hello: a server with the bridge and no NodeMod hears nothing from it.
 
@@ -154,6 +166,7 @@ What nodemod-h9 takes, and what it drops
 - Only lines with this map's token. A line queued on the map before, or one from anything that can run a server command but cannot see the token, is dropped. When lines keep coming with another token (someone sent the bridge a hello of their own), nodemod-h9 says hello again, at most once in 5 seconds, which puts its own token back.
 - Only acct lines whose userid is the slot's userid now. Server commands run a frame after they are queued; a line about a player who has left since is not given to the next one in the slot.
 - Only well-formed fields: slot 1 to 128, numbers of digits only, names of 63 bytes at most and roles of 95 (h9_presence's own buffers).
+
 Fail closed. h9.account(slot) is more than 0 only while all of these hold:
 
 - the bridge is up on this map and found h9_presence loaded;
@@ -161,35 +174,40 @@ Fail closed. h9.account(slot) is more than 0 only while all of these hold:
 - the slot's userid is still the one that line named;
 - the slot is not a bot or HLTV (FL\_FAKECLIENT, FL\_PROXY, \*bot 1, \*hltv 1, or the authid BOT or HLTV);
 - the slot's h9\_clientid, \_h9idv and \_h9lnk are what they were when the line came. h9\_presence drops a proof when any of them changes; nodemod-h9 drops the account at the same moment (dllClientUserInfoChanged) instead of waiting a frame for the bridge's line, and checks again whenever a script reads it.
+
 Anything else reads as 0, and a map change clears every slot.
 
-- INSTALLING
--------------- On the game server (Windows paths; the same under Linux):
+## 4. INSTALLING
 
-- NodeMod itself: its build for the server's platform, x86 (nodemod.dll, or libnodemod.so on Linux) in ts\addons\nodemod\dlls\, and a line in ts\addons\metamod\plugins.ini:
+On the game server (Windows paths; the same under Linux):
+
+1. NodeMod itself: its build for the server's platform, x86 (nodemod.dll, or libnodemod.so on Linux) in ts\\addons\\nodemod\\dlls\\, and a line in ts\\addons\\metamod\\plugins.ini:
 
 ```text
         win32 addons\nodemod\dlls\nodemod.dll
         linux addons/nodemod/dlls/libnodemod.so
       NodeMod runs the script named by "main" in
       ts\addons\nodemod\plugins\package.json (nodemod-goldsrc's README).
-   2. The package: copy TSM\nodemod-h9 (index.js, index.d.ts, package.json and
-      lib\) to ts\addons\nodemod\plugins\node_modules\nodemod-h9\, or list it
-      in the plugins' package.json as
+```
+
+2. The package: copy TSM\\nodemod-h9 (index.js, index.d.ts, package.json and lib\\) to ts\\addons\\nodemod\\plugins\\node_modules\\nodemod-h9\\, or list it in the plugins' package.json as
+
+```text
         "dependencies": { "nodemod-h9": "file:<the folder>" }
       and run npm install there. It needs nothing else: no npm dependencies.
-   3. The bridge: h9_nodemod.amxx in ts\addons\amxmodx\plugins\, and in
-      ts\addons\amxmodx\configs\plugins.ini BELOW h9_presence.amxx:
+```
+
+3. The bridge: h9_nodemod.amxx in ts\\addons\\amxmodx\\plugins\\, and in ts\\addons\\amxmodx\\configs\\plugins.ini BELOW h9_presence.amxx:
+
+```text
         h9_presence.amxx
         h9_nodemod.amxx
       Compile it from TSM\nodemod-h9\amxx\h9_nodemod.sma (it includes
       h9_community.inc and h9_presence.inc from TSM\include).
-   4. h9_presence as for any accounts on the server: h9_presence_challenge 1
-      (or h9_require_account 1), and a live key (docs\H9_PRESENCE.txt,
-      section 4).
-   5. Change map. The server console says nothing when it works; a script can
-      log h9.bridgeUp() and h9.presenceLoaded().
 ```
+
+4. h9_presence as for any accounts on the server: h9_presence_challenge 1 (or h9_require_account 1), and a live key ([docs\\H9_PRESENCE.txt](H9_PRESENCE), section 4).
+5. Change map. The server console says nothing when it works; a script can log h9.bridgeUp() and h9.presenceLoaded().
 
 The cvar
 
@@ -202,10 +220,11 @@ The cvar
 
 nodemod-h9 has no cvars.
 
-An authenticated server stops being one. h9_presence lists every AMX Mod X plugin and every Metamod plugin a server runs, and h9web checks the list against H9's official preset ([docs\\H9_PRESENCE.txt](H9_PRESENCE), section 4d). Neither NodeMod nor h9_nodemod.amxx is in the preset today, so a server that adds them reads as modified (the red chain in the browser, matches not ranked) until they are added to presets\plugins.&lt;Tag&gt;.ini and the allowlist. Nothing is blocked for it, and the accounts themselves still work.
+An authenticated server stops being one. h9_presence lists every AMX Mod X plugin and every Metamod plugin a server runs, and h9web checks the list against H9's official preset ([docs\\H9_PRESENCE.txt](H9_PRESENCE), section 4d). Neither NodeMod nor h9_nodemod.amxx is in the preset today, so a server that adds them reads as modified (the red chain in the browser, matches not ranked) until they are added to presets\\plugins.&lt;Tag&gt;.ini and the allowlist. Nothing is blocked for it, and the accounts themselves still work.
 
-- USING IT
------------- Rights by account, given and taken back in the event (the pattern h9_presence.inc asks of an AMX Mod X plugin):
+## 5. USING IT
+
+Rights by account, given and taken back in the event (the pattern h9_presence.inc asks of an AMX Mod X plugin):
 
 ```text
      const { createH9Identity } = require('nodemod-h9');
@@ -253,53 +272,68 @@ A challenge of the script's own, and its answer (h9web, not the script, can chec
 
 TypeScript: import { createH9Identity } from 'nodemod-h9'; the types come with the package.
 
-- THE TRUST MODEL
-------------------- What a script may rely on
+## 6. THE TRUST MODEL
+
+What a script may rely on
 
 - h9.account(slot) &gt; 0 means what h9p_account means: h9web has proven, in the last 10 minutes, that the game in that slot holds the account's player id ([docs\\H9_PRESENCE.txt](H9_PRESENCE), section 8). The account number, the username and the roles are h9web's word, in its answer to h9_presence's signed report. No player can set them.
 - A copied h9_clientid gets nothing: h9web keeps only the entry whose proof checks out, and every other slot announcing the same id reads 0.
+
 What it may not
 
 - h9.clientId(slot) on its own. Every player on the server receives every other player's h9_clientid. Give no right by it.
 - Anything from a slot after the slot changed hands: the userid check and the map-change clear are there for that, and a script that keeps its own table keyed by slot must clear it in onAccountChanged(slot, 0) too.
+
 The key
 
 - The server's key stays in h9_presence. The bridge calls only the natives every AMX Mod X plugin may call, and h9p_sign is not one of them it uses (a test in nodemod-h9 fails if it ever does). No secret crosses the bridge: the token only tells this map's lines from others.
+
 The bridge's channel
 
 - Server commands can be run by the server console, rcon, the server's configs, every AMX Mod X plugin and every Metamod plugin. Each of those can already do anything on the server (kick, ban, change any cvar), so the channel adds no power to them. What the token adds: a line forged through some plugin that puts unchecked player text into a server command still has to carry a token it cannot see, and is dropped.
 - The worst a forged hello can do is make the bridge use a token nodemod-h9 does not know: its lines are then dropped (every account reads 0, fail closed) until nodemod-h9 says hello again, within 5 seconds.
+
 What it does not protect against: a modified h9_presence or h9_nodemod, or a server operator who lies. As in [docs\\H9_PRESENCE.txt](H9_PRESENCE) section 11, the server's own plugins are the server's word.
 
-- SIGNING (H9P_SIGN): LEFT OUT, AND WHY
----------------------------------------- h9p_sign gives the live key's HMAC-SHA256 of any body. h9web checks the signature over the body alone: the URL path is not part of what is signed. A relay that signed bodies for NodeMod would be a signing oracle, as good as the key to whoever controls the script or any npm package it loads: it could sign presence reports, enrollment calls and community writes for this server. An allowlist of paths cannot stop that, because the signer never sees a path, only a body; checking bodies would mean parsing JSON in Pawn, call by call, for every endpoint h9web has or will have.
+## 7. SIGNING (H9P_SIGN): LEFT OUT, AND WHY
 
-A script that needs h9web's community data (include\h9\_community.inc, the h9c\_ natives) should get it the same way it gets accounts: a later version of the bridge could take a fixed set of operations (h9c\_get, h9c\_set, h9c\_delete, h9c\_find), call h9\_community's natives itself, and relay the callbacks' results with the same token and hex fields. h9\_community then builds and signs every body, h9web's own checks still apply (a proven player in game, the community's read-only switch, the limits), and no signature crosses the bridge. Not built: nothing asks for it yet.
+h9p_sign gives the live key's HMAC-SHA256 of any body. h9web checks the signature over the body alone: the URL path is not part of what is signed. A relay that signed bodies for NodeMod would be a signing oracle, as good as the key to whoever controls the script or any npm package it loads: it could sign presence reports, enrollment calls and community writes for this server. An allowlist of paths cannot stop that, because the signer never sees a path, only a body; checking bodies would mean parsing JSON in Pawn, call by call, for every endpoint h9web has or will have.
 
-- NOT BUILT YET
------------------
+A script that needs h9web's community data (include\\h9\_community.inc, the h9c\_ natives) should get it the same way it gets accounts: a later version of the bridge could take a fixed set of operations (h9c\_get, h9c\_set, h9c\_delete, h9c\_find), call h9\_community's natives itself, and relay the callbacks' results with the same token and hex fields. h9\_community then builds and signs every body, h9web's own checks still apply (a proven player in game, the community's read-only switch, the limits), and no signature crosses the bridge. Not built: nothing asks for it yet.
+
+## 8. NOT BUILT YET
 
 - h9p_report_soon and h9p_muted: easy to add to the bridge (a command nodemod-h9 sends, and a per-slot line), left out because nothing uses them from NodeMod.
 - The h9c\_ relay above.
 - No game has run it: the package is tested against a stand-in for the NodeMod API, the bridge was compiled, and neither has been on a server.
-- TESTS
---------- cd TSM\nodemod-h9 npm test Node.js 18 or later, no dependencies. test\cid.test.js checks h9_clientid against h9_clientid.inc's rules and [docs\\H9_PRESENCE.txt](H9_PRESENCE)'s test vector; test\identity.test.js runs the whole exchange against a stand-in for NodeMod's API (test\mock-nodemod.js): copied ids, bots, HLTV, map changes, userid reuse, id changes in game, forged and malformed lines, the proof and the challenge; test\protocol.test.js checks h9_nodemod.sma's lines against what the package reads, that the bridge never calls h9p_sign, and that the files are ASCII.
 
-- TROUBLESHOOTING
--------------------- Every account reads 0
+## 9. TESTS
+
+```text
+   cd TSM\nodemod-h9
+   npm test
+```
+
+Node.js 18 or later, no dependencies. test\\cid.test.js checks h9_clientid against h9_clientid.inc's rules and [docs\\H9_PRESENCE.txt](H9_PRESENCE)'s test vector; test\\identity.test.js runs the whole exchange against a stand-in for NodeMod's API (test\\mock-nodemod.js): copied ids, bots, HLTV, map changes, userid reuse, id changes in game, forged and malformed lines, the proof and the challenge; test\\protocol.test.js checks h9_nodemod.sma's lines against what the package reads, that the bridge never calls h9p_sign, and that the files are ASCII.
+
+## 10. TROUBLESHOOTING
+
+Every account reads 0
 
 - h9.bridgeUp() false: h9_nodemod.amxx is not loaded, or is above h9_presence.amxx in plugins.ini, or h9_nodemod_bridge is 0. nodemod-h9 logs "[nodemod-h9] h9_nodemod.amxx did not answer on this map" once a map. The console shows "Unknown command: h9nm_hello" up to three times a map when the bridge is missing.
 - h9.presenceLoaded() false: h9_presence.amxx is not loaded ("[nodemod-h9] h9_nodemod.amxx says h9_presence.amxx is not loaded").
 - Both true: nobody has proven an account here. h9_presence_challenge 0 and h9_require_account 0 prove nobody; the player's game must be H9XASH with the id proof and linked to an account ([docs\\H9_PRESENCE.txt](H9_PRESENCE), section 12). Wait a second or two after a join or a map change.
 - amx_plugins lists h9_nodemod as running, and h9_presence_status shows the players proven, yet nothing arrives: NodeMod is not loaded (meta list), or its script does not create the identity at load.
+
 "[nodemod-h9] dropped an h9nm_relay line with another token"
 
 - Once after a map change is normal (a line queued on the map before). Again and again: something else sends h9nm_hello or h9nm_relay. Look for a plugin or config that runs those commands.
+
 clientId(slot) is ''
 
 - The game sends no h9_clientid (a Steam client, an older game, a game with no player id), or a value that is no id of either shape. Such a game cannot prove an account either.
-- FILES
-----------
+
+## 11. FILES
 
 ```text
  TSM\nodemod-h9\index.js, index.d.ts   the package and its types
@@ -310,7 +344,7 @@ clientId(slot) is ''
  TSM\nodemod-h9\README.txt             a short note pointing here
 ```
 
-TSM\include\h9_clientid.inc, h9_presence.inc, h9_community.inc
+TSM\\include\\h9_clientid.inc, h9_presence.inc, h9_community.inc
 
 ```text
                                        the AMX Mod X side it matches

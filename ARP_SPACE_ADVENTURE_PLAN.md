@@ -26,11 +26,12 @@ Main is not released until the two modes work together.
 
 State on 8 December: arp-ships is 122 commits after e42b5d2b (head 049423d1). The owner has pushed up to 52a2949d; what comes after it is only on this PC.
 
-- Do not switch branches in this folder while it has uncommitted work. It would be carried along or put into a stash.
-- The owner decides when something is committed, and pushes it.
-- Before each work session: git fetch. If main has moved, bring it into arp-ships at once, while the difference is small. Uncommitted work has to be committed first.
-- Merge main itself. Never copy single files over from another branch.
-- Everything of this plan stays on arp-ships. Nothing of it goes to another branch.
+1. Do not switch branches in this folder while it has uncommitted work. It would be carried along or put into a stash.
+2. The owner decides when something is committed, and pushes it.
+3. Before each work session: git fetch. If main has moved, bring it into arp-ships at once, while the difference is small. Uncommitted work has to be committed first.
+4. Merge main itself. Never copy single files over from another branch.
+5. Everything of this plan stays on arp-ships. Nothing of it goes to another branch.
+
 Where conflicts are likely:
 
 ```text
@@ -91,7 +92,7 @@ Reaching others in adventure (PROPOSED): a map's exit asks central who runs the 
 
 ## 4. Mutants
 
-The models in models\monsters, with the logic Master Sword: Classic has for them. Our code uses our names. Classic's names stay in the credits and in the model files.
+The models in models\\monsters, with the logic Master Sword: Classic has for them. Our code uses our names. Classic's names stay in the credits and in the model files.
 
 ```text
   BUILT     All twelve: Stealth, Toxic Stealth, Crawler, Toxic Crawler, Leaper, Shambler, Burner,
@@ -124,6 +125,7 @@ Why it breaks nothing:
 
 - The game's team rules hold four teams and Apollo RP uses three: 1 Middle Sea Republic, 2 Insurrection, 3 Proletarians. Team 4 is free and the client already draws it green.
 - Teams 1 to 3 keep their numbers, so siege, doors, uniforms, markers and the roaming bots go on as they are.
+
 State on 8 December: installed, the central half too ([docs\\ARP_FACTIONS.txt](ARP_FACTIONS)).
 
 What it needs (PROPOSED in detail):
@@ -142,7 +144,7 @@ What it needs (PROPOSED in detail):
 
 ## 6. Ships
 
-Ships are .bsp files in maps\ships, placed into a running map (info_h9_subbsp). A port has landing bays (info_h9_dock). Sizes: [SPACEDOCK_MEASUREMENTS.txt](SPACEDOCK_MEASUREMENTS).
+Ships are .bsp files in maps\\ships, placed into a running map (info_h9_subbsp). A port has landing bays (info_h9_dock). Sizes: [SPACEDOCK_MEASUREMENTS.txt](SPACEDOCK_MEASUREMENTS).
 
 Landing and the ship itself
 
@@ -289,14 +291,14 @@ Setup on the VPS, before any release: [ARP_CENTRAL.txt](ARP_CENTRAL).
 
 The list of 6 December is done, except for seeing it in a game and the test with two homes. What is left:
 
-- Merge what is WAITING: the patrols' additions, the Writ of Cassus Belli, Relations with the list of factions, the bank window, the mutants' part, the dialog maker's stories.
-- After the merges: the cvar index and the .cfg files again (10), then the trusted list on havoc9.org for every plugin that changed.
-- The site with migration 27 and the one of Relations, before the plugins that need them.
-- See in a game what is BUILT above.
-- Two homes through the relay. A Linux build with the relay code.
-- Rank pay: its tests, then the switch.
-- Home containers in the central database. Models of their own for a dropped deed and transponder. Slowing down when a ship arrives. The HAVOC 9 cursor.
-- What is listed under "Later".
+1. Merge what is WAITING: the patrols' additions, the Writ of Cassus Belli, Relations with the list of factions, the bank window, the mutants' part, the dialog maker's stories.
+2. After the merges: the cvar index and the .cfg files again (10), then the trusted list on havoc9.org for every plugin that changed.
+3. The site with migration 27 and the one of Relations, before the plugins that need them.
+4. See in a game what is BUILT above.
+5. Two homes through the relay. A Linux build with the relay code.
+6. Rank pay: its tests, then the switch.
+7. Home containers in the central database. Models of their own for a dropped deed and transponder. Slowing down when a ship arrives. The HAVOC 9 cursor.
+8. What is listed under "Later".
 
 ## 10. Before a commit, and before a release
 

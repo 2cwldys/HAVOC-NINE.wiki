@@ -4,7 +4,7 @@ For mappers and anyone changing loot on adventure maps. A chest's loot is decide
 
 ## 1. WHAT A CHEST IS
 
-A chest is a scripted entity of msscript (a "monster" script under msscript\scripts\chests\), as in Master Sword Classic. The engine side is ported in msscript\src\plugin\chests.cpp and src\monsters\stores.cpp:
+A chest is a scripted entity of msscript (a "monster" script under msscript\\scripts\\chests\\), as in Master Sword Classic. The engine side is ported in msscript\\src\\plugin\\chests.cpp and src\\monsters\\stores.cpp:
 
 - The use key on a chest (within 112 units of the eyes) runs the script's game_playerused.
 - The script fills a STORE (createstore, addstoreitem) and offers it to the player (offerstore &lt;store&gt; &lt;player&gt; inv &lt;callback&gt;).
@@ -12,11 +12,12 @@ A chest is a scripted entity of msscript (a "monster" script under msscript\scri
 - With arp_h9_gear 1 (Apollo RP's inventory holds the character's gear) the window is Apollo RP's and taken items arrive as Apollo RP items, with their grade, perks and condition.
 - A chest is TAKE-ONLY: nothing can be put into it.
 - A store lives for the map: nothing a chest holds is saved across a map change.
+
 The bodies of dead monsters are searched in the same window (their loot: section 5), and so are a strike's end chest and its supply caches (section 6).
 
 ## 2. PLACING A CHEST
 
-On an info_target in the map, or in the map's entity file, keys read by msscript (src\plugin\pickups.cpp):
+On an info_target in the map, or in the map's entity file, keys read by msscript (src\\plugin\\pickups.cpp):
 
 ```text
     msscript_monster  chests/<script>      the chest, facing the entity's angles
@@ -32,11 +33,11 @@ Example: msscript_monster chests/h9_testchest (adv_test's supply chest).
                        his own roll (a store for each player); after LOOT_RESTOCK (120 s) every player rolls again.
 ```
 
-Master Sword Classic's own chest scripts (chests/base_treasurechest, base_treasurechest_new and the chests built on them) are NOT in this tree yet: they were never in D:\GIT Storage\MSC-Source (its source has the engine's store commands, not the chest scripts). Their open copy is MSRevive's MasterSwordRebirth repository (scripts\chests, GPLv3). Ported, each keeps its own loot table, as in Classic.
+Master Sword Classic's own chest scripts (chests/base_treasurechest, base_treasurechest_new and the chests built on them) are NOT in this tree yet: they were never in D:\\GIT Storage\\MSC-Source (its source has the engine's store commands, not the chest scripts). Their open copy is MSRevive's MasterSwordRebirth repository (scripts\\chests, GPLv3). Ported, each keeps its own loot table, as in Classic.
 
 ## 4. CHANGING A CHEST'S LOOT
 
-The loot is the chest script's event chest_additems (or the Classic chest's own). To change it, edit the script under msscript\scripts\chests\ (installed copy: H9XASH\ts\msscript\scripts\chests\) and change the map: scripts are read as the map loads.
+The loot is the chest script's event chest_additems (or the Classic chest's own). To change it, edit the script under msscript\\scripts\\chests\\ (installed copy: H9XASH\\ts\\msscript\\scripts\\chests\\) and change the map: scripts are read as the map loads.
 
 h9_testchest's table, each line rolled on its own for each player:
 
@@ -62,18 +63,18 @@ The script's own words:
     addstoreitem <store> gold_pouch_<n> <bags>   gold: n a bag
 ```
 
-Any item script name of msscript\scripts\items\ (and scripts-classic\items\) can go in a pool.
+Any item script name of msscript\\scripts\\items\\ (and scripts-classic\\items\\) can go in a pool.
 
 ## 5. WHAT THE PLUGIN ADDS TO EVERY CHEST AND BODY
 
-- RATINGS. A plain weapon or armour of a chest is given its roll (grade, perks, rating near the taker's power) as it is TAKEN (src\plugin\rolls.cpp). A piece a script adds already rolled keeps its roll.
+- RATINGS. A plain weapon or armour of a chest is given its roll (grade, perks, rating near the taker's power) as it is TAKEN (src\\plugin\\rolls.cpp). A piece a script adds already rolled keeps its roll.
 - FOOD AND WATER. A chest opened for the first time holds food or water one time in four (msscript_food scales the chance; 100 as here, 0 never); water only where Apollo RP has the Water Bottle (arp_h9_water). Bodies hold it six times in a hundred.
 - BODIES. A killed monster's body holds its kill's loot, searched in the same window: health items (difficulty.cpp's table), fuel, grenades, food, ammo items off an adventure map, and the rolled gear of a kill (now and then off an adventure map, a strike boss's on one). Only what the body cannot hold lands on the ground beside it.
 - BOSS LOOT. msscript_boss_loot 1 (the default): the final boss's pieces (one for each player, rated for that player) are each that player's alone, and the mini-boss's piece its killer's; another player sees the cell empty. 0: anyone takes any piece.
 
 ## 6. THE STRIKE'S END CHEST AND SUPPLY CACHES
 
-Placed by the map's info_ms_strike_chest and info_ms_cache (src\plugin\strike.cpp, its keys at the top; [docs\\MSSCRIPT.txt](MSSCRIPT) section 7). They are no scripts: the plugin fills a store for each player and opens it in the same search window (chests.cpp MSChests_OfferPlain).
+Placed by the map's info_ms_strike_chest and info_ms_cache (src\\plugin\\strike.cpp, its keys at the top; [docs\\MSSCRIPT.txt](MSSCRIPT) section 7). They are no scripts: the plugin fills a store for each player and opens it in the same search window (chests.cpp MSChests_OfferPlain).
 
 - END CHEST. It appears when its boss dies; each player in the strike then has a share. USE opens the window on his own share: his rolls of gear (ST_CHEST_ROLLS, rolled for him as he first opens it, each in a cell of its own with its grade and perks) and the chest's key items with their counts (crystal_voidstone 1-2 ...). He takes what he wants, as from any chest; a rolled piece keeps its roll, with arp_h9_gear 1 as an Apollo RP item. What he leaves stays in his share while the chest stands (until the strike starts over or the map changes): he can come back for it. Another player never sees it. A player who had no share is told "This chest holds nothing for you", one whose share is empty "You took your share".
 - SUPPLY CACHE. A use tops up the player's guns at once (ammo 1) and opens the window on his share of its health items (health). What he leaves stays his while the cache stands. A cache of uses player (the default) is one share for each character; one of a number of uses gives a new share at each use, and once used up it stands until every share in it is empty.
@@ -89,4 +90,4 @@ Placed by the map's info_ms_strike_chest and info_ms_cache (src\plugin\strike.cp
  msscript_boss_loot 1       1 instanced boss loot, 0 shared
 ```
 
-[docs\\COMMANDS.txt](COMMANDS) has every one. See also [docs\\ARP_INVENTORY.txt](ARP_INVENTORY) (the search window and the gear bridge) and msscript\design\rolled-gear.md (rolls, wear and what a salesman pays).
+[docs\\COMMANDS.txt](COMMANDS) has every one. See also [docs\\ARP_INVENTORY.txt](ARP_INVENTORY) (the search window and the gear bridge) and msscript\\design\\rolled-gear.md (rolls, wear and what a salesman pays).

@@ -6,7 +6,7 @@ STATUS: BUILT AND TESTED ON A SERVER WITH BOTS, NOT SEEN IN A GAME (section 10 s
 
 A uniform is an ARP item. A player who has one uses it (the item menu's Use, or Use in the inventory window) and gets a picker of the uniform's models: first the base models, then the variants of the one he picks (Clean, Dust, Soot, Mud, Blooded, ...). The model he picks is put on him, and his HUD says "Uniform: &lt;name&gt;". When he takes it off, he gets back exactly the model he had before.
 
-Four uniforms ship (configs\arp\uniforms.ini):
+Four uniforms ship (configs\\arp\\uniforms.ini):
 
 ```text
   MSR Uniform                     the Middle Sea Republic's models (arp_h9_models_msr). Members of the Republic only.
@@ -29,7 +29,7 @@ BY GENDER (section 13): a woman's picker shows only a uniform's female models, a
 
 THE SPACE SUIT (section 12) is a uniform too: one item, sold by the Dock Master of the hive's spaceport for 25000. Its model is picked for the wearer from his look, and it keeps him alive on a vacuum map, where a player without one chokes.
 
-Each uniform has its own picture in the inventory window and over a dropped pack (sprites\h9_arpicons.spr, frames 96 to 99: a folded shirt, blue with a gold star for the Republic, olive with a red armband for the Insurrection; the smugglers' copies are darker and carry a yellow contraband tag). A dropped uniform lies on the floor as every ARP item does: the pack model with its picture over it. A folded-uniform world model of its own can come later.
+Each uniform has its own picture in the inventory window and over a dropped pack (sprites\\h9_arpicons.spr, frames 96 to 99: a folded shirt, blue with a gold star for the Republic, olive with a red armband for the Insurrection; the smugglers' copies are darker and carry a yellow contraband tag). A dropped uniform lies on the floor as every ARP item does: the pack model with its picture over it. A folded-uniform world model of its own can come later.
 
 ## 2. THE RULE WITH THE FORCE
 
@@ -49,7 +49,7 @@ While a uniform is worn, its model is the one the force keeps for that player, i
 
 A player's faction is his team field (pev team), the same the force reads: 1 Middle Sea Republic, 2 Insurrection, 3 Proletarians. A plain uniform: only a member of its faction. A smuggler's uniform ("anyone=1" in uniforms.ini): a member of any faction, while arp_h9_uniforms_disguise is 1. With that switch 0 it is its faction's alone, like a plain one. One uniform at a time: putting on a second takes the first off (the model he gets back at the end is still the one from before the first). Bots never wear uniforms. A DISGUISE HIDES WHO HE IS (arp_h9_uniforms_hide 1). A member of another faction in a smuggler's uniform passes for one of its faction. People see its cover name ("Republic soldier", "Insurgent"), its affiliation and no job: on the look-at plaque, in local talk (say, /me, /shout, /whisper), in the use menu and in trades. No red reticle is over his head. The HUD line says "(disguised)". It ends when he hurts or kills another player, when he is searched, and when he dies. The chat tells him. He keeps the clothes on; putting the uniform on again hides him again. Not hidden: the scoreboard, out of character chat, the phone, the police radio, logs, the bots' choice of enemies and the doors. His team stays his own. With arp_h9_uniforms_hide 0 a disguise changes the model only.
 
-CUSTOM CLOTHING (arp\_h9\_uniforms\_custom 1). A section of uniforms.ini with "custom=1" is clothes of the wearer's own choosing; the hive's general stores sell "Custom Clothing" for 2500. Using it asks for a model's name (the chat line opens; the name is a folder of models\player, letters, digits, \_ and -). That model is put on through ARP\_ForceModel like any uniform's, by a member of any faction, and it comes off the same ways: the item again (Take it off, Type another model), arp\_uniform\_off, say /takeoff, or the item leaving him. It is no disguise: it hides nobody. It is kept with the character and put on again as a uniform is. Refused: a model that is not installed on this server (models\player\&lt;name&gt;\&lt;name&gt;.mdl), a name in a faction's list (arp\_h9\_models\_msr, \_ins and \_pro: those are worn by the faction's uniform) and a name in arp\_h9\_uniforms\_custom\_block. A model that a player-made faction's leader chose is not refused unless it is also in one of those lists: put it in arp\_h9\_uniforms\_custom\_block. It needs the same rule as every uniform (section 2). The model must be on the player's own computer too, as any player model: one he lacks shows as the default model to him.
+CUSTOM CLOTHING (arp\_h9\_uniforms\_custom 1). A section of uniforms.ini with "custom=1" is clothes of the wearer's own choosing; the hive's general stores sell "Custom Clothing" for 2500. Using it asks for a model's name (the chat line opens; the name is a folder of models\\player, letters, digits, \_ and -). That model is put on through ARP\_ForceModel like any uniform's, by a member of any faction, and it comes off the same ways: the item again (Take it off, Type another model), arp\_uniform\_off, say /takeoff, or the item leaving him. It is no disguise: it hides nobody. It is kept with the character and put on again as a uniform is. Refused: a model that is not installed on this server (models\\player\\&lt;name&gt;\\&lt;name&gt;.mdl), a name in a faction's list (arp\_h9\_models\_msr, \_ins and \_pro: those are worn by the faction's uniform) and a name in arp\_h9\_uniforms\_custom\_block. A model that a player-made faction's leader chose is not refused unless it is also in one of those lists: put it in arp\_h9\_uniforms\_custom\_block. It needs the same rule as every uniform (section 2). The model must be on the player's own computer too, as any player model: one he lacks shows as the default model to him.
 
 ## 4. WEARING AND TAKING OFF
 
@@ -64,11 +64,12 @@ IT COMES OFF BY ITSELF (and the model goes back) when:
 - he no longer has the item. A drop or a gift takes it off first, then the item goes. A trade, a sale, a search or an admin's removal takes the item first, and the model goes back within a second (a check once a second). Dropping one of two keeps the other on. When a drop or a gift then fails (the other player's inventory is full), the uniform is off and still his: he can put it on again.
 - his faction may no longer wear it (a job change that moves him to another team; arp_h9_uniforms_disguise turned to 0 while he wears another faction's smuggler copy).
 - arp_h9_uniforms, arp_h9_forcemodel or team play is turned off.
+
 Each says so in the chat.
 
 DEATH, DISCONNECT, MAP CHANGE. Death keeps it on (TS keeps the model through a respawn). On a disconnect or a map change the uniform and its model are kept with the character (section 7) and put on again when he is back: once ARP has loaded his character, ARP_TS has placed him on his team, he is alive and the rule holds. He reads "You are wearing your MSR Uniform: ...". While the rule does not hold it stays kept, unworn. If it cannot be put on for 30 seconds because of him (no item, another faction) it is let go with a line that says why; a model no longer in the uniform's list is let go with "use the uniform to pick another".
 
-## 5. THE TEMPLATE: configs\arp\uniforms.ini
+## 5. THE TEMPLATE: configs\\arp\\uniforms.ini
 
 One section is one uniform, and one uniform is one item. A new uniform is a section: no code. The file is read once, when a map loads (ARP registers its items then): a change counts at the next map. The keys:
 
@@ -97,21 +98,26 @@ SELLING ONE. Who sells a uniform and for how much is the map's npcs.ini, as for 
 
 ## 6. THE PICTURES
 
-The inventory window and the picture over a dropped pack find an item's picture by its name in sprites\h9_arpicons.txt (modelling\arpicons\README.txt). A new uniform can:
+The inventory window and the picture over a dropped pack find an item's picture by its name in sprites\\h9_arpicons.txt (modelling\\arpicons\\README.txt). A new uniform can:
 
 - borrow a picture: an icon line in uniforms.ini naming an existing picture ("MSR Uniform"). Then run
 
 ```text
         python modelling\arpicons\make_arpicons.py --install
     which reads uniforms.ini and writes the alias into the list.
-  - have its own: one line in LATER in modelling\arpicons\arpicons_art.py, for instance
+```
+
+- have its own: one line in LATER in modelling\\arpicons\\arpicons_art.py, for instance
+
+```text
         "Work Uniform": lambda p: uniform(p, TAN, CREAM, msr_badge),
     (uniform(p, cloth, trim, badge, smuggler=False): the shirt in the cloth colour, collar and buttons in trim, and the badge function
     for the chest mark: msr_badge a star, ins_badge an armband; smuggler=True darkens it and adds the tag), then the same command.
-  - have none: the window draws a monogram, and nothing floats over a dropped pack.
 ```
 
-The client reads the sheet when a map starts; build.bat carries sprites\ to the game.
+- have none: the window draws a monogram, and nothing floats over a dropped pack.
+
+The client reads the sheet when a map starts; build.bat carries sprites\\ to the game.
 
 ## 7. WHERE IT IS KEPT
 
@@ -141,7 +147,7 @@ A PLAYER, the space suit's air
   say /oxygen, arp_oxygen          his suit's air, and hides the OXYGEN panel or shows it again
 ```
 
-CVARS (plugin default / configs\arp\arp.cfg)
+CVARS (plugin default / configs\\arp\\arp.cfg)
 
 ```text
   arp_h9_uniforms             0 / 1    1: uniforms can be worn (with the force's rule, section 2). 0: stock ARP: the items say so and do
@@ -223,9 +229,9 @@ ITS MODEL follows the wearer's look: the model he had before any uniform (the on
 
 The longest look that the name holds wins, so a variant wears its base's suit: proletarian\_dirty and any other proletarian\_\* look proletarian\_space, proletarian\_healthy\_\* the healthy one, ins\_prole\_fem the female one, ins\_prole\_bfem the blond one. A suit of the look is taken only when it is of the character's gender. Any other look (a faction's uniform under it, a non-proletarian model, custom clothing) wears the suit of his gender: male proletarian\_space, female proletarian\_fem\_space, a blond woman proletarian\_bf\_space; the chat says "No space suit is made for your look (...): you wear the nearest one for you." Putting the suit on over a uniform takes the uniform off, as a second uniform does; the model he gets back at the end is the one from before the uniform.
 
-A VACUUM MAP is a map whose name begins with arp\_h9\_vacuum\_prefix ("adv\_space\_"), or one of configs\arp\space\_maps.ini, while arp\_h9\_spacesuit is 1. h9\_tsrp\_space and the other roleplay maps are not, unless the list names them. The map must run Apollo RP (a roleplay map, or an adv\_ map with arp\_h9\_adventure 1). include\ApolloRP\_H9Vacuum.inc (h9\_vacuum\_map) is the one test every plugin uses. ADDING A MAP: one line in configs\arp\space\_maps.ini (all three copies: H9ApolloRP\, ts\ and H9XASH\ts\addons\amxmodx\configs\arp): the map's name without .bsp; \* stands for any letters (h9\_\*\_derelict); ; starts a comment. Any map where a player without a suit should choke belongs there: a map in space, a derelict ship, a mine or an asteroid, any other airless place, and an underwater map by the same rule. It counts from the next map. SHIP ONLY: the word shiponly after a name ("adv\_space\_orbital shiponly") says the map is reached by a ship alone: the adventure gate leaves it out of its list, its random trip and Join random, and a ship still flies there (h9\_vacuum\_shiponly). A map the prefix makes a vacuum map may have a line of its own for the word. It is read whatever arp\_h9\_spacesuit is. AIR: the word air after a name ("adv\_space\_safeasteroid air") says the map has air everywhere though the prefix makes it a vacuum map: it is no vacuum map at all (h9\_vacuum\_air; h9\_vacuum\_map is false for it), so nobody chokes, the gravity is normal, a suit uses no air, and the adventure gate lists it without "(vacuum)" and may take a random trip there. It is for a place in space that is all inside, as the safe asteroid (Stonehaven Station). A plugin compiled before the word (ARP\_H9Ships until its owner rebuilds it) still takes such a map for a vacuum map. A MINING MAP is another list of the same form, configs\arp\mining\_maps.ini (include\ApolloRP\_H9MiningMaps.inc): there anyone may attack anyone without the law minding it (arp\_h9\_mining\_ffa; docs\ARP\_WANTED.txt, 1, MINING MAPS). adv\_space\_asteroid is in both. A map can be in one and not the other.
+A VACUUM MAP is a map whose name begins with arp\_h9\_vacuum\_prefix ("adv\_space\_"), or one of configs\\arp\\space\_maps.ini, while arp\_h9\_spacesuit is 1. h9\_tsrp\_space and the other roleplay maps are not, unless the list names them. The map must run Apollo RP (a roleplay map, or an adv\_ map with arp\_h9\_adventure 1). include\\ApolloRP\_H9Vacuum.inc (h9\_vacuum\_map) is the one test every plugin uses. ADDING A MAP: one line in configs\\arp\\space\_maps.ini (all three copies: H9ApolloRP\\, ts\\ and H9XASH\\ts\\addons\\amxmodx\\configs\\arp): the map's name without .bsp; \* stands for any letters (h9\_\*\_derelict); ; starts a comment. Any map where a player without a suit should choke belongs there: a map in space, a derelict ship, a mine or an asteroid, any other airless place, and an underwater map by the same rule. It counts from the next map. SHIP ONLY: the word shiponly after a name ("adv\_space\_orbital shiponly") says the map is reached by a ship alone: the adventure gate leaves it out of its list, its random trip and Join random, and a ship still flies there (h9\_vacuum\_shiponly). A map the prefix makes a vacuum map may have a line of its own for the word. It is read whatever arp\_h9\_spacesuit is. AIR: the word air after a name ("adv\_space\_safeasteroid air") says the map has air everywhere though the prefix makes it a vacuum map: it is no vacuum map at all (h9\_vacuum\_air; h9\_vacuum\_map is false for it), so nobody chokes, the gravity is normal, a suit uses no air, and the adventure gate lists it without "(vacuum)" and may take a random trip there. It is for a place in space that is all inside, as the safe asteroid (Stonehaven Station). A plugin compiled before the word (ARP\_H9Ships until its owner rebuilds it) still takes such a map for a vacuum map. A MINING MAP is another list of the same form, configs\\arp\\mining\_maps.ini (include\\ApolloRP\_H9MiningMaps.inc): there anyone may attack anyone without the law minding it (arp\_h9\_mining\_ffa; [docs\\ARP_WANTED.txt](ARP_WANTED), 1, MINING MAPS). adv\_space\_asteroid is in both. A map can be in one and not the other.
 
-ON A VACUUM MAP a living player who wears no space suit chokes: arp_h9_vacuum_damage (5) every arp_h9_vacuum_every (2) seconds, the game's own damage from within (as drowning and starving are: no armour or shielding stops it; nobody has a kill of it; a permanent death's notice says "Choked in the vacuum"), with a gasp and a pain sound each time while arp_h9_vacuum_sounds is 1 (player/breathe2.wav of valve\sound, player/pain1-3.wav of ts\sound), until he dies. The gasp is a looping sound: it starts once and is stopped as soon as the choking ends (air again, a suit with air, a mech, death), or it would go on. Both sounds follow his sex (his character's gender, else his look): a man's gasp is pitched down (72 to 80), a woman's stays near its own (100 to 108); the grunts are a man's, pitched up for a woman (118 to 126). The chat says once: "There is no air here: you are choking. Put on a space suit." At 100 health that is 40 seconds. Nothing happens to him before ARP has loaded his character, while a kept suit waits to be put on again, in god mode or under the spawn protection. A MECH is as good as a suit: while he is inside a mech he pilots (ARP_H9Mech's H9Mech_Piloting, the test ARP_H9Ships and ARP_H9Gate use) he takes no damage, makes no sound and uses no air; out of it the rules above are back at once. A mech has no other seats, so its pilot is the one aboard. BOTS DO NOT CHOKE: they cannot buy or wear a suit, and a bot that died every 40 seconds would be no use to anybody. A ROOM WITH AIR: where a map's air.ini says so ([docs\\ARP_AIR.txt](ARP_AIR); ARP_H9Air, arp_h9_air) he neither chokes nor uses air, and its airlocks cycle between the air and the vacuum. ARP_H9Air answers ARP_Uniforms' forward ARP_H9_VacuumAir(id): a plugin that returns PLUGIN_HANDLED says he stands where there is air. Elsewhere the whole map is airless, and with a suit he roams it freely.
+ON A VACUUM MAP a living player who wears no space suit chokes: arp_h9_vacuum_damage (5) every arp_h9_vacuum_every (2) seconds, the game's own damage from within (as drowning and starving are: no armour or shielding stops it; nobody has a kill of it; a permanent death's notice says "Choked in the vacuum"), with a gasp and a pain sound each time while arp_h9_vacuum_sounds is 1 (player/breathe2.wav of valve\\sound, player/pain1-3.wav of ts\\sound), until he dies. The gasp is a looping sound: it starts once and is stopped as soon as the choking ends (air again, a suit with air, a mech, death), or it would go on. Both sounds follow his sex (his character's gender, else his look): a man's gasp is pitched down (72 to 80), a woman's stays near its own (100 to 108); the grunts are a man's, pitched up for a woman (118 to 126). The chat says once: "There is no air here: you are choking. Put on a space suit." At 100 health that is 40 seconds. Nothing happens to him before ARP has loaded his character, while a kept suit waits to be put on again, in god mode or under the spawn protection. A MECH is as good as a suit: while he is inside a mech he pilots (ARP_H9Mech's H9Mech_Piloting, the test ARP_H9Ships and ARP_H9Gate use) he takes no damage, makes no sound and uses no air; out of it the rules above are back at once. A mech has no other seats, so its pilot is the one aboard. BOTS DO NOT CHOKE: they cannot buy or wear a suit, and a bot that died every 40 seconds would be no use to anybody. A ROOM WITH AIR: where a map's air.ini says so ([docs\\ARP_AIR.txt](ARP_AIR); ARP_H9Air, arp_h9_air) he neither chokes nor uses air, and its airlocks cycle between the air and the vacuum. ARP_H9Air answers ARP_Uniforms' forward ARP_H9_VacuumAir(id): a plugin that returns PLUGIN_HANDLED says he stands where there is air. Elsewhere the whole map is airless, and with a suit he roams it freely.
 
 LOW GRAVITY (arp_h9_vacuum_gravity, 0.5 in arp.cfg). Out of the air on a vacuum map, a living player (a bot as well) who pilots no mech falls and jumps with that much of the gravity: half the pull, so a jump goes twice as high and a fall lands softer. In a room with air (a dome, a ship's inside, a cycled airlock) it is the normal gravity again. It is looked at with the air, once a second, and set every frame, before his movement and after it, so his game predicts the same jump; the value is rounded to 1/32, as the game sends it. A lower gravity of the game's own (the super jump, a hit that throws him) is kept. 1 is off.
 
@@ -235,7 +241,7 @@ THE OXYGEN PANEL. While a living player wears a space suit, on any map, and on a
 
 RANDOM TRAVEL NEVER GOES TO A VACUUM MAP. The gate's and the ship terminal's "Join random" leave out every open adventure server whose map is a vacuum map, and their fallback, a random adventure map of his own game, never picks one. A vacuum map can still be picked by hand: the gate's Adventure list, the ship's Adventures and Ports lists and its Other servers list show it with " (vacuum)" after its name.
 
-CVARS (plugin default / configs\arp\arp.cfg; stock Apollo RP in ApolloRP_H9Cfg.inc's g_H9Off). All read live, but for the sounds' precache.
+CVARS (plugin default / configs\\arp\\arp.cfg; stock Apollo RP in ApolloRP_H9Cfg.inc's g_H9Off). All read live, but for the sounds' precache.
 
 ```text
   arp_h9_spacesuit            0 / 1            the switch: the suit can be worn and is sold, and vacuum maps choke. 0: stock ARP, no vacuum anywhere.

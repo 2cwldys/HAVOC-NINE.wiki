@@ -1,4 +1,4 @@
-=============================================================================== NETWORKING: HOW H9XASH FINDS AND JOINS SERVERS ===============================================================================
+# NETWORKING: HOW H9XASH FINDS AND JOINS SERVERS
 
 Who this is for: anyone playing H9XASH (Xash3D FWGS), and anyone who runs a server that Xash players should be able to find.
 
@@ -9,8 +9,10 @@ The short version
 - A server appears only when its address is in a list: a line in a list file (section 4), or the H9 list bot (section 7), confirmed working this way.
 - Steam sign-in is optional, through the Steam broker (section 6). A shortcut named HAVOC 9 is what makes the game show as HAVOC 9 in Steam (section 6C).
 - A friend can join a game with no forwarded port at all, through a relay and an invite: section 11 and [docs\\P2P_JOIN.txt](P2P_JOIN).
-- HOW THE GAME FINDS SERVERS
------------------------------ The Internet tab asks each server list for the servers it knows. Then it asks each of those servers directly for its name, map and player count. A list is a plain text file that the game fetches over HTTP. Two kinds of line are understood:
+
+## 1. HOW THE GAME FINDS SERVERS
+
+The Internet tab asks each server list for the servers it knows. Then it asks each of those servers directly for its name, map and player count. A list is a plain text file that the game fetches over HTTP. Two kinds of line are understood:
 
 ```text
    ip host:port     an Xash server (ours), answered with Xash's own query
@@ -19,7 +21,7 @@ The short version
 
 Two sources are combined:
 
-- masterstatic lines in ts\xashcomm.lst, written from networking.ini
+- masterstatic lines in ts\\xashcomm.lst, written from networking.ini
 - console commands, for testing this session only:
 
 ```text
@@ -28,14 +30,15 @@ Two sources are combined:
        clearmasters                 remove them all
 ```
 
-The engine also has a built-in list of its own, the FWGS public list (http://xash.su/server-list). It holds no ts list, so every refresh of the Internet tab answered "Error: : file not found" for it. ts\networking_resolved.cfg, which ts\userconfig.cfg runs at startup, clears every list (clearmasters) and adds networking.ini's back (addmasterstatic, and addmaster for the broker), so only H9's are asked. listmasters shows what is left.
+The engine also has a built-in list of its own, the FWGS public list (http://xash.su/server-list). It holds no ts list, so every refresh of the Internet tab answered "Error: : file not found" for it. ts\\networking_resolved.cfg, which ts\\userconfig.cfg runs at startup, clears every list (clearmasters) and adds networking.ini's back (addmasterstatic, and addmaster for the broker), so only H9's are asked. listmasters shows what is left.
 
 engine.log says what each list gave. Run h9xash.bat -dev 2 -log, then look for: masterstatic: http://example.org/v1/servers/ts yielded 3 server(s) A list that cannot be reached, or returns nothing, is logged the same way.
 
 Nothing sends a heartbeat to these lists yet. Xash servers only heartbeat to UDP masters, and the lists here are HTTP. So a server is listed because someone added its address, not because it announced itself.
 
-- NETWORKING.INI
------------------ networking.ini sits next to h9xash.bat. Edit it, then start the game again. Each launch rewrites ts\xashcomm.lst and ts\networking_resolved.cfg from the file, so an edit does nothing until the next launch. xash.bat assemble never overwrites networking.ini once it exists, so your settings survive a rebuild. Nothing in the file is a secret: the Discord bot token lives only on the server.
+## 2. NETWORKING.INI
+
+networking.ini sits next to h9xash.bat. Edit it, then start the game again. Each launch rewrites ts\\xashcomm.lst and ts\\networking_resolved.cfg from the file, so an edit does nothing until the next launch. xash.bat assemble never overwrites networking.ini once it exists, so your settings survive a rebuild. Nothing in the file is a secret: the Discord bot token lives only on the server.
 
 ```text
    [client]
@@ -65,7 +68,8 @@ Rules for the list values:
 
 - Each base URL must start with http:// or https://. Anything else is skipped with a warning. Trailing slashes are removed.
 - A base URL is the address without /v1/servers/ts. The game adds that part.
-- https:// needs a certificate bundle at the path http_tls_cafile names (default cacert.pem). One ships already: xash-extras' cacert.pem goes into valve\extras.pk3 on every xash.bat engine build, and H9XASH carries that pk3. https:// has not been tested against a real server yet. Without a list that can be read nothing is fetched over https at all, and the console says so (engine-h9-tlsverify.patch).
+- https:// needs a certificate bundle at the path http_tls_cafile names (default cacert.pem). One ships already: xash-extras' cacert.pem goes into valve\\extras.pk3 on every xash.bat engine build, and H9XASH carries that pk3. https:// has not been tested against a real server yet. Without a list that can be read nothing is fetched over https at all, and the console says so (engine-h9-tlsverify.patch).
+
 What the launcher writes on every start (h9_networking.ps1, run by h9xash.bat):
 
 ```text
@@ -80,10 +84,11 @@ What the launcher writes on every start (h9_networking.ps1, run by h9xash.bat):
    steam\steam_broker.pid        only while a broker this launch started is running
 ```
 
-- TRYING A LIST ON YOUR OWN PC
-------------------------------- A list is only a web address, so a test list needs no hosting:
+## 3. TRYING A LIST ON YOUR OWN PC
 
-- Make a folder, and in it the folders v1 and v1\servers. In v1\servers make a file named ts (no extension) containing this one line:
+A list is only a web address, so a test list needs no hosting:
+
+1. Make a folder, and in it the folders v1 and v1\\servers. In v1\\servers make a file named ts (no extension) containing this one line:
 
 ```text
           ip 127.0.0.1:27015
@@ -91,8 +96,11 @@ What the launcher writes on every start (h9_networking.ps1, run by h9xash.bat):
       27015 is the port ts.bat starts hlds on, and the port a Xash server uses.
    2. In that folder run:      python -m http.server 8082
    3. In networking.ini set:   list_static=http://127.0.0.1:8082
-   4. Start a Xash server on 27015, start H9XASH again, and open the Internet tab.
+```
 
+4. Start a Xash server on 27015, start H9XASH again, and open the Internet tab.
+
+```text
    Port 8082 above is deliberate, not arbitrary: avoid 8080 on Windows. Steam's own
    steamwebhelper.exe binds 127.0.0.1:8080 for its CEF remote-debugging port, and
    Windows routes traffic addressed to 127.0.0.1 to whichever listener is bound to
@@ -103,8 +111,9 @@ What the launcher writes on every start (h9_networking.ps1, run by h9xash.bat):
    nothing is listening there yet.
 ```
 
-- ADDING A SERVER TO A LIST FILE
---------------------------------- A list file has one entry per line. Blank lines, and lines starting with #, are ignored. The first word says what kind of server it is:
+## 4. ADDING A SERVER TO A LIST FILE
+
+A list file has one entry per line. Blank lines, and lines starting with #, are ignored. The first word says what kind of server it is:
 
 ```text
    # H9 test servers
@@ -114,20 +123,23 @@ What the launcher writes on every start (h9_networking.ps1, run by h9xash.bat):
 
 Use the address players connect to. A host name works where it resolves, but an IP address is more reliable.
 
-- RUNNING A SERVER THAT OTHERS CAN FIND
+5. RUNNING A SERVER THAT OTHERS CAN FIND
 - A Xash server answers its queries on its port (27015 by default), so keep that port open in the firewall, or forward it on your router, or play on a LAN.
 - Hosting on Xash: start a map from the console, which makes a listen server. It is listed only once its address is in a list (section 4).
 - ts.bat starts the Steam hlds server on -port 27015. Steam hlds servers go in lists as gs entries. Xash players cannot join one without the broker, and that route is not tested yet.
 - Ask for the address to be added to the H9 list once it exists (section 7), or add it to a list you publish yourself.
 - No forwarded port: the P2P join path (section 11) lets a friend join through a relay with an invite, and h9_p2p_public 1 shows the game on the relay's own list.
-- STEAM: SIGN-IN, THE BROKER, AND THE NAME IN STEAM
----------------------------------------------------- Two separate questions. Keep them apart.
+
+## 6. STEAM: SIGN-IN, THE BROKER, AND THE NAME IN STEAM
+
+Two separate questions. Keep them apart.
 
 A. Steam sign-in (joining servers that require it) The broker is steam_broker.exe from the MSR project. While it runs, it gives the game Steam auth tickets, and it lets the game browse Steam's server list through 127.0.0.1:27420. networking.ini steam_broker=1 starts it with the game. It needs, all at once:
 
-- steam\steam_broker.exe and steam\steam_api.dll (32-bit), next to h9xash.bat. They are NOT in this repo. Their licence has not been settled. The broker comes from github.com/Deoroot/Steam-Broker-Xash3D-MSR.
+- steam\\steam_broker.exe and steam\\steam_api.dll (32-bit), next to h9xash.bat. They are NOT in this repo. Their licence has not been settled. The broker comes from github.com/Deoroot/Steam-Broker-Xash3D-MSR.
 - Steam running and logged in on this PC. Without it the broker exits at once, and the launcher falls back to the lists.
 - An account that owns the game the AppID names (B below).
+
 Joining a Steam-authenticated server through the broker has not been tested yet.
 
 B. The name Steam shows
@@ -136,6 +148,7 @@ B. The name Steam shows
 - 70 (Half-Life) is for joining the stock Steam hlds. It needs an account that owns Half-Life.
 - No AppID of ours can read HAVOC 9. Only an AppID registered to HAVOC 9 could, and that is a separate project: a Steam Direct fee, a review, and a licence check for the Xash, TS and Half-Life content.
 - "HAVOC 9" in Steam comes from a Non-Steam shortcut instead (C below). Whether friends see "Playing HAVOC 9" depends on Steam. It is not tested yet, and while the broker runs, Steam may file the game under the broker's AppID.
+
 C. The Non-Steam shortcut (HAVOC 9 in your library) Close Steam first. Then, from the H9XASH folder:
 
 ```text
@@ -158,16 +171,18 @@ What the helper checks before it writes, so you can judge it:
 - It reads shortcuts.vdf in Steam's binary format, and it writes only when reading the new file back gives the same bytes. A file it cannot read is left alone.
 - It keeps shortcuts.vdf.h9-backup-&lt;time&gt; beside the original before any write.
 - It writes a temporary file, reads that back, and only then replaces the original.
-- THE H9 LIST BOT
------------------- A small Python service, with an optional Discord bot, in TSM serverlist-bot\. Confirmed running and listing a real server end-to-end. It serves the live list at http://&lt;host&gt;:&lt;port&gt;/v1/servers/ts; on the VPS it listens on 127.0.0.1:8081 and nginx passes https://havoc9.org/serverlist/ on to it (havoc9.org\deploy\nginx-setup.sh), so https://havoc9.org/serverlist is the address list_bot= takes in networking.ini. It asks each listed server with an A2S query every 30 seconds, and it takes a server off the list after 5 minutes with no answer.
+
+## 7. THE H9 LIST BOT
+
+A small Python service, with an optional Discord bot, in TSM serverlist-bot\\. Confirmed running and listing a real server end-to-end. It serves the live list at http://&lt;host&gt;:&lt;port&gt;/v1/servers/ts; on the VPS it listens on 127.0.0.1:8081 and nginx passes https://havoc9.org/serverlist/ on to it (havoc9.org\\deploy\\nginx-setup.sh), so https://havoc9.org/serverlist is the address list_bot= takes in networking.ini. It asks each listed server with an A2S query every 30 seconds, and it takes a server off the list after 5 minutes with no answer.
 
 A server gets on in one of three ways: /addserver in Discord (by someone with the list role, or Manage Server), a line in servers.txt, or a heartbeat (POST /v1/heartbeat). Each way queries the address first.
 
-Dedicated servers announce themselves. networking.ini's server lists (list_static, list_bot) are only what the CLIENT's Internet tab reads; the engine never sends them a heartbeat (its own master heartbeat is UDP, to UDP masters, and only with public 1). So h9xash_server.bat starts h9_heartbeat.ps1 beside the server: every 15 seconds while it runs, it posts {"port": &lt;its port&gt;} to networking.ini's heartbeat_url (https://havoc9.org/serverlist) under [server]. The list takes the address the heartbeat comes from, queries it, and lists the server while it answers, so its UDP port must be open to the internet. heartbeat=0 under [server] turns it off, for a LAN or private server. A heartbeat with the key from serverlist.cfg may name any address instead; open_heartbeats = 0 in serverlist.ini makes the key necessary (serverlist-bot\README.md, "Heartbeats"). A heartbeat without the key is held to limits, so that one machine cannot fill the list with servers it makes up: max_per_address servers from one address (8), max_open_servers in all (100) and heartbeats_per_minute for one address (60, then 429 with a Retry-After), all in serverlist.ini; a server already on the list is always refreshed, and at most four such heartbeats are queried at once. The key, servers.txt and /addserver are not held to them: a machine with more than eight servers heartbeats with the key. A heartbeat the list cannot answer (the server is loading a map) is tried again 15 seconds later, up to twelve times, and a server the list already knows stays listed for 45 seconds (expire_seconds) whatever one heartbeat does. The window says two things on two lines, which are not the same thing: the first line is the LIST (can players find the server), the second is havoc9.org's word on the server (the chain: authenticated, or not and why), read from the site h9_presence_url names. A server that has been judged authenticated stays so while it is there ([docs\\H9_PRESENCE.txt](H9_PRESENCE), "A VERDICT IS HELD").
+Dedicated servers announce themselves. networking.ini's server lists (list_static, list_bot) are only what the CLIENT's Internet tab reads; the engine never sends them a heartbeat (its own master heartbeat is UDP, to UDP masters, and only with public 1). So h9xash_server.bat starts h9_heartbeat.ps1 beside the server: every 15 seconds while it runs, it posts {"port": &lt;its port&gt;} to networking.ini's heartbeat_url (https://havoc9.org/serverlist) under [server]. The list takes the address the heartbeat comes from, queries it, and lists the server while it answers, so its UDP port must be open to the internet. heartbeat=0 under [server] turns it off, for a LAN or private server. A heartbeat with the key from serverlist.cfg may name any address instead; open_heartbeats = 0 in serverlist.ini makes the key necessary (serverlist-bot\\README.md, "Heartbeats"). A heartbeat without the key is held to limits, so that one machine cannot fill the list with servers it makes up: max_per_address servers from one address (8), max_open_servers in all (100) and heartbeats_per_minute for one address (60, then 429 with a Retry-After), all in serverlist.ini; a server already on the list is always refreshed, and at most four such heartbeats are queried at once. The key, servers.txt and /addserver are not held to them: a machine with more than eight servers heartbeats with the key. A heartbeat the list cannot answer (the server is loading a map) is tried again 15 seconds later, up to twelve times, and a server the list already knows stays listed for 45 seconds (expire_seconds) whatever one heartbeat does. The window says two things on two lines, which are not the same thing: the first line is the LIST (can players find the server), the second is havoc9.org's word on the server (the chain: authenticated, or not and why), read from the site h9_presence_url names. A server that has been judged authenticated stays so while it is there ([docs\\H9_PRESENCE.txt](H9_PRESENCE), "A VERDICT IS HELD").
 
 The server browser (the Internet and LAN tabs) shows a server's people and its bots apart, "1/64 (+63 bots)": an Xash server sends its bots apart in its info reply, and a GoldSrc server's are taken out of its player count. A server with bots on it is not "empty", and its bots count against its slots for "full". A server with h9_require_account 1 (h9_presence) says "auth" 1 in its info reply, and the browser shows a small account icon beside the lock: it takes havoc9.org accounts only. A chain stands beside each Internet server's name: green when havoc9.org says the server is authenticated (it reports to havoc9.org and runs H9's official preset, or it is on a roleplay map, where nothing is ranked: that name then says UNRANKED: roleplay), red and broken when it does not. The game asks the site, never the servers, when the browser opens and every 20 seconds (the command h9_servers; cl_h9_servers 0 turns it off): [docs\\H9_PRESENCE.txt](H9_PRESENCE) section 4d. To try it on this PC: the site (node h9web/bin/local-site.js --port 8090), the list bot on 8081 with networking.ini's list_bot and heartbeat_url set to http://127.0.0.1:8081, and cl_h9_site "http://127.0.0.1:8090" in the game.
 
-The port a server here takes: port= under [server] in networking.ini, 27015 as it ships. h9xash_server.bat and h9xash_server_debug.bat start the dedicated server on it, and their heartbeat names it; h9xash.bat and h9xash.sh pass it to the game as -port, the port Create Game binds. A -port (or +port) given to a launcher wins: that is the port, and none is added. A missing or broken port= is 27015. Change it to run a second server on one PC, or where a network blocks 27015, and open the new port in the firewall and the router. An install keeps its own networking.ini, so one from before a setting was shipped has not got it: at each launch h9_networking.ps1 (h9xash.sh on Linux) adds the shipped file's lines for port= under [server] and for priority= under [process], comment and default, where the key is missing, and changes nothing else; a key already there, whatever its value, stays. The VPS setup scripts (vps\linux\setup.sh with H9XASH_DIR, vps\windows\setup.ps1 with -H9Xash) read the same line to open it.
+The port a server here takes: port= under [server] in networking.ini, 27015 as it ships. h9xash_server.bat and h9xash_server_debug.bat start the dedicated server on it, and their heartbeat names it; h9xash.bat and h9xash.sh pass it to the game as -port, the port Create Game binds. A -port (or +port) given to a launcher wins: that is the port, and none is added. A missing or broken port= is 27015. Change it to run a second server on one PC, or where a network blocks 27015, and open the new port in the firewall and the router. An install keeps its own networking.ini, so one from before a setting was shipped has not got it: at each launch h9_networking.ps1 (h9xash.sh on Linux) adds the shipped file's lines for port= under [server] and for priority= under [process], comment and default, where the key is missing, and changes nothing else; a key already there, whatever its value, stays. The VPS setup scripts (vps\\linux\\setup.sh with H9XASH_DIR, vps\\windows\\setup.ps1 with -H9Xash) read the same line to open it.
 
 Port, and the same Windows trap as section 3: serverlist.ini's [http] port defaults to 8081 in this install, not 8080. 8080 collides with Steam's own steamwebhelper.exe CEF remote-debugging port on 127.0.0.1 -- the list's own bind to 0.0.0.0:8080 succeeds and its log says so, but Windows still routes every request from the game (which asks 127.0.0.1) to Steam's listener instead, so the list looks like it is running and never receives a single query. Nothing in the list's own log says this is happening; the only sign is that /v1/servers/ts never responds from the game's side while curl/a browser against the wrong port gets Steam's own 404. Check with netstat -ano | find ":8081" (or whatever port you choose) before relying on it, and pick a different port entirely from whatever section 3's local test list is using, so the two don't collide with each other either.
 
@@ -181,11 +196,13 @@ Working example from this install:
                                     https://havoc9.org/serverlist when the test is done)
 ```
 
-Setup, the Discord application, the heartbeat example and the limits are in serverlist-bot\README.md.
+Setup, the Discord application, the heartbeat example and the limits are in serverlist-bot\\README.md.
 
-7A. THE WEBSITE'S LIVE SERVER TABLE ------------------------------------ havoc9.org\servers\index.html reads the SAME list bot as the game's Internet tab -- a second, independent consumer of section 7, not a separate service. It does not read the plain "ip ..." lines the game reads, though: a page showing map, mode, players and ping as real table columns needs real fields, not a connect address and a human-only comment line, so the list bot also answers GET &lt;base&gt;/v1/servers/&lt;gamedir&gt;.json -- the same live list, as JSON. Full field reference, a fetch() example and the ping/thumbnail caveats below are in serverlist-bot\README.md, "For a website: the JSON list".
+## 7A. THE WEBSITE'S LIVE SERVER TABLE
 
-Pointed at a list the same way list_bot= points the game at one: set data-master on #serverBoard in servers\index.html to the list's .json URL (https://havoc9.org/serverlist/v1/servers/&lt;gamedir&gt;.json). Left empty, the page says so plainly ("Server list not configured yet") instead of hanging on "Loading" forever -- it never guesses a default.
+havoc9.org\\servers\\index.html reads the SAME list bot as the game's Internet tab -- a second, independent consumer of section 7, not a separate service. It does not read the plain "ip ..." lines the game reads, though: a page showing map, mode, players and ping as real table columns needs real fields, not a connect address and a human-only comment line, so the list bot also answers GET &lt;base&gt;/v1/servers/&lt;gamedir&gt;.json -- the same live list, as JSON. Full field reference, a fetch() example and the ping/thumbnail caveats below are in serverlist-bot\\README.md, "For a website: the JSON list".
+
+Pointed at a list the same way list_bot= points the game at one: set data-master on #serverBoard in servers\\index.html to the list's .json URL (https://havoc9.org/serverlist/v1/servers/&lt;gamedir&gt;.json). Left empty, the page says so plainly ("Server list not configured yet") instead of hanging on "Loading" forever -- it never guesses a default.
 
 Two fields ride along on every answer without needing anything new run on the plugin side, because the list bot was already receiving them on every A2S query it makes and simply was not reading them back:
 
@@ -199,32 +216,38 @@ Two fields ride along on every answer without needing anything new run on the pl
            the same caveat any server browser's ping column carries.
 ```
 
-The map name the JSON answer sends is also the exact thumbnail lookup key section 10's Discord Rich Presence already uses for the same map (cl_presence.c sends it straight through as the "large_image" asset name) -- the page reuses that convention rather than inventing a second one, at ..\assets\maps\&lt;mapname&gt;.jpg, falling back to the menu background for any map that doesn't have one. No thumbnail images exist anywhere in this project yet, for any map -- making or commissioning a set is separate, unstarted work, not something the list bot or this page can hand over on their own.
+The map name the JSON answer sends is also the exact thumbnail lookup key section 10's Discord Rich Presence already uses for the same map (cl_presence.c sends it straight through as the "large_image" asset name) -- the page reuses that convention rather than inventing a second one, at ..\\assets\\maps\\&lt;mapname&gt;.jpg, falling back to the menu background for any map that doesn't have one. No thumbnail images exist anywhere in this project yet, for any map -- making or commissioning a set is separate, unstarted work, not something the list bot or this page can hand over on their own.
 
-- TROUBLESHOOTING
------------------- The Internet tab is empty
+## 8. TROUBLESHOOTING
+
+The Internet tab is empty
 
 - Does list_static in networking.ini hold the right base URL? Open the URL plus /v1/servers/ts in a browser. It should show "ip ..." lines.
 - Did you start the game after editing networking.ini? An edit does nothing until the next launch.
 - Run h9xash.bat -dev 2 -log and look in engine.log for "masterstatic".
 - In the console, listmasters shows each list, and "(in flight)" while a fetch is still running.
+
 "... is not an http:// or https:// address. Skipped."
 
 - The entry is ignored. Start it with http:// or https://.
-"steam_broker=1, but steam\steam_broker.exe ... is missing"
+
+"steam_broker=1, but steam\\steam_broker.exe ... is missing"
 
 - Expected until the MSR broker files are in place (6A). The game runs without the broker.
+
 "the Steam broker exited at once"
 
 - Steam is not running, or nobody is logged in on this PC. Start Steam, log in, and start H9XASH again.
+
 The broker is still running after you quit the game
 
-- The launcher stops only the broker it started, recorded in steam\steam_broker.pid. If it says the broker did not stop, end steam_broker.exe in Task Manager.
+- The launcher stops only the broker it started, recorded in steam\\steam_broker.pid. If it says the broker did not stop, end steam_broker.exe in Task Manager.
+
 The shortcut helper refuses
 
 - Close Steam and run it again. Exit code 2 means Steam is running.
-- FILES
---------
+
+## 9. FILES
 
 ```text
  overlay\networking.ini              the settings, kept once it exists
@@ -255,15 +278,18 @@ The shortcut helper refuses
                                      JSON answer (section 7A)
 ```
 
-Generated, never edited by hand: ts\xashcomm.lst, ts\networking_resolved.cfg, steam\steam_appid.txt, steam\steam_browse_appid.txt, steam\steam_broker.pid.
+Generated, never edited by hand: ts\\xashcomm.lst, ts\\networking_resolved.cfg, steam\\steam_appid.txt, steam\\steam_browse_appid.txt, steam\\steam_broker.pid.
 
-- DISCORD PRESENCE
---------------------- The game shows your session on Discord as Rich Presence: the map, the players, and the siege progress. It is on by default. ts_richpresence 0 turns it off, and the engine sends the card itself. [docs\\RICH_PRESENCE.txt](RICH_PRESENCE) has the card, the one-time Discord setup, and what is not done yet. The website's own live server table (7A) reuses this feature's map-name-as-image-key convention for its own thumbnails, rather than inventing a second one.
+## 10. DISCORD PRESENCE
 
-- JOINING WITHOUT A FORWARDED PORT (P2P)
------------------------------------------- Everything above needs the host's UDP port to be reachable: a forwarded port, a LAN, or a server on the internet. The P2P join path is for the host who cannot or does not want to forward one. [docs\\P2P_JOIN.txt](P2P_JOIN) is the guide; this section is how it sits beside the rest.
+The game shows your session on Discord as Rich Presence: the map, the players, and the siege progress. It is on by default. ts_richpresence 0 turns it off, and the engine sends the card itself. [docs\\RICH_PRESENCE.txt](RICH_PRESENCE) has the card, the one-time Discord setup, and what is not done yet. The website's own live server table (7A) reuses this feature's map-name-as-image-key convention for its own thumbnails, rather than inventing a second one.
 
-- A friend joins with an invite code from the host (h9_p2p_join.bat &lt;code&gt;) through a RELAY: a small service anybody can run from the repository's p2p\ folder ([docs\\P2P_HOSTING.txt](P2P_HOSTING)), or the one havoc9.org runs. The friend's game connects to a loopback address on the friend's own PC; a helper program carries the game's packets to the relay, and the host's helper carries them on to the host's game. Nothing on either router changes.
+## 11. JOINING WITHOUT A FORWARDED PORT (P2P)
+
+Everything above needs the host's UDP port to be reachable: a forwarded port, a LAN, or a server on the internet. The P2P join path is for the host who cannot or does not want to forward one. [docs\\P2P_JOIN.txt](P2P_JOIN) is the guide; this section is how it sits beside the rest.
+
+- A friend joins with an invite code from the host (h9_p2p_join.bat &lt;code&gt;) through a RELAY: a small service anybody can run from the repository's p2p\\ folder ([docs\\P2P_HOSTING.txt](P2P_HOSTING)), or the one havoc9.org runs. The friend's game connects to a loopback address on the friend's own PC; a helper program carries the game's packets to the relay, and the host's helper carries them on to the host's game. Nothing on either router changes.
 - Nothing is added to the engine. The helper is Node.js 20 or newer (a prototype helper; a native one, or the same logic in the engine, is the follow-up), and the plugin h9_p2p.amxx is the host's panel. Every part has a switch, and h9_p2p 0 (the stock value) leaves all of it off.
 - A game on the path can be listed. With h9_p2p_public 1 the relay shows it on its public list ("P2P games" on havoc9.org/servers): name, map, players, password yes or no, never an address; anybody may ask the relay for a one-use, relay-only invite to it. The game's own server browser (Find Servers, the Internet tab) does not show it in this version: that browser asks each listed address a plain question (section 1) and joins with a plain connect, and a game on the relay has no address of its own to give. The public list is on the website only. A later step, public relay ports, could change that; [docs\\P2P_HOSTING.txt](P2P_HOSTING), "WHAT THE IN-GAME BROWSER NEEDS", says what it takes.
-What the engine already has, and why this does not use it. The engine has a NAT bypass of its own: sv_nat 1 on a server and cl_nat 1 on a client (engine\server\sv_main.c, engine\client\cl_main.c and engine\common\masterlist.c in the FWGS source). A server with sv_nat 1 heartbeats to every UDP master, and when a master passes it a client's address it answers that client, which opens the server's NAT toward the client. It needs a UDP master that speaks Xash's heartbeat and scan protocol (H9's list is an HTTP list, section 1); it works through a cone NAT only (a symmetric NAT or a carrier NAT fails: there is no relay); it has no token (the address is in the public list and sv_password is the only gate) and no privacy. The P2P path keeps its idea, that a rendezvous tells the host to open toward a friend, and adds what it lacks: an invite that works once, a relay for the NATs a punch cannot cross, and relay-only paths in which neither side learns the other's address. sv_nat and cl_nat stay as they are; nothing here sets them.
+
+What the engine already has, and why this does not use it. The engine has a NAT bypass of its own: sv_nat 1 on a server and cl_nat 1 on a client (engine\\server\\sv_main.c, engine\\client\\cl_main.c and engine\\common\\masterlist.c in the FWGS source). A server with sv_nat 1 heartbeats to every UDP master, and when a master passes it a client's address it answers that client, which opens the server's NAT toward the client. It needs a UDP master that speaks Xash's heartbeat and scan protocol (H9's list is an HTTP list, section 1); it works through a cone NAT only (a symmetric NAT or a carrier NAT fails: there is no relay); it has no token (the address is in the public list and sv_password is the only gate) and no privacy. The P2P path keeps its idea, that a rendezvous tells the host to open toward a friend, and adds what it lacks: an invite that works once, a relay for the NATs a punch cannot cross, and relay-only paths in which neither side learns the other's address. sv_nat and cl_nat stay as they are; nothing here sets them.

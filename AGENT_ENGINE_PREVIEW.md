@@ -2,12 +2,12 @@
 
 For agents (and the owner) who need a short video of something running in the engine: gore, a new weapon, bots doing something. Make one ONLY when the owner asks for it. The normal rule is: build, install, the owner tests in game.
 
-Everything below runs from D:\temp\ships. Nothing here is in the repository; this file describes the tools there.
+Everything below runs from D:\\temp\\ships. Nothing here is in the repository; this file describes the tools there.
 
 ## 1. THE RULES THAT MAKE IT SAFE
 
 - Never launch or kill the owner's game. The scripts stop at once if "HAVOC 9.exe" is already running.
-- One heavy job at a time. Start every recording through D:\temp\ships\heavy.ps1 with -Game (it takes HEAVY-JOB.lock and waits for builds, server boots and other tests to finish). It is the one heavy-job lock that builds and map builds take too: H9_HEAVY_LOCK if set, else D:\temp\HEAVY-JOB.lock on a PC with a D: drive ([docs\\BUILDING.txt](BUILDING), 10).
+- One heavy job at a time. Start every recording through D:\\temp\\ships\\heavy.ps1 with -Game (it takes HEAVY-JOB.lock and waits for builds, server boots and other tests to finish). It is the one heavy-job lock that builds and map builds take too: H9_HEAVY_LOCK if set, else D:\\temp\\HEAVY-JOB.lock on a PC with a D: drive ([docs\\BUILDING.txt](BUILDING), 10).
 
 ```text
        $env:TEMP='D:\temp\tmp'; $env:TMP='D:\temp\tmp'
@@ -15,9 +15,8 @@ Everything below runs from D:\temp\ships. Nothing here is in the repository; thi
             -Arguments "engine_clip.py" -Log D:\temp\ships\engine_clip.log -Game
 ```
 
-* TEMP and TMP on D:\temp\tmp for the game, ffmpeg and anything else. C: is nearly full.
-
-- The window must not take the owner's mouse or keyboard. hiveport\run_gif.ps1 starts the game with -windowed 1280x720, +m_ignore 1 (the engine never grabs or hides the cursor), moves the window off the desktop (x 9000) without activating it, gives focus back if the game takes it, and logs an INPUTCHECK line every few seconds (cursor clip, foreground).
+- TEMP and TMP on D:\\temp\\tmp for the game, ffmpeg and anything else. C: is nearly full.
+- The window must not take the owner's mouse or keyboard. hiveport\\run_gif.ps1 starts the game with -windowed 1280x720, +m_ignore 1 (the engine never grabs or hides the cursor), moves the window off the desktop (x 9000) without activating it, gives focus back if the game takes it, and logs an INPUTCHECK line every few seconds (cursor clip, foreground).
 - The rig must not reach havoc9.org. It uses a private copy of the game (below), and the script comments out every network plugin in plugins.ini for the run: h9_presence, h9_community, h9_motd, h9_compete, h9_link, h9_rank, h9_radio, h9_p2p, ts_advertise, h9_msgstats, h9_idlisten, h9_weather. A rig dedicated server (rigG) also runs arp_h9_central 0.
 - Only the game's own sound is recorded (SDL's disk audio driver writes a file). Nothing else from the PC.
 
@@ -28,7 +27,7 @@ Everything below runs from D:\temp\ships. Nothing here is in the repository; thi
  D:\temp\ships\rigG              Private dedicated server copy, when a test needs a separate server.
 ```
 
-D:\temp\ships\hiveport\run_gif.ps1
+D:\\temp\\ships\\hiveport\\run_gif.ps1
 
 ```text
                                  Runs rig\game with one script: run_gif.ps1 -Cfg <name>.cfg -Timeout <seconds> [-Keys ...].
@@ -36,7 +35,7 @@ D:\temp\ships\hiveport\run_gif.ps1
                                  while not responding).
 ```
 
-D:\temp\ships\amxx\h9t_cam.sma  Test plugin (h9t_cam.amxx), copied into the rig for the run and removed after:
+D:\\temp\\ships\\amxx\\h9t_cam.sma  Test plugin (h9t_cam.amxx), copied into the rig for the run and removed after:
 
 ```text
      h9t_cam x y z yaw pitch     puts player 1 (the camera) there, frozen, invisible; "h9t_cam off" gives him back.
@@ -51,7 +50,7 @@ D:\temp\ships\amxx\h9t_cam.sma  Test plugin (h9t_cam.amxx), copied into the rig 
 
 ## 3. HOW A RECORDING RUNS (engine_clip.py)
 
-a. OVERLAY. The files under test are copied from the git copy's H9XASH over rig\game: engine DLLs, mp.dll, client.dll,
+a. OVERLAY. The files under test are copied from the git copy's H9XASH over rig\\game: engine DLLs, mp.dll, client.dll,
 
 ```text
     metamod and its plugins.ini, rcbot_mm.dll, the AMXX plugins/modules/configs, the map's configs\arp\maps\<map> ini files,
@@ -59,7 +58,7 @@ a. OVERLAY. The files under test are copied from the git copy's H9XASH over rig\
     so the rig is the same after the run whether it worked or not. h9t_cam.amxx is added to plugins.ini the same way.
 ```
 
-b. THE MAIN SCRIPT (ts\h9clip.cfg). Settings first (sv_lan 1, volume, no music, no HUD, no crosshair, no view model, the
+b. THE MAIN SCRIPT (ts\\h9clip.cfg). Settings first (sv_lan 1, volume, no music, no HUD, no crosshair, no view model, the
 
 ```text
     cvars under test), then "map <name>". Every command after "map" waits in the command buffer until the load is over,
@@ -71,7 +70,7 @@ b. THE MAIN SCRIPT (ts\h9clip.cfg). Settings first (sv_lan 1, volume, no music, 
     Do not count on fixed "wait" lines for the bots: they join late and at different times. h9t_ready waits for them.
 ```
 
-c. THE SHOTS SCRIPT (ts\h9clipshots.cfg), run by h9t_ready: h9t_gather the two teams in front of the camera, spawn what
+c. THE SHOTS SCRIPT (ts\\h9clipshots.cfg), run by h9t_ready: h9t_gather the two teams in front of the camera, spawn what
 
 ```text
     the test needs (msscript_soldier ...), "echo CLIP_START", then 340 x ("wait 2", "screenshot scrshots/clip/f_NNN.bmp"),
@@ -122,9 +121,9 @@ The fight point is about 300 units in front of the camera, on the floor (use a s
 - The sound a second or more off: aligned by the file's creation time. Fixed by aligning to the end (section 4).
 - A dark street: scout first (section 5).
 - Fake clients never see client_cmd, so only player 1 (the real rig client) can run h9t_ready's exec.
-- Bash heredocs halve backslashes (\\n becomes a newline, \a a bell byte). Write these scripts with the Write tool, and build Windows paths with chr(92) inside Python.
-- Screenshots are BMP and big (2.7 MB each at 1280x720). Delete scrshots\clip after the mp4 is made if space is short.
-- The game's log is rig\game\engine.log (run_gif.ps1 follows it); CLIP_START / CLIP_DONE mark the recorded span.
+- Bash heredocs halve backslashes (\\\\n becomes a newline, \\a a bell byte). Write these scripts with the Write tool, and build Windows paths with chr(92) inside Python.
+- Screenshots are BMP and big (2.7 MB each at 1280x720). Delete scrshots\\clip after the mp4 is made if space is short.
+- The game's log is rig\\game\\engine.log (run_gif.ps1 follows it); CLIP_START / CLIP_DONE mark the recorded span.
 
 ## 7. AFTER THE RUN
 

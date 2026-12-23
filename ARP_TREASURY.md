@@ -20,7 +20,7 @@ Not taxed: a heal, a cure, an implant, a ship, the pay-off of a bounty, a robber
 
 ## 2. FOR OFFICERS: THE CONSOLE
 
-Each town has one console (models\arp\treasury.mdl, in the skin of the town's holder): in Alexandria the Lord Minister's throne room, in Paradise City and Xenon City the spots of siege.ini. Press E on it. Only the officers of the side or faction that holds the town may use it, the same people who may take a property back with /seize ([docs\\ARP_SIEGE.txt](ARP_SIEGE), 6): an officer of the Republic or the Insurrection (an officer line of ranks.ini), a Proletarian who has claimed the town, the leader of a player-made faction and its ranks with the town right (FACTION_TOWN). Anybody else reads "Only the officers of the Middle Sea Republic, who hold Paradise City, can open the treasury." While the town is in siege the console is shut.
+Each town has one console (models\\arp\\treasury.mdl, in the skin of the town's holder): in Alexandria the Lord Minister's throne room, in Paradise City and Xenon City the spots of siege.ini. Press E on it. Only the officers of the side or faction that holds the town may use it, the same people who may take a property back with /seize ([docs\\ARP_SIEGE.txt](ARP_SIEGE), 6): an officer of the Republic or the Insurrection (an officer line of ranks.ini), a Proletarian who has claimed the town, the leader of a player-made faction and its ranks with the town right (FACTION_TOWN). Anybody else reads "Only the officers of the Middle Sea Republic, who hold Paradise City, can open the treasury." While the town is in siege the console is shut.
 
 THE MENU. The balance (the console's screen shows none: the menu is the only place), the holder, the capital and the rates, then:
 
@@ -43,7 +43,7 @@ THE CAPITAL is one town the holder holds. A holder that loses its capital in a s
 
 ## 3. THE TAXES
 
-Every tax is a whole number of credits, rounded half up: 5 percent of $10 is $1, of $9 is $0, of $30 is $2 (h9_tax_of, include\ApolloRP_H9Treasury.inc). tools\treasury-tax.mjs checks the sums.
+Every tax is a whole number of credits, rounded half up: 5 percent of $10 is $1, of $9 is $0, of $30 is $2 (h9_tax_of, include\\ApolloRP_H9Treasury.inc). tools\\treasury-tax.mjs checks the sums.
 
 ```text
    SALES   on top of a salesman's price (ARP_NPCs: the shop, the doctor's items, the gun shop's guns and licences, Fill Ammo; ARP_H9Ships: the Dock Master's
@@ -88,7 +88,7 @@ A withdrawal is one statement that takes the sum only while the balance holds it
 
 ## 6. FOR OTHER PLUGINS
 
-include\ApolloRP_H9Treasury.inc has stocks for all of it (callfunc, so a plugin needs neither ARP_H9Treasury nor ARP_Siege to load): h9_tax_of, h9_town_officer, h9_holder_name, h9_treasury_sales (a salesman's per cent and town), h9_treasury_credit (a tax paid: to the town), h9_treasury_pay_tax, h9_treasury_rate, h9_treasury_town_name, h9_treasury_rates_menu, h9_treasury_officer. ARP_PropertyTax answers H9Tax_Balance, H9Tax_Debit, H9Tax_Credit, H9Tax_Log and H9Tax_Table; ARP_H9Factions answers H9Factions_Treasury (into or out of a faction's bank) and H9Factions_Bank. The include says what each answers.
+include\\ApolloRP_H9Treasury.inc has stocks for all of it (callfunc, so a plugin needs neither ARP_H9Treasury nor ARP_Siege to load): h9_tax_of, h9_town_officer, h9_holder_name, h9_treasury_sales (a salesman's per cent and town), h9_treasury_credit (a tax paid: to the town), h9_treasury_pay_tax, h9_treasury_rate, h9_treasury_town_name, h9_treasury_rates_menu, h9_treasury_officer. ARP_PropertyTax answers H9Tax_Balance, H9Tax_Debit, H9Tax_Credit, H9Tax_Log and H9Tax_Table; ARP_H9Factions answers H9Factions_Treasury (into or out of a faction's bank) and H9Factions_Bank. The include says what each answers.
 
 ## 7. FILES
 
@@ -105,11 +105,11 @@ include\ApolloRP_H9Treasury.inc has stocks for all of it (callfunc, so a plugin 
 
 ## 8. WHAT TO LOOK AT IN A GAME
 
-- An officer of the Republic in Paradise City presses E on its console: the menu, its balance and rates. A cadet presses E: refused, with the holder's name.
-- Deposit $1000: the bank goes down, the balance up, the Ledger has the line. Withdraw all: the reverse. arp_h9_tax_towns shows the same balance.
-- Buy a GLOCK-18 at Gear Guys: $1050 at 5 percent; the balance of Paradise City goes up $50. Sell 12 iron ore to the Mineral Trader: $456.
-- Tax rates: set Sales tax to 10. The gun shop now says 10% tax; Alexandria's salesmen too while the Republic holds it. Set 99: refused (0-25).
-- Make this our capital, wait for a payday: one chat line names the pay, the tax and the town; the capital's balance went up. No capital: no tax. A member of a faction that holds a town, in a job of the Republic: the faction's rate, to the faction's capital. /faction shows "Pay tax 5% to ...".
-- Pay a bonus with two members on: each bank goes up, the treasury down by both.
-- A player-made faction that holds a town: its leader moves $1000 into the faction's bank and back.
-- Start a siege of the town: the console says it is shut. The Insurrection takes it: the console's skin changes, its officers open it, the rates are theirs.
+1. An officer of the Republic in Paradise City presses E on its console: the menu, its balance and rates. A cadet presses E: refused, with the holder's name.
+2. Deposit $1000: the bank goes down, the balance up, the Ledger has the line. Withdraw all: the reverse. arp_h9_tax_towns shows the same balance.
+3. Buy a GLOCK-18 at Gear Guys: $1050 at 5 percent; the balance of Paradise City goes up $50. Sell 12 iron ore to the Mineral Trader: $456.
+4. Tax rates: set Sales tax to 10. The gun shop now says 10% tax; Alexandria's salesmen too while the Republic holds it. Set 99: refused (0-25).
+5. Make this our capital, wait for a payday: one chat line names the pay, the tax and the town; the capital's balance went up. No capital: no tax. A member of a faction that holds a town, in a job of the Republic: the faction's rate, to the faction's capital. /faction shows "Pay tax 5% to ...".
+6. Pay a bonus with two members on: each bank goes up, the treasury down by both.
+7. A player-made faction that holds a town: its leader moves $1000 into the faction's bank and back.
+8. Start a siege of the town: the console says it is shut. The Insurrection takes it: the console's skin changes, its officers open it, the rates are theirs.

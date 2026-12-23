@@ -1,4 +1,6 @@
-=============================================================================== TS MATCH MODE -- MAP ENTITIES What a map must name, what each thing is for, in build order ===============================================================================
+# TS MATCH MODE -- MAP ENTITIES
+
+What a map must name, what each thing is for, in build order
 
 Companion to [COMMANDS.txt](COMMANDS). No custom entity classes are required anywhere: everything below is a STOCK Half-Life / The Specialists entity whose TARGETNAME carries the meaning -- and in one place a spawnflag. Names match case-insensitively, but always as a WHOLE name.
 
@@ -27,7 +29,7 @@ A map can also say what weather it has ([WEATHER.txt](WEATHER), 2 and 3):
 
 The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj, amx_tsm_siege) are documented in [COMMANDS.txt](COMMANDS).
 
------------------------------------------------------------------------------- THE QUICK LIST -- everything to name in a map, in build order ------------------------------------------------------------------------------
+## THE QUICK LIST -- everything to name in a map, in build order
 
 ```text
    THE HEADLINE ANSWER DIRECTLY: the Breacher plants the SATCHEL on
@@ -71,10 +73,7 @@ The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj,
      needs a map change. Only the section 4 cfg lists are re-read live.
 ```
 
-===============================================================================
-
-- SIEGE OBJECTIVES  --  targetname  tsm_obj_1 .. tsm_obj_9
-===============================================================================
+## 1. SIEGE OBJECTIVES  --  targetname  tsm_obj_1 .. tsm_obj_9
 
 ```text
   WHAT IT IS FOR: the round's spine. The attacking side (tsm_obj_team, default
@@ -162,10 +161,7 @@ The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj,
     spectacle on whatever its target fires instead.
 ```
 
-===============================================================================
-
-- OBJECTIVE RESET RELAYS  --  targetname  tsm_obj_N_reset
-===============================================================================
+## 2. OBJECTIVE RESET RELAYS  --  targetname  tsm_obj_N_reset
 
 ```text
   WHAT IT IS FOR: putting your map's own scenery back to how round 1 found it.
@@ -189,10 +185,7 @@ The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj,
   what the MAP's own explosion -- the target key -- demolished.
 ```
 
-===============================================================================
-
-- ENGINEER-ONLY DOORS  --  targetname  tsm_eng_door
-===============================================================================
+## 3. ENGINEER-ONLY DOORS  --  targetname  tsm_eng_door
 
 ```text
   WHAT IT IS FOR: a door exactly one class of exactly one side can open --
@@ -225,10 +218,7 @@ The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj,
   then open to whoever walks up.
 ```
 
-===============================================================================
-
-- BREACHER DOORS
-===============================================================================
+## 4. BREACHER DOORS
 
 ```text
   WHAT IT IS FOR: doors to be broken, not opened. A Breacher holding +USE
@@ -278,10 +268,7 @@ The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj,
   doorway, including paired double doors that each target the other.
 ```
 
-===============================================================================
-
-- WHAT THE PLUGIN PLAYS WITH NO ENTITY AT ALL
-===============================================================================
+## 5. WHAT THE PLUGIN PLAYS WITH NO ENTITY AT ALL
 
 ```text
   Nothing below needs a trigger, a relay or a name -- a map that declares
@@ -299,10 +286,7 @@ The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj,
     - THE AMBIENT MUSIC QUEUE (ts\sound\music; tsm_music per player).
 ```
 
-===============================================================================
-
-- TESTING -- FOR THE MAPPER
-===============================================================================
+## 6. TESTING -- FOR THE MAPPER
 
 ```text
    amx_tsm_obj            -- how many objectives the map has and their state
@@ -320,10 +304,11 @@ The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj,
    amx_tsm_siege_reset    -- everything back to zero
 ```
 
-===============================================================================
+## 7. APOLLO RP: THE PLACES OF A TOWN'S SIEGE  --  targetname  siege_attack_&lt;town&gt;
 
-- APOLLO RP: THE PLACES OF A TOWN'S SIEGE  --  targetname  siege_attack_&lt;town&gt; and  siege_defend_&lt;town&gt;
-===============================================================================
+```text
+     and  siege_defend_<town>
+```
 
 ```text
   On a roleplay map with towns (siege.ini) the bots of a siege appear at places

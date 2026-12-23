@@ -1,6 +1,6 @@
 # AIR AND AIRLOCKS
 
-ARP_H9Air.sma, arp_h9_air. Rooms where there is air on a vacuum map, and airlocks that cycle, on any map that has configs\arp\maps\&lt;map&gt;\air.ini, and inside ships (and anything else marked in a map) on a vacuum map.
+ARP_H9Air.sma, arp_h9_air. Rooms where there is air on a vacuum map, and airlocks that cycle, on any map that has configs\\arp\\maps\\&lt;map&gt;\\air.ini, and inside ships (and anything else marked in a map) on a vacuum map.
 
 ```text
   1. For players       2. For mappers: air.ini       3. For SMAK-built maps       3b. Ships: marks in the map       4. Settings
@@ -19,7 +19,7 @@ ARP_H9Air.sma, arp_h9_air. Rooms where there is air on a vacuum map, and airlock
 
 ## 2. FOR MAPPERS: air.ini
 
-configs\arp\maps\&lt;map&gt;\air.ini. Lines that start with ; # or // are notes.
+configs\\arp\\maps\\&lt;map&gt;\\air.ini. Lines that start with ; # or // are notes.
 
 ```text
    [room]                           a part of the map that always has air; as many [room] sections as you like
@@ -38,7 +38,7 @@ THE DOORS. Give each leaf spawnflags 32 (toggle) and wait -1, and name it by NET
 
 ## 3. FOR SMAK-BUILT MAPS
 
-export-map\airlock.mjs makes an airlock: its two doors of two leaves each, the lights, a pump, a pipe and a vent, signs by the doors if the map has them, and its [lock] section; airIni() writes the whole air.ini. The walls round it, with a doorway for each door, are the map's own.
+export-map\\airlock.mjs makes an airlock: its two doors of two leaves each, the lights, a pump, a pipe and a vent, signs by the doors if the map has them, and its [lock] section; airIni() writes the whole air.ini. The walls round it, with a doorway for each door, are the map's own.
 
 ```text
    import { airlock, airIni } from "../airlock.mjs";
@@ -48,7 +48,7 @@ export-map\airlock.mjs makes an airlock: its two doors of two leaves each, the l
    writeFileSync("air.ini", airIni({ map, rooms: [[x0, y0, z0, x1, y1, z1]], locks: [lock] }));
 ```
 
-export-map\adv_space_asteroid\build.mjs uses it for the station's two locks and writes out\air.ini.
+export-map\\adv_space_asteroid\\build.mjs uses it for the station's two locks and writes out\\air.ini.
 
 ## 3b. SHIPS: MARKS IN THE MAP
 
@@ -63,11 +63,11 @@ What is not always in the same place cannot be in air.ini: a ship lands in a bay
 
 Marks count on vacuum maps only. Elsewhere a ship's doors are plain doors, and nothing cycles. On a vacuum map a marked airlock's doors are made to stay where they are put (spawnflags 32), and the lock starts from where they stand. A ship's door is shut at its ship's origin (reTS places it there and moves it with the ship), a map's door at 0 0 0. The plugin hides every mark; give them rendermode 2 and renderamt 0 as well, so that they are never seen without it. A mark that goes (the ship takes off) takes its lock with it; a mark with h9_when docked is there only while the ship stands in a bay. reTS places a ship's entities again at every touchdown and take-off, each time with only those of its state (no h9_when: parked, in a bay or not; docked; sealed: away from a bay, and in flight; flight: in flight only). So a room needs a copy with h9_when flight to have air while the ship flies, and a lock should be h9_when docked: away from a bay there is nowhere to go, and its room is a room with air (h9_when sealed). The plugin tags a mark it made a lock of (pev_iuser3), so that a mark placed again on the same entity number makes a new lock. A cheap mark: two small cubes in opposite corners of the room, a unit off its walls. The entity's bounds are the room; it adds almost no faces.
 
-The cargo ship (export-map\h9_tsrp_cargoship\ship.mjs) has seven ship_h9_air rooms (every room but the two locks; each with its flight copy) and, while it is docked, two locks: ship_lock_h9_airlock (doors ship_lock_outer, the hull door airlock_outer, and ship_lock_inner) and ship_stern_h9_airlock (ship_stern_outer, the stern door to the pad, and ship_stern_inner, the door at the end of the way out). Away from a bay the starboard lock is the room ship_lock_h9_air, its outer door shut (named airlock_outer, it opens to no touch), and nothing cycles. It has no lights: a sprite spawned with a ship that lands in a running game must already be loaded, and glow04 may not be.
+The cargo ship (export-map\\h9_tsrp_cargoship\\ship.mjs) has seven ship_h9_air rooms (every room but the two locks; each with its flight copy) and, while it is docked, two locks: ship_lock_h9_airlock (doors ship_lock_outer, the hull door airlock_outer, and ship_lock_inner) and ship_stern_h9_airlock (ship_stern_outer, the stern door to the pad, and ship_stern_inner, the door at the end of the way out). Away from a bay the starboard lock is the room ship_lock_h9_air, its outer door shut (named airlock_outer, it opens to no touch), and nothing cycles. It has no lights: a sprite spawned with a ship that lands in a running game must already be loaded, and glow04 may not be.
 
 ## 4. SETTINGS
 
-configs\arp\arp.cfg:
+configs\\arp\\arp.cfg:
 
 ```text
    arp_h9_air          1    the switch (the plugin's own default is 0): 0 no air anywhere on a vacuum map, and the locks' doors are plain doors

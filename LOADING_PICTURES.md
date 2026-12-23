@@ -4,7 +4,7 @@ While a map loads, the game shows a picture of it behind the progress panel. Giv
 
 ## 1. THE SHORT WAY
 
-- Make a PNG, 1920 x 1080.
+1. Make a PNG, 1920 x 1080.
 
 ```text
   2. Name it after the map:   mymap.bsp  ->  mymap.png
@@ -56,11 +56,11 @@ The file itself: a plain PNG with 8 bits a colour, NOT interlaced ("Adam7"). JPG
   screenshot                  writes ts\scrshots\mymap_shot0000.png
 ```
 
-Then nohud 0 and r_drawviewmodel 1. With the game at 1920 x 1080 the file already has the best size: rename it to mymap.png and move it to ts\gfx\h9maps.
+Then nohud 0 and r_drawviewmodel 1. With the game at 1920 x 1080 the file already has the best size: rename it to mymap.png and move it to ts\\gfx\\h9maps.
 
 ## 5. THE TITLE IN THE PANEL
 
-The map's title is its worldspawn's "message" key, or its line in ts\maptitles.txt. See THE TITLE AND THE LOADING PICTURE in [docs\\GAME_MODES.txt](GAME_MODES).
+The map's title is its worldspawn's "message" key, or its line in ts\\maptitles.txt. See THE TITLE AND THE LOADING PICTURE in [docs\\GAME_MODES.txt](GAME_MODES).
 
 ## 6. WHO SEES IT
 

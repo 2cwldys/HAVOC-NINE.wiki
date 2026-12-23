@@ -1,4 +1,4 @@
-=============================================================================== SETTING UP HAVOC9.ORG -- from nothing to a live site, step by step ===============================================================================
+# SETTING UP HAVOC9.ORG -- from nothing to a live site, step by step
 
 This is the whole walk from an empty server to https://havoc9.org/ answering, in the order to do it. It keeps to the decisions and the checks. The build and the scripts are explained in [docs\\WEBSITE.txt](WEBSITE), which this file points to instead of repeating; the package carries the long, step-by-step procedure for each kind of server (README-VPS.txt, README-WINDOWS.txt).
 
@@ -22,10 +22,10 @@ CONTENTS
    11. A security checklist
 ```
 
-- BEFORE YOU START
---------------------------------------------------------------------------- YOU NEED
+## 1. BEFORE YOU START
 
 ```text
+   YOU NEED
      * The domain havoc9.org and the right to edit its DNS records
        (section 2).
      * A server you have full control of, with a public IPv4 address (IPv6
@@ -79,10 +79,14 @@ CONTENTS
        Encrypt, Caddy, WinSW, Python.
 ```
 
-- THE DOMAIN
---------------------------------------------------------------------------- REGISTER IT. Buy havoc9.org at a registrar you trust, or confirm you hold it. On the registrar's account turn on two-factor sign-in, auto-renew and the domain lock: whoever controls the registrar controls the site's address.
+## 2. THE DOMAIN
 
 ```text
+   REGISTER IT. Buy havoc9.org at a registrar you trust, or confirm you hold
+   it. On the registrar's account turn on two-factor sign-in, auto-renew and
+   the domain lock: whoever controls the registrar controls the site's
+   address.
+
    POINT IT AT THE SERVER. In the registrar's DNS page (or the DNS host you
    use), for havoc9.org:
      A      havoc9.org        <the server's IPv4 address>
@@ -105,10 +109,14 @@ CONTENTS
    setup with --no-tls and again, plainly, afterwards.
 ```
 
-- THE SERVER'S FIRST HOUR
---------------------------------------------------------------------------- These steps keep the server itself safe; do them before the site goes on. The setup script (section 5) adds its own parts and says which. In the commands, &lt;address&gt; is the server's IPv4 address and &lt;you&gt; the user name you choose.
+## 3. THE SERVER'S FIRST HOUR
 
 ```text
+   These steps keep the server itself safe; do them before the site goes on.
+   The setup script (section 5) adds its own parts and says which. In the
+   commands, <address> is the server's IPv4 address and <you> the user name
+   you choose.
+
    LINUX
    1. Sign in as root with the key the provider put on the server (if it
       gave a password instead, put your key on first, as README-VPS.txt
@@ -180,10 +188,12 @@ CONTENTS
       needs both.
 ```
 
-- BUILD THE HOST PACKAGE HERE, AND COPY IT OVER
---------------------------------------------------------------------------- On the build PC, in the repository's folder. [docs\\WEBSITE.txt](WEBSITE) section 4 has every option, what is inside the package and what stops the run.
+## 4. BUILD THE HOST PACKAGE HERE, AND COPY IT OVER
 
 ```text
+   On the build PC, in the repository's folder. docs\WEBSITE.txt section 4
+   has every option, what is inside the package and what stops the run.
+
        git lfs install
        git lfs pull
        make-vps-package.cmd -Target linux            (or -Target windows)
@@ -217,10 +227,13 @@ CONTENTS
    C:\setup).
 ```
 
-- RUN THE SETUP, AND CHECK THE SITE ANSWERS
---------------------------------------------------------------------------- [docs\\WEBSITE.txt](WEBSITE) section 5 says what each setup script does and which ports it opens; README-VPS.txt and README-WINDOWS.txt are the full procedure. Both scripts are safe to run again at any time.
+## 5. RUN THE SETUP, AND CHECK THE SITE ANSWERS
 
 ```text
+   docs\WEBSITE.txt section 5 says what each setup script does and which
+   ports it opens; README-VPS.txt and README-WINDOWS.txt are the full
+   procedure. Both scripts are safe to run again at any time.
+
    LINUX. On the server, in your home folder:
 
        sudo apt-get install -y unzip
@@ -270,13 +283,22 @@ CONTENTS
    -n 100 on Linux; C:\havoc9\logs on Windows).
 ```
 
-- FIRST SIGN-IN: THE FIRST ADMIN
---------------------------------------------------------------------------- The site starts with no accounts and no admin. You make the first admin in two steps, the second of which only works on the server itself.
-
-- Open https://havoc9.org/ and choose CREATE ACCOUNT. Pick the username you want to be known by (3 to 20 letters, digits, dots, dashes and underscores; names that look like staff -- admin, moderator, staff, official, havoc9 and the like -- are refused for everyone) and a long password that you use nowhere else: at least 10 characters, made and kept by a password manager.
-- Make that account an admin with the admin command, as the service's own user. Linux:
+## 6. FIRST SIGN-IN: THE FIRST ADMIN
 
 ```text
+   The site starts with no accounts and no admin. You make the first admin
+   in two steps, the second of which only works on the server itself.
+
+   1. Open https://havoc9.org/ and choose CREATE ACCOUNT. Pick the username
+      you want to be known by (3 to 20 letters, digits, dots, dashes and
+      underscores; names that look like staff -- admin, moderator, staff,
+      official, havoc9 and the like -- are refused for everyone) and a long
+      password that you use nowhere else: at least 10 characters, made and
+      kept by a password manager.
+
+   2. Make that account an admin with the admin command, as the service's
+      own user. Linux:
+
           A="sudo -u h9web /usr/bin/node /opt/h9web/bin/h9web-admin.js"
           $A --config /etc/h9web/config.json set-role <your username> admin
 
@@ -305,10 +327,14 @@ CONTENTS
    panel (section 12).
 ```
 
-- SECRETS: WHAT EACH IS FOR, WHERE IT LIVES, HOW TO KEEP IT
---------------------------------------------------------------------------- The site's secrets are made, or typed, on the server and stay there. None is in the package, the repository or this file. NEVER paste one into the repository, a chat, a screenshot or an issue. One that has been is leaked: section 11 says what to do.
+## 7. SECRETS: WHAT EACH IS FOR, WHERE IT LIVES, HOW TO KEEP IT
 
 ```text
+   The site's secrets are made, or typed, on the server and stay there. None
+   is in the package, the repository or this file. NEVER paste one into the
+   repository, a chat, a screenshot or an issue. One that has been is leaked:
+   section 11 says what to do.
+
    The paths below are Linux's. On Windows read C:\havoc9\data\h9web\ for
    /var/lib/h9web/, C:\havoc9\etc\ for /etc/h9web/ and
    C:\havoc9\data\serverlist\ for /var/lib/h9-serverlist/; the setup script
@@ -382,12 +408,18 @@ CONTENTS
    next to the data.
 ```
 
-- GAME SERVERS
---------------------------------------------------------------------------- A game server meets the site in three places. Setting up the game server itself is in its own docs ([docs\\NETWORKING.txt](NETWORKING), [docs\\H9_PRESENCE.txt](H9_PRESENCE) section 4).
-
-- THE SITE'S LIST: servers.json. /etc/h9web/servers.json (Windows: C:\havoc9\etc\servers.json) lists the H9 servers the web client may join through the relay and the SERVERS page shows. Edit it as root; the site reads it again within 2 seconds, with no restart:
+## 8. GAME SERVERS
 
 ```text
+   A game server meets the site in three places. Setting up the game server
+   itself is in its own docs (docs\NETWORKING.txt, docs\H9_PRESENCE.txt
+   section 4).
+
+   1. THE SITE'S LIST: servers.json. /etc/h9web/servers.json (Windows:
+      C:\havoc9\etc\servers.json) lists the H9 servers the web client may
+      join through the relay and the SERVERS page shows. Edit it as root;
+      the site reads it again within 2 seconds, with no restart:
+
           { "servers": [
               { "name": "HAVOC 9", "address": "<server-ip>:27015" } ] }
 
@@ -441,13 +473,21 @@ CONTENTS
    own PC, at 127.0.0.1 or localhost; leave it empty on every real install.
 ```
 
-- THE WEB CLIENT AND THE DOWNLOADS
---------------------------------------------------------------------------- THE WEB CLIENT. PLAY on the site runs the game in the browser. Its files (about 1.2 GB) are a package of their own, not part of the host package; without them PLAY says the client is in preparation and everything else works. [docs\\WEBSITE.txt](WEBSITE) section 7 is the guide. In short:
-
-- On the build PC: build-webclient.cmd. The first run fetches about 820 MB and takes about 10 minutes; later runs rebuild only what changed. It leaves webclient-build\stage\.
-- Put the stage on the server. Windows: copy webclient-build\stage over, then
+## 9. THE WEB CLIENT AND THE DOWNLOADS
 
 ```text
+   THE WEB CLIENT. PLAY on the site runs the game in the browser. Its files
+   (about 1.2 GB) are a package of their own, not part of the host package;
+   without them PLAY says the client is in preparation and everything else
+   works. docs\WEBSITE.txt section 7 is the guide. In short:
+
+   1. On the build PC: build-webclient.cmd. The first run fetches about
+      820 MB and takes about 10 minutes; later runs rebuild only what
+      changed. It leaves webclient-build\stage\.
+
+   2. Put the stage on the server. Windows: copy webclient-build\stage over,
+      then
+
           .\setup.ps1 -WebClientStage C:\setup\stage
 
       Linux: from a clone of the repository made on the server, or from the
@@ -506,10 +546,17 @@ CONTENTS
    updater is served; they are not the index.
 ```
 
-- RUNNING IT DAY TO DAY
---------------------------------------------------------------------------- BACKUPS. They run by themselves, once a day: on Linux the h9web-backup timer, into /var/lib/h9web/backups; on Windows the task "havoc9 h9web backup" at 03:30, into C:\havoc9\data\h9web\backups. The newest 14 are kept. Copies that leave the server are encrypted: make the passphrase file once (12 characters or more, on one line, and kept offline too), then run the setup script again, which turns the encrypted daily backup on (the newest 7, in the offsite folder next to backups):
+## 10. RUNNING IT DAY TO DAY
 
 ```text
+   BACKUPS. They run by themselves, once a day: on Linux the h9web-backup
+   timer, into /var/lib/h9web/backups; on Windows the task "havoc9 h9web
+   backup" at 03:30, into C:\havoc9\data\h9web\backups. The newest 14 are
+   kept. Copies that leave the server are encrypted: make the passphrase
+   file once (12 characters or more, on one line, and kept offline too),
+   then run the setup script again, which turns the encrypted daily backup
+   on (the newest 7, in the offsite folder next to backups):
+
        sudo install -m 600 -o h9web -g h9web /dev/null \
             /etc/h9web/backup-passphrase
        sudo nano /etc/h9web/backup-passphrase
@@ -568,10 +615,11 @@ CONTENTS
    README-VPS.txt and README-WINDOWS.txt is the checklist.
 ```
 
-- A SECURITY CHECKLIST
---------------------------------------------------------------------------- Go through this after the first setup, and again after every big change.
+## 11. A SECURITY CHECKLIST
 
 ```text
+   Go through this after the first setup, and again after every big change.
+
    [ ] TLS. https://havoc9.org/ opens with a padlock, and http:// goes to
        https://. The certificate renews by itself: sudo certbot certificates
        shows its date. On Windows Caddy does it; its log is
@@ -665,7 +713,7 @@ CONTENTS
    Write down what was rotated and when -- never the value.
 ```
 
-WHERE TO READ MORE ---------------------------------------------------------------------------
+## WHERE TO READ MORE
 
 ```text
    docs\WEBSITE.txt                   the build, the scripts, the web client

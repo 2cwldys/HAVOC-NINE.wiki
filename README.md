@@ -1,4 +1,4 @@
-=============================================================================== TS MATCH MODE -- SERVER PACKAGE ===============================================================================
+# TS MATCH MODE -- SERVER PACKAGE
 
 Everything needed to run team elimination match mode on The Specialists 3.0, laid out in the same shape as a Half-Life install.
 
@@ -6,7 +6,7 @@ THIS FOLDER IS GENERATED. Do not edit anything in it. export.bat rebuilds it fro
 
 See VERSION.txt for which build this is.
 
-=============================================================================== WHAT IS IN HERE ===============================================================================
+## WHAT IS IN HERE
 
 ```text
  src\                         the plugin source and its build scripts
@@ -46,24 +46,24 @@ See VERSION.txt for which build this is.
  docs\strategy\               the Strategy guides (start at STRATEGY_OVERVIEW.txt)
 ```
 
-=============================================================================== INSTALLING ON ANOTHER MACHINE ===============================================================================
+## INSTALLING ON ANOTHER MACHINE
 
-Assuming Half-Life is at  &lt;HL&gt;  and the mod at  &lt;HL&gt;\ts :
+Assuming Half-Life is at  &lt;HL&gt;  and the mod at  &lt;HL&gt;\\ts :
 
-- AMX Mod X 1.8.2 and Metamod must already be installed and working. Confirm with  meta list  and  amxx version  before going further.
+1. AMX Mod X 1.8.2 and Metamod must already be installed and working. Confirm with  meta list  and  amxx version  before going further.
 
 ```text
  2. Copy  ts\      over  <HL>\ts
     Copy  rcbot\   over  <HL>\rcbot          <-- beside ts, not inside it
 ```
 
-- Add the plugin to  &lt;HL&gt;\ts\addons\amxmodx\configs\plugins.ini :
+3. Add the plugin to  &lt;HL&gt;\\ts\\addons\\amxmodx\\configs\\plugins.ini :
 
 ```text
         ts_matchmode.amxx
 ```
 
-- Check  addons\metamod\plugins.ini  has both lines, rcbot second:
+4. Check  addons\\metamod\\plugins.ini  has both lines, rcbot second:
 
 ```text
         win32   addons\amxmodx\dlls\amxmodx_mm.dll
@@ -73,8 +73,9 @@ Assuming Half-Life is at  &lt;HL&gt;  and the mod at  &lt;HL&gt;\ts :
     It cannot be loaded later with  meta load .
 ```
 
-- Start the server and run  amx_tsm_debug . The BUILD line should match VERSION.txt. If it does not, the old binary is still loaded.
-=============================================================================== ts\game.cfg IS NOT OPTIONAL ===============================================================================
+5. Start the server and run  amx_tsm_debug . The BUILD line should match VERSION.txt. If it does not, the old binary is still loaded.
+
+## ts\\game.cfg IS NOT OPTIONAL
 
 TS chooses its gamerules ONCE per map load, inside CWorld::Precache, and the first thing it does there is exec game.cfg:
 
@@ -91,7 +92,7 @@ server.cfg cannot do this job. hlds execs server.cfg only AFTER the first map ha
 
 mp_teamlist and mp_teammodels are in there for the same reason: the CHalfLifeTeamplay constructor parses them immediately after game.cfg runs, and nothing re-reads them for the life of the map. Changing either at runtime has no effect until the next map load.
 
-=============================================================================== TWO THINGS THAT WILL WASTE YOUR AFTERNOON ===============================================================================
+## TWO THINGS THAT WILL WASTE YOUR AFTERNOON
 
 Team names are capped at 15 usable characters.
 

@@ -1,36 +1,33 @@
-=============================================================================== CHARACTER FROM PICTURES: A PLAYERMODEL FROM AN IMAGE GENERATOR'S PICTURES ===============================================================================
+# CHARACTER FROM PICTURES: A PLAYERMODEL FROM AN IMAGE GENERATOR'S PICTURES
 
 Who this is for: whoever makes a Specialists 3.0 playermodel from pictures of a character that an image generator made, by hand on the command line, or through an AI client that drives the two tools' MCP servers. Section 6 is a short recipe for an AI that has little usage to spend.
 
 The short version
 
-- Two tools, both offline, numpy and Pillow only, in tools\:
+- Two tools, both offline, numpy and Pillow only, in tools\\:
 
 ```text
        H9 BMP Generator    tools\bmp_generator   (h9bmpgen)  pictures -> a
                            texture sheet; paints a model from pictures
        H9 Playermodel Maker tools\playermodel_gui (h9pm)    a 3D mesh -> a
                            playermodel (.mdl) on a donor skeleton
-   * The flow: AI pictures -> h9bmpgen sheet -> a mesh from an image-to-3D
-     service (made elsewhere, from the same pictures) -> h9pm make with the
-     sheet -> the texture is painted from the PICTURES, not from the mesh's
-     own picture -> the look check against the pictures and the self-repair
-     -> install.
-   * One command does the last four steps:
-       h9pm make hero.glb --name hero --sheet hero_sheet.json --install <ts>
-   * Each tool checks its own work and repairs what it can, by itself: a try
-     is kept only when its score gets better by 1% or more, so a repair never
-     leaves a model worse than it found it.
-   * Nothing made this way has been seen in a game yet. Say so when you
-     report a model made with it.
 ```
 
-- WHAT YOU NEED
-----------------
+- The flow: AI pictures -&gt; h9bmpgen sheet -&gt; a mesh from an image-to-3D service (made elsewhere, from the same pictures) -&gt; h9pm make with the sheet -&gt; the texture is painted from the PICTURES, not from the mesh's own picture -&gt; the look check against the pictures and the self-repair -&gt; install.
+- One command does the last four steps:
+
+```text
+       h9pm make hero.glb --name hero --sheet hero_sheet.json --install <ts>
+```
+
+- Each tool checks its own work and repairs what it can, by itself: a try is kept only when its score gets better by 1% or more, so a repair never leaves a model worse than it found it.
+- Nothing made this way has been seen in a game yet. Say so when you report a model made with it.
+
+## 1. WHAT YOU NEED
 
 - The pictures. One picture with the character from several sides (a "turnaround" or "character sheet": front, side, back next to each other), or several pictures. A flat or softly graded backdrop that differs from the character. The whole figure, standing, arms down and a little out (an A-pose: the pose the playermodel maker needs from the mesh too), no strong perspective (a long lens, or "orthographic").
 - A 3D mesh of the same character, made from the same pictures by an image-to-3D service (Meshy and the like): a .glb (or .gltf, .obj, .fbx) with its base colour picture, standing in an A-pose, facing the camera. This step is not done by these tools.
-- Python 3.10 or newer with numpy and Pillow: setup.cmd in each tool's folder makes its .venv (setup.sh on Linux). Or the built folders (H9BmpGenerator\h9bmpgen.exe, H9PlayermodelMaker\h9pm.exe): no Python.
+- Python 3.10 or newer with numpy and Pillow: setup.cmd in each tool's folder makes its .venv (setup.sh on Linux). Or the built folders (H9BmpGenerator\\h9bmpgen.exe, H9PlayermodelMaker\\h9pm.exe): no Python.
 - The commands below are written as h9bmpgen and h9pm. From the source:
 
 ```text
@@ -39,8 +36,7 @@ The short version
      (py -3 works as well when numpy and Pillow are installed for it).
 ```
 
-- THE FLOW, STEP BY STEP
--------------------------
+## 2. THE FLOW, STEP BY STEP
 
 2a. The pictures
 
@@ -190,8 +186,7 @@ The short version
    checks any later version of the same model against the pictures again.
 ```
 
-- THE MCP SERVERS (an AI client drives the tools)
---------------------------------------------------
+## 3. THE MCP SERVERS (an AI client drives the tools)
 
 ```text
    Both are stdio servers (JSON-RPC, one message a line); nothing to install
@@ -257,8 +252,7 @@ The short version
      save      path_b, sources, install (install needs --game)
 ```
 
-- WHAT A GOOD RUN PRINTS
--------------------------
+## 4. WHAT A GOOD RUN PRINTS
 
 ```text
    From the self tests (made-up characters, pictures drawn from them):
@@ -284,10 +278,9 @@ The short version
    each other rather than with these.
 ```
 
-- LIMITS
----------
+## 5. LIMITS
 
-- Dark clothes on a dark backdrop (or a backdrop of the character's own colour) cut out badly: the character and the backdrop must differ. Ask for a light, plain backdrop; or fix the cut-out in the BMP generator's window (Keep and Remove brushes); or put a matting model in its model\ folder (tools\bmp_generator\README.txt, MATTING).
+- Dark clothes on a dark backdrop (or a backdrop of the character's own colour) cut out badly: the character and the backdrop must differ. Ask for a light, plain backdrop; or fix the cut-out in the BMP generator's window (Keep and Remove brushes); or put a matting model in its model\\ folder (tools\\bmp_generator\\README.txt, MATTING).
 - Unusual poses do not fit. The model is posed only in its rest pose or a standing animation's first frame, and the fit is a similarity and a smooth bend: an arm raised in the picture and down on the model cannot be bent across. Ask for the same A-pose as the mesh.
 - The sides are guessed (2b). A wrong side paints the back onto the front: check the views line and use --views.
 - Perspective: the fit is orthographic; a wide angle picture fits only roughly.
@@ -296,8 +289,8 @@ The short version
 - The head band is the top 16% of the figure: a tall hat or hair counts as head.
 - One playermodel texture, at most 512 x 512, 256 colours.
 - Not seen in a game yet.
-- AN AI DOING THIS END TO END (the fewest calls)
--------------------------------------------------
+
+## 6. AN AI DOING THIS END TO END (the fewest calls)
 
 ```text
    With a shell (two commands; read only the lines named):
@@ -333,8 +326,7 @@ The short version
    is deterministic, and the self-repairs already tried what they know.
 ```
 
-- WHERE THINGS ARE
--------------------
+## 7. WHERE THINGS ARE
 
 ```text
    tools\bmp_generator      README.txt, CLI.txt; core\sheet.py (the sheet),

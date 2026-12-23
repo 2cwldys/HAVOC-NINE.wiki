@@ -2,7 +2,7 @@
 
 This is the first page of the Strategy guides. Strategy is HAVOC 9's team-versus-team war mode: two sides, two commanders, a big wasteland to hold (three or four sides with st_sides, not tried in a game: [STRATEGY_ADMIN.txt](STRATEGY_ADMIN)). The full rules (every number, every design reason) are in [STRATEGY.txt](STRATEGY); these guides are the friendly version, split by reader.
 
-The guides, in the folder docs\strategy:
+The guides, in the folder docs\\strategy:
 
 ```text
  * STRATEGY_OVERVIEW.txt     this page: what it is, the match, how to start one
@@ -53,11 +53,12 @@ What has been seen in a real game so far ([STRATEGY.txt](STRATEGY) 8.10.10 and t
     LOBBY -> COMMANDER VOTE -> COUNTDOWN -> LIVE -> END -> (lobby again, or the next map)
 ```
 
-- LOBBY. Players join a side, pick a class and a kit, and walk their own base. Nobody can build, research or spend, and a death costs nothing. A player who wants to command types .volunteer (or ticks "Stand for commander" on the TEAM tab). The lobby lasts 90 seconds (st_lobby_time), and longer until each side has a player and a human is on a side; the warmup bar counts it down. .ready does nothing here; an admin's amx_st_start cuts it short ([STRATEGY.txt](STRATEGY) 2.1).
-- COMMANDER VOTE. Both sides vote at once, for their own volunteers. More than half of a side's humans for one candidate wins at once; otherwise the most votes after 30 seconds. No volunteers: a draft lists every human of the side for 15 more seconds. Nobody chosen: the chair stays empty and any human can take it with .command. Bots never vote and are never candidates.
-- COUNTDOWN. About 10 seconds. Each side's free start barracks appears beside its truck, everyone respawns at their base with a full kit, the pools are set, and the commander sits in the truck's command seat.
-- LIVE. Every field zone starts neutral and held by neutral defenders (AI soldiers that shoot BOTH sides). Each side pushes out, clears the nearest field zones, takes them, and puts refineries on their nodes. The sides usually first meet in the middle after a few minutes of clearing.
-- END. The winner is shown with how it was won ("TOTAL VICTORY", or the goals that were on, or "WINS ON TIME", or "FORFEITED"), then an end scoreboard of kills, deaths, captures, building points and the commander's credits spent. After about 15 seconds the server goes back to the lobby or to the next map; every building, frame and vehicle is removed.
+1. LOBBY. Players join a side, pick a class and a kit, and walk their own base. Nobody can build, research or spend, and a death costs nothing. A player who wants to command types .volunteer (or ticks "Stand for commander" on the TEAM tab). The lobby lasts 90 seconds (st_lobby_time), and longer until each side has a player and a human is on a side; the warmup bar counts it down. .ready does nothing here; an admin's amx_st_start cuts it short ([STRATEGY.txt](STRATEGY) 2.1).
+2. COMMANDER VOTE. Both sides vote at once, for their own volunteers. More than half of a side's humans for one candidate wins at once; otherwise the most votes after 30 seconds. No volunteers: a draft lists every human of the side for 15 more seconds. Nobody chosen: the chair stays empty and any human can take it with .command. Bots never vote and are never candidates.
+3. COUNTDOWN. About 10 seconds. Each side's free start barracks appears beside its truck, everyone respawns at their base with a full kit, the pools are set, and the commander sits in the truck's command seat.
+4. LIVE. Every field zone starts neutral and held by neutral defenders (AI soldiers that shoot BOTH sides). Each side pushes out, clears the nearest field zones, takes them, and puts refineries on their nodes. The sides usually first meet in the middle after a few minutes of clearing.
+5. END. The winner is shown with how it was won ("TOTAL VICTORY", or the goals that were on, or "WINS ON TIME", or "FORFEITED"), then an end scoreboard of kills, deaths, captures, building points and the commander's credits spent. After about 15 seconds the server goes back to the lobby or to the next map; every building, frame and vehicle is removed.
+
 A beaten side can end a hopeless match early with .forfeit, through the core's vote. The full flow is [STRATEGY.txt](STRATEGY) section 2; winning is section 13.
 
 ## THE ONE-PARAGRAPH TOUR OF THE ECONOMY
@@ -68,11 +69,12 @@ The commander starts with a pool (1500 credits by default; Rustwater raises it t
 
 The one shipped map is h9_st_rustwater, a 61,440-unit valley with nine zones and ten resource nodes, built for 64 to 128 players. MSR holds Firebase Halcyon in the south, the Insurrectionists Camp Rustgate in the north. In a match of three or four sides the third holds Ashgate Post in the west and the fourth Emberline Post in the east, each with a zone and a node of its own; while two sides play, those two are empty yards and count for nothing.
 
-- Pick the Strategy preset. Run H9XASH\h9\_presets.bat, choose "Apply a full profile" and the tag Strategy. That puts Strategy's plugin list and configs in place (plugins.Strategy.ini loads ts\_strategy.amxx and the st\_\* plugins). Not needed if the server already runs the Strategy preset.
-- Start the game, create a game (or use the console) and load the map: map h9\_st\_rustwater. Any map whose name begins h9\_st\_ is played as Strategy while st\_enabled is 1.
-- The sides fill with bots: st_bots 63, one slot left to join, a bot leaving for each person who does. Set st_bots in the console for more or fewer. With no human on a side the bots keep to spectators: a bot joins a side only once a human has picked one ([STRATEGY.txt](STRATEGY) 8.10.10).
-- Join a side and pick a class. Type .volunteer to stand for commander, or let the vote run its course. Bots never stand or vote; a side with no human is led by the AI commander (st_ai_commander), and .command takes over from it.
-- When the countdown ends, play. Open the Strategy window with M at any time.
+1. Pick the Strategy preset. Run H9XASH\\h9\_presets.bat, choose "Apply a full profile" and the tag Strategy. That puts Strategy's plugin list and configs in place (plugins.Strategy.ini loads ts\_strategy.amxx and the st\_\* plugins). Not needed if the server already runs the Strategy preset.
+2. Start the game, create a game (or use the console) and load the map: map h9\_st\_rustwater. Any map whose name begins h9\_st\_ is played as Strategy while st\_enabled is 1.
+3. The sides fill with bots: st_bots 63, one slot left to join, a bot leaving for each person who does. Set st_bots in the console for more or fewer. With no human on a side the bots keep to spectators: a bot joins a side only once a human has picked one ([STRATEGY.txt](STRATEGY) 8.10.10).
+4. Join a side and pick a class. Type .volunteer to stand for commander, or let the vote run its course. Bots never stand or vote; a side with no human is led by the AI commander (st_ai_commander), and .command takes over from it.
+5. When the countdown ends, play. Open the Strategy window with M at any time.
+
 For friends to join over the internet, see [P2P_HOSTING.txt](P2P_HOSTING) and [P2P_JOIN.txt](P2P_JOIN). For a dedicated server, see [STRATEGY_ADMIN.txt](STRATEGY_ADMIN). To test alone, the admin commands (amx_st_commander, amx_st_credits, amx_st_research) let you make yourself commander, grant credits and unlock research; the listing is in [STRATEGY_ADMIN.txt](STRATEGY_ADMIN).
 
 UNTESTED: the exact lobby behaviour on a fresh listen server with no other humans (the commander vote opens when the match's round starts, because the lobby cvars are not registered yet).

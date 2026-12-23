@@ -1,6 +1,6 @@
-=============================================================================== APOLLO RP: EVERY COMMAND AND WHAT IT DOES ===============================================================================
+# APOLLO RP: EVERY COMMAND AND WHAT IT DOES
 
-For a player on a roleplay map (h9_tsrp_hive, h9_tsrp_newbyzantium), a police officer, and the ARP admin who runs the server. Written from the plugin sources (H9ApolloRP\base\addons\amxmodx\scripting) and configs\arp\arp.cfg. The server's own list of what ARP has registered is "arp_help" in the game console; [docs\\ARP_ADMINS.txt](ARP_ADMINS) says how to become an ARP admin; [docs\\APOLLO_RP.txt](APOLLO_RP) and [docs\\ARP_INVENTORY.txt](ARP_INVENTORY) are the rest.
+For a player on a roleplay map (h9_tsrp_hive, h9_tsrp_newbyzantium), a police officer, and the ARP admin who runs the server. Written from the plugin sources (H9ApolloRP\\base\\addons\\amxmodx\\scripting) and configs\\arp\\arp.cfg. The server's own list of what ARP has registered is "arp_help" in the game console; [docs\\ARP_ADMINS.txt](ARP_ADMINS) says how to become an ARP admin; [docs\\APOLLO_RP.txt](APOLLO_RP) and [docs\\ARP_INVENTORY.txt](ARP_INVENTORY) are the rest.
 
 CONTENTS
 
@@ -17,16 +17,15 @@ CONTENTS
    10. Switches in configs\arp\arp.cfg
 ```
 
-- HOW TO READ THIS
--------------------
+## 1. HOW TO READ THIS
 
 - A command that starts with / is typed in chat: press y, type it, Enter. A command with no slash is typed in the console (~), or by rcon.
 - &lt;user&gt; is a part of a player's name, or #&lt;userid&gt;: the number right after the quoted name in the server's "status" ([docs\\ARP_ADMINS.txt](ARP_ADMINS), 2). A name part that fits two players is refused.
 - Access: a job gives rights as letters. a is police, b medical, z is an ARP admin (arp_police_access, arp_medical_access, arp_admin_access). The server's console and rcon are always let in to the admin commands.
 - "looking at" means the crosshair is on that player or door, within the range given (200 units unless it says otherwise).
 - Money is the wallet (what you carry; you lose it when you die with arp_wallet_death 1) or the bank (safe, paid your salary every minute).
-- PLAYER COMMANDS (chat)
--------------------------
+
+## 2. PLAYER COMMANDS (chat)
 
 ```text
    /items, /inventory     your items: the inventory window in an H9 game, a text menu in any other. docs\ARP_INVENTORY.txt.
@@ -70,8 +69,7 @@ CONTENTS
    Chlorofoam, Door C2 and Steel Axe (door breakers), Bug and Bug Scanner, phones, food, drink and drugs, weapons (using a gun gives it).
 ```
 
-- CHAT, RADIO AND PHONE
-------------------------
+## 3. CHAT, RADIO AND PHONE
 
 ```text
    /me <action>  (also /action, /m)   says what you do: "* Name <action>" to the players near you (normal talking range, times arp_message_range).
@@ -90,8 +88,7 @@ CONTENTS
    is voice. A line that starts with ( ( ... ) ) or /ooc is out of character.
 ```
 
-- POLICE COMMANDS (job access letter a)
-----------------------------------------
+## 4. POLICE COMMANDS (job access letter a)
 
 ```text
    /cuff                  as above; cops cuff other players with no item. A cuffed player drops his weapons, walks at half speed, cannot attack,
@@ -104,10 +101,10 @@ CONTENTS
    Search: the use key (E) on a handcuffed player opens the search window (arp_h9_search).
 ```
 
-- PROPERTY COMMANDS (the door you look at, 200 units)
-------------------------------------------------------- A property is a door or group of doors with an owner, a price and a lock. Only the owner can use these.
+## 5. PROPERTY COMMANDS (the door you look at, 200 units)
 
 ```text
+   A property is a door or group of doors with an owner, a price and a lock. Only the owner can use these.
    /sell <price>          puts the property up for sale at that price; /sell 0 (or no price) takes it off sale.
    /lock                  locks or unlocks the property's doors: its owner, and with arp_h9_key_lock 1 (the default) anybody with a key.
    /changename <name>     renames the property.
@@ -119,10 +116,10 @@ CONTENTS
                           ranks with "Leader's rooms in our towns". Not in a siege, not state property, not your own. docs\ARP_SIEGE.txt, section 6.
 ```
 
-- ARP ADMIN COMMANDS (console; job access letter z, or the server's console / rcon)
-------------------------------------------------------------------------------------- Money and bank
+## 6. ARP ADMIN COMMANDS (console; job access letter z, or the server's console / rcon)
 
 ```text
+   Money and bank
      arp_createmoney <user> <n>    adds n to his wallet.        arp_removemoney <user> <n>   takes n from it.        arp_setmoney <user> <n>   sets it.
      arp_createbank <user> <n>     adds n to his bank.          arp_removebank <user> <n>    takes n from it.        arp_setbank <user> <n>    sets it.
    Items
@@ -163,8 +160,7 @@ CONTENTS
    Every admin command is written to ARP's log ("Cmd: ...").
 ```
 
-- SERVER CONSOLE ONLY: THE DATABASE
-------------------------------------
+## 7. SERVER CONSOLE ONLY: THE DATABASE
 
 ```text
    arp_query <SQL>        runs one SQL statement and prints nothing (arp_query UPDATE arp_users SET access='z' WHERE authid='ID_...').
@@ -174,11 +170,14 @@ CONTENTS
                           data\sqlite3\arp.sq3 up before using it.
 ```
 
-- OLD COMMANDS THAT SCRIPTS MAY STILL USE
------------------------------------------- amx\_additems / amx\_delitems (server console), amx\_employ, amx\_setwallet, amx\_setbank, amx\_setjob (console): the names of the first Apollo release; they do what arp\_createitems, arp\_removeitems, arp\_employ, arp\_setmoney, arp\_setbank and arp\_setjob do. Use the arp\_ names.
+## 8. OLD COMMANDS THAT SCRIPTS MAY STILL USE
 
-- LOOKING THINGS UP
---------------------
+```text
+   amx_additems / amx_delitems (server console), amx_employ, amx_setwallet, amx_setbank, amx_setjob (console): the names of the first Apollo release;
+   they do what arp_createitems, arp_removeitems, arp_employ, arp_setmoney, arp_setbank and arp_setjob do. Use the arp_ names.
+```
+
+## 9. LOOKING THINGS UP
 
 ```text
    arp_help               every command ARP has registered, with its help text.
@@ -190,8 +189,7 @@ CONTENTS
    h9inv <op> <args>      what the inventory window sends; not for typing (COMMANDS.txt lists the ops).
 ```
 
-- SWITCHES IN CONFIGS\ARP\ARP.CFG
------------------------------------
+## 10. SWITCHES IN CONFIGS\\ARP\\ARP.CFG
 
 ```text
    Core         arp_startmoney 500 (wallet of a new character), arp_save_interval 300 (seconds between saves), arp_wallet_death 1, arp_police_access a,

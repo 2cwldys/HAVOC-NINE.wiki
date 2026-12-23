@@ -1,19 +1,20 @@
 # ADDING AN SSH KEY TO HAVOC9.ORG'S HOST -- without leaking ours
 
-Who this is for: the owner, or an agent helping them, who needs a new PC or a new person to be able to run .\deploy-vps.ps1. How the deploy uses SSH is in [docs\\SHIP_A_VERSION.txt](SHIP_A_VERSION); this is only about the keys.
+Who this is for: the owner, or an agent helping them, who needs a new PC or a new person to be able to run .\\deploy-vps.ps1. How the deploy uses SSH is in [docs\\SHIP_A_VERSION.txt](SHIP_A_VERSION); this is only about the keys.
 
-## THE QUICK WAY: scripts\ssh (README.txt there)
+## THE QUICK WAY: scripts\\ssh (README.txt there)
 
-- On the PC: scripts\ssh\setup-pc.cmd. It makes the pair in the repo's keys\ folder (git ignores it; the private file is locked to you, SYSTEM and Administrators, as OpenSSH wants), asks for the VPS address once, writes the havoc9-vps shortcut into %USERPROFILE%\.ssh\config and copies the PUBLIC line to the clipboard. -Address, -New and -User change those.
-- On the VPS (Remote Desktop): right-click scripts\ssh\vps\add-key.cmd, Run as administrator (or copy that folder over first). It installs, starts and opens the OpenSSH server if needed, adds the line to administrators_authorized_keys once, sets that file's permissions and prints the server's fingerprint. A Linux VPS: bash scripts/ssh/vps/add-key.sh.
-- On the PC: scripts\ssh\test.cmd. The first time, answer yes only if the fingerprint is the one step 2 printed. It must print ok.
+1. On the PC: scripts\\ssh\\setup-pc.cmd. It makes the pair in the repo's keys\\ folder (git ignores it; the private file is locked to you, SYSTEM and Administrators, as OpenSSH wants), asks for the VPS address once, writes the havoc9-vps shortcut into %USERPROFILE%\\.ssh\\config and copies the PUBLIC line to the clipboard. -Address, -New and -User change those.
+2. On the VPS (Remote Desktop): right-click scripts\\ssh\\vps\\add-key.cmd, Run as administrator (or copy that folder over first). It installs, starts and opens the OpenSSH server if needed, adds the line to administrators_authorized_keys once, sets that file's permissions and prints the server's fingerprint. A Linux VPS: bash scripts/ssh/vps/add-key.sh.
+3. On the PC: scripts\\ssh\\test.cmd. The first time, answer yes only if the fingerprint is the one step 2 printed. It must print ok.
+
 The steps below are the same by hand.
 
 ## THE ONE RULE
 
 A key is a PAIR of files. The PUBLIC one (ends in .pub, one line starting "ssh-ed25519 ") is meant to be handed over. The PRIVATE one (no extension; its first line is five dashes, the word BEGIN, OPENSSH PRIVATE KEY and five dashes again) is never handed to anybody, never pasted anywhere, never put in a repo, a chat, an issue, a screenshot or an AI assistant. Whoever holds the private key of an authorized pair can log in to the server as Administrator. If a private key was ever shown or pasted anywhere: treat it as leaked, remove its line from the server (step 6) and make a new pair.
 
-Safe to share: the .pub file, a key's fingerprint (ssh-keygen -lf &lt;file&gt;), the SSH shortcut's NAME (havoc9-vps). Never shared: the private key, the server's address together with the user name in a public place, a passphrase. Nothing of this is in git: packaging.ini holds only the shortcut name; the address, the user and the key's path are in each PC's own %USERPROFILE%\.ssh\config. The key itself is in the repo's keys\ folder (scripts\ssh puts it there; .gitignore leaves keys\ out) or in %USERPROFILE%\.ssh: either works, as long as the shortcut's IdentityFile names it.
+Safe to share: the .pub file, a key's fingerprint (ssh-keygen -lf &lt;file&gt;), the SSH shortcut's NAME (havoc9-vps). Never shared: the private key, the server's address together with the user name in a public place, a passphrase. Nothing of this is in git: packaging.ini holds only the shortcut name; the address, the user and the key's path are in each PC's own %USERPROFILE%\\.ssh\\config. The key itself is in the repo's keys\\ folder (scripts\\ssh puts it there; .gitignore leaves keys\\ out) or in %USERPROFILE%\\.ssh: either works, as long as the shortcut's IdentityFile names it.
 
 ## HOW THE SERVER TAKES KEYS (checked 2026-11-15)
 
@@ -27,7 +28,7 @@ That file must be readable only by SYSTEM and Administrators; if its permissions
 
 ## ADDING A KEY (a new PC, or a new person)
 
-- On the NEW PC, in PowerShell, make the pair (a passphrase is worth it; ssh-agent remembers it):
+1. On the NEW PC, in PowerShell, make the pair (a passphrase is worth it; ssh-agent remembers it):
 
 ```text
        ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\havoc9_vps" -C "havoc9-deploy <pc or person>"
@@ -35,9 +36,8 @@ That file must be readable only by SYSTEM and Administrators; if its permissions
    makes them in the repo's keys\ folder instead.)
 ```
 
-2\. Send ONLY havoc9_vps.pub to the owner. Before sending, look at it: one line, starting "ssh-ed25519 ". If its first line is dashes and the word BEGIN, it is the private file: stop.
-
-- The owner (from a PC that can already log in) puts the line on the server. Copy the file over and append it:
+2. Send ONLY havoc9_vps.pub to the owner. Before sending, look at it: one line, starting "ssh-ed25519 ". If its first line is dashes and the word BEGIN, it is the private file: stop.
+3. The owner (from a PC that can already log in) puts the line on the server. Copy the file over and append it:
 
 ```text
        scp havoc9_new.pub havoc9-vps:C:/setup/new_key.pub
@@ -49,13 +49,13 @@ That file must be readable only by SYSTEM and Administrators; if its permissions
    No PC can log in any more? Use the host's own console or remote desktop from the hosting provider's panel, and do the same there.
 ```
 
-4\. If the file was ever re-created (not appended to), restore its permissions on the server:
+4. If the file was ever re-created (not appended to), restore its permissions on the server:
 
 ```text
        icacls C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "SYSTEM:F" /grant "BUILTIN\Administrators:F"
 ```
 
-5\. On the NEW PC, add the shortcut to %USERPROFILE%\.ssh\config (the real address comes from the owner, never from a repo or a chat log):
+5. On the NEW PC, add the shortcut to %USERPROFILE%\\.ssh\\config (the real address comes from the owner, never from a repo or a chat log):
 
 ```text
        Host havoc9-vps
@@ -70,11 +70,11 @@ That file must be readable only by SYSTEM and Administrators; if its permissions
    Then  .\deploy-vps.ps1 -WhatIf  shows the plan without sending anything.
 ```
 
-6\. REMOVING a key (a lost PC, a person who leaves, a leaked private key): on the server open C:\ProgramData\ssh\administrators_authorized_keys, delete that key's line (the comment at its end, from -C, says whose it is), save. It takes effect at the next login; a session already open stays until it is closed (stop the sshd service to end it at once, or restart the server). After a leak also look at who logged in: Event Viewer, Applications and Services Logs, OpenSSH, Operational.
+6. REMOVING a key (a lost PC, a person who leaves, a leaked private key): on the server open C:\\ProgramData\\ssh\\administrators_authorized_keys, delete that key's line (the comment at its end, from -C, says whose it is), save. It takes effect at the next login; a session already open stays until it is closed (stop the sshd service to end it at once, or restart the server). After a leak also look at who logged in: Event Viewer, Applications and Services Logs, OpenSSH, Operational.
 
 ## WHAT TO AVOID
 
-- Never put a private key, a passphrase or the server's address into packaging.ini, a script, a .md or .txt in the repo, a commit message, a pull request, an issue, or a chat with an assistant. tools\secret-scan.mjs flags a private key block and a filled-in key, but it cannot know an address.
+- Never put a private key, a passphrase or the server's address into packaging.ini, a script, a .md or .txt in the repo, a commit message, a pull request, an issue, or a chat with an assistant. tools\\secret-scan.mjs flags a private key block and a filled-in key, but it cannot know an address.
 - Never share ONE private key between people or machines: give each PC its own pair, so one can be removed alone.
 - Never switch PasswordAuthentication on to "make it easier".
 - An assistant never needs the private key: ssh and scp read it themselves. If a session asks for it, the answer is no.

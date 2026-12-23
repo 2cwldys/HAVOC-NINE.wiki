@@ -1,4 +1,4 @@
-=============================================================================== P2P JOIN: LET A FRIEND JOIN YOUR GAME WITHOUT FORWARDING A PORT ===============================================================================
+# P2P JOIN: LET A FRIEND JOIN YOUR GAME WITHOUT FORWARDING A PORT
 
 This file is for the host (the player whose game it is) and for the friend who joins. Whoever runs a relay reads [docs\\P2P_HOSTING.txt](P2P_HOSTING) instead. The short overview is [docs\\P2P_RELAY.txt](P2P_RELAY).
 
@@ -16,20 +16,33 @@ CONTENTS
     9. For admins and scripts: the files, the helper, Linux
 ```
 
-- HOW IT WORKS, IN PLAIN WORDS
-------------------------------- Normally a friend can join your game only if your router lets him in. You have to "forward a port". Many people cannot do that. This is the other way.
-
-- You and your friend both connect OUT to a small server on the internet. It is called the relay. Connecting out works from behind any normal router.
-- The relay passes the game's packets between you. Nobody has to open a port.
-- You give your friend a code. It is called an invite. It works once. After ten minutes it is dead, used or not.
-- Neither game changes. His game thinks your server is on his own PC. A small program on each PC, the helper, passes the packets on. It needs Node.js.
-- Sometimes the two PCs can talk to each other straight, without the relay. You must allow that for each invite, and then each of you can see the other's network address. Without it the relay is the only one who sees both.
-- Anybody can run a relay. It is a folder in the repository (p2p), started with one command, on a PC at home or on a server. havoc9.org can run one too. [docs\\P2P_HOSTING.txt](P2P_HOSTING) says how.
-- Everything is off until you turn it on (h9_p2p 1). With it off, nothing runs, nothing is written, nothing is sent.
-- THE HOST: TURN IT ON
------------------------ You need
+## 1. HOW IT WORKS, IN PLAIN WORDS
 
 ```text
+   Normally a friend can join your game only if your router lets him in. You have
+   to "forward a port". Many people cannot do that. This is the other way.
+
+   * You and your friend both connect OUT to a small server on the internet. It is
+     called the relay. Connecting out works from behind any normal router.
+   * The relay passes the game's packets between you. Nobody has to open a port.
+   * You give your friend a code. It is called an invite. It works once. After
+     ten minutes it is dead, used or not.
+   * Neither game changes. His game thinks your server is on his own PC. A small
+     program on each PC, the helper, passes the packets on. It needs Node.js.
+   * Sometimes the two PCs can talk to each other straight, without the relay. You
+     must allow that for each invite, and then each of you can see the other's
+     network address. Without it the relay is the only one who sees both.
+   * Anybody can run a relay. It is a folder in the repository (p2p), started with
+     one command, on a PC at home or on a server. havoc9.org can run one too.
+     docs\P2P_HOSTING.txt says how.
+   * Everything is off until you turn it on (h9_p2p 1). With it off, nothing runs,
+     nothing is written, nothing is sent.
+```
+
+## 2. THE HOST: TURN IT ON
+
+```text
+   You need
      * Node.js 20 or newer. Get the LTS installer at https://nodejs.org. Nothing is
        downloaded for you.
      * The relay's address, and a host token for it. The person who runs the relay
@@ -76,10 +89,10 @@ CONTENTS
    The name (Mike) is one word. It is only for you.
 ```
 
-- THE FRIEND: JOIN
-------------------- You need Node.js 20 or newer, the code, and the relay's address.
+## 3. THE FRIEND: JOIN
 
 ```text
+   You need Node.js 20 or newer, the code, and the relay's address.
      1. Open p2p.ini.example, save a copy as p2p.ini, and put the relay's address after
         service=. (Or give it on the command line, below.)
      2. Run:    h9_p2p_join.bat H9-7KQMX-2PDRT
@@ -95,10 +108,13 @@ CONTENTS
    sees yours, unless the host said "direct".
 ```
 
-- PUBLIC GAMES, AND WHERE THEY SHOW
------------------------------------- With h9_p2p_public 1 (and h9_p2p 1, and the helper running) the game goes on the relay's PUBLIC list. The list shows the game's name, its map, how many players, and whether it has a password. It never shows an address.
+## 4. PUBLIC GAMES, AND WHERE THEY SHOW
 
 ```text
+   With h9_p2p_public 1 (and h9_p2p 1, and the helper running) the game goes on the
+   relay's PUBLIC list. The list shows the game's name, its map, how many players, and
+   whether it has a password. It never shows an address.
+
    WHERE IT SHOWS TODAY: on the website. havoc9.org/servers has a section "P2P games"
    that lists the relay's public games. Each has a Join button. It gives the visitor a
    one-use code. The visitor then runs h9_p2p_join.bat with that code.
@@ -127,10 +143,12 @@ CONTENTS
    carries on without the list.
 ```
 
-- WHAT YOU CAN DO WHILE IT RUNS
--------------------------------- These commands work in the server console, in rcon, in the console of the player of a listen game, and for an AMX Mod X admin with ADMIN_RCON. Nobody else can use them. [COMMANDS.txt](COMMANDS) has each one in full, under P2P JOIN.
+## 5. WHAT YOU CAN DO WHILE IT RUNS
 
 ```text
+   These commands work in the server console, in rcon, in the console of the player of a
+   listen game, and for an AMX Mod X admin with ADMIN_RCON. Nobody else can use them.
+   COMMANDS.txt has each one in full, under P2P JOIN.
      h9_p2p_invite <label> [direct] [account]   an invite for one friend
      h9_p2p_list              who is in (number, name, account, relay or direct, how long)
                               and which invites are not used yet, with their codes
@@ -161,8 +179,7 @@ CONTENTS
    engine.log, so the codes are in that file too. They are dead in 15 minutes at most.
 ```
 
-- WHAT IS SAFE, AND WHAT IS NOT
---------------------------------
+## 6. WHAT IS SAFE, AND WHAT IS NOT
 
 - An invite is a secret. Whoever uses it first gets in. Send it like a password. You see who joined and can kick.
 - The relay sees both addresses and every packet it passes. The game's traffic is not encrypted, here or anywhere else in this game. The relay keeps nothing on disk and logs no address. Whoever runs the relay can see all this, so use one you trust.
@@ -171,10 +188,11 @@ CONTENTS
 - The game's password (sv_password) still works for a friend who joins this way.
 - havoc9.org does not recognise a friend who joins this way. The game builds a player's id from the address it connected to, and here that is a local address. So there is no playtime, no rank, and a server with h9_require_account 1 turns them away. A game on this path is for friends, not for ranked play.
 - A map the friend does not have is sent through the relay at the game's pace.
-- IF IT DOES NOT WORK
----------------------- "no answer ... from the helper" after h9_p2p_invite
+
+## 7. IF IT DOES NOT WORK
 
 ```text
+   "no answer ... from the helper" after h9_p2p_invite
         The helper is not running, or has not seen the game yet. Type h9_p2p_status. Start
         h9_p2p_host.bat. In the game h9_p2p must be 1.
    "Node.js is not installed" or "is too old"
@@ -207,8 +225,7 @@ CONTENTS
         when one of its commands runs.
 ```
 
-- WHAT IS NOT HERE
--------------------
+## 8. WHAT IS NOT HERE
 
 - Public games do not show in the game's own server browser. Section 4 says why and what would change it.
 - The engine's own NAT bypass (sv_nat, cl_nat) is not used and not changed. [docs\\NETWORKING.txt](NETWORKING), section 11, says what it is and why this does not build on it.
@@ -216,10 +233,13 @@ CONTENTS
 - The web client cannot join this way yet. A browser cannot send raw UDP, and the relay hook in h9web is not written.
 - The helper is Node.js. It is a first version, and it needs Node on both PCs. A native helper, or the same code inside the engine, comes later.
 - Ranking and playtime for friends who join this way (section 6).
-- FOR ADMINS AND SCRIPTS: THE FILES, THE HELPER, LINUX
-------------------------------------------------------- THE FILES. AMX Mod X cannot start a program or open a socket for this. So the plugin and the helper talk through small files in ts\addons\amxmodx\data\ of the game. The token is in none of them.
+
+## 9. FOR ADMINS AND SCRIPTS: THE FILES, THE HELPER, LINUX
 
 ```text
+   THE FILES. AMX Mod X cannot start a program or open a socket for this. So the plugin and
+   the helper talk through small files in ts\addons\amxmodx\data\ of the game. The token is in
+   none of them.
      h9_p2p_state.txt   The plugin writes it whole every 10 seconds while h9_p2p is 1. Lines
                         key=value: v enabled stopping public direct relay direct_public
                         require_account service ttl uses name map players maxplayers password

@@ -32,7 +32,7 @@ What is no crime: anything against a faction at war with yours, when at least on
 
 /wanted says who has a bounty on you and what counts.
 
-MINING MAPS (arp_h9_mining_ffa; arp.cfg 1, the plugin's own default 0). A map of configs\arp\mining_maps.ini (adv_space_asteroid) is free for all: anyone may attack anyone there, Proletarians included. Who comes to one is told once in chat: "[ARP] A mining zone: no law here. Anyone can attack anyone." (and, when it is so, "Your own side still minds harm to your own side and killing innocents." and "The Republic is still the law for the Proletarians: killing one puts its bounty on you.").
+MINING MAPS (arp_h9_mining_ffa; arp.cfg 1, the plugin's own default 0). A map of configs\\arp\\mining_maps.ini (adv_space_asteroid) is free for all: anyone may attack anyone there, Proletarians included. Who comes to one is told once in chat: "[ARP] A mining zone: no law here. Anyone can attack anyone." (and, when it is so, "Your own side still minds harm to your own side and killing innocents." and "The Republic is still the law for the Proletarians: killing one puts its bounty on you.").
 
 ```text
    free there      no bounty for hurting or killing a player or a bot of another side, nor a citizen, a salesman or a soldier of
@@ -53,7 +53,7 @@ MINING MAPS (arp_h9_mining_ffa; arp.cfg 1, the plugin's own default 0). A map of
                    arp_h9_adventure_prole_stars 1 (PROLETARIANS ON ADVENTURE MAPS below)
 ```
 
-The Specialists' own rule against team kills (three within thirty seconds kick the killer) does not hold on any roleplay or adventure map (H9's mp.dll, reTS\reference\DEVIATIONS.md), a mining map included. A team kill there is asked about as on a roleplay map while arp_h9_forgive_adventure is 1 (TEAM KILLS above).
+The Specialists' own rule against team kills (three within thirty seconds kick the killer) does not hold on any roleplay or adventure map (H9's mp.dll, reTS\\reference\\DEVIATIONS.md), a mining map included. A team kill there is asked about as on a roleplay map while arp_h9_forgive_adventure is 1 (TEAM KILLS above).
 
 PROLETARIANS ON ADVENTURE MAPS. An adventure map (adv_, a mining map too, free for all or not) has no towns and so no town holder; there the REPUBLIC is the law for the Proletarians, as a town's holder is in the hive. Two switches, arp.cfg 1 for both, the plugin's own default 0:
 
@@ -82,8 +82,7 @@ So a Republic killer loses rank and gets no stars, an Insurrection killer gets b
    cl_h9_arphud_wanted 0 hides it. A game without H9's panels shows the same as lines of text.
 ```
 
-* The members of the faction see "Wanted" and the bounty when they look at you.
-
+- The members of the faction see "Wanted" and the bounty when they look at you.
 - From arp_h9_wanted_attack (1000) on, the bots of the Republic or the Insurrection attack you on sight. A player-made faction has no bots. They do not stop, search or cuff you any more then, whatever you do: they shoot. A search that is under way when your bounty gets that high ends at once.
 - At five stars with the Republic or the Insurrection its soldiers hunt you (arp_h9_hunters): they appear near you, out of sight, run to you and fight until you are dead. You are told once. They come in waves: kill the whole wave and you are told, the soldiers that came for it leave, and the next wave comes arp_h9_hunters_again seconds later. It ends when you die, are cuffed or jailed, put on a disguise, or have fewer than five stars.
 - A disguise hides you from all of this.
@@ -102,6 +101,7 @@ So a Republic killer loses rank and gets no stars, an Insurrection killer gets b
 - PAY IT OFF at a Black Market dealer (arp_h9_wanted_payoff 1; the dealers are the names of arp_h9_law_dealers): the last row of his shop is "Pay off your bounties" with the price: the sum of every bounty on you, of every faction, and arp_h9_wanted_payoff_pct percent more (20). It comes from the wallet, then from the bank, and every bounty is gone. The row is not there while nobody has a bounty on you.
 - Somebody of the faction kills you: that faction's bounty is gone.
 - A faction that has a bounty on you cuffs or jails you. When you are let out, EVERY bounty on you is gone.
+
 The bounties are saved with the character.
 
 ## 4. THE PATROLS
@@ -113,13 +113,14 @@ They are the Republic's. With arp_h9_town_law 1 the soldiers of the Insurrection
 - What a patrol says is in the chat at once. With h9_tts_npcs 1 (h9_tts.cfg) it is spoken too, a line after the other; one that is out of date by then is not.
 - SHOVING (tsrp_roambots_shove). A bot you shove attacks you until one of you dies, when you are of another side than it, or when you are both Proletarians. A bot of your own faction is only pushed.
 - FOLLOW (arp_h9_follow). Say .follow (or .squad) and the living soldiers of your faction, the Republic or the Insurrection, go with you until you say .unfollow (or .dismiss), one of you dies, or you are not of that faction any more. Those who go with somebody else stay with him, and you are told how many. They stop and search nobody meanwhile. A faction that attacks you on sight does not follow you. In a siege the armed citizens of your side follow too, until it ends. They keep to you as an Officer's squad does in the match modes, with the same cvars: beyond tsm_squad_dist (160 units) they are pulled to you at tsm_squad_speed, when nothing is between you; whoever is out of formation for 5 seconds, or stuck, is put beside you; beyond tsm_squad_warp (1200) at once, seen or not. So they come through the portals between the cities and aboard a ship with you. .unstick moves those off you that stand within 56 units, once in 3 seconds. tsm_squad_steer 0: they only walk. They are not put beside you in a jail cell, in a ship you have no right to, in a ship or a landing bay that is being cleared, or in a locked property you may not open. They come when you are out of it. On adventure maps the bots that are in the game follow whoever says it.
+
 For all of these you are what you pass for: in a disguise, the side of the disguise. A bot that fights you for a shove or a halt stops when you join its faction. Putting on a disguise does not stop it.
 
-Weapons: the Permitted License covers the permitted ones, the Restricted License these and the restricted ones. No licence covers the prohibited ones. Which a weapon is, the gun shops of the map say (npcs.ini, addgun "item price class": 0 permitted, 1 restricted); for a weapon no shop sells, the description of its item says it. The shops of the maps in arp_h9_law_maps count on every map, also on one that has no shops. Contraband: what only the black market dealers sell, and every item with a piece of arp_h9_law_contraband in its name. No licence covers it. Tools: a weapon with a piece of arp_h9_law_tools in its item's name (the Mining Laser and the Flashlight, as shipped) is a tool, not a weapon. It needs no licence: a search, a patrol's or a cop's, never fines or takes it, a seizure leaves it, and a patrol never stops anybody for holding it. Listed in arp_h9_law_contraband too, it is contraband. The asteroid's smuggled goods are contraband by ARP_H9Mining's word ([docs\\ARP_MINING.txt](ARP_MINING), section 5): Pyrope and Voidstone Crystals (contraband 1 in configs\arp\crystals.ini) and Spice. These are fined for each unit, the whole stack counted, in place of arp_h9_law_fine for each piece: a crystal its fine of crystals.ini (750), Spice arp_h9_spice_fine (1000). Ten Spice cost 10000. With arp_h9_law_take 1 the whole stack is taken. The bounty and stars are those of any contraband. A crystal that is not contraband is never fined. ARP_H9Wanted asks ARP_H9Mining by callfunc (H9Mine_Contraband and H9Mine_Fine), so it names no crystal itself; without ARP_H9Mining nothing of this is contraband. At a market stall the police only seize contraband, these too; its owner is not fined ([docs\\ARP_STALLS.txt](ARP_STALLS)).
+Weapons: the Permitted License covers the permitted ones, the Restricted License these and the restricted ones. No licence covers the prohibited ones. Which a weapon is, the gun shops of the map say (npcs.ini, addgun "item price class": 0 permitted, 1 restricted); for a weapon no shop sells, the description of its item says it. The shops of the maps in arp_h9_law_maps count on every map, also on one that has no shops. Contraband: what only the black market dealers sell, and every item with a piece of arp_h9_law_contraband in its name. No licence covers it. Tools: a weapon with a piece of arp_h9_law_tools in its item's name (the Mining Laser and the Flashlight, as shipped) is a tool, not a weapon. It needs no licence: a search, a patrol's or a cop's, never fines or takes it, a seizure leaves it, and a patrol never stops anybody for holding it. Listed in arp_h9_law_contraband too, it is contraband. The asteroid's smuggled goods are contraband by ARP_H9Mining's word ([docs\\ARP_MINING.txt](ARP_MINING), section 5): Pyrope and Voidstone Crystals (contraband 1 in configs\\arp\\crystals.ini) and Spice. These are fined for each unit, the whole stack counted, in place of arp_h9_law_fine for each piece: a crystal its fine of crystals.ini (750), Spice arp_h9_spice_fine (1000). Ten Spice cost 10000. With arp_h9_law_take 1 the whole stack is taken. The bounty and stars are those of any contraband. A crystal that is not contraband is never fined. ARP_H9Wanted asks ARP_H9Mining by callfunc (H9Mine_Contraband and H9Mine_Fine), so it names no crystal itself; without ARP_H9Mining nothing of this is contraband. At a market stall the police only seize contraband, these too; its owner is not fined ([docs\\ARP_STALLS.txt](ARP_STALLS)).
 
 ## 5. FOR THE SERVER
 
-In configs\arp\arp.cfg:
+In configs\\arp\\arp.cfg:
 
 ```text
    arp_h9_wanted 0              1: the factions keep bounties
@@ -161,7 +162,7 @@ In configs\arp\arp.cfg:
                                 (section 1); arp.cfg has 1
 ```
 
-configs\arp\mining_maps.ini: one map's name a line, without .bsp; * for any letters; letter case does not matter; ; a comment. It is read once a map. Keep the three copies alike (H9ApolloRP\base, ts\ and H9XASH\ts\addons\amxmodx\configs\arp).
+configs\\arp\\mining_maps.ini: one map's name a line, without .bsp; * for any letters; letter case does not matter; ; a comment. It is read once a map. Keep the three copies alike (H9ApolloRP\\base, ts\\ and H9XASH\\ts\\addons\\amxmodx\\configs\\arp).
 
 ```text
    arp_h9_law_fine 500          the fine for each thing
@@ -179,7 +180,7 @@ Administrators: arp_wanted &lt;player&gt; [faction number] [bounty] shows a play
 
 ## 6. FOR OTHER PLUGINS
 
-include\ApolloRP_H9Wanted.inc:
+include\\ApolloRP_H9Wanted.inc:
 
 ```text
    h9_crime(id, victim, kind)         id did it to victim, whose faction counts
@@ -191,7 +192,7 @@ include\ApolloRP_H9Wanted.inc:
 
 The first two answer 1 when a bounty went up, and 0 without ARP_H9Wanted. Cuffing is heard of by itself (the event Player_Cuffed).
 
-include\ApolloRP_H9MiningMaps.inc, the one check of a mining map (ARP_H9Wanted, which makes the three arp_h9_mining_ffa cvars, and ARP_H9Ranks):
+include\\ApolloRP_H9MiningMaps.inc, the one check of a mining map (ARP_H9Wanted, which makes the three arp_h9_mining_ffa cvars, and ARP_H9Ranks):
 
 ```text
    h9_mining_map()                    whether this map is in configs\arp\mining_maps.ini; h9_mining_listed(map) for any map

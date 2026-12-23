@@ -1,6 +1,6 @@
 # TRANSPORTER PADS
 
-ARP_H9Transporter.sma, arp_h9_transporter. A pad and a console that take players to another place on the same map, in the transporter's light (ARP_H9Beam), on any map that has configs\arp\maps\&lt;map&gt;\transporters.ini.
+ARP_H9Transporter.sma, arp_h9_transporter. A pad and a console that take players to another place on the same map, in the transporter's light (ARP_H9Beam), on any map that has configs\\arp\\maps\\&lt;map&gt;\\transporters.ini.
 
 ```text
   1. For players       2. For mappers: transporters.ini       3. For SMAK-built maps       4. Settings       5. What to look at in a game
@@ -15,7 +15,7 @@ ARP_H9Transporter.sma, arp_h9_transporter. A pad and a console that take players
 
 ## 2. FOR MAPPERS: transporters.ini
 
-configs\arp\maps\&lt;map&gt;\transporters.ini. Lines that start with ; # or // are notes.
+configs\\arp\\maps\\&lt;map&gt;\\transporters.ini. Lines that start with ; # or // are notes.
 
 ```text
    [transporter mine]               a transporter, by a name of your own; up to 8 on a map
@@ -31,7 +31,7 @@ THE CONSOLE: a func_button with spawnflags 1 (it does not move) and wait 1, name
 
 ## 3. FOR SMAK-BUILT MAPS
 
-export-map\transporter.mjs makes one: the pad (a disc with a glowing light in it), three posts with emitters round it, the console with its screen toward the pad, the lights, and its [transporter] section; transportersIni() writes the whole file. Nothing is built where they arrive.
+export-map\\transporter.mjs makes one: the pad (a disc with a glowing light in it), three posts with emitters round it, the console with its screen toward the pad, the lights, and its [transporter] section; transportersIni() writes the whole file. Nothing is built where they arrive.
 
 ```text
    import { transporter, transportersIni } from "../transporter.mjs";
@@ -40,11 +40,11 @@ export-map\transporter.mjs makes one: the pad (a disc with a glowing light in it
    writeFileSync("transporters.ini", transportersIni({ map, transporters: [pad] }));
 ```
 
-export-map\adv_space_asteroid\build.mjs uses it for the mine's transporter and writes out\transporters.ini, which goes to configs\arp\maps\adv_space_asteroid\ in H9XASH and in H9ApolloRP\base.
+export-map\\adv_space_asteroid\\build.mjs uses it for the mine's transporter and writes out\\transporters.ini, which goes to configs\\arp\\maps\\adv_space_asteroid\\ in H9XASH and in H9ApolloRP\\base.
 
 ## 4. SETTINGS
 
-configs\arp\arp.cfg:
+configs\\arp\\arp.cfg:
 
 ```text
    arp_h9_transporter   1    the switch (the plugin's own default is 0): 0 the consoles do nothing

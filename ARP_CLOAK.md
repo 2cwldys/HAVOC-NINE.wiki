@@ -1,6 +1,6 @@
 # THE CLOAKING DEVICE (APOLLO RP AND THE ADVENTURE) -- how it works
 
-The Cloaking Device is an item that makes you a faint shimmer. The bots of the towns neither look for you nor attack you while it is on. It is the same item on roleplay maps and on adventure maps, in the same inventory. Black markets sell it for 500000. The switch is arp_h9_cloak: 0 in the plugin (stock Apollo RP), 1 in configs\arp\arp.cfg.
+The Cloaking Device is an item that makes you a faint shimmer. The bots of the towns neither look for you nor attack you while it is on. It is the same item on roleplay maps and on adventure maps, in the same inventory. Black markets sell it for 500000. The switch is arp_h9_cloak: 0 in the plugin (stock Apollo RP), 1 in configs\\arp\\arp.cfg.
 
 ## 1. USING IT
 
@@ -17,6 +17,7 @@ The Cloaking Device is an item that makes you a faint shimmer. The bots of the t
 - A bot that was after you goes after you again when you are seen.
 - Players see a shimmer. They do not see your name when they look at you, and nothing over your head: no mark, no stars, no handcuffs, no speech or typing bubble, no sign that you speak by voice. Your breath in the cold is not seen either. Your words are still in the chat.
 - Nothing msscript runs sees you either (msscript_cloak_unseen 1, the default): the monsters of the adventure, the mutants of the towns, the faction soldiers and guards, the hunters sent after you and the citizens neither pick you as a target nor keep you as one. One that was after you drops you within half a second; hunters stand where they are until you are seen again. The cloak still ends as soon as you hurt one of them or anything hurts you. A Recon's .cloak in the match modes hides him from them the same way.
+
 With combat shielding on ([docs\\ARP_SHIELDING.txt](ARP_SHIELDING)) its field is not seen on you either until it is hit, and a hit ends the cloak.
 
 ## 3. THE SCANNING DEVICE

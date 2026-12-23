@@ -1,6 +1,6 @@
 # USERINFO: 1024 BYTES, AND H9'S ONE-FLAG KEYS PACKED IN _h9f
 
-A player's userinfo is the engine's key/value string ("\name\Kara\model\gordon\team\..."). The client sends it to the server; the server keeps a copy for each player, and the game library and the plugins read keys from that copy. This page says how big that copy is, which of H9's keys go in it and in what form, and how server code reads them.
+A player's userinfo is the engine's key/value string ("\\name\\Kara\\model\\gordon\\team\\..."). The client sends it to the server; the server keeps a copy for each player, and the game library and the plugins read keys from that copy. This page says how big that copy is, which of H9's keys go in it and in what form, and how server code reads them.
 
 ## 1. THE PROBLEM IT SOLVED
 
@@ -8,6 +8,7 @@ A player's userinfo is the engine's key/value string ("\name\Kara\model\gordon\t
 - H9's client sets about two dozen keys of one or two characters each, to say which H9 messages it reads: \_h9corpse, \_h9gore, \_h9wx, \_h9st, \_msabil and so on. With the engine's own keys (h9\_clientid, \_h9rel, \_h9idv, ...) a human's userinfo came to 499 of the 512 bytes.
 - TS keeps a player's team in the "team" key ("middle sea republic": 30 bytes with its separators). It no longer fit. The engine's Info_SetValueForStarKey removes the key it writes and saves nothing when the result does not fit.
 - TS reads the team back from that key at every spawn. With none, it gave the player the team with the fewest players, often Spectator. ts_matchmode's drift check then sent jointeam, and a team change kills a living player: the "silent deaths" of STRATEGY_FIX_LOG #26 and #28. Bots never had it: their userinfo is half as long.
+
 Two changes cure it. Each is safe alone.
 
 ## 2. THE ENGINE: 1024 BYTES (H9_MAX_USERINFO)
@@ -91,7 +92,7 @@ Two changes cure it. Each is safe alone.
 
 ## 4. WHEN THE CLIENT PACKS
 
-- Each part of client.dll keeps its flag as a plain cvar of the key's name (no FCVAR_USERINFO) and sets it as before. reTS\cl_dll\h9_uinfo.cpp puts them in the userinfo four times a second, sending only what changed.
+- Each part of client.dll keeps its flag as a plain cvar of the key's name (no FCVAR_USERINFO) and sets it as before. reTS\\cl_dll\\h9_uinfo.cpp puts them in the userinfo four times a second, sending only what changed.
 - One by one, as every client always did, until the server says it reads the packed form: mp.dll stuffs "h9\_uinfo 1" at the first HUD init of each map (player.cpp, H9UInfo\_Announce), only to a game that sends \_h9rel. A stock client, a bot and a proxy are sent nothing. An H9 game too old to know the command forwards it to the server, which ignores it.
 - Then, while connected to that server, the client sends \_h9f and takes the single keys out, \_h9f first, so a reader always finds one of the two. Connected anywhere else, or at the menu: one by one again.
 - A plain cvar named \_h9f exists so that config.cfg never saves the key as a setinfo line.

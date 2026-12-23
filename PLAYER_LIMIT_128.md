@@ -1,6 +1,6 @@
-=============================================================================== PLAYER LIMIT 128: BUILT FOR 128 SLOTS, RUN AT 64 ===============================================================================
+# PLAYER LIMIT 128: BUILT FOR 128 SLOTS, RUN AT 64
 
-Who this is for: whoever decides whether H9 servers go past 32 players, and whoever then does the work. It began as research and a plan, describing the tree as it stood on 2026-11-01; section 27 records what has been built since. File:line references are into D:\Downloads\TSM unless they say otherwise.
+Who this is for: whoever decides whether H9 servers go past 32 players, and whoever then does the work. It began as research and a plan, describing the tree as it stood on 2026-11-01; section 27 records what has been built since. File:line references are into D:\\Downloads\\TSM unless they say otherwise.
 
 The short version
 
@@ -14,11 +14,12 @@ The short version
          12 KB (about 40 players) and h9web took 16 KB; both now hold all 128
          slots (H9_PRESENCE.txt), live with the next build and site restart;
        - 32 spawn points a side on every map that runs at 64.
-   * The plan: build every limit, protocol field and array for 128 slots, and
-     run servers at maxplayers 64. The default went to 64 on 2026-11-02, on
-     the user's word, ahead of the checklist in section 23 (its change set
-     says what moved).
-   * Before this work nothing in H9 could run more than 32 players:
+```
+
+- The plan: build every limit, protocol field and array for 128 slots, and run servers at maxplayers 64. The default went to 64 on 2026-11-02, on the user's word, ahead of the checklist in section 23 (its change set says what moved).
+- Before this work nothing in H9 could run more than 32 players:
+
+```text
        - the engine clamps maxplayers to 32 (xash3d-fwgs engine\server\
          sv_init.c:822-823);
        - lift that clamp alone and AMX Mod X writes past its own 33-entry
@@ -26,43 +27,26 @@ The short version
          meta_api.cpp:72, 922-924);
        - reTS's own slow-motion code writes past a 32-entry table in every
          player (dlls\ts_player.cpp:234-256).
-   * It touches every binary H9 ships: the engine, its renderers and menu,
-     reTS's client and server, Metamod, AMX Mod X and its modules, TSX, every
-     plugin, RCBot; plus configs, map spawn points and the scoreboard. All of it
-     is source H9 has (mp.dll included: since 2026-10-29 it is built from reTS
-     source; Metamod-R too: TSM\metamod-r, section 7), except reTSX and the AMX
-     Mod X core, which come prebuilt from goldsrc-net's fork (section 8.5).
-     Expect a period of chasing bugs: bots make most of it testable (section
-     19). What is built so far: section 27.
-   * Compatibility: a server of 32 slots or fewer behaves exactly as now, for
-     every client. Only a server with more than 32 slots needs the new client;
-     older and stock Xash clients never list it and cannot join it (cleanly).
-   * Performance is the real question. At 64 the server does about four times
-     the per-viewer entity work of 32 (twice the viewers, each seeing about
-     twice the players), mostly through one path that also runs two Pawn hooks
-     per entity per client update. The game simulation cannot be threaded
-     (mp.dll, Metamod and AMX Mod X all assume one thread). Order: measure,
-     cut single-threaded costs, and thread only the engine's own per-client
-     packet encoding, and only if still needed (section 18).
-   * Memory: the server is a 32-bit process, large-address-aware since
-     2026-11-02: 4 GB on 64-bit Windows, not 2. One table alone is 340 MiB at
-     64 slots. Options in section 13.
-   * Rough effort to a 64-slot default: 4 to 6 weeks, including testing and a
-     first round of single-threaded performance work. Threading, if needed, is
-     2 to 3 weeks more.
 ```
+
+- It touches every binary H9 ships: the engine, its renderers and menu, reTS's client and server, Metamod, AMX Mod X and its modules, TSX, every plugin, RCBot; plus configs, map spawn points and the scoreboard. All of it is source H9 has (mp.dll included: since 2026-10-29 it is built from reTS source; Metamod-R too: TSM\\metamod-r, section 7), except reTSX and the AMX Mod X core, which come prebuilt from goldsrc-net's fork (section 8.5). Expect a period of chasing bugs: bots make most of it testable (section 19). What is built so far: section 27.
+- Compatibility: a server of 32 slots or fewer behaves exactly as now, for every client. Only a server with more than 32 slots needs the new client; older and stock Xash clients never list it and cannot join it (cleanly).
+- Performance is the real question. At 64 the server does about four times the per-viewer entity work of 32 (twice the viewers, each seeing about twice the players), mostly through one path that also runs two Pawn hooks per entity per client update. The game simulation cannot be threaded (mp.dll, Metamod and AMX Mod X all assume one thread). Order: measure, cut single-threaded costs, and thread only the engine's own per-client packet encoding, and only if still needed (section 18).
+- Memory: the server is a 32-bit process, large-address-aware since 2026-11-02: 4 GB on 64-bit Windows, not 2. One table alone is 340 MiB at 64 slots. Options in section 13.
+- Rough effort to a 64-slot default: 4 to 6 weeks, including testing and a first round of single-threaded performance work. Threading, if needed, is 2 to 3 weeks more.
 
 Contents 1  Corrections to the starting brief 2  The plan: built for 128, run at 64, default 32 until the end 3  Every limit found 4  Per binary and source: what changes, its risk, how to test it 5  The engine (xash3d-fwgs) 6  The game DLLs (reTS mp.dll and client.dll) 7  Metamod: Metamod-R, built from source 8  AMX Mod X and TSX 9  H9's plugins 10 RCBot 11 The scoreboard 12 Edicts and maps 13 Memory: the 32-bit address space 14 Around the game: relay, server list, website, presence, A2S 15 Compatibility 16 Network load at 64 17 Where the frame time goes 18 Performance and threading 19 Bot load tests 20 Tests that need real clients 21 Running past 64: what 128 adds 22 Effort and order 23 The last step: the default goes to 64 24 Risks 25 Decisions for the user 26 Where the numbers come from 27 Status, 2026-11-02: what is built
 
-- CORRECTIONS TO THE STARTING BRIEF
-------------------------------------
+## 1. CORRECTIONS TO THE STARTING BRIEF
 
-- mp.dll is not closed source any more. H9XASH\ts\dlls\mp.dll.patch: since 2026-10-29 mp.dll and client.dll are built from the reTS source tree (reTS\scripts\build-win32-dropin.ps1 with RETS_REBUILD=1, which xash.bat's assemble step sets). The shipped mp.dll (988,672 bytes) is byte-identical to reTS\binaries\ts\dlls\mp.dll. The game-DLL side of this work is source changes in reTS\dlls and reTS\cl_dll. No binary patches.
-- The "81-slot" patch was never a player cap. It removed the weapon inventory's carried-weight ceiling of 81 (decompile_dll\ mp_patched_slots.dll.patch), and is now a source change too.
-- The class icons are ts_matchmode's, not TS's: info_target sprites made at plugin_precache, taking edicts maxplayers+1 to 2*maxplayers (ts_matchmode.sma:4130-4162). The MAXPL trap holds, and gets worse (section 9).
-- reTSX (tsx_amxx.dll) is the TS module of goldsrc-net's AMX Mod X fork (reTS\INSTALL.md:33-35), shipped prebuilt and binary-patched by H9 (H9XASH\ts\addons\amxmodx\modules\tsx_amxx.dll.patch, the ID_BOT test). TSM\AMXMODX is upstream alliedmodders AMX Mod X 1.10.0, with the stock TSX, not reTSX.
-- THE PLAN: BUILT FOR 128, RUN AT 64, DEFAULT 32 UNTIL THE END
---------------------------------------------------------------- Build for 128. Every constant, array, protocol field and bit width is made for 128 slots:
+1. mp.dll is not closed source any more. H9XASH\\ts\\dlls\\mp.dll.patch: since 2026-10-29 mp.dll and client.dll are built from the reTS source tree (reTS\\scripts\\build-win32-dropin.ps1 with RETS_REBUILD=1, which xash.bat's assemble step sets). The shipped mp.dll (988,672 bytes) is byte-identical to reTS\\binaries\\ts\\dlls\\mp.dll. The game-DLL side of this work is source changes in reTS\\dlls and reTS\\cl_dll. No binary patches.
+2. The "81-slot" patch was never a player cap. It removed the weapon inventory's carried-weight ceiling of 81 (decompile_dll\\ mp_patched_slots.dll.patch), and is now a source change too.
+3. The class icons are ts_matchmode's, not TS's: info_target sprites made at plugin_precache, taking edicts maxplayers+1 to 2*maxplayers (ts_matchmode.sma:4130-4162). The MAXPL trap holds, and gets worse (section 9).
+4. reTSX (tsx_amxx.dll) is the TS module of goldsrc-net's AMX Mod X fork (reTS\\INSTALL.md:33-35), shipped prebuilt and binary-patched by H9 (H9XASH\\ts\\addons\\amxmodx\\modules\\tsx_amxx.dll.patch, the ID_BOT test). TSM\\AMXMODX is upstream alliedmodders AMX Mod X 1.10.0, with the stock TSX, not reTSX.
+
+## 2. THE PLAN: BUILT FOR 128, RUN AT 64, DEFAULT 32 UNTIL THE END
+
+Build for 128. Every constant, array, protocol field and bit width is made for 128 slots:
 
 - the engine: MAX_CLIENT_BITS 7;
 - reTS: MAX_PLAYERS 128, MAX_PLAYERS_HUD 129;
@@ -72,6 +56,7 @@ Contents 1  Corrections to the starting brief 2  The plan: built for 128, run at
 - EntMod and HookMod: ENT_MAXPLAYERS and HOOK_MAXPLAYERS 129 (128 players). EntMod's table of saved entities grows to the engine's maxEntities: its old 1024 places were overrun by the hive's 2,300 and more entities, and the server crashed ([docs\\BUILDING.txt](BUILDING), 6b);
 - delta.lst: iuser2 at 8 bits;
 - the wire: slot numbers as whole bytes.
+
 Building for 128 costs almost nothing at run time. The large costs (memory, bandwidth, CPU) follow the run-time maxplayers, not the build constant, and the wire format only changes on a server with more than 32 slots. And it means every binary is rebuilt and every client rolled out once, not again on the way to 128.
 
 Run at 64. Servers that go past 32 run maxplayers 64. Raising a server past 64 is a separate, later decision, made on measurements (section 21).
@@ -80,17 +65,19 @@ The default is 64 (2026-11-02, the user's call, ahead of section 23's checklist)
 
 The steps (effort in section 22):
 
-- Measure today's 32-slot server with bots (section 19, L0).
-- Engine, renderers, menu, launcher exe: built for 128. Ship H9XASH and the web client while servers stay at 32.
-- reTS mp.dll and client.dll built for 128, including the memory bug, the 2048-entity cap, the scoreboard and assists. Ship them.
-- Server side: Metamod, AMX Mod X and its modules, TSX, every plugin, RCBot, all built for 128.
-- Bot load tests at 64 on a test server (section 19).
-- Single-threaded performance cuts, then steps 4 again (section 18).
-- Tests that need real clients (section 20).
-- Only if still needed: the threaded packet encode (section 18.5).
-- The switch: the default goes to 64 (section 23).
-- EVERY LIMIT FOUND
--------------------- Kind: CONST = a compile-time constant; WIRE = a network format; MASK = a 32-bit mask over players; TABLE = a fixed array of 32 or 33 in the code; DATA = a file the server reads; BIN = a binary H9 does not build from TSM.
+0. Measure today's 32-slot server with bots (section 19, L0).
+1. Engine, renderers, menu, launcher exe: built for 128. Ship H9XASH and the web client while servers stay at 32.
+2. reTS mp.dll and client.dll built for 128, including the memory bug, the 2048-entity cap, the scoreboard and assists. Ship them.
+3. Server side: Metamod, AMX Mod X and its modules, TSX, every plugin, RCBot, all built for 128.
+4. Bot load tests at 64 on a test server (section 19).
+5. Single-threaded performance cuts, then steps 4 again (section 18).
+6. Tests that need real clients (section 20).
+7. Only if still needed: the threaded packet encode (section 18.5).
+8. The switch: the default goes to 64 (section 23).
+
+## 3. EVERY LIMIT FOUND
+
+Kind: CONST = a compile-time constant; WIRE = a network format; MASK = a 32-bit mask over players; TABLE = a fixed array of 32 or 33 in the code; DATA = a file the server reads; BIN = a binary H9 does not build from TSM.
 
 Engine (xash3d-fwgs)
 
@@ -165,15 +152,17 @@ RCBot (built by H9 from rcbot-patch)
 Checked and fine:
 
 - MAX_EDICTS 8192 and MAX_VISIBLE_PACKET 2048 (protocol.h:98-100, 116-117);
-- MAX_PHYSENTS 600 and MAX_MOVEENTS 64 (pm_shared\pm_defs.h:19-20);
+- MAX_PHYSENTS 600 and MAX_MOVEENTS 64 (pm_shared\\pm_defs.h:19-20);
 - svc_serverdata's playernum and maxclients, bytes (sv_client.c:1602-1603);
 - A2S_INFO counts, bytes (sv_query.c:46-48);
 - Xash's own info reply, text (sv_client.c:1018-1066);
 - every reTS user message that carries a player index (bytes, none packed into fewer bits).
-- PER BINARY AND SOURCE: WHAT CHANGES, ITS RISK, HOW TO TEST IT
----------------------------------------------------------------- Each entry: what changes; the known risk; how to test it. Details in the sections after.
 
-- xash.dll, the engine (xash3d-fwgs, a new tracked patch). Changes:
+## 4. PER BINARY AND SOURCE: WHAT CHANGES, ITS RISK, HOW TO TEST IT
+
+Each entry: what changes; the known risk; how to test it. Details in the sections after.
+
+1. xash.dll, the engine (xash3d-fwgs, a new tracked patch). Changes:
 
 ```text
        - MAX_CLIENT_BITS 7;
@@ -192,35 +181,21 @@ Checked and fine:
        - joining Steam HLDS through the broker;
        - demos;
        - section 19's bot runs at 64.
+```
 
-  2. ref_gl.dll, ref_soft.dll, the renderers. They rebuild with the constant.
-     A new xash.dll with an old ref_gl.dll on a server past 32 indexes past
-     player_models[32] (gl_studio.c:2378-2381).
-     Risk: shipping them out of step.
-     Test: 64 player models on screen with one human among bots; check the
-     package's file dates and sizes as a set.
+2. ref_gl.dll, ref_soft.dll, the renderers. They rebuild with the constant. A new xash.dll with an old ref_gl.dll on a server past 32 indexes past player_models[32] (gl_studio.c:2378-2381). Risk: shipping them out of step. Test: 64 player models on screen with one human among bots; check the package's file dates and sizes as a set.
+3. menu.dll, mainui (a mainui-h9 patch). The Create Game field takes up to MAX_CLIENTS (menus\\CreateGame.cpp:119, 257, 271). Risk: low. Test: create a listen game with 64.
+4. HAVOC 9.exe, the launcher: large-address-aware since 2026-11-02 (13 b). Risk: code that treats pointers as signed (13). Test: a top-down allocation run (13).
+5. client.dll, reTS cl_dll, native and wasm. Changes: MAX_PLAYERS 128 and MAX_PLAYERS_HUD 129; the HUD loops; the vban loop; the VoiceMask read bound; the team menu buffer; the scoreboard rework (11); assists (11.5). Risk: UI regressions at 32. Test:
 
-  3. menu.dll, mainui (a mainui-h9 patch). The Create Game field takes up to
-     MAX_CLIENTS (menus\CreateGame.cpp:119, 257, 271).
-     Risk: low.
-     Test: create a listen game with 64.
-
-  4. HAVOC 9.exe, the launcher: large-address-aware since 2026-11-02 (13 b).
-     Risk: code that treats pointers as signed (13).
-     Test: a top-down allocation run (13).
-
-  5. client.dll, reTS cl_dll, native and wasm.
-     Changes: MAX_PLAYERS 128 and MAX_PLAYERS_HUD 129; the HUD loops; the vban
-     loop; the VoiceMask read bound; the team menu buffer; the scoreboard
-     rework (11); assists (11.5).
-     Risk: UI regressions at 32.
-     Test:
+```text
        - one human with 63 bots: scoreboard, spectating slot 64, team menu;
        - the same at 32 on Steam GoldSrc with a stock server.
+```
 
-  6. mp.dll, reTS dlls: source, built by build-win32-dropin.ps1. No binary
-     patches.
-     Changes:
+6. mp.dll, reTS dlls: source, built by build-win32-dropin.ps1. No binary patches. Changes:
+
+```text
        - MAX_PLAYERS 128;
        - the slow-motion memory bug;
        - the 2048-entity cap;
@@ -231,32 +206,21 @@ Checked and fine:
      add new members at class ends (6.6).
      Test: section 19's slot checks with bots: slow motion, escape zones,
      trigger_hurt, bullets, The One.
+```
 
-  7. Data: H9XASH\ts\delta.lst (iuser2 to 8 bits) and the GoldSrc package's
-     copy.
-     Risk: none known; the server sends its tables, so clients follow.
-     Test: in-eye spectating of slot 64.
+7. Data: H9XASH\\ts\\delta.lst (iuser2 to 8 bits) and the GoldSrc package's copy. Risk: none known; the server sends its tables, so clients follow. Test: in-eye spectating of slot 64.
+8. metamod.dll. Metamod-R, built by H9 from TSM\\metamod-r (7.1). Changes: the cvar-query table holds 128 slots and its look-ups are bounded by it (7.2); built with Visual Studio (7.3). Risk: low; the same interface as the prebuilt (7.4). Test:
 
-  8. metamod.dll. Metamod-R, built by H9 from TSM\metamod-r (7.1).
-     Changes: the cvar-query table holds 128 slots and its look-ups are
-     bounded by it (7.2); built with Visual Studio (7.3).
-     Risk: low; the same interface as the prebuilt (7.4).
-     Test:
+```text
        - AMXX and RCBot load messages;
        - a client cvar query from slot 40;
        - bot run L1 and L2 under the prebuilt and under H9's build, comparing
          frame time.
-
-  9. amxmodx_mm.dll, AMX Mod X core.
-     Changes: g_players to MAX_PLAYERS + 1 at 128; DeathMsg bounds;
-     amxconst.inc.
-     Risk: the build source: goldsrc-net's fork, not in TSM (8.3).
-     Test: bots filling slots 33 to 64 connect without a crash; get_players
-     returns 63; amx_who.
 ```
 
-- AMXX modules. engine_amxx (plinfo), fun_amxx (kMaxClients) and tsx_amxx.dll (reTSX: players, attacker and victim tables) need it. fakemeta, hamsandwich and tsfun keep no player tables, but rebuild them from the same tree anyway. Risk: reTSX's source parity; H9's ID_BOT binary patch must move into source. Test: TSX natives on bots in slots past 32 (ts_setuserslots and the rest); TSX stats for kills by slot 50.
-- The H9 plugins (.amxx).
+9. amxmodx_mm.dll, AMX Mod X core. Changes: g_players to MAX_PLAYERS + 1 at 128; DeathMsg bounds; amxconst.inc. Risk: the build source: goldsrc-net's fork, not in TSM (8.3). Test: bots filling slots 33 to 64 connect without a crash; get_players returns 63; amx_who.
+10. AMXX modules. engine_amxx (plinfo), fun_amxx (kMaxClients) and tsx_amxx.dll (reTSX: players, attacker and victim tables) need it. fakemeta, hamsandwich and tsfun keep no player tables, but rebuild them from the same tree anyway. Risk: reTSX's source parity; H9's ID_BOT binary patch must move into source. Test: TSX natives on bots in slots past 32 (ts_setuserslots and the rest); TSX stats for kills by slot 50.
+11. The H9 plugins (.amxx).
 
 ```text
        - ts_matchmode: the MAXPL pass (9.1).
@@ -269,25 +233,27 @@ Checked and fine:
      logs.
 ```
 
-- rcbot_mm.dll (rcbot-patch chain). Changes: MAX_PLAYERS 128, one literal, the dry-drop table; the bot quota. Risk: low; RCBot is needed for testing anyway, so do it first. Test: rcbot addbot to 63 bots; bots in high slots fight and follow.
-- The h9web relay: config only (relay caps are enough), and the game server's per-address settings (14). Test: 10 or more browser players joining together.
-- serverlist-bot, the website, Discord presence: nothing changes (14). Test: a 64-slot server shows as N/64 in each.
-- Configs, launchers, presets, docs: the 32 defaults, changed only at the end (23).
-- THE ENGINE (XASH3D-FWGS)
----------------------------
+12. rcbot_mm.dll (rcbot-patch chain). Changes: MAX_PLAYERS 128, one literal, the dry-drop table; the bot quota. Risk: low; RCBot is needed for testing anyway, so do it first. Test: rcbot addbot to 63 bots; bots in high slots fight and follow.
+13. The h9web relay: config only (relay caps are enough), and the game server's per-address settings (14). Test: 10 or more browser players joining together.
+14. serverlist-bot, the website, Discord presence: nothing changes (14). Test: a 64-slot server shows as N/64 in each.
+15. Configs, launchers, presets, docs: the 32 defaults, changed only at the end (23).
 
-5.1 The constant MAX_CLIENT_BITS 5 and MAX_CLIENTS (1&lt;&lt;MAX_CLIENT_BITS) are in common\ xash3d_types.h:20-21; the comment calls 32 the "int32 limit" (the voice mask of 5.3). mainui keeps its own copy (3rdparty\mainui\sdk_includes\common\ xash3d_types.h:20-21). sv_init.c:822-823 bounds maxplayers by it. Arrays sized by it: engine\client\client.h:64, 232, 622; engine\client\voice.h:96, 99; engine\server\server.h:340; sv_client.c:1374-1375; ref\gl\gl_studio.c:111; ref\soft\r_studio.c:103. All follow the constant.
+## 5. THE ENGINE (XASH3D-FWGS)
+
+5.1 The constant MAX_CLIENT_BITS 5 and MAX_CLIENTS (1&lt;&lt;MAX_CLIENT_BITS) are in common\\ xash3d_types.h:20-21; the comment calls 32 the "int32 limit" (the voice mask of 5.3). mainui keeps its own copy (3rdparty\\mainui\\sdk_includes\\common\\ xash3d_types.h:20-21). sv_init.c:822-823 bounds maxplayers by it. Arrays sized by it: engine\\client\\client.h:64, 232, 622; engine\\client\\voice.h:96, 99; engine\\server\\server.h:340; sv_client.c:1374-1375; ref\\gl\\gl_studio.c:111; ref\\soft\\r_studio.c:103. All follow the constant.
 
 5.2 The two wire messages that carry a slot svc_updateuserinfo writes the slot in MAX_CLIENT_BITS bits (sv_client.c:1303), svc_pings one per player (sv_frame.c:504), and the client reads both at the same width (cl_parse.c:1371, 1483). Two traps:
 
 - The GoldSrc protocol path (Steam HLDS through the broker) calls the same CL_UpdateUserPings (cl_parse_gs.c:620-622), and GoldSrc sends 5 bits.
 - The width cannot follow svc_serverdata's maxclients. The server copies its reliable broadcast, which carries other players' userinfo (sv_frame.c:728, sv_client.c:715), to every client at cs_connected or later (sv_frame.c:779-786), including one not yet sent svc_serverdata.
+
 Recommended: two new, self-describing H9 messages (an H9 userinfo update and H9 pings, with the slot as a full byte), on two svc numbers protocol.h marks reserved (27-29, 54-55), sent only by a server with more than 32 slots.
 
 - A server of 32 or fewer sends exactly today's bytes.
 - A new client reads both forms.
 - An old client never meets the new ones: it is refused first (5.6).
 - Demos stay readable: every message says its own width.
+
 Caveat: if FWGS upstream later assigns those numbers, the patch conflicts at the next rebase. That is visible, not silent.
 
 5.3 The voice mask Each client's "who hears my voice" is a uint (server.h:228), all ones at connect (sv_client.c:511), tested with BIT(i) when routing (sv_client.c:3666), set through the game DLL's Voice_Get/SetClientListening (sv_game.c:4538, 4555-4556). BIT(n) is 1U &lt;&lt; (n) (xash3d_types.h:83). For i of 32 or more the shift is past the type's width: undefined in C, on x86 it wraps, so slot 40 shares slot 8's bit. Make it a bit array of MAX_CLIENTS bits (four uint32) with helpers at those four places.
@@ -295,47 +261,53 @@ Caveat: if FWGS upstream later assigns those numbers, the patch conflicts at the
 5.4 Delta fields
 
 - engine-h9-deltabits.patch widens entity_state_t.owner and entity_state_player_t.owner to MAX_CLIENT_BITS + 1 when delta.lst is parsed (patch lines 33 and 38): 8 bits at 128. It follows the constant.
-- delta.lst:70 sends clientdata_t.iuser2 in 6 bits. reTS puts the spectator's target there (dlls\observer.cpp:77, 168; client.cpp:1989), and on death the inflictor's index (player.cpp:974). Past 63 the value is pinned to 63, so in-eye spectating of slot 64 shows slot 63. Make it 8 bits, or 13 to carry an inflictor's index too. The server sends its parsed tables, so every client follows.
+- delta.lst:70 sends clientdata_t.iuser2 in 6 bits. reTS puts the spectator's target there (dlls\\observer.cpp:77, 168; client.cpp:1989), and on death the inflictor's index (player.cpp:974). Past 63 the value is pinned to 63, so in-eye spectating of slot 64 shows slot 63. Make it 8 bits, or 13 to carry an inflictor's index too. The server sends its parsed tables, so every client follows.
+
 5.5 Things that look like limits and are not
 
 - pmove: players go into physents, with room kept for every slot (cl_pmove.c:450: MAX_PHYSENTS - maxclients, 472 left at 128). MAX_MOVEENTS is for ladders (cl_pmove.c:437). pmove_t, shared with both game DLLs, does not change.
 - MAX_GOLDSRC_EDICTS (protocol.h:313) is BIT(13) + MAX_CLIENTS * 15: 10,112 at 128, past MAX_EDICTS. It only caps GoldSrc servers (cl_parse.c:842), which never pass 32. Pin it to 32 * 15.
-- The renderers bound by the run-time maxclients (gl_studio.c:2378-2381): ship xash.dll, ref_gl.dll, ref_soft.dll and menu.dll as one set (xash.bat builds them together). ref_client_t (engine\ref_api.h:190-201) holds no player arrays, so REF_API_VERSION stays.
-- Client-side player queries are bounded by cl.maxclients (dll_int\cl_game.c:1874-1880), so client DLL loops past the real slot count are harmless.
+- The renderers bound by the run-time maxclients (gl_studio.c:2378-2381): ship xash.dll, ref_gl.dll, ref_soft.dll and menu.dll as one set (xash.bat builds them together). ref_client_t (engine\\ref_api.h:190-201) holds no player arrays, so REF_API_VERSION stays.
+- Client-side player queries are bounded by cl.maxclients (dll_int\\cl_game.c:1874-1880), so client DLL loops past the real slot count are harmless.
+
 5.6 Listing, connecting, refusing An old client (MAX_CLIENTS 32) and a server with more than 32 slots:
 
 - The Internet tab drops the server (cl_main.c:2236, 2345), and presence with it (:2239).
 - A typed "connect": svc_serverdata fails the client's own check, which prints "invalid playernum or maxclients" and disconnects (cl_parse.c:869-876). No crash.
+
 Recommended: the new client says it takes more than 32 (a bit in the connect "ext", added to the mask at sv_client.c:506; protocol.h:283-284; client side cl_main.c:1431). A server past 32 refuses any client without it through SV_RejectConnection, naming the build and havoc9.org/downloads.
 
 5.7 The patch chain One new tracked patch, engine-h9-maxclients.patch, and mainui-h9-maxclients.patch for the submodule, made from the full-chain state and registered last in xash.bat (its list is :108-136).
 
 - cl_main.c and client.h already carry hunks of the cloak, spraypicker, spraycmd, userid and presence patches.
-- engine-h9-presence.patch has `if( maxcl &gt; MAX_CLIENTS || ...` as a context line (patch line 6). Changing the constant's value leaves that text alone; do not edit that line.
-- Verify forward and reverse, add a PATCH_CHANGELOG.md entry, back files up first (TSM\CLAUDE.md).
-Browser: robocopy the tree into webclient-build\xash3d-fwgs (havoc9.org\webclient\DEPLOY.txt:116), rebuild with emsdk, and serve it so no browser keeps the old engine cached.
+- engine-h9-presence.patch has `if( maxcl > MAX_CLIENTS || ...` as a context line (patch line 6). Changing the constant's value leaves that text alone; do not edit that line.
+- Verify forward and reverse, add a PATCH_CHANGELOG.md entry, back files up first (TSM\\CLAUDE.md).
 
-- THE GAME DLLS (RETS MP.DLL AND CLIENT.DLL)
----------------------------------------------
+Browser: robocopy the tree into webclient-build\\xash3d-fwgs (havoc9.org\\webclient\\DEPLOY.txt:116), rebuild with emsdk, and serve it so no browser keeps the old engine cached.
 
-6.1 The constant dlls\cdll_dll.h:22, constexpr int MAX_PLAYERS = 32, is shared by mp.dll and client.dll. game_shared\voice_common.h:13, 15 derive VOICE_MAX_PLAYERS_DW and CBitVec&lt;MAX_PLAYERS&gt; from it.
+## 6. THE GAME DLLS (RETS MP.DLL AND CLIENT.DLL)
+
+6.1 The constant dlls\\cdll_dll.h:22, constexpr int MAX_PLAYERS = 32, is shared by mp.dll and client.dll. game_shared\\voice_common.h:13, 15 derive VOICE_MAX_PLAYERS_DW and CBitVec&lt;MAX_PLAYERS&gt; from it.
 
 - The server's voice manager is written for any size, but caps itself at min(MAX_PLAYERS, maxClients) (voice_gamemgr.cpp:101): today slots past 32 get no voice at all.
 - VoiceMask grows to 32 bytes (:104), a [rules, ban] pair per dword (:255-260).
 - pm_shared.cpp:133 and :1773 (rgStuckLast, rgStuckCheckTime) are indexed by player (:1709, :1821). Past 32 they are written beyond their end.
+
 All three are settled by the constant.
 
-6.2 The 2048-entity cap reTS's AddToFullPack refuses any entity with index MAX_EDICTS or more (dlls\client.cpp:1320-1323), and reTS's MAX_EDICTS is 2048 (common\com_model.h:15). The comment explains it: GoldSrc sends entity numbers in 11 bits. Xash sends 13 (protocol.h:116), and H9's max_edicts is 4098.
+6.2 The 2048-entity cap reTS's AddToFullPack refuses any entity with index MAX_EDICTS or more (dlls\\client.cpp:1320-1323), and reTS's MAX_EDICTS is 2048 (common\\com_model.h:15). The comment explains it: GoldSrc sends entity numbers in 11 bits. Xash sends 13 (protocol.h:116), and H9's max_edicts is 4098.
 
 - At 64 slots on New Byzantium the world, 64 players and 64 icons, and about 1,450 map entities reach about 1,580 before a shot is fired.
 - Late entities (weapons, grenades, corpses, drops) can then cross 2047 and are never sent: invisible to everyone.
+
 Fix: compare against the engine's real limit (gpGlobals-&gt;maxEntities), so GoldSrc keeps its 2048 and Xash gets its 8192.
 
 6.3 Two asserts that stop a plain constant change
 
-- dlls\triggers.cpp:925 static_assert(MAX_PLAYERS &lt;= 32). trigger_hurt keeps "already hurt this player this tick" as 1 &lt;&lt; (entindex - 1) in pev-&gt;impulse (:937-959). Give the trigger a CBitVec&lt;MAX_PLAYERS&gt; member instead.
-- cl_dll\voice_status.cpp:526 static_assert in the client's vban loop (:518-545). The loop shifts 1 &lt;&lt; i for i up to MAX_PLAYERS and indexes m_ServerBannedPlayers[dw * MAX_PLAYERS + i]. Build dword dw from players dw*32 to dw*32+31 instead.
+- dlls\\triggers.cpp:925 static_assert(MAX_PLAYERS &lt;= 32). trigger_hurt keeps "already hurt this player this tick" as 1 &lt;&lt; (entindex - 1) in pev-&gt;impulse (:937-959). Give the trigger a CBitVec&lt;MAX_PLAYERS&gt; member instead.
+- cl_dll\\voice_status.cpp:526 static_assert in the client's vban loop (:518-545). The loop shifts 1 &lt;&lt; i for i up to MAX_PLAYERS and indexes m_ServerBannedPlayers[dw * MAX_PLAYERS + i]. Build dword dw from players dw*32 to dw*32+31 instead.
 - HandleVoiceMaskMsg (:632-650): read min(VOICE_MAX_PLAYERS_DW, iSize / 8) pairs, so a new client on an old server's 8-byte message reads nothing past it.
+
 6.4 The memory bug CBasePlayer::SlowMotionFlow (ts_player.cpp:234-256) walks i = 1 to gpGlobals-&gt;maxClients and writes m_hSlowPlayers[i - 1]. The array is EHANDLE[32] (player.h:403, at TS's offset 0x188). On a server past 32, a slow-motion powerup writes up to 96 handles past it, into the player members that follow: memory corruption inside mp.dll during play. Size it by MAX_PLAYERS and bound the loop by it. No server may pass 32 before this is fixed.
 
 6.5 TS 3.0's own tables of 33 Indexed by entity index. Each becomes MAX_PLAYERS + 1:
@@ -344,48 +316,51 @@ Fix: compare against the engine's real limit (gpGlobals-&gt;maxEntities), so Gol
 - CTSTeamEscape::m_present (ts_escape.h:28; TS_objectives.cpp:750-754). The escape zone never counts him.
 - vecBoxes (ts_bullet.cpp:64-84). Flying bullets inflate the hit boxes of slots 1 to 32 only.
 - eligible[33] (TS_gamerulesclass.cpp:682-691). The One is drawn from the first 33 eligible. Biased, safe.
+
 Not about players, left as they are: the armament queue [32] (ts_buy.cpp: 54-66); the spawn scan's spots[32] (TS_gamerules.cpp:69-74, see section 12); objectives, managers and vote maps [32]; m_iTSInit184[33] (player.h:600, meaning unknown, only cleared).
 
-6.6 Layout reTS keeps TS 3.0's member offsets (the 0x... comments in player.h; scripts\coverage\offsets.py). reTSX's fallback and AMXX's gamedata use them. ts_matchmode reads private data only on doors (ts_matchmode.sma:13890-13907). Still, grow a class's table by adding a new member at the end of the class, as player.h:596-602 already does ("Kept last so no other member moves"), not by resizing in place.
+6.6 Layout reTS keeps TS 3.0's member offsets (the 0x... comments in player.h; scripts\\coverage\\offsets.py). reTSX's fallback and AMXX's gamedata use them. ts_matchmode reads private data only on doors (ts_matchmode.sma:13890-13907). Still, grow a class's table by adding a new member at the end of the class, as player.h:596-602 already does ("Kept last so no other member moves"), not by resizing in place.
 
-6.7 The client HUD MAX_PLAYERS_HUD is already 64 (cl_dll\global_consts.h:12). But the HL SDK's loops run i &lt; MAX_PLAYERS_HUD, so they cover slots 1 to 63:
+6.7 The client HUD MAX_PLAYERS_HUD is already 64 (cl_dll\\global_consts.h:12). But the HL SDK's loops run i &lt; MAX_PLAYERS_HUD, so they cover slots 1 to 63:
 
 - GetAllPlayersInfo, vgui_TeamFortressViewport.cpp:1714 (fills the player list the rest reads);
 - the scoreboard, vgui_ScorePanel.cpp:325, 488;
 - the spectator, hud_spectator.cpp:941-944;
 - the team menu, vgui_teammenu.cpp:208.
+
 The 64th player would never appear. Set MAX_PLAYERS_HUD = MAX_PLAYERS + 1; its arrays are already [MAX_PLAYERS_HUD + 1]. Also:
 
 - overview.cpp:65 (i &lt; MAX_PLAYERS): make it &lt;=.
 - The team menu's name list is a buffer of 31 names (vgui_teammenu.cpp:203), with strncat's bound one byte long (:219-220).
+
 The scoreboard itself is section 11.
 
 6.8 On GoldSrc The same DLLs go into the GoldSrc package and the Steam install, where HLDS stays at 32. A stock TS 3.0 client reads its 32 players' voice bits correctly from the first pair of the larger VoiceMask. Its trailing READ_BYTE then reads a 0 instead of running off the end, so it resends "VModEnable 1" once per mask update. Harmless.
 
-- METAMOD: METAMOD-R, BUILT FROM SOURCE
----------------------------------------
+## 7. METAMOD: METAMOD-R, BUILT FROM SOURCE
 
-7.1 What ships, and what H9 builds addons\metamod\dlls\metamod.dll was Metamod-r 1.3.0.196, prebuilt by goldsrc-net (goldsrc-net/Metamod-R b2ea6fb). H9 now builds Metamod-R itself from TSM\metamod-r: upstream rehlds/metamod-r at commit 56590c5c (2026-09-17), carried as plain files (metamod-r\H9-SOURCE.txt). H9's changes are patches in that folder, made by diff against the commit and applied in it, so an upstream update is the new commit's files plus the patches again. metamod-p, which H9 carried before, is gone (a backup: TSM\backups\metamod-p-replaced-20261101).
+7.1 What ships, and what H9 builds addons\\metamod\\dlls\\metamod.dll was Metamod-r 1.3.0.196, prebuilt by goldsrc-net (goldsrc-net/Metamod-R b2ea6fb). H9 now builds Metamod-R itself from TSM\\metamod-r: upstream rehlds/metamod-r at commit 56590c5c (2026-09-17), carried as plain files (metamod-r\\H9-SOURCE.txt). H9's changes are patches in that folder, made by diff against the commit and applied in it, so an upstream update is the new commit's files plus the patches again. metamod-p, which H9 carried before, is gone (a backup: TSM\\backups\\metamod-p-replaced-20261101).
 
 7.2 Its player state, and the change
 
-- metamod\src\mplayer.h: MPlayerList::m_players[MAX_CLIENTS + 1], with MAX_CLIENTS 32 from the HLSDK's const.h: the table of pending client-cvar queries, one per player.
+- metamod\\src\\mplayer.h: MPlayerList::m_players[MAX_CLIENTS + 1], with MAX_CLIENTS 32 from the HLSDK's const.h: the table of pending client-cvar queries, one per player.
 - mplayer.cpp: set, clear, clear-all and is_querying_cvar are bounded only by gpGlobals-&gt;maxClients, so on a server past 32 slots a query from slot 33 and up is written past the table.
 - mutil.cpp:142, the centersay loop to maxClients over INDEXENT: fine.
-Nothing else in Metamod-R is sized by players. The change (metamod-r\h9-slots128.patch): the table holds 128 slots + 1 (MAX_SLOTS in MPlayerList), and every look-up is bounded by it as well as by maxClients.
+
+Nothing else in Metamod-R is sized by players. The change (metamod-r\\h9-slots128.patch): the table holds 128 slots + 1 (MAX_SLOTS in MPlayerList), and every look-up is bounded by it as well as by maxClients.
 
 7.3 Building it
 
-- Visual Studio: metamod\msvc\metamod.vcxproj, Release|Win32. The project names toolsets up to v142; Visual Studio 2026 builds it with /p:PlatformToolset=v145. Output metamod\msvc\Release\metamod.dll.
+- Visual Studio: metamod\\msvc\\metamod.vcxproj, Release|Win32. The project names toolsets up to v142; Visual Studio 2026 builds it with /p:PlatformToolset=v145. Output metamod\\msvc\\Release\\metamod.dll.
 - Its pre-build step writes version files into the tree, so H9 builds it from a copy.
 - Interface version "5:13", the one AMX Mod X 1.10 and RCBot ask for.
-- Deployment: the Steam install's ts\addons\metamod\dlls (the copy xash.bat's addons step mirrors into H9XASH) and H9XASH, with metamod.dll.patch beside each.
+- Deployment: the Steam install's ts\\addons\\metamod\\dlls (the copy xash.bat's addons step mirrors into H9XASH) and H9XASH, with metamod.dll.patch beside each.
+
 7.4 Against the goldsrc-net prebuilt goldsrc-net forked rehlds at 4db16ff (2025-07-22). Upstream has had only Linux CI and packaging commits since. The fork adds a hook JIT rewritten on AsmJit with x64 and aarch64 support, file name suffixes for 64-bit plugins, Linux library floors, and fixes to its own rewrite (b2ea6fb picks a hooked call's return value before restoring the meta globals; eb82b66 hooks variadic engine functions again). Upstream's x86 JIT, which H9 builds, picks the return value first and formats variadic calls itself. Compared: the same exports, interface version and game support list. For H9's 32-bit Windows server nothing it relies on differs. Bot runs L1 and L2 still compare the two builds' frame times (section 19).
 
-- AMX MOD X AND TSX
---------------------
+## 8. AMX MOD X AND TSX
 
-8.1 What ships Every file under H9XASH\ts\addons\amxmodx is byte-identical to reTS\release_binaries\ts\addons: the reTS release's prebuilt set, "1.10.0-manual". reTSX carries H9's ID_BOT patch.
+8.1 What ships Every file under H9XASH\\ts\\addons\\amxmodx is byte-identical to reTS\\release_binaries\\ts\\addons: the reTS release's prebuilt set, "1.10.0-manual". reTSX carries H9's ID_BOT patch.
 
 8.2 Can it run 64 as built? No.
 
@@ -394,36 +369,37 @@ Nothing else in Metamod-R is sized by players. The change (metamod-r\h9-slots128
 - DeathMsg parsing drops a killer or victim past 32 (emsg.cpp:332, 336).
 - engine keeps plinfo[33] (engine.cpp:17); fun keeps kMaxClients 32 (fun.h:43; tables :106, :194).
 - TSX keeps players[33], each with attacker and victim tables of 33 (tsx.h:75, moduleconfig.cpp:24, CMisc.h:111-112), and tests iId &lt; 33 (usermsg.cpp:45). That is upstream TSX; reTSX derives from it.
-- fakemeta and hamsandwich keep no player tables. tsfun is a stub (modules\ts\tsfun\AMBuilder builds only amxxmodule.cpp).
+- fakemeta and hamsandwich keep no player tables. tsfun is a stub (modules\\ts\\tsfun\\AMBuilder builds only amxxmodule.cpp).
+
 8.3 What a rebuild takes
 
-- Source: goldsrc-net's AMX Mod X fork, which has reTSX (its modules\ts\tsx\rets_api.h is kept identical to reTS\dlls\rets_api.h). TSM\AMXMODX has no reTSX. The commit behind the shipped "1.10.0-manual" is unknown, so rebuild every shipped module from one tree.
+- Source: goldsrc-net's AMX Mod X fork, which has reTSX (its modules\\ts\\tsx\\rets_api.h is kept identical to reTS\\dlls\\rets_api.h). TSM\\AMXMODX has no reTSX. The commit behind the shipped "1.10.0-manual" is unknown, so rebuild every shipped module from one tree.
 - Raise:
 
 ```text
        - g_players to MAX_PLAYERS + 1 with MAX_PLAYERS 128;
        - every [33], < 33 and 32 in the core and in engine, fun and tsx;
        - plugins\include\amxconst.inc:45 to MAX_PLAYERS 128.
-   * Carry H9's ID_BOT test into reTSX's source. A rebuild drops the binary
-     patch.
-   * Ship a <dll>.patch beside each rebuilt DLL.
-   * Recompile every enabled .amxx with the rebuilt amxxpc and includes.
-   * A plugin built for 128 runs unchanged on the old AMXX at 32 slots. An old
-     plugin on the new AMXX at 64 is still unsafe: its own arrays are the
-     problem.
 ```
 
-8.4 Where to deploy (a trap) build.bat (:326-331) runs `xash.bat addons`, which robocopies the Steam install's ts\addons and rcbot\ over H9XASH's, without /XO (xash.bat:417). Anything rebuilt and put only into H9XASH is overwritten by the next clean build. Deploy to the Steam install too (HLDS runs them at 32, which they still handle), or change that step.
+- Carry H9's ID_BOT test into reTSX's source. A rebuild drops the binary patch.
+- Ship a &lt;dll&gt;.patch beside each rebuilt DLL.
+- Recompile every enabled .amxx with the rebuilt amxxpc and includes.
+- A plugin built for 128 runs unchanged on the old AMXX at 32 slots. An old plugin on the new AMXX at 64 is still unsafe: its own arrays are the problem.
+
+8.4 Where to deploy (a trap) build.bat (:326-331) runs `xash.bat addons`, which robocopies the Steam install's ts\\addons and rcbot\\ over H9XASH's, without /XO (xash.bat:417). Anything rebuilt and put only into H9XASH is overwritten by the next clean build. Deploy to the Steam install too (HLDS runs them at 32, which they still handle), or change that step.
 
 8.5 The sources H9 has, and the decision (2026-11-02)
 
-- TSM\AMXMODX is now goldsrc-net's AMX Mod X fork (github.com/goldsrc-net/ amxmodx, branch 64bit at dedff660, with its submodules), the source of the AMX Mod X H9 ships ("1.10.0-manual": its core reads the "gamedll_export" gamedata condition, which H9's gamedata needs to pick reTS's Ham offsets and drop TS 3.0's). H9's changes are uncommitted working-tree changes against that commit (AMXMODX\H9-SOURCE.txt): the 128 slots (core g_players, the DeathMsg bounds, amxconst.inc's MAX_PLAYERS 128, engine's plinfo, fun's kMaxClients, TSX's tables), TSX's Xash bot test, and the TS 3.0 and reTS gamedata H9 runs. The alliedmodders tree it replaces is in TSM\backups\AMXMODX-alliedmodders- 20261102.
-- The fork's TSX (modules\ts\tsx) is the TS 3.0 path: every gamedata file it reads applies only to TS 3.0's own library ("!ReTS_GetInterface"), so on reTS its player-state natives find no offsets and fail. The shipped reTSX has a reTS backend as well (it calls ReTS_GetInterface; "Native %s is not supported by this reTS"), which is in no branch or commit of the fork.
+- TSM\\AMXMODX is now goldsrc-net's AMX Mod X fork (github.com/goldsrc-net/ amxmodx, branch 64bit at dedff660, with its submodules), the source of the AMX Mod X H9 ships ("1.10.0-manual": its core reads the "gamedll_export" gamedata condition, which H9's gamedata needs to pick reTS's Ham offsets and drop TS 3.0's). H9's changes are uncommitted working-tree changes against that commit (AMXMODX\\H9-SOURCE.txt): the 128 slots (core g_players, the DeathMsg bounds, amxconst.inc's MAX_PLAYERS 128, engine's plinfo, fun's kMaxClients, TSX's tables), TSX's Xash bot test, and the TS 3.0 and reTS gamedata H9 runs. The alliedmodders tree it replaces is in TSM\\backups\\AMXMODX-alliedmodders- 20261102.
+- The fork's TSX (modules\\ts\\tsx) is the TS 3.0 path: every gamedata file it reads applies only to TS 3.0's own library ("!ReTS_GetInterface"), so on reTS its player-state natives find no offsets and fail. The shipped reTSX has a reTS backend as well (it calls ReTS_GetInterface; "Native %s is not supported by this reTS"), which is in no branch or commit of the fork.
 - H9's plugins call ten TSX natives and none of its forwards: ts_getusercash, ts_setusercash, ts_getuserslots, ts_setuserslots, ts_getuserwpn, ts_getuserammo, ts_setuserammo, ts_giveweapon, ts_has_fupowerup, ts_set_speed. No enabled stock plugin needs TSX.
-The options for TSX at 128: (a) the fork's TSX with a reTS backend H9 writes on reTS's interface (reTS\dlls\rets_api.h), native by native where the TS 3.0 path reads an offset; (b) reTSX binary-patched to 128: every table, bound and the CPlayer stride, too fragile; (c) reTSX kept, on servers of 32 or fewer only: its tables end at slot 32 (a player past it is written past them), and it cannot just be left out, as ts_matchmode's classes, loadouts and speeds need TSX; (d) the backend's source asked of goldsrc-net. Decided (2026-11-02, by the user): (a). H9's backend is in TSM\AMXMODX's TSX (AMXMODX\H9-SOURCE.txt, change 5): on reTS every player-state native goes through ReTS_GetInterface, on TS 3.0 through the gamedata as before. It replaces reTSX once its check run on reTS passes (section 27). The AMX Mod X core and the other modules are built from TSM\AMXMODX at 128.
 
-- H9'S PLUGINS
---------------- Enabled (H9XASH\ts\addons\amxmodx\configs\plugins.ini): 20 stock plugins, plus ts_matchmode, ts_advertise, ts_uplink, ts_survival and ts_mechwarrior. ts_floatchat and ts_probe are present, not enabled.
+The options for TSX at 128: (a) the fork's TSX with a reTS backend H9 writes on reTS's interface (reTS\\dlls\\rets_api.h), native by native where the TS 3.0 path reads an offset; (b) reTSX binary-patched to 128: every table, bound and the CPlayer stride, too fragile; (c) reTSX kept, on servers of 32 or fewer only: its tables end at slot 32 (a player past it is written past them), and it cannot just be left out, as ts_matchmode's classes, loadouts and speeds need TSX; (d) the backend's source asked of goldsrc-net. Decided (2026-11-02, by the user): (a). H9's backend is in TSM\\AMXMODX's TSX (AMXMODX\\H9-SOURCE.txt, change 5): on reTS every player-state native goes through ReTS_GetInterface, on TS 3.0 through the gamedata as before. It replaces reTSX once its check run on reTS passes (section 27). The AMX Mod X core and the other modules are built from TSM\\AMXMODX at 128.
+
+## 9. H9'S PLUGINS
+
+Enabled (H9XASH\\ts\\addons\\amxmodx\\configs\\plugins.ini): 20 stock plugins, plus ts_matchmode, ts_advertise, ts_uplink, ts_survival and ts_mechwarrior. ts_floatchat and ts_probe are present, not enabled.
 
 9.1 ts_matchmode a. Sizes.
 
@@ -468,21 +444,21 @@ The options for TSX at 128: (a) the fork's TSX with a reTS backend H9 writes on 
 - ts_mechwarrior: nothing.
 - ts_floatchat (MAXPL 33) and ts_probe (27 arrays of 33): fix if ever enabled.
 - The 20 stock plugins mostly size their tables by MAX_PLAYERS (plmenu 9 uses, admincmd 6, adminchat 6): recompiling them is the fix.
+
 Every plugin goes through build.bat as always: "Deployed: N Failed: 0".
 
-- RCBOT
----------
+## 10. RCBOT
 
-- rcbot-patch\src\bot_const.h:1287 has constexpr int MAX_PLAYERS = 32; client and bot tables are sized by it (rcbot-upstream\dlls\bot.h:4800, 6741).
+- rcbot-patch\\src\\bot_const.h:1287 has constexpr int MAX_PLAYERS = 32; client and bot tables are sized by it (rcbot-upstream\\dlls\\bot.h:4800, 6741).
 - Look-ups by edict index skip slots past 32: GetBot (bot.h:6138-6146; its bound comes from H9's rcbot-build-fixes.patch:78), GetClientByIndex (:4742-4747), ClientConnected (client.cpp:937). No corruption, but a bot in slot 40 is only half known to RCBot.
 - bot_commands.cpp:1564-1571 refuses a 33rd bot with a literal 32.
 - H9's rcbot-ts-teams.patch adds s_fNextDryDrop[33] (patch lines 42-45).
-Change: MAX_PLAYERS 128, the literal to MAX_PLAYERS, s_fNextDryDrop to MAX_PLAYERS + 1 inside the patch. Rebuild from the chain (rcbot-patch\ [README.txt](README)), ship to all three copies, update rcbot_mm.dll.patch. Do this first of the server side: the bot load tests need it.
 
-- THE SCOREBOARD
-------------------
+Change: MAX_PLAYERS 128, the literal to MAX_PLAYERS, s_fNextDryDrop to MAX_PLAYERS + 1 inside the patch. Rebuild from the chain (rcbot-patch\\ [README.txt](README)), ship to all three copies, update rcbot_mm.dll.patch. Do this first of the server side: the bot load tests need it.
 
-11.1 What it is today reTS's VGUI1 ScorePanel (cl_dll\vgui_ScorePanel.cpp/.h), created by the viewport (vgui_TeamFortressViewport.cpp:1324-1340). Layout is in 640x480 units, scaled by XRES and YRES (cl_dll\cl_util.h:77-78).
+## 11. THE SCOREBOARD
+
+11.1 What it is today reTS's VGUI1 ScorePanel (cl_dll\\vgui_ScorePanel.cpp/.h), created by the viewport (vgui_TeamFortressViewport.cpp:1324-1340). Layout is in 640x480 units, scaled by XRES and YRES (cl_dll\\cl_util.h:77-78).
 
 - The board is inset XRES(104) and YRES(40) (vgui_TeamFortressViewport.cpp: 69-70): 432 x 400 units.
 - Title 22 (vgui_ScorePanel.cpp:43), player rows 13 (:590-598), team header rows 20 (:624, :646).
@@ -491,6 +467,7 @@ Change: MAX_PLAYERS 128, the literal to MAX_PLAYERS, s_fNextDryDrop to MAX_PLAYE
 - A team header row shows the team name, "(N players)", team score, deaths and average ping.
 - Rows are prebuilt label grids: NUM_ROWS = MAX_PLAYERS_HUD + 10 (vgui_ScorePanel.h:33).
 - No assists anywhere: not in TS, reTS or ts_matchmode.
+
 11.2 The design for 64: everyone on one screen, no scrolling
 
 - Board: inset XRES(16) and YRES(16), 608 x 448 units.
@@ -506,7 +483,11 @@ Change: MAX_PLAYERS 128, the literal to MAX_PLAYERS, s_fNextDryDrop to MAX_PLAYE
        spectator strip             12   "Spectating (N): name, name ... +N"
        gaps                        10
        total                      448
-   * Columns of each team column (units):
+```
+
+- Columns of each team column (units):
+
+```text
        status/award   48   DEAD, 3K, 6K, SPEC, UNSTOP, ONE, WAIT (short forms)
        name          118   truncated with ".." past its width
        K              24   kills (ScoreInfo frags)
@@ -517,15 +498,11 @@ Change: MAX_PLAYERS 128, the literal to MAX_PLAYERS, s_fNextDryDrop to MAX_PLAYE
        padding        20
      The team header row: team name, (N), team score, the team's K, D and A,
      average ping.
-   * Uneven teams: 64 players always fit in 64 rows. If one team has more
-     than 32, its overflow continues in the other column's free rows under a
-     "<team> (cont.)" sub-header. No scrolling is ever needed at 64.
-   * The local player's row is highlighted; dead players are dimmed; the voice
-     icon and squelch mode stay as now.
-   * Rows of 12 units need a smaller scoreboard font than today's 13-unit
-     rows, about 9 units high, in the client's VGUI scheme (H9's fonts come
-     through freevgui-h9-fonts.patch and ts\resource\fonts).
 ```
+
+- Uneven teams: 64 players always fit in 64 rows. If one team has more than 32, its overflow continues in the other column's free rows under a "&lt;team&gt; (cont.)" sub-header. No scrolling is ever needed at 64.
+- The local player's row is highlighted; dead players are dimmed; the voice icon and squelch mode stay as now.
+- Rows of 12 units need a smaller scoreboard font than today's 13-unit rows, about 9 units high, in the client's VGUI scheme (H9's fonts come through freevgui-h9-fonts.patch and ts\\resource\\fonts).
 
 How it fits, by resolution. A 12-unit row is 12/480 of the screen height whatever the resolution; widescreen only widens the columns.
 
@@ -546,6 +523,7 @@ How it fits, by resolution. A 12-unit row is 12/480 of the screen height whateve
 - Full view: tabs [Team 1] [Team 2] [Spectators]. Each tab is 64 rows in two sub-columns of 32, laid out exactly like the 64 design.
 - Switching tabs: while the board is open, the client's key handler (HUD_Key_Event) takes PgUp/PgDn and the mouse wheel; it already sees every key, and the wheel only switches weapons while the board is closed.
 - A cvar picks the default view (compact or full).
+
 11.4 What the client gets from the server for it, and the limits at 64
 
 ```text
@@ -576,32 +554,36 @@ None of this is near any message or channel limit at 64 or 128.
 
 - in reTS (C, cheap): a per-victim ledger of who damaged him during this life, [MAX_PLAYERS + 1][MAX_PLAYERS + 1] (about 66 KB at 128), credited at death to everyone but the killer above a threshold;
 - in ts_matchmode (Pawn), which already hooks player TakeDamage (ts_matchmode.sma:5016).
+
 Sent as a new message (player byte, assists short), so ScoreInfo stays stock and unknown to stock clients. Decided and built: ts_matchmode counts them (Ham_TakeDamage pre and post: the health each hit took, 48 hits a victim kept); an assist is 30 or more health lost to an enemy other than the killer in the 10 seconds before the kill; H9Assists (byte slot, short assists; slot 0 says the server counts them) goes to every client.
 
 11.6 Where the code lives
 
-- reTS cl_dll\vgui_ScorePanel.cpp and .h: columns (:58-68), grid construction (:94-230), team and player sort (:270-470), FillGrid (:560-830), NUM_ROWS (.h:33).
+- reTS cl_dll\\vgui_ScorePanel.cpp and .h: columns (:58-68), grid construction (:94-230), team and player sort (:270-470), FillGrid (:560-830), NUM_ROWS (.h:33).
 - vgui_TeamFortressViewport.cpp: indents (:69-74), CreateScoreBoard (:1324-1340), GetAllPlayersInfo (:1712-1720), the ScoreInfo, TeamInfo and TeamScore handlers (:2051 and on).
-- cl_dll\global_consts.h (MAX_PLAYERS_HUD, MAX_SCOREBOARD_TEAMS); hud.cpp (player arrays :38-39, message hooks :287-298); ts_status.cpp (TSPAward); ts_spectate.cpp; voice_status.cpp and .h (speaker icons, m_pBanButtons sized by MAX_PLAYERS, voice_status.h:187).
-- Server: reTS dlls\UserMessages.cpp (:69, :105, :110) and the assist ledger.
-- Engine: dll_int\cl_game.c:1874-1880 (GetPlayerInfo's bound) and the userinfo and pings readers (5.2).
+- cl_dll\\global_consts.h (MAX_PLAYERS_HUD, MAX_SCOREBOARD_TEAMS); hud.cpp (player arrays :38-39, message hooks :287-298); ts_status.cpp (TSPAward); ts_spectate.cpp; voice_status.cpp and .h (speaker icons, m_pBanButtons sized by MAX_PLAYERS, voice_status.h:187).
+- Server: reTS dlls\\UserMessages.cpp (:69, :105, :110) and the assist ledger.
+- Engine: dll_int\\cl_game.c:1874-1880 (GetPlayerInfo's bound) and the userinfo and pings readers (5.2).
+
 Test: one human with 63 bots, team and free-for-all modes, at each resolution above and in the browser; every name visible, sorting, the overflow rule, the pinned row; and the same board at 32 against a stock TS 3.0 server on Steam.
 
-11.7 The avatar cell, and how its picture arrives Every player row starts with a square cell one row high (12 units, as wide in pixels as the row is tall). It shows a default silhouette for everyone, drawn by the client (CAvatarBitmap, cl_dll\vgui_ScorePanel.cpp). The client keeps a picture field per slot, g_PlayerAvatars[slot]: RGBA pixels, size, version, and the bitmap drawn at the cell size. A picture drops in there without another layout change. The pipeline, not built:
+11.7 The avatar cell, and how its picture arrives Every player row starts with a square cell one row high (12 units, as wide in pixels as the row is tall). It shows a default silhouette for everyone, drawn by the client (CAvatarBitmap, cl_dll\\vgui_ScorePanel.cpp). The client keeps a picture field per slot, g_PlayerAvatars[slot]: RGBA pixels, size, version, and the bitmap drawn at the cell size. A picture drops in there without another layout change. The pipeline, not built:
 
-- The server learns whose account a player is: the presence ID proof ties the slot to a havoc9.org account. Pieces: the engine (the proof, an engine change not built yet) and h9_presence.sma (it already sends the challenge, takes the answer and reports to h9web).
-- h9web knows each account's picture and its version (the forum's profile pictures, re-encoded on upload) and serves each as a small PNG (64 x 64) at a URL that carries the version.
-- The server tells clients which picture each slot has: an H9 user message, slot, version and account id. The client builds the havoc9.org URL itself, so no server can point clients at another host. Piece: h9_presence.sma sends it, from h9web's report answer.
-- The engine fetches the PNG over https from havoc9.org only, size-capped (a few KB, 64 x 64 at most), and caches it on disk by account and version, so each picture is fetched once. The engine already has the parts: HTTP_GetToMemory with mbedTLS and its caps (engine-h9-motd.patch uses them) and imagelib's PNG decoder. Piece: the engine, with a client extension call that hands client.dll the decoded RGBA by slot.
-- The client draws it: g_PlayerAvatars[slot] takes the pixels and version; the scoreboard scales them to the cell (a box filter over the silhouette's background). Piece: reTS cl_dll.
-Steam/GoldSrc clients (the GoldSrc package on HLDS) never get pictures: the GoldSrc engine has none of steps 1 and 4. They always show the silhouette. The cache: downloads\h9avatars\&lt;site&gt;_&lt;account&gt;_&lt;version&gt;.png, &lt;site&gt; havoc9, or local&lt;port&gt; while cl_h9_site names the local test site, so the two never mix. A picture that fails says so once in the console (its address, and whether it could not be fetched or was not a PNG of 64 x 64 at most) and is not asked again until the game restarts or cl_h9_site changes.
+1. The server learns whose account a player is: the presence ID proof ties the slot to a havoc9.org account. Pieces: the engine (the proof, an engine change not built yet) and h9_presence.sma (it already sends the challenge, takes the answer and reports to h9web).
+2. h9web knows each account's picture and its version (the forum's profile pictures, re-encoded on upload) and serves each as a small PNG (64 x 64) at a URL that carries the version.
+3. The server tells clients which picture each slot has: an H9 user message, slot, version and account id. The client builds the havoc9.org URL itself, so no server can point clients at another host. Piece: h9_presence.sma sends it, from h9web's report answer.
+4. The engine fetches the PNG over https from havoc9.org only, size-capped (a few KB, 64 x 64 at most), and caches it on disk by account and version, so each picture is fetched once. The engine already has the parts: HTTP_GetToMemory with mbedTLS and its caps (engine-h9-motd.patch uses them) and imagelib's PNG decoder. Piece: the engine, with a client extension call that hands client.dll the decoded RGBA by slot.
+5. The client draws it: g_PlayerAvatars[slot] takes the pixels and version; the scoreboard scales them to the cell (a box filter over the silhouette's background). Piece: reTS cl_dll.
 
-11.8 As built (2026-11-01) reTS cl\_dll\vgui\_ScorePanel.cpp/.h: the board inset XRES(16), YRES(16); two columns, one per team in team-number order (team 1 left), free-for-all split in two; a team past its column continues in the other under "&lt;team&gt; (cont.)"; rows 12 units, shorter (down to 8 px) when a layout needs more, and past that each team keeps its own column and the column scrolls (cl\_h9\_scoreboard\_scroll 1, the default: the mouse wheel or PgUp/PgDn while the board is held open, eased, the team header pinned, a thin bar at the column's edge), or with scrolling off "... N more"; cells avatar (row height), status 46 (DEAD, 3K, 6K, SPEC, UNSTOP, ONE, WAIT), name (the rest, cut with ".."), K 24, D 24, A 24, LIVES 34 (H9Lives from ts\_matchmode: lives left / the class's), ping 30 ("BOT" for a player whose userinfo has \*bot 1), voice 16; team header rows: name (N), team K, D, A and average ping; players with no team in a strip at the bottom; the title line: server, map, N/max. Fonts follow the row height. Assists (11.5) come in H9Assists from ts\_matchmode; a server that never sends it leaves the A column empty.
+Steam/GoldSrc clients (the GoldSrc package on HLDS) never get pictures: the GoldSrc engine has none of steps 1 and 4. They always show the silhouette. The cache: downloads\\h9avatars\\&lt;site&gt;_&lt;account&gt;_&lt;version&gt;.png, &lt;site&gt; havoc9, or local&lt;port&gt; while cl_h9_site names the local test site, so the two never mix. A picture that fails says so once in the console (its address, and whether it could not be fetched or was not a PNG of 64 x 64 at most) and is not asked again until the game restarts or cl_h9_site changes.
 
-- EDICTS AND MAPS
-------------------- max_edicts is 4098 (gameinfo.txt:24, which FWGS reads; filesystem\ gameinfo.c:360 bounds it to MAX_EDICTS 8192). h9xash_server.bat:106 also passes -num_edicts 4096, which FWGS does not read. Order at map start: 0 the world, 1 to N the players, N+1 to 2N the icons, then the map. A light without a targetname frees its edict as it spawns, and the allocator reuses a freed edict at once during the first two seconds (sv_game.c:1037-1045). Past max_edicts it is Host_Error "no free edicts" (:1049-1050). Per player at run time: the player, one weapon_tsgun holding his whole arsenal (ts_gun.cpp:2858-2875), his icon. Transient: his deadcorpse (held up to tsm_corpse_max) and dropped ts_groundweapon/ts_groundammo (swept after tsm_drop_life).
+11.8 As built (2026-11-01) reTS cl\_dll\\vgui\_ScorePanel.cpp/.h: the board inset XRES(16), YRES(16); two columns, one per team in team-number order (team 1 left), free-for-all split in two; a team past its column continues in the other under "&lt;team&gt; (cont.)"; rows 12 units, shorter (down to 8 px) when a layout needs more, and past that each team keeps its own column and the column scrolls (cl\_h9\_scoreboard\_scroll 1, the default: the mouse wheel or PgUp/PgDn while the board is held open, eased, the team header pinned, a thin bar at the column's edge), or with scrolling off "... N more"; cells avatar (row height), status 46 (DEAD, 3K, 6K, SPEC, UNSTOP, ONE, WAIT), name (the rest, cut with ".."), K 24, D 24, A 24, LIVES 34 (H9Lives from ts\_matchmode: lives left / the class's), ping 30 ("BOT" for a player whose userinfo has \*bot 1), voice 16; team header rows: name (N), team K, D, A and average ping; players with no team in a strip at the bottom; the title line: server, map, N/max. Fonts follow the row height. Assists (11.5) come in H9Assists from ts\_matchmode; a server that never sends it leaves the A column empty.
 
-Counted from the maps' entity lumps (H9XASH\ts\maps):
+## 12. EDICTS AND MAPS
+
+max_edicts is 4098 (gameinfo.txt:24, which FWGS reads; filesystem\\ gameinfo.c:360 bounds it to MAX_EDICTS 8192). h9xash_server.bat:106 also passes -num_edicts 4096, which FWGS does not read. Order at map start: 0 the world, 1 to N the players, N+1 to 2N the icons, then the map. A light without a targetname frees its edict as it spawns, and the allocator reuses a freed edict at once during the first two seconds (sv_game.c:1037-1045). Past max_edicts it is Host_Error "no free edicts" (:1049-1050). Per player at run time: the player, one weapon_tsgun holding his whole arsenal (ts_gun.cpp:2858-2875), his icon. Transient: his deadcorpse (held up to tsm_corpse_max) and dropped ts_groundweapon/ts_groundammo (swept after tsm_drop_life).
+
+Counted from the maps' entity lumps (H9XASH\\ts\\maps):
 
 ```text
    map                     in lump   untargeted   stay     peak at 64   peak at 128
@@ -613,7 +595,7 @@ Counted from the maps' entity lumps (H9XASH\ts\maps):
 
 "Peak" is an estimate: what stays, plus three a slot, plus 100 to 200 corpses, drops and plugin entities. All fit 4,098; reTS's 2048 cap (6.2) is the real limit until it is fixed. Spawns: New Byzantium has 52 info_player_deathmatch, about 26 a side, short of 32 a side, and TS's own picker looks at only the first 32 points it finds (TS_gamerules.cpp:69-74). Each map that runs at 64 needs 32 or more points a side placed with amx_tsm_spawn_save ([docs\\CUSTOM_SPAWNPOINTS.txt](CUSTOM_SPAWNPOINTS)).
 
-Spawn points per side (tsm_spawns_&lt;map&gt;.cfg, in H9XASH and the Steam install; the hive's in H9XASH only), 2026-11-02. TSM\tools\spawns64.py --check, reading the compiled map (BSP v30 or BSP2), passes every point in every file: the standing hull clear; a floor within 18 units, level under the whole body (no stair, ramp or ledge's edge); out of water; clear of trigger_hurt, trigger_teleport, ladders and solid brush entities (by each one's own hull, as the engine touches them); 64 or more from every point in use with it (TSM_SPAWN_CLEARANCE); and a clear hull line to another point of its set. A forward tier replaces tier 0 for the respawns it serves, so each tier holds a whole side and is counted on its own.
+Spawn points per side (tsm_spawns_&lt;map&gt;.cfg, in H9XASH and the Steam install; the hive's in H9XASH only), 2026-11-02. TSM\\tools\\spawns64.py --check, reading the compiled map (BSP v30 or BSP2), passes every point in every file: the standing hull clear; a floor within 18 units, level under the whole body (no stair, ramp or ledge's edge); out of water; clear of trigger_hurt, trigger_teleport, ladders and solid brush entities (by each one's own hull, as the engine touches them); 64 or more from every point in use with it (TSM_SPAWN_CLEARANCE); and a clear hull line to another point of its set. A forward tier replaces tier 0 for the respawns it serves, so each tier holds a whole side and is counted on its own.
 
 ```text
    map                     before         after          how
@@ -640,8 +622,9 @@ Spawn points per side (tsm_spawns_&lt;map&gt;.cfg, in H9XASH and the Steam insta
 
 Too small for 64: h9_te_meridian. Its spawn rooms take 11 a side at 96 apart; side 2's (about 192 x 416, one corridor a body wide out of it) takes 14 at 80 and about 20 at 64. 32 a side needs bigger spawn rooms (the map was built outside this repo) or fewer players on it: the user decides. New Byzantium: 52 info_player_deathmatch, one to a street across the city; the auto split makes about 22 and 30 a side, and no point stands with another of its side. As a roleplay map it plays TS's own spawns. A match-mode version needs a cfg with two home areas of 32 or more each, which its generator can write as the hive's spawns.mjs does.
 
-- MEMORY: THE 32-BIT ADDRESS SPACE
------------------------------------- sv_init.c:838-839 allocates svs.clients and one ring of packet entities, maxplayers x MULTIPLAYER_BACKUP (64) x NUM_PACKET_ENTITIES (256) x 340 bytes (netchan.h:75, 79: "170 Mb for multiplayer with 32 players"): 170 MiB at 32 slots, 340 at 64, 680 at 128, in one block. Each slot also has two NET_MAX_MESSAGE netchan buffers and a 16 KB datagram, about 400 KB a slot. HAVOC 9.exe, which h9xash_server.bat runs with -dedicated, is a 32-bit PE without IMAGE_FILE_LARGE_ADDRESS_AWARE (characteristics 0x0102); no wscript sets it. So the server has 2 GB, with New Byzantium's 46 MB BSP, the DLLs, AMXX and RCBot in it. engine-h9-phsbudget.patch exists because that map once ran a 32-bit listen server out of memory.
+## 13. MEMORY: THE 32-BIT ADDRESS SPACE
+
+sv_init.c:838-839 allocates svs.clients and one ring of packet entities, maxplayers x MULTIPLAYER_BACKUP (64) x NUM_PACKET_ENTITIES (256) x 340 bytes (netchan.h:75, 79: "170 Mb for multiplayer with 32 players"): 170 MiB at 32 slots, 340 at 64, 680 at 128, in one block. Each slot also has two NET_MAX_MESSAGE netchan buffers and a 16 KB datagram, about 400 KB a slot. HAVOC 9.exe, which h9xash_server.bat runs with -dedicated, is a 32-bit PE without IMAGE_FILE_LARGE_ADDRESS_AWARE (characteristics 0x0102); no wscript sets it. So the server has 2 GB, with New Byzantium's 46 MB BSP, the DLLs, AMXX and RCBot in it. engine-h9-phsbudget.patch exists because that map once ran a 32-bit listen server out of memory.
 
 The options: a. Nothing, at 64. 340 MiB should fit. Measure private bytes and the largest
 
@@ -673,22 +656,23 @@ The options: a. Nothing, at 64. 340 MiB should fit. Measure private bytes and th
 
 Recommended: (a) at 64, (c) if tight, (b) after its own test. Past 64, (b) and (c) both. Decided and built: (c), in engine-h9-slots128.patch: past 32 slots the ring holds NUM_PACKET_ENTITIES / 2 a frame, 170 MiB at 64, 340 at 128; at 32 or fewer it is as before. And (b), on the user's word (2026-11-02): engine-h9-largeaddress.patch links HAVOC 9.exe /LARGEADDRESSAWARE. A scan of reTS, Metamod-R, AMX Mod X, RCBot and the plugins found no signed test on a string_t or a pointer on a live path (the patch's PATCH_CHANGELOG.md entry has the two near misses). An in-process high-address stress (the free address space below 2 GB reserved, then a map change) could not run on the build PC: Avast's behaviour shield quarantines a test server a script starts (IDP.Generic). The top-down test on a spare PC, above, stays the check.
 
-- AROUND THE GAME
--------------------
+## 14. AROUND THE GAME
 
 The h9web relay
 
-- One UDP socket, on its own port, per engine socket (h9web\lib\relay.js: 107, 121).
+- One UDP socket, on its own port, per engine socket (h9web\\lib\\relay.js: 107, 121).
 - Caps: 512 sockets in all, 12 per IP, 4 per account (config.js:58-69). Enough for 64 browser players.
 - Only page-to-server traffic is rate-limited (relay.js:143); server-to-page is bounded by 1 MiB of backpressure a socket. 64 browser players at 30 to 60 KB/s is 2 to 4 MB/s of egress through one Node process and nginx.
-The game server's per-address rules. Every browser player arrives from the relay's one address (or 127.0.0.1 on the same box, servers.example.json), and NET_IsLocalAddress is true only for the engine's internal loopback (engine\common\net_ws.h:82-85). So all of them share:
+
+The game server's per-address rules. Every browser player arrives from the relay's one address (or 127.0.0.1 on the same box, servers.example.json), and NET_IsLocalAddress is true only for the engine's internal loopback (engine\\common\\net_ws.h:82-85). So all of them share:
 
 - sv_connect_max_per_ip, default 3 (sv_main.c:158; sv_client.c:466);
 - sv_query_rate_limit, default 1 (sv_main.c:157);
 - one challenge and one connect a second per address, a burst of 5, not a cvar (sv_client.c:944-990).
+
 DEPLOY.txt:340-372 and [H9WEB_ADMIN.txt](H9WEB_ADMIN):211-212 already say sv_connect_max_per_ip 0, sv_query_rate_limit 30, sv_timeout 120. After a server restart, 64 browser players rejoin over about a minute because of the fixed connect bucket. A map change makes nobody reconnect.
 
-The server list bot, the website and h9web They read A2S_INFO only, counts as bytes (serverlist-bot\h9_serverlist.py: 110-121; h9web\lib\servers.js:171-191; havoc9.org\servers\index.html:183). Fine to 255.
+The server list bot, the website and h9web They read A2S_INFO only, counts as bytes (serverlist-bot\\h9_serverlist.py: 110-121; h9web\\lib\\servers.js:171-191; havoc9.org\\servers\\index.html:183). Fine to 255.
 
 A2S
 
@@ -696,14 +680,15 @@ A2S
 - PLAYERS is about 41 bytes a player in one 8,188-byte buffer (sv_query.c:127-171; common.h:135): 2.6 KB at 64, 5.3 KB at 128.
 - It goes as one datagram, never split (net_ws.c:1455-1460, 1582-1585), so it is IP-fragmented, and some NATs and firewalls drop fragments: a tracker may see no player list.
 - It is on: sv_expose_player_list 1 (config.cfg:289).
-Discord presence It takes numcl and maxcl from the same info reply (engine\client\ cl_presence.c:445-447), after the client's MAX_CLIENTS filter (cl_main.c:2236-2239). New clients show 64-slot servers.
+
+Discord presence It takes numcl and maxcl from the same info reply (engine\\client\\ cl_presence.c:445-447), after the client's MAX_CLIENTS filter (cl_main.c:2236-2239). New clients show 64-slot servers.
 
 The browser build Both the engine (DEPLOY.txt:116) and reTS's wasm client (:156-159) are rebuilt and served fresh.
 
-- COMPATIBILITY
------------------ new client -&gt; any server of 32 slots or fewer (old H9, stock FWGS, new H9):
+## 15. COMPATIBILITY
 
 ```text
+   new client -> any server of 32 slots or fewer (old H9, stock FWGS, new H9):
                  works; the bytes are unchanged
    new client -> Steam HLDS through the broker: unchanged (GoldSrc keeps 5 bits)
    new client -> an H9 server of 33 to 128 slots: works
@@ -722,25 +707,27 @@ The browser build Both the engine (DEPLOY.txt:116) and reTS's wasm client (:156-
 
 Ship the client well before any default changes (steps 1 and 2), so most players already list and join 64-slot servers when they appear.
 
-- NETWORK LOAD AT 64
-----------------------
+## 16. NETWORK LOAD AT 64
 
-- H9's shipped client config: cl_updaterate 20, cl_cmdrate 30, rate 25000 (H9XASH\ts\config.cfg:130, 91, 260). The engine allows rate up to 100,000 (netchan.h:33); sv_maxrate 0 means no server cap (sv_main.c:40).
+- H9's shipped client config: cl_updaterate 20, cl_cmdrate 30, rate 25000 (H9XASH\\ts\\config.cfg:130, 91, 260). The engine allows rate up to 100,000 (netchan.h:33); sv_maxrate 0 means no server cap (sv_main.c:40).
 - A moving player's delta is about 20 to 30 bytes an update. Forty in view at 20 updates a second is 16 to 24 KB/s of player state alone. Rate 25000 chokes in a big fight.
 - For 64-slot servers: rate 50000 to 100000, sv_minrate about 20000, cl_updaterate 30 or more.
 - Server upstream: 64 x 40-100 KB/s is 2.5 to 6.4 MB/s (20 to 50 Mbit/s).
 - New Byzantium has no PHS (engine-h9-phsbudget.patch), so every sound and PAS message goes to every player: that grows with the square of the player count.
 - Each joiner gets everyone's userinfo and score messages (11.4) and every player's spray (sv_send_logos 1, sv_uploadmax 0.5 MB each, sv_main.c:51-57).
+
 The numbers for a server of more than 32 slots (decision 9):
 
 - clients: rate 60000, cl_updaterate 30, cl_cmdrate 30;
 - server: sv_minrate 20000, sv_maxrate 100000, sv_minupdaterate 20, sv_maxupdaterate 60;
 - upstream: 64 players at about 60 KB/s is 3.8 MB/s (31 Mbit/s); plan for 50 Mbit/s with joins, sprays and fights;
 - relay egress for browser players: about 60 KB/s each.
+
 They go into the 64-slot server's own config; the defaults stay as they are (rate 25000, cl_updaterate 20) until section 23.
 
-- WHERE THE FRAME TIME GOES
------------------------------ The Xash dedicated server is one thread, at sys_ticrate 100 (engine\common\host.c:69). Each frame, in order:
+## 17. WHERE THE FRAME TIME GOES
+
+The Xash dedicated server is one thread, at sys_ticrate 100 (engine\\common\\host.c:69). Each frame, in order:
 
 ```text
    a. Reading packets: each real client's usercmds run pmove in the game DLL
@@ -778,10 +765,10 @@ Estimate for (c), AddToFullPack calls a second = clients x updaterate x entity i
 
 - New Byzantium today at 32: 32 x 20 x 1,600, about 1 million;
 - at 64: 64 x 30 x 1,800, about 3.5 million.
+
 Each is two Pawn calls. Per-call costs were not measured here; this is the term most likely to fill the one core. The engine has `stats` (CPU, in, out, FPS; sv_cmds.c:859-888) and `edict_usage` (:1320), but no per-phase timers (no server host_speeds).
 
-- PERFORMANCE AND THREADING
------------------------------
+## 18. PERFORMANCE AND THREADING
 
 18.1 Profiling plan
 
@@ -796,12 +783,11 @@ Each is two Pawn calls. Per-call costs were not measured here; this is the term 
        - SV_EmitPacketEntities (time, entities written, baselines tried);
        - Netchan_Transmit (time, bytes);
        - per-client totals.
-   * Metamod-R has no per-hook timer of its own: its share shows in the
-     differential runs below and in sv_profile's totals.
-   * AMXX: differential runs. A test cvar in ts_matchmode that unregisters its
-     AddToFullPack, TraceLine and Touch hooks shows their share.
-   * Windows: perfmon for CPU per process and private bytes.
 ```
+
+- Metamod-R has no per-hook timer of its own: its share shows in the differential runs below and in sv_profile's totals.
+- AMXX: differential runs. A test cvar in ts_matchmode that unregisters its AddToFullPack, TraceLine and Touch hooks shows their share.
+- Windows: perfmon for CPU per process and private bytes.
 
 18.2 What must stay on the main thread
 
@@ -810,6 +796,7 @@ Each is two Pawn calls. Per-call costs were not measured here; this is the term 
 - The AMX Mod X Pawn VM and its natives: one VM per plugin, not reentrant across threads; natives call the engine and the game.
 - RCBot.
 - Everything that calls into them: pmove, PlayerPreThink and PostThink, physics and thinks, AddToFullPack, UpdateClientData, and the delta encoders (18.5).
+
 Threading the game simulation is not feasible. Only engine work that never calls into those can move.
 
 18.3 The order Measure (18.1) -&gt; cut single-threaded costs (18.4) -&gt; measure again -&gt; thread the packet encode (18.5) only if still needed.
@@ -902,10 +889,12 @@ Thread-safety rules for phase B:
 - No zone allocation (Mem_Alloc is not thread-safe): preallocate.
 - No Con_Printf from workers: log per thread, flush after the join.
 - No call into mp.dll, Metamod, AMXX or RCBot. A debug build asserts this with a thread-id check in the engine's wrappers around the game exports.
-The encoder problem. Delta_CustomEncode (net_encode.c:499-508) clears the shared table's bInactive flags and calls the game DLL's Entity_Encode/Player_Encode/Custom_Encode, which switch fields back through the engine (Delta_SetFieldByIndex, net_encode.c:2286-2292). That is a call into mp.dll and a write to shared state for every entity encoded. reTS's encoders (dlls\client.cpp:1637-1745) are pure functions of (from, to) after a one-time static init. Two ways out:
 
-- An engine change making the active flags a per-call array, plus reTS registering thread-safe encoders through an extended entry point. Their one-time init runs on the main thread before the first threaded frame. A game DLL without the extension keeps the single-threaded path.
-- Port reTS's encoders into the engine for this game, byte-verified.
+The encoder problem. Delta_CustomEncode (net_encode.c:499-508) clears the shared table's bInactive flags and calls the game DLL's Entity_Encode/Player_Encode/Custom_Encode, which switch fields back through the engine (Delta_SetFieldByIndex, net_encode.c:2286-2292). That is a call into mp.dll and a write to shared state for every entity encoded. reTS's encoders (dlls\\client.cpp:1637-1745) are pure functions of (from, to) after a one-time static init. Two ways out:
+
+1. An engine change making the active flags a per-call array, plus reTS registering thread-safe encoders through an extended entry point. Their one-time init runs on the main thread before the first threaded frame. A game DLL without the extension keeps the single-threaded path.
+2. Port reTS's encoders into the engine for this game, byte-verified.
+
 Prefer (1). Windows build: the engine already makes threads for its DNS resolver through SDL, pthreads or CreateThread (net_ws.c:308-337); a small pool with a barrier (events or semaphores) fits beside it. Worker stacks (1 MB each by default) come out of the 32-bit address space: keep the pool small (2 to 4). Browser build: no threads. The engine is built without -pthread, and threads would need cross-origin isolation (DEPLOY.txt:491-493). Compile only the single-threaded path there (#if !XASH_EMSCRIPTEN, or sv_threads 0). Verification. A determinism mode that encodes every client's packet both ways in the same process (threaded into a shadow buffer, single-threaded into the real one) and compares them byte for byte every frame; a mismatch logs the client, entity and field. Run it with bots and a few real clients on every map and mode; then soak with sv_threads on. What it can buy: phase B only. If sv_profile shows the AddToFullPack loop (phase A, main thread) dominating, threading buys little. Hence the order.
 
 18.6 Effort, by step
@@ -917,11 +906,14 @@ Prefer (1). Windows build: the engine already makes threads for its DNS resolver
 - sys_ticrate trial: half a day.
 - Moving ts_matchmode's per-viewer work into reTS: 3 to 5 days.
 - Threaded encode, only if needed (encoder API in reTS and engine, per-thread state, barrier, determinism mode, soak): 2 to 3 weeks.
-- BOT LOAD TESTS
------------------- What a bot is here: a fake client (FCL_FAKECLIENT).
+
+## 19. BOT LOAD TESTS
+
+What a bot is here: a fake client (FCL_FAKECLIENT).
 
 - It takes a slot and an edict, runs PreThink, PostThink and pmove, and appears in every human's packets.
 - But the server builds no packets for it and sends it nothing (sv_frame.c:846), it sends no usercmds over the network (no lag compensation), and it has no voice.
+
 Prerequisite: RCBot built for 128 (section 10), or it stops at 32 bots (bot_commands.cpp:1567). Maps need RCBot waypoints for bots to fight sensibly. Commands: rcbot config max_bots N, rcbot addbot ([COMMANDS.txt](COMMANDS):880-890).
 
 Layers, each on a test server: L0  today's build, 32 slots, 31 bots and one human observer: the baseline. L1  new engine, reTS, Metamod and RCBot; AMXX unloaded (its line taken out
@@ -946,6 +938,7 @@ What to measure, every run:
 - Crashes and errors: engine.log (-log), AMXX's logs (run time errors), Windows' Application event log for the faulting module.
 - The scoreboard: on the human, 63 bots plus himself, every row (11).
 - Soak: two hours per map and mode; ten map changes in a row.
+
 A tiny test-only AMXX plugin (or a ts_matchmode debug cvar) can run `stats` and `edict_usage` every 10 seconds into the log, so runs leave a record.
 
 What bots alone can test (with one human watching):
@@ -957,37 +950,36 @@ What bots alone can test (with one human watching):
 - the game frame's CPU (thinks, PreThink hooks, physics, traces);
 - the wire messages and the scoreboard as one human sees them;
 - spectating a bot in slot 64 (iuser2).
+
 What needs real clients:
 
 - everything per viewer. AddToFullPack, encoding and sending run only for real clients, so 63 bots and one human cost about a sixty-fourth of the per-viewer work of 64 humans: bot CPU numbers are a floor, not the answer;
 - bandwidth and choke; lag compensation; voice between two high slots;
 - client frame rate with 64 models (low-end PCs and the browser);
 - the refusal of old clients; the relay; A2S fragmentation; feel.
+
 Bridging the gap: run with k real clients (1, 2, 4, 8: other PCs or VMs with H9XASH at low settings) in place of k bots, read the per-viewer cost from sv_profile, and extrapolate to 64. A headless "client" that only connects and acknowledges would make it exact: a separate tool to write.
 
-- TESTS THAT NEED REAL CLIENTS
---------------------------------
+## 20. TESTS THAT NEED REAL CLIENTS
 
-- Engine at 32 slots: an old client joins a new server; a new client joins an old H9XASH server, a stock FWGS server, and a Steam HLDS through the broker (pings right: the GoldSrc path); record and replay a demo on each.
-- A 64-slot server: an old client does not list it, and a typed connect is refused with the server's message; a new client lists it as N/64 and joins.
-- Two humans in high slots among bots:
+1. Engine at 32 slots: an old client joins a new server; a new client joins an old H9XASH server, a stock FWGS server, and a Steam HLDS through the broker (pings right: the GoldSrc path); record and replay a demo on each.
+2. A 64-slot server: an old client does not list it, and a typed connect is refused with the server's message; a new client lists it as N/64 and joins.
+3. Two humans in high slots among bots:
 
 ```text
         - voice between slot 40 and slot 8 both ways, with mutes (no
           aliasing);
         - kills by and of slot 50 reach AMXX's death events and TSX's stats;
         - a client cvar query from slot 40 (Metamod's table).
-   4. k real clients (section 19's bridge) on New Byzantium in a long fight:
-      per-viewer cost, choke at 25000 and 100000.
-   5. Browser: 10 or more browser players through the relay joining together
-      after a server restart (sv_connect_max_per_ip 0, sv_query_rate_limit
-      30); the Internet tab lists the server for each.
-   6. GoldSrc package on HLDS with the 128-built reTS DLLs and AMXX at 32:
-      unchanged play; a stock TS 3.0 client's voice and scoreboard work.
 ```
 
-- RUNNING PAST 64: WHAT 128 ADDS
----------------------------------- Built for 128, a server can be raised past 64 by maxplayers alone. What changes compared with 64:
+4. k real clients (section 19's bridge) on New Byzantium in a long fight: per-viewer cost, choke at 25000 and 100000.
+5. Browser: 10 or more browser players through the relay joining together after a server restart (sv_connect_max_per_ip 0, sv_query_rate_limit 30); the Internet tab lists the server for each.
+6. GoldSrc package on HLDS with the 128-built reTS DLLs and AMXX at 32: unchanged play; a stock TS 3.0 client's voice and scoreboard work.
+
+## 21. RUNNING PAST 64: WHAT 128 ADDS
+
+Built for 128, a server can be raised past 64 by maxplayers alone. What changes compared with 64:
 
 - Memory: the ring is 680 MiB at its stock size: the large-address flag or a smaller ring is then required (13). Both are built.
 - CPU: the per-viewer work about quadruples again; lag compensation and sounds without a PHS quadruple.
@@ -996,10 +988,10 @@ Bridging the gap: run with k real clients (1, 2, 4, 8: other PCs or VMs with H9X
 - Spawns: 64 a side; ts_matchmode's per-team lists hold exactly 64 (:621-629), and the map-entity fallback list g_spawns[64] holds 64 in all. Make them larger.
 - Edicts: peaks of about 2,650 to 2,750 on the big maps: still under 4,098, with less room (and reTS's 2048 cap must be fixed by then in any case).
 - Bots, corpses and gameplay: maps built for 16 a side.
+
 Nothing is rebuilt and no client is rolled out again.
 
-- EFFORT AND ORDER
---------------------
+## 22. EFFORT AND ORDER
 
 ```text
    step                                                         rough effort
@@ -1019,12 +1011,13 @@ Nothing is rebuilt and no client is rolled out again.
 
 Total to a 64-slot default: about 4 to 6 weeks, without step 7. Expect step 4's first runs to find problems this research could not see: budget for another round of 3 and 4.
 
-- THE LAST STEP: THE DEFAULT GOES TO 64
------------------------------------------ The default went to 64 on 2026-11-02, by the user's decision, before every item below held; they stay the acceptance list for matches past 32.
+## 23. THE LAST STEP: THE DEFAULT GOES TO 64
+
+The default went to 64 on 2026-11-02, by the user's decision, before every item below held; they stay the acceptance list for matches past 32.
 
 Acceptance checklist
 
-- Every component of section 4 built for 128 and deployed, as one set:
+1. Every component of section 4 built for 128 and deployed, as one set:
 
 ```text
         - xash.dll, ref_gl.dll, ref_soft.dll, menu.dll, HAVOC 9.exe (LAA);
@@ -1036,8 +1029,11 @@ Acceptance checklist
       Deployed into H9XASH, the Steam install (the addons source, 8.4),
       export\ and the web client. Each with its .patch or notes, the patch
       changelog updated.
-   2. Running at 64 on a test server, the bot load tests (19) pass on New
-      Byzantium, the hive and neuropolis, in every mode:
+```
+
+2. Running at 64 on a test server, the bot load tests (19) pass on New Byzantium, the hive and neuropolis, in every mode:
+
+```text
         - no crash in the soak;
         - no AMXX run time errors;
         - no "no free edicts";
@@ -1046,30 +1042,36 @@ Acceptance checklist
         - private bytes with headroom under the address space (13);
         - edict_usage under about 85 % at peak.
       The thresholds are the user's to set from L0's numbers.
-   3. The real-client tests (20) pass. The per-viewer cost extrapolated to 64
-      fits the frame budget.
-   4. No regressions at 32:
+```
+
+3. The real-client tests (20) pass. The per-viewer cost extrapolated to 64 fits the frame budget.
+4. No regressions at 32:
+
+```text
         - today's whole routine at maxplayers 32 with old and new clients;
         - the GoldSrc package on HLDS;
         - a 32-slot server sends exactly today's wire bytes (no H9 messages).
-   5. The scoreboard reworked for 64 (11.2) and checked at 800x600, 1024x768,
-      1366x768, 1920x1080, 2560x1440 and in the browser:
+```
+
+5. The scoreboard reworked for 64 (11.2) and checked at 800x600, 1024x768, 1366x768, 1920x1080, 2560x1440 and in the browser:
+
+```text
         - all 64 names on one screen, without scrolling;
         - both TS teams side by side;
         - free-for-all split in two;
         - kills, deaths, assists, ping, status/award and voice for everyone.
-   6. Every map that will run at 64 has 32 or more spawn points a side.
-   7. Docs updated: this file, XASH_MAPPING_LIMITATIONS.txt's player limit,
-      COMMANDS.txt. Done 2026-11-02, with H9_PRESENCE.txt's report size.
 ```
+
+6. Every map that will run at 64 has 32 or more spawn points a side.
+7. Docs updated: this file, [XASH_MAPPING_LIMITATIONS.txt](XASH_MAPPING_LIMITATIONS)'s player limit, [COMMANDS.txt](COMMANDS). Done 2026-11-02, with [H9_PRESENCE.txt](H9_PRESENCE)'s report size.
 
 Every place the default of 32 lives (the change set)
 
-- Done 2026-11-02: xash3d-h9-patches\overlay\h9xash_server.bat and h9xash_server_debug.bat pass +maxplayers 64 (copied to H9XASH and the git copy); their -num_edicts, which FWGS ignores (12), are still on the line.
+- Done 2026-11-02: xash3d-h9-patches\\overlay\\h9xash_server.bat and h9xash_server_debug.bat pass +maxplayers 64 (copied to H9XASH and the git copy); their -num_edicts, which FWGS ignores (12), are still on the line.
 - Done 2026-11-02: [COMMANDS.txt](COMMANDS)'s RCBot note reads "+maxplayers 64 leaves 44 human slots", with its generated commands.cfg copies.
 - Done 2026-11-02: the Create Game menu's field starts at 64 (mainui CreateGame.cpp, its own patch).
-- rcbot\bot_config.ini:6, config max_bots 10: the bot fill for 64. Also the Steam install's copy, which xash.bat mirrors to H9XASH\rcbot.
-- ts_matchmode.cfg:1633-1636: tsm_corpse_max 24 and its "32 slot server" comment. Copies: H9XASH\ts\addons\amxmodx\configs\ts_matchmode.cfg:1633, H9XASH\presets\ts_matchmode.Siege.cfg:1633, H9XASH\presets\ts_matchmode.TeamElimination.cfg:1673 and ts_matchmode.Assault.cfg (the line numbers move with each copy's header). Keep the presets in step.
+- rcbot\\bot_config.ini:6, config max_bots 10: the bot fill for 64. Also the Steam install's copy, which xash.bat mirrors to H9XASH\\rcbot.
+- ts_matchmode.cfg:1633-1636: tsm_corpse_max 24 and its "32 slot server" comment. Copies: H9XASH\\ts\\addons\\amxmodx\\configs\\ts_matchmode.cfg:1633, H9XASH\\presets\\ts_matchmode.Siege.cfg:1633, H9XASH\\presets\\ts_matchmode.TeamElimination.cfg:1673 and ts_matchmode.Assault.cfg (the line numbers move with each copy's header). Keep the presets in step.
 - The 64-slot server's network settings, with it:
 
 ```text
@@ -1078,18 +1080,18 @@ Every place the default of 32 lives (the change set)
        - sv_minrate;
        - for relay players, sv_connect_max_per_ip 0 and sv_query_rate_limit 30
          (config.cfg:285, 298 still ship 3 and 1).
-   * Done 2026-11-02: docs\XASH_MAPPING_LIMITATIONS.txt:142 reads 128, the
-     engine's limit, and says servers run at 64 by default.
-   * The per-map spawn files of every map that runs at 64.
 ```
+
+- Done 2026-11-02: [docs\\XASH_MAPPING_LIMITATIONS.txt](XASH_MAPPING_LIMITATIONS):142 reads 128, the engine's limit, and says servers run at 64 by default.
+- The per-map spawn files of every map that runs at 64.
 
 Not part of it:
 
 - ts.bat:98 and ts-debug.bat:98 start Steam HLDS, whose limit is 32. They stay.
 - The engine's own maxplayers default is "1" (sv_main.c:138); a dedicated server takes its count from the launcher.
 - Listen servers take it from the Create Game field (mainui, 64 to start with since 2026-11-02), which allows up to MAX_CLIENTS once rebuilt.
-- RISKS
----------
+
+## 24. RISKS
 
 - CPU (sections 17 and 18): the biggest unknown. 64 may need the per-viewer hooks moved into reTS first, and perhaps the threaded encode.
 - The goldsrc-net sources: the AMX Mod X core needs the fork's source, and reTSX's reTS backend is in no public source (8.5). ts_matchmode depends on TSX natives.
@@ -1100,22 +1102,24 @@ Not part of it:
 - Gameplay: maps built for 16 a side: spawns, chokepoints, objectives, timers.
 - A2S_PLAYERS fragments past one MTU.
 - Hosting: 20 to 50 Mbit/s upstream at 64, and relay egress for browser players.
-- DECISIONS (recorded 2026-11-01; the user may overrule any)
--------------------------------------------------------------
 
-- Limits: built for 128, run at 64. The default stayed 32 until section 23's checklist passed; on 2026-11-02 the user moved it to 64 ahead of the checklist (section 23's change set).
-- Network: two new messages with a full-byte slot, svc_h9updateuserinfo (54) and svc_h9pings (55), sent only by a server of more than 32 slots. A server of 32 or fewer sends exactly today's bytes; the delta fields that hold a slot keep their widths there too.
-- Old clients joining a server of more than 32 slots are refused with "This server needs a newer H9XASH: download it from https://havoc9.org/downloads/ ...". They are told apart by the connect packet's "ext" field, which every FWGS client already sends: H9's client sets bit 24 (NET_EXT_H9_SLOTS128) in it.
-- Memory: the oversized table, the packet entity ring, holds half as many entities a frame past 32 slots (13 c): 170 MiB at 64, 340 at 128. And the large-address flag, since 2026-11-02 on the user's word (13 b).
-- Toolchain: Metamod-R built from source with MSVC (section 7). AMX Mod X and TSX: section 8.5 (the core waits for goldsrc-net's fork source; reTSX stays at 32 until an H9 TSX or its source).
-- Assists: counted in ts_matchmode: 30 or more health lost to an enemy other than the killer in the 10 seconds before the kill; sent in H9Assists (byte slot, short assists); the reTS scoreboard shows them.
-- Scoreboard: the 64 layout (11.2, as built 11.8) with an avatar cell (11.7). The 128 view later.
-- Performance: measure before optimising (section 27's procedure); threading only if measurement at 64 demands it, and only the engine's per-client encode (18.5).
-- Rates and bandwidth: section 16's numbers.
-- Maps: 64 runs on maps with 32 or more spawns a side: h9_te_neuropolis and h9_siege_neuropolis (36), the lift maps (34 to 60), the drainage maps (34 to 40), h9_tsrp_hive (32, match mode only). New Byzantium plays TS's own spawns. Too small: h9_te_meridian (11). Section 12.
-- Steam: the GoldSrc package takes the 128-built reTS DLLs only after they pass the regression tests at 32; until then export.bat copies the last 32-slot pair from reTS\binaries\goldsrc\. GoldSrc itself still caps at 32.
-- WHERE THE NUMBERS COME FROM
-------------------------------- Engine (xash3d-fwgs)
+## 25. DECISIONS (recorded 2026-11-01; the user may overrule any)
+
+1. Limits: built for 128, run at 64. The default stayed 32 until section 23's checklist passed; on 2026-11-02 the user moved it to 64 ahead of the checklist (section 23's change set).
+2. Network: two new messages with a full-byte slot, svc_h9updateuserinfo (54) and svc_h9pings (55), sent only by a server of more than 32 slots. A server of 32 or fewer sends exactly today's bytes; the delta fields that hold a slot keep their widths there too.
+3. Old clients joining a server of more than 32 slots are refused with "This server needs a newer H9XASH: download it from https://havoc9.org/downloads/ ...". They are told apart by the connect packet's "ext" field, which every FWGS client already sends: H9's client sets bit 24 (NET_EXT_H9_SLOTS128) in it.
+4. Memory: the oversized table, the packet entity ring, holds half as many entities a frame past 32 slots (13 c): 170 MiB at 64, 340 at 128. And the large-address flag, since 2026-11-02 on the user's word (13 b).
+5. Toolchain: Metamod-R built from source with MSVC (section 7). AMX Mod X and TSX: section 8.5 (the core waits for goldsrc-net's fork source; reTSX stays at 32 until an H9 TSX or its source).
+6. Assists: counted in ts_matchmode: 30 or more health lost to an enemy other than the killer in the 10 seconds before the kill; sent in H9Assists (byte slot, short assists); the reTS scoreboard shows them.
+7. Scoreboard: the 64 layout (11.2, as built 11.8) with an avatar cell (11.7). The 128 view later.
+8. Performance: measure before optimising (section 27's procedure); threading only if measurement at 64 demands it, and only the engine's per-client encode (18.5).
+9. Rates and bandwidth: section 16's numbers.
+10. Maps: 64 runs on maps with 32 or more spawns a side: h9_te_neuropolis and h9_siege_neuropolis (36), the lift maps (34 to 60), the drainage maps (34 to 40), h9_tsrp_hive (32, match mode only). New Byzantium plays TS's own spawns. Too small: h9_te_meridian (11). Section 12.
+11. Steam: the GoldSrc package takes the 128-built reTS DLLs only after they pass the regression tests at 32; until then export.bat copies the last 32-slot pair from reTS\\binaries\\goldsrc\\. GoldSrc itself still caps at 32.
+
+## 26. WHERE THE NUMBERS COME FROM
+
+Engine (xash3d-fwgs)
 
 ```text
    common\xash3d_types.h:20-21, 83         MAX_CLIENT_BITS, MAX_CLIENTS, BIT()
@@ -1131,55 +1135,60 @@ Not part of it:
    pm_shared\pm_defs.h, filesystem\gameinfo.c
 ```
 
-Patch chain xash3d-h9-patches\xash.bat (:108-136 the list, :417 the addons copy), patches\PATCH_CHANGELOG.md, engine-h9-deltabits.patch, engine-h9-presence.patch, engine-h9-phsbudget.patch; overlay\ reTS dlls\cdll_dll.h, client.cpp, triggers.cpp, ts_player.cpp, player.h, ts_bullet.cpp, ts_slowmotion.h, ts_slowmotionpoint.h, TS_entities.cpp, ts_escape.h, TS_objectives.cpp, TS_gamerulesclass.cpp, TS_gamerules.cpp, observer.cpp, ts_gun.cpp, UserMessages.cpp; common\com_model.h; game_shared\voice_common.h, voice_gamemgr.cpp; pm_shared\pm_shared.cpp; cl_dll\global_consts.h, cl_util.h, voice_status.cpp, voice_status.h, vgui_TeamFortressViewport.cpp, vgui_ScorePanel.cpp, vgui_ScorePanel.h, vgui_teammenu.cpp, hud_spectator.cpp, overview.cpp, hud.cpp, ts_status.cpp, ts_spectate.cpp; INSTALL.md H9XASH\ts\dlls\mp.dll.patch, decompile_dll\mp_patched_slots.dll.patch Metamod metamod-r\H9-SOURCE.txt, h9-slots128.patch; metamod\src\mplayer.h, mplayer.cpp, mutil.cpp, callback_jit.cpp; metamod\msvc\metamod.vcxproj; the goldsrc-net/Metamod-R and rehlds/metamod-r commit histories AMX Mod X (upstream source, for reference) and the shipped binaries AMXMODX\amxmodx\amxmodx.h, meta_api.cpp, amxmodx.cpp, emsg.cpp; modules\engine\engine.cpp, fun\fun.h, ts\tsx\*, ts\tsfun\AMBuilder; plugins\include\amxconst.inc H9XASH\ts\addons\... (versions from the DLLs' strings; hashes match reTS\release_binaries), tsx_amxx.dll.patch Plugins ts_matchmode.sma, ts_matchmode.cfg, ts_survival.sma, ts_uplink.sma, ts_advertise.sma, H9XASH\ts\addons\amxmodx\configs\plugins.ini, H9XASH\presets\ RCBot rcbot-patch\src\bot_const.h, rcbot-patch\*.patch, [README.txt](README); rcbot-upstream\dlls\bot.h, bot_commands.cpp, client.cpp; rcbot\bot_config.ini Configs and launchers H9XASH\ts\gameinfo.txt, liblist.gam, delta.lst, config.cfg, commands.cfg; H9XASH\h9xash_server.bat, h9xash_server_debug.bat (from overlay\); [COMMANDS.txt](COMMANDS); build.bat; ts.bat; ts-debug.bat Around the game h9web\lib\relay.js, config.js, servers.js, servers.example.json; serverlist-bot\h9_serverlist.py; havoc9.org\servers\index.html; havoc9.org\webclient\DEPLOY.txt; [docs\\H9WEB_ADMIN.txt](H9WEB_ADMIN), [NETWORKING.txt](NETWORKING) Maps H9XASH\ts\maps\h9_tsrp_newbyzantium.bsp, h9_tsrp_hive.bsp, h9_te_neuropolis.bsp (entity lumps counted directly)
+Patch chain xash3d-h9-patches\\xash.bat (:108-136 the list, :417 the addons copy), patches\\PATCH_CHANGELOG.md, engine-h9-deltabits.patch, engine-h9-presence.patch, engine-h9-phsbudget.patch; overlay\\ reTS dlls\\cdll_dll.h, client.cpp, triggers.cpp, ts_player.cpp, player.h, ts_bullet.cpp, ts_slowmotion.h, ts_slowmotionpoint.h, TS_entities.cpp, ts_escape.h, TS_objectives.cpp, TS_gamerulesclass.cpp, TS_gamerules.cpp, observer.cpp, ts_gun.cpp, UserMessages.cpp; common\\com_model.h; game_shared\\voice_common.h, voice_gamemgr.cpp; pm_shared\\pm_shared.cpp; cl_dll\\global_consts.h, cl_util.h, voice_status.cpp, voice_status.h, vgui_TeamFortressViewport.cpp, vgui_ScorePanel.cpp, vgui_ScorePanel.h, vgui_teammenu.cpp, hud_spectator.cpp, overview.cpp, hud.cpp, ts_status.cpp, ts_spectate.cpp; INSTALL.md H9XASH\\ts\\dlls\\mp.dll.patch, decompile_dll\\mp_patched_slots.dll.patch Metamod metamod-r\\H9-SOURCE.txt, h9-slots128.patch; metamod\\src\\mplayer.h, mplayer.cpp, mutil.cpp, callback_jit.cpp; metamod\\msvc\\metamod.vcxproj; the goldsrc-net/Metamod-R and rehlds/metamod-r commit histories AMX Mod X (upstream source, for reference) and the shipped binaries AMXMODX\\amxmodx\\amxmodx.h, meta_api.cpp, amxmodx.cpp, emsg.cpp; modules\\engine\\engine.cpp, fun\\fun.h, ts\\tsx\\*, ts\\tsfun\\AMBuilder; plugins\\include\\amxconst.inc H9XASH\\ts\\addons\\... (versions from the DLLs' strings; hashes match reTS\\release_binaries), tsx_amxx.dll.patch Plugins ts_matchmode.sma, ts_matchmode.cfg, ts_survival.sma, ts_uplink.sma, ts_advertise.sma, H9XASH\\ts\\addons\\amxmodx\\configs\\plugins.ini, H9XASH\\presets\\ RCBot rcbot-patch\\src\\bot_const.h, rcbot-patch\\*.patch, [README.txt](README); rcbot-upstream\\dlls\\bot.h, bot_commands.cpp, client.cpp; rcbot\\bot_config.ini Configs and launchers H9XASH\\ts\\gameinfo.txt, liblist.gam, delta.lst, config.cfg, commands.cfg; H9XASH\\h9xash_server.bat, h9xash_server_debug.bat (from overlay\\); [COMMANDS.txt](COMMANDS); build.bat; ts.bat; ts-debug.bat Around the game h9web\\lib\\relay.js, config.js, servers.js, servers.example.json; serverlist-bot\\h9_serverlist.py; havoc9.org\\servers\\index.html; havoc9.org\\webclient\\DEPLOY.txt; [docs\\H9WEB_ADMIN.txt](H9WEB_ADMIN), [NETWORKING.txt](NETWORKING) Maps H9XASH\\ts\\maps\\h9_tsrp_newbyzantium.bsp, h9_tsrp_hive.bsp, h9_te_neuropolis.bsp (entity lumps counted directly)
 
-- STATUS, 2026-11-02: WHAT IS BUILT
-------------------------------------- Per binary (sources mirrored to the git copy at the same paths):
+## 27. STATUS, 2026-11-02: WHAT IS BUILT
+
+Per binary (sources mirrored to the git copy at the same paths):
 
 - reTS mp.dll and client.dll: built (989,184 and 795,648 bytes; the .patch files beside them list the changes) and shipped to H9XASH. Not to the Steam install or the GoldSrc package (decision 11).
 - delta.lst: unchanged; the engine widens the slot fields past 32.
-- ts_matchmode and the plugins: built by build.bat against amxconst.inc's MAX_PLAYERS 128 (the Steam install's scripting\include and H9XASH's), all 12 clean. TSM_SLOTS follows MAX_PLAYERS (get_players() buffers must match it), and so do ts_floatchat's and ts_probe's get_players() buffers; a guard refuses a server of more slots than the plugin was built for.
+- ts_matchmode and the plugins: built by build.bat against amxconst.inc's MAX_PLAYERS 128 (the Steam install's scripting\\include and H9XASH's), all 12 clean. TSM_SLOTS follows MAX_PLAYERS (get_players() buffers must match it), and so do ts_floatchat's and ts_probe's get_players() buffers; a guard refuses a server of more slots than the plugin was built for.
 - rcbot_mm.dll: built from seven patches (CHANGE 9: 128 slots) and shipped to the Steam install's two copies, H9XASH's two and rcbot-patch.
-- RCBot's profiles: RCBot gives a bot only a profile that rcbot\ bot_profiles.ini lists, and it listed 1 to 31, so no more than 31 bots joined. Profiles 33 to 127 (distinct names; RCBot writes their .brn, .rcr and .rld itself once they have played) and a list of 1 to 127 are in the Steam install's two rcbot folders, H9XASH's two and the git copy.
+- RCBot's profiles: RCBot gives a bot only a profile that rcbot\\ bot_profiles.ini lists, and it listed 1 to 31, so no more than 31 bots joined. Profiles 33 to 127 (distinct names; RCBot writes their .brn, .rcr and .rld itself once they have played) and a list of 1 to 127 are in the Steam install's two rcbot folders, H9XASH's two and the git copy.
 - metamod.dll: Metamod-R built from source (section 7), shipped to the Steam install and H9XASH.
-- amxmodx_mm.dll and eleven modules (engine, fun, fakemeta, hamsandwich, tsfun, geoip, json, nvault, regex, sockets, sqlite): built from TSM\AMXMODX for 128 (8.5) and shipped to the Steam install and H9XASH, each with its .patch, the build it replaced kept as .bak_slots. mysql_amxx.dll (it links MySQL's C connector; nothing H9 runs loads it) and easy_http_amxx.dll stay the release's.
+- amxmodx_mm.dll and eleven modules (engine, fun, fakemeta, hamsandwich, tsfun, geoip, json, nvault, regex, sockets, sqlite): built from TSM\\AMXMODX for 128 (8.5) and shipped to the Steam install and H9XASH, each with its .patch, the build it replaced kept as .bak_slots. mysql_amxx.dll (it links MySQL's C connector; nothing H9 runs loads it) and easy_http_amxx.dll stay the release's.
 - tsx_amxx.dll: H9's TSX, the fork's built for 128 with H9's reTS backend (8.5). It replaces reTSX in the Steam install and H9XASH once its check run on reTS passes: the natives set and read back on live players (loadtest64-plugins.ps1 -Tsx h9 -Check), then deploy_tsx.ps1.
 - The 20 enabled stock plugins: compiled against the 128 include (get_players() writes one cell per player into the buffer it is given) and shipped to the Steam install, H9XASH and the git copy, the release builds kept as &lt;name&gt;.amxx.bak_slots.
 - xash.dll, ref_gl.dll, menu.dll: built with the whole chain, in H9XASH.
 - HAVOC 9.exe: large-address-aware (engine-h9-largeaddress.patch), built with the whole chain on 2026-11-02, in H9XASH, export and the git copy.
 - The web client's engine and reTS client: rebuilt with the next web build.
-Past 32 slots with AMX Mod X loaded: safe once H9's TSX has shipped (the tsx_amxx.dll item above); every other part is built for 128. Until then a server past 32 runs without AMX Mod X (its line taken out of addons\metamod\plugins.ini), as L1 does. Found while building, not in the sections above:
 
-- game_shared\bitvec.h: CBitVec's NUM_DWORDS was 1 for any size (an operator precedence slip); every bit vector past 32 bits overflowed.
+Past 32 slots with AMX Mod X loaded: safe once H9's TSX has shipped (the tsx_amxx.dll item above); every other part is built for 128. Until then a server past 32 runs without AMX Mod X (its line taken out of addons\\metamod\\plugins.ini), as L1 does. Found while building, not in the sections above:
+
+- game_shared\\bitvec.h: CBitVec's NUM_DWORDS was 1 for any size (an operator precedence slip); every bit vector past 32 bits overflowed.
 - VoiceMask: the engine keeps a user message's first registered size for the process (Xash drops a mismatched write, GoldSrc stops), so its size is decided once, from the first map's maxplayers.
 - Metamod-R's cvar-query table overflows past 32 (7.2).
 - The engine's voice listeners were one uint a client: slot 33 shared slot 1's bit. Now a bit array.
 - engine-h9-deltabits.patch widens owner to MAX_CLIENT_BITS + 1; the slot patch narrows it back on a server of 32 or fewer.
+
 Load tests (they need a time when the user is not playing):
 
-- A hidden headless dedicated server (h9xash_server.bat's command line, -dedicated, +maxplayers 64, -log), stopped by its own PID, on h9_te_neuropolis, then New Byzantium and the hive.
-- rcbot config max_bots 63, then rcbot addbot to 63 (a 32-slot run first: 31 bots, the L0 baseline).
-- Every 10 s into the log: stats (FPS, CPU, in/out) and edict_usage; a typeperf of HAVOC 9.exe's private bytes and processor time; amx_tsm_debug for Ham_TakeDamage's hit count (assists rest on it).
-- Per run 30 minutes, then a two-hour soak; ten map changes in a row.
-- Pass: no crash, no AMXX run time error, no "no free edicts", private bytes with headroom, frame rate at sys_ticrate in a full fight.
+1. A hidden headless dedicated server (h9xash_server.bat's command line, -dedicated, +maxplayers 64, -log), stopped by its own PID, on h9_te_neuropolis, then New Byzantium and the hive.
+2. rcbot config max_bots 63, then rcbot addbot to 63 (a 32-slot run first: 31 bots, the L0 baseline).
+3. Every 10 s into the log: stats (FPS, CPU, in/out) and edict_usage; a typeperf of HAVOC 9.exe's private bytes and processor time; amx_tsm_debug for Ham_TakeDamage's hit count (assists rest on it).
+4. Per run 30 minutes, then a two-hour soak; ten map changes in a row.
+5. Pass: no crash, no AMXX run time error, no "no free edicts", private bytes with headroom, frame rate at sys_ticrate in a full fight.
+
 Results so far, h9_te_neuropolis, hidden dedicated servers:
 
 - 32 slots, 31 bots: 11% of one core, 267 MB private.
 - L1, 64 slots, 25 minutes, twice with 31 bots (the profile list above): no crash, no errors, about 280 MB.
 - L1, 64 slots, 63 bots, 25 minutes (2026-11-02): all 63 in, no crash, no error-like log lines, 24% of one core, 285 MB peak private.
 - L3 (loadtest64-plugins.ps1) on ts_bikini, stock rules, AMX Mod X with H9's TSX and every plugin, 64 slots, 63 bots (2026-11-02 19:57, the launcher before the large-address flag): the bots joined about one every 5 s and all 63 held the last 4 minutes, at 21.5 to 24.5% of one core a minute, about 2.3 ms of CPU a server frame at sys_ticrate 100; 409 MB private, 425 MB working set; no errors. Without AMX Mod X (neuropolis, its bots parked) 285 MB; with it on neuropolis up to 541 MB.
+
 Still to run for L1: New Byzantium and the hive, the two-hour soak and the ten map changes. L2 and L3 (loadtest64-plugins.ps1) take 64 slots once H9's TSX has shipped; before that its 32-slot run checks H9's TSX in the test copy (-Tsx h9 -Check), and amx_tsm_debug's Ham_TakeDamage count shows whether the assists' hook fires.
 
-Overflow and limit messages (2026-11-03) The engine's messages a 64-slot server or its players can hit, with each one's limit, where it lives and the safe way to raise it. From the engine build with engine-h9-overflowlog.patch on, each of them, printed or not, also goes to ts\logs\h9_overflow.log: the time, server, listen or client, the map and the message, the same message at most once in 10 s. SZ_GetSpace and MAX_MSGLEN are GoldSrc's names: they come from Steam HLDS or a GoldSrc client, never from Xash.
+Overflow and limit messages (2026-11-03) The engine's messages a 64-slot server or its players can hit, with each one's limit, where it lives and the safe way to raise it. From the engine build with engine-h9-overflowlog.patch on, each of them, printed or not, also goes to ts\\logs\\h9_overflow.log: the time, server, listen or client, the map and the message, the same message at most once in 10 s. SZ_GetSpace and MAX_MSGLEN are GoldSrc's names: they come from Steam HLDS or a GoldSrc client, never from Xash.
 
 - "&lt;name&gt; overflowed", the client dropped: its reliable stream passed MAX_INIT_MSG, 192 KB (net_ws.h:41, sv_frame.c). Find what floods it; do not raise it (every client shares the size).
-- "Datagram overflowed for &lt;name&gt;": a client's unreliable data (MAX_DATAGRAM, 16 KB, net_ws.h:34) or a whole frame's packet passed its buffer. A frame is built in 48 KB, three times MAX_DATAGRAM (sv_frame.c, SV_H9_FRAME_MAX, engine-h9-framesize.patch: the netchan carries up to NET_MAX_MESSAGE and splits a frame into packets, and a client puts one back together up to NET_MAX_FRAGMENT, 64 KB). The rates do not change that size. The whole frame is dropped, so the client gets no delta base and its next update is a full one again. On a big open map the entities in view fill it: about 10 bytes each when new to a client, 600 to 1,500 in view on New Byzantium, so the first update after a spawn passed the old 16 KB (logs\h9_overflow.log has it at the owner's spawns on h9_tsrp_newbyzantium and h9_tsrp_hive). h9_msgstats shows which it is ([COMMANDS.txt](COMMANDS), DATAGRAM OVERFLOW); h9_staticprops (off by default, not yet tried in a game) takes the map's props out of the update; engine-h9-entbudget.patch (a proposal) holds the entities new to a client to a budget.
+- "Datagram overflowed for &lt;name&gt;": a client's unreliable data (MAX_DATAGRAM, 16 KB, net_ws.h:34) or a whole frame's packet passed its buffer. A frame is built in 48 KB, three times MAX_DATAGRAM (sv_frame.c, SV_H9_FRAME_MAX, engine-h9-framesize.patch: the netchan carries up to NET_MAX_MESSAGE and splits a frame into packets, and a client puts one back together up to NET_MAX_FRAGMENT, 64 KB). The rates do not change that size. The whole frame is dropped, so the client gets no delta base and its next update is a full one again. On a big open map the entities in view fill it: about 10 bytes each when new to a client, 600 to 1,500 in view on New Byzantium, so the first update after a spawn passed the old 16 KB (logs\\h9_overflow.log has it at the owner's spawns on h9_tsrp_newbyzantium and h9_tsrp_hive). h9_msgstats shows which it is ([COMMANDS.txt](COMMANDS), DATAGRAM OVERFLOW); h9_staticprops (off by default, not yet tried in a game) takes the map's props out of the update; engine-h9-entbudget.patch (a proposal) holds the entities new to a client to a budget.
 - "sv.reliable_datagram overflowed, its messages dropped": the shared 16 KB, dropped whole (engine-h9-reliableburst.patch). A server-only raise.
 - "pfnMessageEnd: X has overflow multicast buffer" (8 KB) and "X too long (more than 2048 bytes)" (MAX_USERMSG_LENGTH, client and server alike): split the message.
 - "Server will restart due delta is outdated": the packet entity counter (sv_frame.c); engine-h9-deltacounter.patch brings it down long before.
 - "delta request from out of date entities" (-dev 1): a client's delta base left the packet entity ring, halved past 32 slots (13 c). With the large- address flag's 4 GB the full ring fits again, should this show.
 - "Too many entities in visible packet list. Ignored N entities": MAX_VISIBLE_PACKET, 2048 a client a frame (protocol.h:98-99).
-- "no free edicts (max is 4098)": max_edicts in ts\gameinfo.txt, up to 8192.
-- "Overflow N temporary ents!", "Overflow N particles", "not enough free beams!": the player's max_tempents 2048, max_particles 32768 and max_beams 512 in ts\gameinfo.txt (raised 2026-11-03 from 500, 4096 and 128).
+- "no free edicts (max is 4098)": max_edicts in ts\\gameinfo.txt, up to 8192.
+- "Overflow N temporary ents!", "Overflow N particles", "not enough free beams!": the player's max_tempents 2048, max_particles 32768 and max_beams 512 in ts\\gameinfo.txt (raised 2026-11-03 from 500, 4096 and 128).
 - "Cbuf_...: overflow", "command buffer overflow": MAX_CMD_BUFFER, 32 KB (cmd.c:21), engine-local.
 - On a player's side, "CL_ParseServerMessage: overflow!", "illegible server message" or "svc_bad": the server sent a message cut off; the server's own line names the buffer.

@@ -46,17 +46,19 @@ TOO HEAVY TO CARRY. At a full load, or when a thing would take you past it:
 - a shop (an NPC, a stall, the recruiters, the Dock Master and the others that ask for room) refuses before it takes your money;
 - a container, a body, a search, a trade and crafting take or give only what each side can carry. A trade or a recipe that leaves you as heavy as before, or lighter, is never refused for the weight;
 - the words are "Too heavy to carry." in place of "Your inventory is full." whenever the weight is what refused it.
+
 What comes to you without asking (a key turning into an item, the adventure's gear, an admin's gift, the core's own adds) is never left out: it can take you past a full load, and you are then as slow as a full load makes you until you drop something.
 
 NOTHING COUNTS while you are dead, pilot a mech, sit in a vehicle (a func_vehicle, a rally car) or your character is still loading: no slowness, no refusals. Bots carry nothing.
 
 ## 2. WHAT THINGS WEIGH
 
-configs\arp\weights.ini, in kg. A line is "words = kg":
+configs\\arp\\weights.ini, in kg. A line is "words = kg":
 
 - an item whose name is exactly the words weighs that (any case);
 - else the words are a rule for every item whose name holds them as whole words, and the longest rule an item's name holds counts ("Voidstone Crystal = 2.0" before "Crystal = 1.0"; "Ammo = 0.1" is every box of ammunition);
 - an item no line speaks of weighs arp_h9_carry_default (0.3 kg).
+
 Lines that start with @ are the classes of gun. A gun weighs its class whether it is an item in a cell or a weapon in your hands that no item stands for (one TS gave you, or one you picked up). Nothing is counted twice:
 
 - a gun of ARP_H9Guns' that its item holds in your hands counts once, as its item; one whose item was used up as it came out counts once, in your hands;
@@ -70,7 +72,7 @@ Lines that start with @ are the classes of gun. A gun weighs its class whether i
 
 The class of each TS weapon (0 to 46) is the table W_CLASS in ARP_H9Carry.sma, the pairs W_PAIR. The adventure's other gear (armor_leather#..., "Leather Vest"; ammo_special#0, "Special Ammo") is weighed by its name: a Vest 1.5, Armor 2.5, a box of ammunition 0.1.
 
-Shipped examples: a full stack of 50 crystals is 50 kg, of Voidstone 100 kg: more than anybody carries, so a miner fills up long before a stack does. A piece of ore is 1.5 kg ("Ore = 1.5" is every "... Ore": a stack of 50 is 75 kg), Coal 1 kg; of the Smelter's metals a Titanium Plate and an Iridium Ingot 2 kg each, as a Steel Plate, and Copper Wire, Solder and Silver Contacts 0.2. A rifle or a shotgun is 2.5 kg, two SMGs 4, a machine gun or the Barrett 6, the Mining Laser 4, a box of ammunition 0.1, a uniform 1, the space suit 2, an oxygen tank 1, armour 2.5, a vest 1.5, combat shielding 1, a first aid kit 0.3, a repair kit 0.8, ship fuel and ship scrap 2, a bench 20 to 25 (the Smelter 25), a mech, a ship deed and Cloning Insurance nothing. A spacer with the space suit on, two oxygen tanks, 30 boxes of ammunition, a leather vest on, a can of ship fuel, two first aid kits, three sodas and an AK-47 carries 11.3 of 50 kg: 22 percent (node tools\carry-load.mjs works it out from weights.ini and checks that nothing counts twice).
+Shipped examples: a full stack of 50 crystals is 50 kg, of Voidstone 100 kg: more than anybody carries, so a miner fills up long before a stack does. A piece of ore is 1.5 kg ("Ore = 1.5" is every "... Ore": a stack of 50 is 75 kg), Coal 1 kg; of the Smelter's metals a Titanium Plate and an Iridium Ingot 2 kg each, as a Steel Plate, and Copper Wire, Solder and Silver Contacts 0.2. A rifle or a shotgun is 2.5 kg, two SMGs 4, a machine gun or the Barrett 6, the Mining Laser 4, a box of ammunition 0.1, a uniform 1, the space suit 2, an oxygen tank 1, armour 2.5, a vest 1.5, combat shielding 1, a first aid kit 0.3, a repair kit 0.8, ship fuel and ship scrap 2, a bench 20 to 25 (the Smelter 25), a mech, a ship deed and Cloning Insurance nothing. A spacer with the space suit on, two oxygen tanks, 30 boxes of ammunition, a leather vest on, a can of ship fuel, two first aid kits, three sodas and an AK-47 carries 11.3 of 50 kg: 22 percent (node tools\\carry-load.mjs works it out from weights.ini and checks that nothing counts twice).
 
 arp_h9_carry_reload (the server's console) reads the file again; the players' loads follow within half a minute.
 
@@ -87,7 +89,7 @@ arp_h9_carry 0 turns all of it off: nothing weighs anything, nothing is refused 
 
 ## 4. SETTINGS
 
-In configs\arp\arp.cfg (the plugin's defaults are the same but for arp_h9_carry, whose plugin default is 0):
+In configs\\arp\\arp.cfg (the plugin's defaults are the same but for arp_h9_carry, whose plugin default is 0):
 
 ```text
    arp_h9_carry                 1 (plugin 0)  0: off. The backpacks are registered when a map starts, so a change needs a map change; the rest follows at once.
@@ -121,13 +123,13 @@ The load. ARP_H9Carry adds up the weight of every item a player has (the forward
 
 The window's line. ARP\_Inventory asks H9Carry\_Window while a player's window is open (every quarter of a second, with its other changes) and sends H9Inv CARRY (op 9: the load and the capacity in tenths of a kg, the slow point in percent) when it changed, at most four a second, and after every OPEN; flags 0 hides the line (the carry off, dead, a mech, a vehicle). Only to a game whose userinfo says \_msinv 4 or more (client.dll item 150); an older game is sent nothing new. Strength is asked of msscript every 10 seconds, on every map msscript plays a character on (adventure, roleplay, survival).
 
-Speed: ARP_SetUserSpeed with Speed_Mul, so it multiplies with hunger, cuffs and the others. Jumps: in PlayerPreThink a press of jump on the ground is noted, and in PlayerPostThink (after the game's movement gave the jump its speed) the upward speed is cut. Gravity, which the vacuum maps set, is not touched. Stunts: +alt1 is taken out of his commands (FM_CmdStart) unless he stands still on the ground without jump (bullet time); and the physics key h9ns 1 tells the game library to start no stunt at all: reTS's CTSStunt::HandleStunt and the wheel flip of CBasePlayer::Jump look at it (mp.dll change 69; an older mp.dll still starts a wheel flip and a stunt while jump is held). Falls: Ham TakeDamage with DMG_FALL, the damage multiplied. Noise: on the ground and moving at 90 or more, sound\h9\carry\rattle1-3.wav (modelling\make-carry-sounds.py) on CHAN_STATIC, about every step and a half.
+Speed: ARP_SetUserSpeed with Speed_Mul, so it multiplies with hunger, cuffs and the others. Jumps: in PlayerPreThink a press of jump on the ground is noted, and in PlayerPostThink (after the game's movement gave the jump its speed) the upward speed is cut. Gravity, which the vacuum maps set, is not touched. Stunts: +alt1 is taken out of his commands (FM_CmdStart) unless he stands still on the ground without jump (bullet time); and the physics key h9ns 1 tells the game library to start no stunt at all: reTS's CTSStunt::HandleStunt and the wheel flip of CBasePlayer::Jump look at it (mp.dll change 69; an older mp.dll still starts a wheel flip and a stunt while jump is held). Falls: Ham TakeDamage with DMG_FALL, the damage multiplied. Noise: on the ground and moving at 90 or more, sound\\h9\\carry\\rattle1-3.wav (modelling\\make-carry-sounds.py) on CHAN_STATIC, about every step and a half.
 
 The limit is ARP_Inventory's: inv_fit, which every way into a player's cells asks, takes the smaller of the cells' room and what ARP_H9Carry says his load still takes (H9Carry_Room). ARP_InvOnRoom answers with it, so the core's pick-ups and every plugin that asks ARP_InvRoom before it sells (ARP_NPCs, the stalls, the ships, the mechs, crafting) refuse before the money is taken. [docs\\ARP_INVENTORY.txt](ARP_INVENTORY).
 
 ## 6. FOR OTHER PLUGINS
 
-include\ApolloRP_H9Carry.inc. The publics of ARP_H9Carry.amxx, by callfunc (each only if it runs):
+include\\ApolloRP_H9Carry.inc. The publics of ARP_H9Carry.amxx, by callfunc (each only if it runs):
 
 ```text
    H9Carry_Room(id,item,qty)   how many of qty of an item his load still takes (qty when nothing limits him)
@@ -164,14 +166,14 @@ The stocks h9_too_heavy(id) and h9_full_text(id,out,len) ("Too heavy to carry." 
 
 NONE OF THIS HAS BEEN SEEN IN A GAME YET.
 
-- Spawn on a roleplay map: the row "Carry" in the Needs panel. /carry: 50 kg and everything you carry, the heaviest first, with "(x30: 3 kg)" on a stack. Open the inventory (i): its title says "Carry ... / 50 kg" after the cells used, in green, with a small bar; it changes as you pick up and drop things.
-- Give yourself crystals (arp_createitems) to three quarters of your capacity and more: slower, and the window's line turns yellow. To nine tenths: lower jumps, a rattle a second player hears.
-- To 95 percent: +alt1 running and a double tap of jump start no stunt; +alt1 standing still is bullet time. With the old mp.dll the double tap still flips. At a full load the window's line is red.
-- Fall from a height at three quarters and at a full load: the second hurts about one and a half times as much. arp_falldamage 0: no fall damage at all.
-- At a full load: pick something up (it stays on the floor), buy at a shop (refused, money kept), take from a box, trade: "Too heavy to carry."
-- Buy a Large Backpack: 70 kg. A Small one besides: still 70. Put on a uniform: +5, and the uniform's own kg leave the load (/carry: "worn: 0 kg"); the space suit: +10, and its 2 kg leave the load. A dose of Spice: +20 percent.
-- A strong character, on a roleplay map and on an adventure map: + his Strength, at most 20.
-- Pilot a mech, drive a car, die: the row goes, nothing slows you.
-- arp_h9_carry 0 and a map change: no row, no line in the window, no backpacks, nothing refused for the weight.
-- On an adventure map, wear armour (its tile says WORN): /carry says it weighs nothing worn. Wield a gear gun and /carry lists it once. Take two Berettas (a pair): the load grows by 2 kg, not 3.
-- A game older than client.dll item 150: no line in the window, everything else as before.
+1. Spawn on a roleplay map: the row "Carry" in the Needs panel. /carry: 50 kg and everything you carry, the heaviest first, with "(x30: 3 kg)" on a stack. Open the inventory (i): its title says "Carry ... / 50 kg" after the cells used, in green, with a small bar; it changes as you pick up and drop things.
+2. Give yourself crystals (arp_createitems) to three quarters of your capacity and more: slower, and the window's line turns yellow. To nine tenths: lower jumps, a rattle a second player hears.
+3. To 95 percent: +alt1 running and a double tap of jump start no stunt; +alt1 standing still is bullet time. With the old mp.dll the double tap still flips. At a full load the window's line is red.
+4. Fall from a height at three quarters and at a full load: the second hurts about one and a half times as much. arp_falldamage 0: no fall damage at all.
+5. At a full load: pick something up (it stays on the floor), buy at a shop (refused, money kept), take from a box, trade: "Too heavy to carry."
+6. Buy a Large Backpack: 70 kg. A Small one besides: still 70. Put on a uniform: +5, and the uniform's own kg leave the load (/carry: "worn: 0 kg"); the space suit: +10, and its 2 kg leave the load. A dose of Spice: +20 percent.
+7. A strong character, on a roleplay map and on an adventure map: + his Strength, at most 20.
+8. Pilot a mech, drive a car, die: the row goes, nothing slows you.
+9. arp_h9_carry 0 and a map change: no row, no line in the window, no backpacks, nothing refused for the weight.
+10. On an adventure map, wear armour (its tile says WORN): /carry says it weighs nothing worn. Wield a gear gun and /carry lists it once. Take two Berettas (a pair): the load grows by 2 kg, not 3.
+11. A game older than client.dll item 150: no line in the window, everything else as before.

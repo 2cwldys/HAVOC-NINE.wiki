@@ -1,4 +1,4 @@
-=============================================================================== GIVING APOLLO RP ADMIN TO A PLAYER (BY HIS XASH PLAYER ID OR HIS HAVOC9.ORG ACCOUNT) ===============================================================================
+# GIVING APOLLO RP ADMIN TO A PLAYER (BY HIS XASH PLAYER ID OR HIS HAVOC9.ORG ACCOUNT)
 
 Apollo RP (ARP) has an idea of an admin of its own, apart from AMX Mod X's. This is how to give it to one person: to the player who is in the game now, to one who is not, or by the havoc9.org account he plays under. For the owner of a roleplay server; nothing here is secret, and nothing secret may be put in it.
 
@@ -17,14 +17,17 @@ CONTENTS
     8. Giving yourself money, items and a job (testing)
 ```
 
-- WHAT AN ARP ADMIN IS
------------------------ ARP's rights are 26 letters, a to z. A character holds two sets of them, and has both: its own, which arp_setaccess sets and which is saved with the character (the access column of the table arp_users), and its job's (the access column of arp_jobs, or of the map's own jobs table). The letter that makes an ARP admin is the one in arp_admin_access, in configs\arp\arp.cfg: z as shipped. A character that holds it may run every command marked (ADMIN) in ARP and the arp_config menu.
+## 1. WHAT AN ARP ADMIN IS
+
+ARP's rights are 26 letters, a to z. A character holds two sets of them, and has both: its own, which arp_setaccess sets and which is saved with the character (the access column of the table arp_users), and its job's (the access column of arp_jobs, or of the map's own jobs table). The letter that makes an ARP admin is the one in arp_admin_access, in configs\\arp\\arp.cfg: z as shipped. A character that holds it may run every command marked (ADMIN) in ARP and the arp_config menu.
 
 - The server's console, rcon, and the player of a listen server (the game started from the menu is player 1) need no letter: they are always let in.
 - Never empty arp_admin_access. With no letter named there, ARP lets every player run its admin commands.
-- AMX Mod X's own admins (configs\users.ini) are not ARP admins, and ARP admins are not AMX Mod X's. The two exceptions are arp_addjob and arp_deletejob, which test both, and which are for a player in the game: the server's console is refused with an error in the AMX log. Everything else in this guide works from the server console.
-- THE FIRST ONE: YOU
---------------------- A dedicated server: from its console, or from your game over rcon (rcon_password &lt;password&gt;, then "rcon &lt;command&gt;"; an rcon command is the server console's). A listen server: from the console of your own game. Join the server, and in the server's console:
+- AMX Mod X's own admins (configs\\users.ini) are not ARP admins, and ARP admins are not AMX Mod X's. The two exceptions are arp_addjob and arp_deletejob, which test both, and which are for a player in the game: the server's console is refused with an error in the AMX log. Everything else in this guide works from the server console.
+
+## 2. THE FIRST ONE: YOU
+
+A dedicated server: from its console, or from your game over rcon (rcon_password &lt;password&gt;, then "rcon &lt;command&gt;"; an rcon command is the server console's). A listen server: from the console of your own game. Join the server, and in the server's console:
 
 ```text
      status
@@ -45,8 +48,9 @@ Then:
 
 You are an ARP admin from that moment, and the letter is saved with your character: after 30 seconds (arp_save_interval) or when you leave. A listen server's player 1 is let in without it, but the letter keeps the rights if the same character joins a dedicated one.
 
-- A PLAYER WHO IS IN THE GAME NOW
----------------------------------- From the server's console, or from the console of any ARP admin:
+## 3. A PLAYER WHO IS IN THE GAME NOW
+
+From the server's console, or from the console of any ARP admin:
 
 ```text
      arp_setaccess "<his name>" z          (a part of the name will do, if it is only his)
@@ -55,27 +59,30 @@ You are an ARP admin from that moment, and the letter is saved with your charact
 
 What it sets is the whole of his own set of letters, not one to add: "arp_setaccess #5 bz" gives b as well as z, and "arp_setaccess #5 z" takes a b that he had. His job's letters are not touched. It takes effect at once. AMX Mod X refuses the command on a player whose AMX Mod X flags include immunity (a), unless he runs it himself.
 
-- A PLAYER WHO IS NOT (HIS XASH PLAYER ID, OR HIS ACCOUNT)
------------------------------------------------------------- Two ids name a player for good; the userid that "status" shows is for one visit only:
+## 4. A PLAYER WHO IS NOT (HIS XASH PLAYER ID, OR HIS ACCOUNT)
+
+Two ids name a player for good; the userid that "status" shows is for one visit only:
 
 - His xash player id on this server: the "ID_" and 32 characters H9XASH makes for him, MD5 of his own random id and this server's IPv4 address ([docs\\CUSTOM_XASH_USERID.txt](CUSTOM_XASH_USERID)). It is the key of his character in the database, the authid column of arp_users, and it changes when the server's address does. "status" prints it as the uniqueid while he is in the game.
-- His havoc9.org account number, accounts.id: the number in front of his name in the account list (the admin panel's ACCOUNTS tab, or the list command of [docs\\H9WEB_ADMIN.txt](H9WEB_ADMIN), section 4). It never changes. ARP knows it only for a player whose game is linked to the account and proved it to the server (h9_presence; H9ApolloRP\ARP_IDS.txt): the table arp_ids lists the xash ids each account has played under here, and the first of them is the key of the account's character, whatever address the server has now.
+- His havoc9.org account number, accounts.id: the number in front of his name in the account list (the admin panel's ACCOUNTS tab, or the list command of [docs\\H9WEB_ADMIN.txt](H9WEB_ADMIN), section 4). It never changes. ARP knows it only for a player whose game is linked to the account and proved it to the server (h9_presence; H9ApolloRP\\ARP_IDS.txt): the table arp_ids lists the xash ids each account has played under here, and the first of them is the key of the account's character, whatever address the server has now.
+
 The grant is a row of arp_users, and the server's console does it with arp_query, which runs one SQL statement and prints nothing. Do it for a character that is NOT in the game: a character in the game is saved over it within 30 seconds. With his xash id:
 
 ```text
      arp_query UPDATE arp_users SET access='z' WHERE authid='ID_0123456789abcdef0123456789abcdef'
 ```
 
-With his account number, say 417, first the key that account's character is under (the server stopped, or on a copy: arp_query shows no rows; data\sqlite3\arp.sq3 opens in any SQLite tool, python's sqlite3 module will do):
+With his account number, say 417, first the key that account's character is under (the server stopped, or on a copy: arp_query shows no rows; data\\sqlite3\\arp.sq3 opens in any SQLite tool, python's sqlite3 module will do):
 
 ```text
      SELECT authid FROM arp_ids WHERE acct=417 ORDER BY id LIMIT 1
 ```
 
-and then the same UPDATE with that authid. No row means he has not played here with his account proved: he joins once (the game links his account in the main menu, "Link your Account"), the HUD says his account is loading for a moment, and then the account's character is the one to give it to, in the game, as in section 3. A character with no row in arp_users yet gets one at his first join, and the UPDATE of an id with no row changes nothing: make him join once, then give it. Back up data\sqlite3\arp.sq3 first (copy the file with the server stopped).
+and then the same UPDATE with that authid. No row means he has not played here with his account proved: he joins once (the game links his account in the main menu, "Link your Account"), the HUD says his account is loading for a moment, and then the account's character is the one to give it to, in the game, as in section 3. A character with no row in arp_users yet gets one at his first join, and the UPDATE of an id with no row changes nothing: make him join once, then give it. Back up data\\sqlite3\\arp.sq3 first (copy the file with the server stopped).
 
-- THE ADMINISTRATOR JOB, ON H9'S OWN MAPS
------------------------------------------- The jobs of h9_tsrp_hive and h9_tsrp_newbyzantium include one named Administrator, with the letter z and no salary ([docs\\ARP_CONTENT.txt](ARP_CONTENT), section 3). An admin gives it as any job:
+## 5. THE ADMINISTRATOR JOB, ON H9'S OWN MAPS
+
+The jobs of h9_tsrp_hive and h9_tsrp_newbyzantium include one named Administrator, with the letter z and no salary ([docs\\ARP_CONTENT.txt](ARP_CONTENT), section 3). An admin gives it as any job:
 
 ```text
      arp_setjob #<userid> "Administrator"
@@ -83,8 +90,7 @@ and then the same UPDATE with that authid. No row means he has not played here w
 
 He is an ARP admin for as long as he holds it, and no rank in the roleplay has z, so nobody else can offer it. It is the map's: a map whose jobs table has no such job answers "Could not find a job id matching what you said", and the letter in section 3 is the way there. A job of any map can carry z: arp_addjob "&lt;name&gt;" &lt;salary&gt; z, by a player in the game with AMX Mod X rights (section 1).
 
-- TAKING IT AWAY
------------------
+## 6. TAKING IT AWAY
 
 ```text
      arp_setaccess #<userid> ""            (no letters of his own; his job's stay)
@@ -93,16 +99,19 @@ He is an ARP admin for as long as he holds it, and no rank in the roleplay has z
 
 For a character not in the game, UPDATE arp_users SET access='' WHERE authid='&lt;his id&gt;' as in section 4. Both are saved with the character. Anyone else who has a letter z, in his job or his own, is an admin: look at the jobs table (arp_query is blind; read it with an SQLite tool) and at the access column of arp_users.
 
-- CHECKING IT, AND WHEN IT DOES NOT WORK
------------------------------------------ He types arp_hudstate in his console: an admin gets a list of the players and the HUD each is sent, anyone else a refusal (no access). Every (ADMIN) command is the same test. If it fails:
+## 7. CHECKING IT, AND WHEN IT DOES NOT WORK
+
+He types arp_hudstate in his console: an admin gets a list of the players and the HUD each is sent, anyone else a refusal (no access). Every (ADMIN) command is the same test. If it fails:
 
 - The letter is not the one arp_admin_access names: arp_admin_access in the server's console prints it.
-- The grant was made to the wrong character: the one in the game is the one under "status", and a player whose havoc9.org account is proved while another is not may be a different character from the one he had yesterday (H9ApolloRP\ARP_IDS.txt).
+- The grant was made to the wrong character: the one in the game is the one under "status", and a player whose havoc9.org account is proved while another is not may be a different character from the one he had yesterday (H9ApolloRP\\ARP_IDS.txt).
 - It was written to a character that was in the game, and saved over: make it in the game (section 3), not with arp_query.
-- ARP is not running on this map: ARP stands down on a map that is not a roleplay one (H9ApolloRP\ORIGIN.txt, 1), and its commands are not there. The logs in addons\amxmodx\logs record the admin commands that were run ("Cmd: ..." lines) and the errors a command raised.
+- ARP is not running on this map: ARP stands down on a map that is not a roleplay one (H9ApolloRP\\ORIGIN.txt, 1), and its commands are not there. The logs in addons\\amxmodx\\logs record the admin commands that were run ("Cmd: ..." lines) and the errors a command raised.
 - arp_employ is the one command here that does not use that test: it answers "You have no access to this command." (in chat) to anybody who is not an admin (the letter z), not a job admin and whose own rights do not include the job's, and the host of a listen server is not exempt from it, as he is from arp_setjob and arp_setaccess. It only offers the job, in a menu the player accepts or declines. To give yourself a job use arp_setjob "&lt;you&gt;" "&lt;job&gt;" (section 8); to be able to offer any job, give yourself z first (section 3).
-- GIVING YOURSELF MONEY, ITEMS AND A JOB (TESTING)
---------------------------------------------------- An ARP admin (section 1) can give himself what he needs to try something, from the server's console or from his own console. &lt;you&gt; is your name or #&lt;your userid&gt; (the number after your name in "status", section 2).
+
+## 8. GIVING YOURSELF MONEY, ITEMS AND A JOB (TESTING)
+
+An ARP admin (section 1) can give himself what he needs to try something, from the server's console or from his own console. &lt;you&gt; is your name or #&lt;your userid&gt; (the number after your name in "status", section 2).
 
 ```text
    Money      arp_createmoney "<you>" 5000        adds to your wallet        arp_setmoney "<you>" 5000        sets it

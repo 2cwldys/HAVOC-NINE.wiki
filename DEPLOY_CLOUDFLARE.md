@@ -76,10 +76,11 @@ Written for the maintainer who runs havoc9.org. Placeholders only: &lt;ORIGIN-IP
 
 ## 5. DEPLOY ORDER (and the way back)
 
-- Build the VPS package (make-vps-package.cmd), copy it, run vps/linux/setup.sh on a fresh VPS with the DNS still pointing at the old host (or --no-tls first). Check https://&lt;ORIGIN-IP&gt;/ with a hosts-file entry on your PC.
-- Lower the DNS TTL to 300 s a day ahead. Back up the old host's data (h9web-backup) and keep it running.
-- Point DNS at the new VPS with the orange cloud ON; run cloudflare-realip.sh --ufw; test: sign up, sign in, forum post, server list, PLAY, a game server's presence report, a heartbeat, the link flow.
-- Watch the nginx and h9web logs for a day: the counts per address must differ per visitor (not one shared address).
+1. Build the VPS package (make-vps-package.cmd), copy it, run vps/linux/setup.sh on a fresh VPS with the DNS still pointing at the old host (or --no-tls first). Check https://&lt;ORIGIN-IP&gt;/ with a hosts-file entry on your PC.
+2. Lower the DNS TTL to 300 s a day ahead. Back up the old host's data (h9web-backup) and keep it running.
+3. Point DNS at the new VPS with the orange cloud ON; run cloudflare-realip.sh --ufw; test: sign up, sign in, forum post, server list, PLAY, a game server's presence report, a heartbeat, the link flow.
+4. Watch the nginx and h9web logs for a day: the counts per address must differ per visitor (not one shared address).
+
 ROLLBACK: DNS back to the old host (TTL 300 s); on the new box cloudflare-realip.sh --undo --ufw if you leave Cloudflare. The new accounts database is the source of truth after cutover: export it (h9web-backup) before any rollback.
 
 ## 6. WHAT IS STILL YOUR CALL (residual risks)

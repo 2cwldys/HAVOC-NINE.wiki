@@ -1,6 +1,6 @@
-=============================================================================== H9WEB ADMIN -- RUNNING HAVOC9.ORG'S ACCOUNTS, WEB CLIENT AND SERVER LIST ===============================================================================
+# H9WEB ADMIN -- RUNNING HAVOC9.ORG'S ACCOUNTS, WEB CLIENT AND SERVER LIST
 
-For the people who run havoc9.org: what the site does, what each role is, and the command for every admin job. How the service is built and set up is in h9web\README.txt; the web server, the certificate and the web client's build are in havoc9.org\webclient\DEPLOY.txt.
+For the people who run havoc9.org: what the site does, what each role is, and the command for every admin job. How the service is built and set up is in h9web\\README.txt; the web server, the certificate and the web client's build are in havoc9.org\\webclient\\DEPLOY.txt.
 
 Nothing in this file is secret, and nothing secret may be added to it: no passwords, nothing from secrets.json, no rcon passwords, no player's details. It is in the public repository.
 
@@ -28,8 +28,7 @@ CONTENTS
    19. Rated play: the ladder
 ```
 
-- WHAT THE SITE DOES
----------------------
+## 1. WHAT THE SITE DOES
 
 - Pages: HOME, PLAY, DOWNLOADS, SERVERS, FORUM, JOIN, MUSEUM and CREDITS. Every page's nav has SIGN IN and CREATE ACCOUNT, or, once signed in, the username and ACCOUNT, and ADMIN for moderators and admins.
 - Accounts. Anyone can make one with a username and a password; there is no email. A sign-in lasts 30 days, or 14 days unused. A new account agrees to the terms of service (havoc9.org/terms/) as the second step of signing up ("I agree" opens once the text was scrolled to its end); which version, and when, is kept with it. One made with h9web-admin.js create has agreed to nothing yet.
@@ -40,10 +39,11 @@ CONTENTS
 - ACCOUNT has DISCORD: a player links their Discord account once and gets the registered role in H9's Discord (section 15).
 - Presence (section 16): who is in game on H9's servers, in the web client or on the site, shown beside forum posts, on a player's card, as "online now" on HOME and "who's playing" on SERVERS, with playtime and a PLAYS IN GAME badge. Each player chooses what others see.
 - ADMIN is the admin panel (section 12), for moderators and admins: the forum's reports and tools, suspensions, accounts, name changes (section 14), presence (section 16) and the audit log. The admin command on the VPS (section 3) does the rest, and is the only way to make or unmake an admin.
-- ROLES
--------- Every account has one of three roles:
+
+## 2. ROLES
 
 ```text
+   Every account has one of three roles:
      user        every new account: a player
      moderator   set by an admin, in the admin panel or with the admin command
      admin       set only with the admin command on the VPS
@@ -67,10 +67,11 @@ CONTENTS
      $A set-role <your username> admin
 ```
 
-- THE ADMIN COMMAND
--------------------- Log in to the VPS (ssh), then set this once per shell:
+## 3. THE ADMIN COMMAND
 
 ```text
+   Log in to the VPS (ssh), then set this once per shell:
+
      A="sudo -u h9web /usr/bin/node /opt/h9web/bin/h9web-admin.js --config /etc/h9web/config.json"
 
    and run each command as  $A <command> ...  for example  $A list
@@ -87,10 +88,10 @@ CONTENTS
      shown again.
 ```
 
-- EVERY ACCOUNT COMMAND
------------------------- $A list [--limit N] [--offset N]
+## 4. EVERY ACCOUNT COMMAND
 
 ```text
+   $A list [--limit N] [--offset N]
        The accounts, oldest first, 100 at a time: id, username, role, when
        made, last sign-in, suspension. --offset 100 shows the next 100.
 
@@ -143,8 +144,9 @@ CONTENTS
    "(command line)" (section 12).
 ```
 
-- EVERYDAY JOBS
----------------- A player forgot their password There is no email, so the site cannot tell who is asking: you do. Make sure the person asking owns the account (for example, the Discord account they are known by), then
+## 5. EVERYDAY JOBS
+
+A player forgot their password There is no email, so the site cannot tell who is asking: you do. Make sure the person asking owns the account (for example, the Discord account they are known by), then
 
 ```text
      $A reset-password <username>
@@ -172,7 +174,7 @@ A player breaks the rules On the site and in the web client:
    the downloaded client is banned on the game server as usual.
 ```
 
-Telling who a web client player is, on a game server Each account shows on a server as one h9_clientid, the same every time; the player can see theirs under ACCOUNT, WHAT THE SERVERS SEE. It tells honest players apart. It does not prove who someone is: a modified client can send any value (h9web\README.txt, section 4).
+Telling who a web client player is, on a game server Each account shows on a server as one h9_clientid, the same every time; the player can see theirs under ACCOUNT, WHAT THE SERVERS SEE. It tells honest players apart. It does not prove who someone is: a modified client can send any value (h9web\\README.txt, section 4).
 
 A wave of junk accounts Sign-ups are limited to 5 an hour from one address. Delete the junk accounts (delete ... --yes). If it keeps up, lower limits.signupPerIp.max in config.json (section 7).
 
@@ -198,10 +200,15 @@ A game server that web client players will use Besides putting it in servers.jso
    relay's address (havoc9.org\webclient\DEPLOY.txt, section 7).
 ```
 
-- THE SERVER LIST (servers.json)
---------------------------------- /etc/h9web/servers.json is the one list of H9's servers. The relay sends game traffic to these and to nothing else, the web client's server browser lists them, SERVERS shows them, and the ACCOUNT page shows what each one sees. Edit it with  sudo nano /etc/h9web/servers.json ; it is read again within 2 seconds of being saved.
+## 6. THE SERVER LIST (servers.json)
 
 ```text
+   /etc/h9web/servers.json is the one list of H9's servers. The relay sends
+   game traffic to these and to nothing else, the web client's server
+   browser lists them, SERVERS shows them, and the ACCOUNT page shows what
+   each one sees. Edit it with  sudo nano /etc/h9web/servers.json ; it is
+   read again within 2 seconds of being saved.
+
      {
        "servers": [
          { "name": "HAVOC 9", "address": "203.0.113.10:27015" },
@@ -231,10 +238,11 @@ A game server that web client players will use Besides putting it in servers.jso
    webclient folder (DEPLOY.txt, section 4).
 ```
 
-- SETTINGS (config.json)
-------------------------- /etc/h9web/config.json. A setting it leaves out keeps its default (h9web\lib\config.js, DEFAULTS). After a change:
+## 7. SETTINGS (config.json)
 
 ```text
+   /etc/h9web/config.json. A setting it leaves out keeps its default
+   (h9web\lib\config.js, DEFAULTS). After a change:
      sudo systemctl restart h9web
    A restart keeps everyone signed in, but drops every web client player
    from the game they are in (they join again), so pick a quiet moment.
@@ -274,7 +282,9 @@ A game server that web client players will use Besides putting it in servers.jso
    ["https://havoc9.org"].
 ```
 
-CLOSING THE DOWNLOAD AREA OR THE WEB CLIENT ------------------------------------------- Two parts of the site can be closed without touching the files: the download area (the downloads page, its two ZIPs and the file index at /downloads/files/) and the web client (/webclient/ and its relay). A closed part is greyed out on every page, its links cannot be followed, and the server refuses it: nginx asks h9web before it serves one (havoc9.org/deploy/nginx-setup.sh, the /_gate/ locations), and a closed part answers 503 with havoc9.org/closed.html. The web client's relay is closed with the web client, so a page a visitor already holds cannot play either. The updater's /files/ and the game servers' list are not affected.
+## CLOSING THE DOWNLOAD AREA OR THE WEB CLIENT
+
+Two parts of the site can be closed without touching the files: the download area (the downloads page, its two ZIPs and the file index at /downloads/files/) and the web client (/webclient/ and its relay). A closed part is greyed out on every page, its links cannot be followed, and the server refuses it: nginx asks h9web before it serves one (havoc9.org/deploy/nginx-setup.sh, the /_gate/ locations), and a closed part answers 503 with havoc9.org/closed.html. The web client's relay is closed with the web client, so a page a visitor already holds cannot play either. The updater's /files/ and the game servers' list are not affected.
 
 ```text
    config.json   "site": { "downloads": true, "webclient": true, "site": true }   the starting state; false starts a part closed
@@ -282,16 +292,16 @@ CLOSING THE DOWNLOAD AREA OR THE WEB CLIENT ------------------------------------
    API           GET /api/site (anyone) the state; POST /api/admin/site { "part": "downloads", "enabled": false, "note": "..." } (admin)
 ```
 
-"friendgames" is browser players in games on players' own PCs ([docs\\P2P_HOSTING.txt](P2P_HOSTING)). It starts CLOSED, and "friendgames": true in config.json's "site" starts it open. Closed again, whoever came in that way is out within two seconds. "mods" is the mods page (docs\MODS_SITE.txt). It starts CLOSED too, in the same way; admins see it before.
+"friendgames" is browser players in games on players' own PCs ([docs\\P2P_HOSTING.txt](P2P_HOSTING)). It starts CLOSED, and "friendgames": true in config.json's "site" starts it open. Closed again, whoever came in that way is out within two seconds. "mods" is the mods page (docs\\MODS_SITE.txt). It starts CLOSED too, in the same way; admins see it before.
 
-The part "site" is MAINTENANCE MODE: it closes the whole site rather than one area. A visitor gets havoc9.org/maintenance.html wherever they go (503, the H9 helmet and "This website is currently under maintenance"), with the admin's note under it when there is one, and the header leads nowhere. Caddy serves it from the same gate the other parts use (vps\windows\Caddyfile.template, gate_maintenance), and h9web holds non-page requests itself (lib/app.js). Signing in keeps working while it is closed -- /api/login, /api/me, /api/site and the sign-in page stay answerable, because nobody can be known to be an admin before they have signed in -- and an ADMIN browses normally: /api/site/gate/site answers 204 for them even while the part is closed. Without that the admin who closed the site would be handed the maintenance page too, and could never reach the panel to open it again. Test: h9web/test/maintenance.test.js.
+The part "site" is MAINTENANCE MODE: it closes the whole site rather than one area. A visitor gets havoc9.org/maintenance.html wherever they go (503, the H9 helmet and "This website is currently under maintenance"), with the admin's note under it when there is one, and the header leads nowhere. Caddy serves it from the same gate the other parts use (vps\\windows\\Caddyfile.template, gate_maintenance), and h9web holds non-page requests itself (lib/app.js). Signing in keeps working while it is closed -- /api/login, /api/me, /api/site and the sign-in page stay answerable, because nobody can be known to be an admin before they have signed in -- and an ADMIN browses normally: /api/site/gate/site answers 204 for them even while the part is closed. Without that the admin who closed the site would be handed the maintenance page too, and could never reach the panel to open it again. Test: h9web/test/maintenance.test.js.
 
 What an admin sets is kept in &lt;dataDir&gt;/site-flags.json and wins over config.json until it is set again; it takes hold at once, with no restart, and every change is in the audit log (site.downloads, site.webclient, site.site). While h9web itself is down the gate answers 500, so the gated parts answer 500 too. Test: h9web/test/site-flags.test.js.
 
-- KEEPING IT RUNNING
---------------------- Where things are
+## 8. KEEPING IT RUNNING
 
 ```text
+   Where things are
      /opt/h9web/                  the code
      /etc/h9web/config.json       the settings (section 7)
      /etc/h9web/servers.json      the server list (section 6)
@@ -346,8 +356,7 @@ What an admin sets is kept in &lt;dataDir&gt;/site-flags.json and wins over conf
    section 10).
 ```
 
-- RULES FOR ADMINS
--------------------
+## 9. RULES FOR ADMINS
 
 - /var/lib/h9web/secrets.json holds the key behind every player id and the pepper mixed into every password. Keep one copy offline (a password manager or an encrypted drive) and nowhere else: never in git, the site, Discord or a screenshot. If it is lost, every password and every player id is lost with it. If it leaks, tell the players: with it and a copy of the database, passwords can be guessed offline.
 - /var/lib/h9web/data.key: the same care as secrets.json, kept apart from the database's backups (section 8).
@@ -358,10 +367,10 @@ What an admin sets is kept in &lt;dataDir&gt;/site-flags.json and wins over conf
 - Run the admin command as written in section 3 (sudo -u h9web).
 - Ban web client players by account, never by IP on a game server.
 - Only the people who run the site get a login on the VPS.
-- WHAT PLAYERS DO FOR THEMSELVES
-----------------------------------
 
-- Make an account: a username of 3 to 20 letters, digits, dots, dashes and underscores, and a password of at least 10 characters. Usernames are unique without regard to case or look-alikes ("Ne0" cannot sit beside "neo"), and staff-looking names are refused for everyone, the admin command included: admin, moderator, staff, official and havoc9 anywhere in the name, names that start with h9 or msr, and a few more (h9web\lib\usernames.js has the lists). The sign-up page tells players to use a password they use nowhere else.
+## 10. WHAT PLAYERS DO FOR THEMSELVES
+
+- Make an account: a username of 3 to 20 letters, digits, dots, dashes and underscores, and a password of at least 10 characters. Usernames are unique without regard to case or look-alikes ("Ne0" cannot sit beside "neo"), and staff-looking names are refused for everyone, the admin command included: admin, moderator, staff, official and havoc9 anywhere in the name, names that start with h9 or msr, and a few more (h9web\\lib\\usernames.js has the lists). The sign-up page tells players to use a password they use nowhere else.
 - Sign in and out, and SIGN OUT EVERYWHERE.
 - Change their password (ACCOUNT, CHANGE PASSWORD); their other sessions end.
 - See the first 8 characters of their player id and what each server sees of them; show or copy the whole id (SHOW and COPY in the PLAYER ID row) to put into the downloaded H9XASH with enter_userid.cmd, so the servers see both clients as the same player. Optional; they keep it to themselves.
@@ -370,12 +379,17 @@ What an admin sets is kept in &lt;dataDir&gt;/site-flags.json and wins over conf
 - Ask for a new username under ACCOUNT; an admin decides (section 14).
 - Choose what others see of their presence under ACCOUNT, WHAT OTHERS SEE: in game, which server and map, the web client, the site, playtime and "last seen", each on or off (section 16). They always see all of their own under IN GAME AND ONLINE. Their career level and ELO rating are not behind a switch: everyone sees them (section 19).
 - Make a community, join one, ask to join, accept an invitation, leave, and chat in the communities they belong to (section 17).
+
 They cannot get a forgotten password back or delete their account: an admin does those (sections 4, 5 and 12).
 
-- THE FORUM, FOR MODERATORS
------------------------------ The forum is at havoc9.org/forum/ (h9web\README.txt, section 15). Anyone reads it (unless guestRead is off); a signed-in, unsuspended account whose posting is on writes. Moderators and admins get a MODERATE bar on every thread and the forum tabs of the admin panel (section 12). Each step goes into the audit log.
+## 11. THE FORUM, FOR MODERATORS
 
 ```text
+   The forum is at havoc9.org/forum/ (h9web\README.txt, section 15). Anyone reads it
+   (unless guestRead is off); a signed-in, unsuspended account whose posting is on
+   writes. Moderators and admins get a MODERATE bar on every thread and the forum
+   tabs of the admin panel (section 12). Each step goes into the audit log.
+
    On a thread
      PIN / UNPIN          pinned threads stay at the top of their category
      HIDE / UNHIDE        a hidden thread is seen only by moderators and admins
@@ -480,10 +494,15 @@ They cannot get a forgotten password back or delete their account: an admin does
    as from a deleted account; remove them one by one first if they must go.
 ```
 
-- THE ADMIN PANEL
-------------------- havoc9.org/admin/, the ADMIN link in the nav of a moderator or an admin. The server checks every click again: the panel shows only what a role may do, and a link alone opens nothing. Nobody acts on an account of their own role or above, so nobody suspends, deletes or demotes themselves, moderators act on players, and admins on players and moderators.
+## 12. THE ADMIN PANEL
 
 ```text
+   havoc9.org/admin/, the ADMIN link in the nav of a moderator or an admin. The server
+   checks every click again: the panel shows only what a role may do, and a link
+   alone opens nothing. Nobody acts on an account of their own role or above, so
+   nobody suspends, deletes or demotes themselves, moderators act on players, and
+   admins on players and moderators.
+
    Moderators
      REPORTS      the forum's report queue (section 11)
      FORUM        removed threads, with RESTORE
@@ -544,7 +563,12 @@ They cannot get a forgotten password back or delete their account: an admin does
                   admins:
                   "moduleSettings": { "forum": { "patchNotesEditors": ["moderator", "developer"] } }
                   ([] leaves it to admins)
-                  Limits: 100 entries, 20000 characters an entry, 400000 the page.
+                  Limits: 100 entries, 40000 characters an entry, 400000 the page.
+                  AUTOMATIC PATCH NOTES, for admins: ON or OFF, off at first. On, the
+                  notes that came with a delivery go on the page when that version is
+                  handed out, and the Discord bot's post links to them. An entry
+                  somebody changed or removed is left alone
+                  (docs\RELEASE_NOTES.txt, section 4)
                   tools\release-notes.mjs writes the whole page out of the commits
                   (docs\RELEASE_NOTES.txt): --json gives exactly what SAVE stores.
      AUDIT LOG    every moderator and admin action, the latest first, all or by a
@@ -563,35 +587,69 @@ They cannot get a forgotten password back or delete their account: an admin does
    as "(command line)".
 ```
 
-- PROFILE PICTURES
--------------------- A player adds, replaces and removes their own under ACCOUNT, PROFILE PICTURE. It shows beside their forum posts and on their forum profile; without one, the forum shows the H9 default picture.
-
-- PNG, JPEG, WebP or GIF (a GIF or WebP may move), never SVG, never a link to a picture elsewhere. Up to 10 MB, 512 x 512, 300 frames (config, the forum's pictureMax\* settings). The file's own bytes decide its type, not its name.
-- The details a picture file carries (camera, place, date, comments, editing history) are removed before it is kept; nothing is re-drawn. A photo that only looked upright because of its EXIF orientation shows sideways: the player saves it upright and uploads it again.
-- Kept on the VPS under /var/lib/h9web/modules/forum/avatars, never in the site, at most 1 GiB in all (pictureQuotaBytes); 10 uploads an hour per account.
-- A moderator removes a picture that breaks the rules: in the panel, ACCOUNTS, REMOVE A PROFILE PICTURE, or REMOVE PICTURE on the member's forum profile. The audit log records it, with the reason.
-- Beside posts, a picture over 512 KB (a long GIF, say) shows the default one until the reader hovers or taps it, so a page of posts stays light.
-- nginx needs the location of h9web\README.txt, section 15, for the upload.
-- On the in-game scoreboard ([docs\\H9_PRESENCE.txt](H9_PRESENCE) section 4b) a proven player shows the middle square of their picture at 64 x 64; a player with none shows the H9 default picture; the silhouette is for players with no account and games that did not prove the player id. h9web makes the game's copy of a PNG or GIF itself; for a JPEG or WebP the owner's browser makes it on the ACCOUNT page and sends it. Removing a picture removes its game copy with it.
-- USERNAME CHANGES
--------------------- A player asks under ACCOUNT, CHANGE USERNAME; an admin decides under NAME CHANGES in the panel.
-
-- The new name has to pass the sign-up rules (section 10) when asked for and again at APPROVE: no other account's name in any case, nothing that looks like one, no name still held. Two players may ask for the same name; the first one approved gets it, and the other approval fails.
-- APPROVE asks for your own password. The account keeps its sign-in, its sessions, its player id and its forum posts, under the new name.
-- The old name is held for 30 days (config admin.renameHoldDays): nobody else can take it, or a look-alike, to pass as that player. Its owner may take it back.
-- DENY with a reason the player sees under ACCOUNT.
-- One request waiting per player; after a change, the next request only after 30 days (admin.renameCooldownDays).
-- On the VPS, at once, with the same checks and the hold:
+## 13. PROFILE PICTURES
 
 ```text
+   A player adds, replaces and removes their own under ACCOUNT, PROFILE PICTURE. It
+   shows beside their forum posts and on their forum profile; without one, the forum
+   shows the H9 default picture.
+   * PNG, JPEG, WebP or GIF (a GIF or WebP may move), never SVG, never a link to a
+     picture elsewhere. Up to 10 MB, 512 x 512, 300 frames (config, the forum's
+     pictureMax* settings). The file's own bytes decide its type, not its name.
+   * The details a picture file carries (camera, place, date, comments, editing
+     history) are removed before it is kept; nothing is re-drawn. A photo that only
+     looked upright because of its EXIF orientation shows sideways: the player saves
+     it upright and uploads it again.
+   * Kept on the VPS under /var/lib/h9web/modules/forum/avatars, never in the site,
+     at most 1 GiB in all (pictureQuotaBytes); 10 uploads an hour per account.
+   * A moderator removes a picture that breaks the rules: in the panel, ACCOUNTS,
+     REMOVE A PROFILE PICTURE, or REMOVE PICTURE on the member's forum profile. The
+     audit log records it, with the reason.
+   * Beside posts, a picture over 512 KB (a long GIF, say) shows the default one
+     until the reader hovers or taps it, so a page of posts stays light.
+   * nginx needs the location of h9web\README.txt, section 15, for the upload.
+   * On the in-game scoreboard (docs\H9_PRESENCE.txt section 4b) a proven player
+     shows the middle square of their picture at 64 x 64; a player with none shows
+     the H9 default picture; the silhouette is for players with no account and
+     games that did not prove the player id. h9web makes the game's copy of a PNG
+     or GIF itself; for a JPEG or WebP the owner's browser makes it on the ACCOUNT
+     page and sends it. Removing a picture removes its game copy with it.
+```
+
+## 14. USERNAME CHANGES
+
+```text
+   A player asks under ACCOUNT, CHANGE USERNAME; an admin decides under NAME CHANGES
+   in the panel.
+   * The new name has to pass the sign-up rules (section 10) when asked for and again
+     at APPROVE: no other account's name in any case, nothing that looks like one, no
+     name still held. Two players may ask for the same name; the first one approved
+     gets it, and the other approval fails.
+   * APPROVE asks for your own password. The account keeps its sign-in, its sessions,
+     its player id and its forum posts, under the new name.
+   * The old name is held for 30 days (config admin.renameHoldDays): nobody else can
+     take it, or a look-alike, to pass as that player. Its owner may take it back.
+   * DENY with a reason the player sees under ACCOUNT.
+   * One request waiting per player; after a change, the next request only after 30
+     days (admin.renameCooldownDays).
+   * On the VPS, at once, with the same checks and the hold:
        $A rename <username> <new name>
    * The audit log records the old and the new name.
 ```
 
-- DISCORD AND THE REGISTERED ROLE
------------------------------------ A player links their Discord account under ACCOUNT, DISCORD (SYNC YOUR DISCORD): Discord asks them to share their name, and the registered role in H9's Discord follows. A player who is not in H9's Discord yet gets the role once they join, within 15 minutes. One Discord account per HAVOC 9 account and the other way round; the player cannot unlink or replace it. A SYNC finishes only in the browser that started it (a short-lived cookie ties the two together), so nobody can start one and get another player to finish it on Discord to take that player's Discord account; a refused attempt links nothing, sends the player back to ACCOUNT to start again, and is in the audit log as discord.link.refused.
+## 15. DISCORD AND THE REGISTERED ROLE
 
 ```text
+   A player links their Discord account under ACCOUNT, DISCORD (SYNC YOUR DISCORD):
+   Discord asks them to share their name, and the registered role in H9's Discord
+   follows. A player who is not in H9's Discord yet gets the role once they join,
+   within 15 minutes. One Discord account per HAVOC 9 account and the other way round;
+   the player cannot unlink or replace it. A SYNC finishes only in the browser that
+   started it (a short-lived cookie ties the two together), so nobody can start one and
+   get another player to finish it on Discord to take that player's Discord account; a
+   refused attempt links nothing, sends the player back to ACCOUNT to start again, and
+   is in the audit log as discord.link.refused.
+
    Freeing a link (admins): when a player has lost their Discord account and needs to
    link a new one. Admin panel, ACCOUNTS, open the account, DISCORD, FREE THE LINK (a
    reason is optional). The registered role is taken from the old Discord account at
@@ -612,10 +670,21 @@ They cannot get a forgotten password back or delete their account: an admin does
    linking is off and everything else works.
 ```
 
-- PRESENCE: WHO IS PLAYING, DEVICES AND THE PLAYER ID
-------------------------------------------------------- The site shows who is in game on H9's servers ("PLAYING ON &lt;server&gt; / &lt;map&gt; (&lt;mode&gt;) / &lt;n&gt; MIN"), in the web client, on the site, or when they were last seen, with their playtime and a PLAYS IN GAME badge: beside forum posts, on the card a click on a name opens, as "online now" on HOME and "who's playing" on SERVERS. Only accounts count: a player whose game uses the account's player id (the web client does by itself; H9XASH after enter_userid.cmd). Everyone else's id is thrown away on arrival; those two lists say how many they are, a number only (moduleSettings.presence: guests; [docs\\H9_PRESENCE.txt](H9_PRESENCE), 5b). Each player picks what others see under ACCOUNT, WHAT OTHERS SEE. [docs\\H9_PRESENCE.txt](H9_PRESENCE) is the whole story: the game server plugin, what is kept and for how long, what it does and does not protect against, and troubleshooting (its section 12).
+## 16. PRESENCE: WHO IS PLAYING, DEVICES AND THE PLAYER ID
 
 ```text
+   The site shows who is in game on H9's servers ("PLAYING ON <server> / <map>
+   (<mode>) / <n> MIN"), in the web client, on the site, or when they were last
+   seen, with their playtime and a PLAYS IN GAME badge: beside forum posts, on the
+   card a click on a name opens, as "online now" on HOME and "who's playing" on
+   SERVERS. Only accounts count: a player whose game uses the account's player id
+   (the web client does by itself; H9XASH after enter_userid.cmd). Everyone else's
+   id is thrown away on arrival; those two lists say how many they are, a
+   number only (moduleSettings.presence: guests; docs\H9_PRESENCE.txt, 5b). Each player picks what others see under ACCOUNT,
+   WHAT OTHERS SEE. docs\H9_PRESENCE.txt is the whole story: the game server plugin,
+   what is kept and for how long, what it does and does not protect against, and
+   troubleshooting (its section 12).
+
    Turning it on (the VPS): "presence" in "modules" in /etc/h9web/config.json, then
      sudo systemctl restart h9web
    Its tables are made on that start. An update that brings presence migrations
@@ -712,10 +781,13 @@ They cannot get a forgotten password back or delete their account: an admin does
    a device id.
 ```
 
-- COMMUNITIES: ENROLLED SERVERS, MEMBERS, PRIVATE COMMUNITIES
---------------------------------------------------------------- A community is an account's group of game servers with one chat across them and the site, members, and its own admins; havoc9.org/community/ is its page. [docs\\H9_COMMUNITIES.txt](H9_COMMUNITIES) is the whole story. What is an H9 admin's (role admin):
+## 17. COMMUNITIES: ENROLLED SERVERS, MEMBERS, PRIVATE COMMUNITIES
 
 ```text
+   A community is an account's group of game servers with one chat across them
+   and the site, members, and its own admins; havoc9.org/community/ is its page.
+   docs\H9_COMMUNITIES.txt is the whole story. What is an H9 admin's (role admin):
+
    Enrolled servers (havoc9.org/community/, H9 ADMIN, ENROLLED SERVERS). Game
    servers enroll by themselves. One on servers.json goes live once it proves its
    address; any other shows as "pending approval" until APPROVE. REVOKE stops a
@@ -777,10 +849,12 @@ They cannot get a forgotten password back or delete their account: an admin does
    A member joining or leaving by themselves is not in the audit log.
 ```
 
-- BACKUPS AND RESTORE
------------------------ One command does every backup job. Set it once per shell, like $A (section 3):
+## 18. BACKUPS AND RESTORE
 
 ```text
+   One command does every backup job. Set it once per shell, like $A
+   (section 3):
+
      B="sudo -u h9web /usr/bin/node /opt/h9web/bin/h9web-backup.js --config /etc/h9web/config.json"
 
    Every option is in h9web\README.txt, section 10; the VPS's timer, copies
@@ -805,7 +879,7 @@ Backing up by hand
    keys.
 ```
 
-Backing up on a schedule The VPS: the daily timer (DEPLOY.txt, section 13). A Windows PC with the local site: h9web\backup.cmd makes a backup now (double-click it; into Documents\h9web-backups, the newest 30 kept). For a schedule, in PowerShell in the h9web folder:
+Backing up on a schedule The VPS: the daily timer (DEPLOY.txt, section 13). A Windows PC with the local site: h9web\\backup.cmd makes a backup now (double-click it; into Documents\\h9web-backups, the newest 30 kept). For a schedule, in PowerShell in the h9web folder:
 
 ```text
      .\backup-task.ps1 -Install                  every day at 04:00
@@ -884,10 +958,17 @@ Moving to a new VPS In this order (DEPLOY.txt, section 13, has the commands):
         data, until the new one has run well for a few days.
 ```
 
-- RATED PLAY: THE LADDER
--------------------------- havoc9.org/ladder/ shows the ratings of rated play: xjiro's compts Elo, per kill and per match, on havoc9.org accounts. [docs\\H9_COMPETITIVE.txt](H9_COMPETITIVE) is the whole story. Ranked play is always on. Every mode but roleplay, on every server enrolled with havoc9.org, counts for the server's own table, its community's ladder (where the community's staff count the server) and the H9 ladder, and feeds each player's career level. Only proven players count: bots, and games that do not prove the player id, change nothing. What is an H9 admin's (role admin):
+## 19. RATED PLAY: THE LADDER
 
 ```text
+   havoc9.org/ladder/ shows the ratings of rated play: xjiro's compts Elo, per kill and
+   per match, on havoc9.org accounts. docs\H9_COMPETITIVE.txt is the whole story.
+   Ranked play is always on. Every mode but roleplay, on every server enrolled with
+   havoc9.org, counts for the server's own table, its community's ladder (where the
+   community's staff count the server) and the H9 ladder, and feeds each player's
+   career level. Only proven players count: bots, and games that do not prove the
+   player id, change nothing.
+   What is an H9 admin's (role admin):
      UNRANKED          a server's table on the LADDER page (MARK IT UNRANKED), or ADMIN,
                        LEVELS, RANKED SERVERS, which lists every enrolled server: the
                        match under way ends, and none of the server's matches count,

@@ -1,4 +1,4 @@
-=============================================================================== CUSTOM XASH USERID: A REGENERABLE PER-SERVER CLIENT ID ===============================================================================
+# CUSTOM XASH USERID: A REGENERABLE PER-SERVER CLIENT ID
 
 Who this is for: anyone playing H9XASH, and anyone writing an AMX Mod X plugin for a server that runs on Xash.
 
@@ -11,15 +11,18 @@ The short version
 - Delete user_id.ini, or run h9_regenerate_userid.bat, to get a new one on your next launch (section 2).
 - Any AMX Mod X plugin can read it with get_user_info(id, "h9_clientid", ...) -- no special permission needed (section 4).
 - h9_clientid alone can be copied by anyone on the same server. H9XASH also proves it holds the id behind it when an H9 server asks, with a per-install device id kept in device_id.ini (section 3a). Keep user_id.ini and device_id.ini to yourself: together they are your account in game.
-- WHAT THIS IS, AND ISN'T
---------------------------- A plain random id, generated once and stored in user_id.ini. Nothing about it is derived from this PC's hardware -- it is exactly as meaningful as a random number, on purpose, so it is something you control: lose confidence in it, and you throw it away (section 2).
+
+## 1. WHAT THIS IS, AND ISN'T
+
+A plain random id, generated once and stored in user_id.ini. Nothing about it is derived from this PC's hardware -- it is exactly as meaningful as a random number, on purpose, so it is something you control: lose confidence in it, and you throw it away (section 2).
 
 This is NOT the same thing as the engine's own, older, separate identity channel -- the hardware-derived id in identification.c, surfaced to AMX Mod X as get_user_authid(). That one exists for a different reason (it is already resistant to being casually reset) and this feature does not touch, replace, or interact with it. A server can see both; they answer different questions.
 
 Why this exists at all: SteamIDs are not a reliable identifier for this player base. A Xash client cannot actually join a real Steam HLDS today ("STEAM validation rejected" -- see [docs\\ENGINE_DIFFERENTIALS.txt](ENGINE_DIFFERENTIALS)), and the default ticket this engine sends toward that path (cl_ticket_generator revemu2013, see [docs\\NETWORKING.txt](NETWORKING)) is a fabricated, non-unique value, not a real Steam ticket. On this project's own servers, there has never been a SteamID in the picture to begin with.
 
-- USER_ID.INI, AND REGENERATING IT
-------------------------------------- H9XASH\user_id.ini holds this install's id. The engine makes it on the game's first start and reads it itself on every start after that (engine-h9-link.patch, engine\client\cl_h9link.c):
+## 2. USER_ID.INI, AND REGENERATING IT
+
+H9XASH\\user_id.ini holds this install's id. The engine makes it on the game's first start and reads it itself on every start after that (engine-h9-link.patch, engine\\client\\cl_h9link.c):
 
 ```text
      [client]
@@ -28,7 +31,7 @@ Why this exists at all: SteamIDs are not a reliable identifier for this player b
 
 The value is the id sealed with Windows' own data protection (DPAPI, CryptProtectData) for your Windows user, with an extra key of the game's own. Only your user on this PC opens it: copy the H9XASH folder to another PC, or run it as another Windows user, and the game there cannot read it, makes a new id of its own, and is not linked to your account. The record of the other user stays in the file (as another protected= line, three at most), so one folder shared by two Windows users, or by both systems of a dual boot, keeps an id for each. Under Wine and Proton the same calls go to Wine's own crypt32, which keys DPAPI to the user name alone: the id is out of plain sight there, not locked to the account.
 
-The id is in plain text nowhere: not in ts\config.cfg (the engine no longer saves cl_h9_userid there, and h9_userid.ps1 takes out a line an older build left), not in ts\userid_resolved.cfg (the launcher writes it with no id), and no config or console can set cl_h9_userid any more (it is read-only). A launch straight from HAVOC 9.exe, without h9xash.bat, has its id too.
+The id is in plain text nowhere: not in ts\\config.cfg (the engine no longer saves cl_h9_userid there, and h9_userid.ps1 takes out a line an older build left), not in ts\\userid_resolved.cfg (the launcher writes it with no id), and no config or console can set cl_h9_userid any more (it is read-only). A launch straight from HAVOC 9.exe, without h9xash.bat, has its id too.
 
 An older install's user_id.ini, with the id as plain text (id=), is taken as it is and protected at the first start of this H9XASH; user_id.ini.bak (an older id in plain text, from an older enter_userid.cmd) is deleted then.
 
@@ -36,11 +39,14 @@ To get a new one on purpose -- the file was shared by mistake, or you simply wan
 
 To use your havoc9.org account instead, so a server sees this install and the web client in the browser as the same player, link the game (section 2a). The older way still works: sign in on havoc9.org, open ACCOUNT and show your player id, then run enter_userid.cmd from the H9XASH folder and paste it, or write it into user_id.ini by hand as id= under [client]. The game takes that id= line at its next start and protects it; that is not "linked" in the sense of section 2a (the account page does not list it, and Link your Account stays in the menu), unless it is the id the game was linked with. Keep your account's id to yourself: whoever has it is you to H9's servers.
 
-2a. LINKING THE GAME TO YOUR HAVOC9.ORG ACCOUNT ------------------------------------------------ In the main menu, Link your Account (below Change Game, above Quit, with a red, broken chain beside it):
+## 2a. LINKING THE GAME TO YOUR HAVOC9.ORG ACCOUNT
 
-- The game asks havoc9.org for a code and shows it, such as WDJB-MJHT.
-- OPEN PAGE opens havoc9.org/link in your web browser with the code filled in. Sign in there; the page shows what is asking (the game, when, and whether it asked from the network you are on) and LINK and NOT ME.
-- LINK: within a few seconds the game shows "Linked", is handed your account's player id, keeps it protected as in section 2, and plays as your account from then on. The button reads Unlink your Account, with a green chain, the same chain as on the scoreboard.
+In the main menu, Link your Account (below Change Game, above Quit, with a red, broken chain beside it):
+
+1. The game asks havoc9.org for a code and shows it, such as WDJB-MJHT.
+2. OPEN PAGE opens havoc9.org/link in your web browser with the code filled in. Sign in there; the page shows what is asking (the game, when, and whether it asked from the network you are on) and LINK and NOT ME.
+3. LINK: within a few seconds the game shows "Linked", is handed your account's player id, keeps it protected as in section 2, and plays as your account from then on. The button reads Unlink your Account, with a green chain, the same chain as on the scoreboard.
+
 The code works for 10 minutes and once. In game on an H9 server, .link in chat does the same (h9_link.sma): the code shows in a panel, and once you close it, at the top of the screen until it is answered; h9_link in the console shows it again. A server may only put a code up, three times in ten minutes at most: it can never open your browser or unlink you.
 
 Unlink your Account (it asks first), or h9_unlink in the console, ends it: the game gets a new random id, and havoc9.org drops it from your account. In a game on a server with h9_presence 1.7, your chain on the scoreboard turns red at once ([docs\\H9_PRESENCE.txt](H9_PRESENCE) 4b). A REVOKE on the ACCOUNT page ends the link the same way while the game plays: in a game it asks its link's site again a few seconds into each map and every 5 minutes, and on "unlinked" it takes a new id as at a start.
@@ -55,8 +61,9 @@ What the game keeps for a link, sealed in user_id.ini: the account's player id (
 
 Console: h9\_link (open | cancel), h9\_unlink. The userinfo key \_h9lnk is "1" while the game is linked and "0" while it is not, which servers read (an older game has none); \_h9link\_account, \_h9link\_flow, \_h9link\_code and \_h9link\_text are read-only cvars the menu reads.
 
-- HOW IT REACHES A SERVER
----------------------------- The engine never sends the raw value in user_id.ini to anyone. Every time you connect to a server, it computes:
+## 3. HOW IT REACHES A SERVER
+
+The engine never sends the raw value in user_id.ini to anyone. Every time you connect to a server, it computes:
 
 ```text
      h9_clientid = MD5( this install's id + that server's own address )
@@ -70,22 +77,29 @@ Budget note for anyone adding more userinfo keys of their own: the whole userinf
 
 Linked while connected (.link on a server), the game salts h9_clientid again with the account's player id and sends it at once, so the server sees the account without a reconnect. On your own listen server (section 3b) the next h9_idlisten does it.
 
-3a. PROVING IT: THE ID PROOF ---------------------------- h9_clientid is the same every time you join a server, and every player there receives it, so on its own anyone could copy it and appear as you. H9XASH answers a challenge only the holder of the raw id can (engine-h9-idproof.patch, [docs\\H9_PRESENCE.txt](H9_PRESENCE) section 8 for the exact exchange):
+## 3a. PROVING IT: THE ID PROOF
+
+h9_clientid is the same every time you join a server, and every player there receives it, so on its own anyone could copy it and appear as you. H9XASH answers a challenge only the holder of the raw id can (engine-h9-idproof.patch, [docs\\H9_PRESENCE.txt](H9_PRESENCE) section 8 for the exact exchange):
 
 - On first run the engine makes a device id, 16 random bytes from the operating system, and keeps it in device_id.ini in the H9XASH folder, beside user_id.ini. Nothing regenerates it; delete it to make a new one (an H9 admin may then need to allow the new device for your account).
 - While the device id is there, the userinfo key \_h9idv is "1", which tells an H9 server it may ask.
 - The server (h9_presence, with h9_presence_challenge 1) sends h9_idchallenge &lt;nonce&gt;, a nonce havoc9.org made for it, at join and every 5 minutes. The engine answers with h9_idproof: an HMAC-SHA256 keyed with the raw id (cl_h9_userid) over the nonce and the server's address, and the device id masked so only havoc9.org can read it. Neither the raw id nor the device id ever leaves the game in the clear.
 - havoc9.org checks the answer and counts the player as proven for 10 minutes: playtime, the PLAYS IN GAME badge, a name on H9 maps, a members-only community server, and your picture on the scoreboard all go by it.
+
 The engine answers at most four challenges a minute, only while connected, and only with a cl_h9_userid of 32 lowercase hex characters. The browser game has no device id and answers nothing: the web client's relay vouches for the signed-in account instead.
 
-3b. CREATE GAME: YOUR OWN LISTEN SERVER --------------------------------------- On a game you start with Create Game you join your own server over "loopback", which has no address, so the engine has nothing to salt h9_clientid with or to sign the proof for. H9XASH from 2026-11-02 on (engine-h9-listen.patch) asks the server instead: h9_presence (1.4) sends your game h9_idlisten &lt;the address it reports as&gt;, and your game then
+## 3b. CREATE GAME: YOUR OWN LISTEN SERVER
+
+On a game you start with Create Game you join your own server over "loopback", which has no address, so the engine has nothing to salt h9_clientid with or to sign the proof for. H9XASH from 2026-11-02 on (engine-h9-listen.patch) asks the server instead: h9_presence (1.4) sends your game h9_idlisten &lt;the address it reports as&gt;, and your game then
 
 - salts h9_clientid with that address, the value a player joining you from elsewhere would have for it, and tells the server at once; and
 - answers the proof for that address (h9_idlisten &lt;address&gt; &lt;nonce&gt;, in place of h9_idchallenge).
-Only your own listen server can send it: the engine answers h9\_idlisten over loopback alone, never from a server elsewhere and never in a demo. The userinfo key \_h9idl is "1" in a game that has it. The server's own key, and why havoc9.org lets a listen server report only proven players and never shows its address: docs\H9\_PRESENCE.txt section 8a. "this game's own player: unknown" in h9\_presence\_status means user\_id.ini does not hold the account's player id (the id h9web derives for the account with the site's key, as GET /api/player gives it; the uid in the database is not it).
 
-- READING IT FROM AN AMX MOD X PLUGIN
------------------------------------------ Any plugin, not just ts_matchmode.sma, can read it -- get_user_info() has no allowlist of keys:
+Only your own listen server can send it: the engine answers h9\_idlisten over loopback alone, never from a server elsewhere and never in a demo. The userinfo key \_h9idl is "1" in a game that has it. The server's own key, and why havoc9.org lets a listen server report only proven players and never shows its address: [docs\\H9_PRESENCE.txt](H9_PRESENCE) section 8a. "this game's own player: unknown" in h9\_presence\_status means user\_id.ini does not hold the account's player id (the id h9web derives for the account with the site's key, as GET /api/player gives it; the uid in the database is not it).
+
+## 4. READING IT FROM AN AMX MOD X PLUGIN
+
+Any plugin, not just ts_matchmode.sma, can read it -- get_user_info() has no allowlist of keys:
 
 ```text
      new clientid[33];
@@ -141,36 +155,43 @@ Worked example: recognising a returning player on THIS server, without a SteamID
 
 This remembers a count per clientid, scoped to THIS server (consistent with section 3: the same player reads as a different clientid on a different server, and so gets their own separate count there -- not a bug, that's the anti-correlation property working as intended). Swap the nvault get/set pair for whatever the real plugin actually needs to remember -- a note, a rank, a ban, a cooldown timer -- the lookup-by-clientid pattern above is the whole trick.
 
-An even smaller, standalone proof of concept -- print the id to the server console, write it to a plain-text .cfg file, read that file straight back -- ships as userid_example\h9id_example.sma, right beside this doc. It is reference material, not a project plugin, so it is not wired into ts_matchmode.sma or build.bat (build.bat only scans the project root, not docs\) -- see userid_example\README.txt for how to compile, load, and later remove it by hand.
+An even smaller, standalone proof of concept -- print the id to the server console, write it to a plain-text .cfg file, read that file straight back -- ships as userid_example\\h9id_example.sma, right beside this doc. It is reference material, not a project plugin, so it is not wired into ts_matchmode.sma or build.bat (build.bat only scans the project root, not docs\\) -- see userid_example\\README.txt for how to compile, load, and later remove it by hand.
 
 A NodeMod script (Node.js through the NodeMod Metamod plugin) reads the same id, checked the same way, and the player's proven havoc9.org account with it, through the nodemod-h9 package: [docs\\NODEMOD_H9_IDENTITY.txt](NODEMOD_H9_IDENTITY).
 
-- TROUBLESHOOTING
--------------------- h9_clientid is empty or missing server-side
+## 5. TROUBLESHOOTING
+
+h9_clientid is empty or missing server-side
 
 - The console (or engine.log) says why at start: user_id.ini could not be written, or its id= line is not an id (it is left out, and a new id made).
-- A game older than the link (engine-h9-link.patch) read its id from ts\userid_resolved.cfg, which this launcher writes with no id: update HAVOC 9.exe and xash.dll together with the scripts.
+- A game older than the link (engine-h9-link.patch) read its id from ts\\userid_resolved.cfg, which this launcher writes with no id: update HAVOC 9.exe and xash.dll together with the scripts.
+
 Link your Account says havoc9.org did not answer
 
 - Check the connection; the game talks to https://havoc9.org itself. A firewall that lets the game join servers but not reach the web blocks it.
+
 The game says it is linked, but servers see a guest
 
 - The link was revoked, or the account's player id reset: the game finds out at its next start (ten seconds in) and offers Link your Account again.
+
 After a copy to another PC the game is not linked
 
 - Expected: the id is protected for the Windows user it was made for (section 2). Link the game again on that PC.
+
 Regenerating didn't seem to change anything
 
 - It takes effect on your NEXT launch, or at once while the game's main menu is up and no server is connected.
+
 havoc9.org shows you in game but "unverified"
 
 - The server does not challenge yet (h9_presence_challenge 0), or your H9XASH predates the ID proof: update it.
 - The console says device_id.ini "holds no device id": the file was edited or damaged. Delete it; the next launch makes a new device (an H9 admin may need to allow it on your account).
+
 The same install reads differently on two servers
 
 - Expected, and the entire point -- see section 3.
-- FILES
----------
+
+## 6. FILES
 
 ```text
  user_id.ini                  this install's id, protected (section 2), and its
@@ -194,4 +215,4 @@ The same install reads differently on two servers
  h9_link.sma                  .link on a server
 ```
 
-Generated, never edited by hand: ts\userid_resolved.cfg.
+Generated, never edited by hand: ts\\userid_resolved.cfg.

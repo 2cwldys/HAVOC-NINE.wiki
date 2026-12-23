@@ -11,18 +11,18 @@ havoc9.org lets a game server use the central services (Apollo RP's central char
 - It does not skip enrollment or the report signature: the server must be enrolled and every report signed with its own key, as any server's.
 - h9_authenticated 0 still opts the server out, key or not.
 
-## THE QUICK WAY: scripts\devkey
+## THE QUICK WAY: scripts\\devkey
 
-Two scripts do all of it (scripts\devkey\README.txt). Never paste the key into a chat, an issue, a commit or a document: the scripts carry it on the clipboard and never show it.
+Two scripts do all of it (scripts\\devkey\\README.txt). Never paste the key into a chat, an issue, a commit or a document: the scripts carry it on the clipboard and never show it.
 
-- On your PC: double-click scripts\devkey\make-key.cmd.
+1. On your PC: double-click scripts\\devkey\\make-key.cmd.
 
 ```text
       It makes H9XASH\ts\addons\amxmodx\data\h9_presence_dev.key, or keeps the one that is there, and copies the site's line
       to the clipboard. make-key.cmd -New makes a new key: do it whenever the old one was shown to anyone.
 ```
 
-2\. On the VPS (everything it needs is in scripts\devkey\vps\; copy that folder over, or have the repository there):
+2. On the VPS (everything it needs is in scripts\\devkey\\vps\\; copy that folder over, or have the repository there):
 
 ```text
       Windows: right-click vps\install-key.cmd, Run as administrator. It reads the clipboard, which Remote Desktop carries
@@ -32,11 +32,11 @@ Two scripts do all of it (scripts\devkey\README.txt). Never paste the key into a
     holds this key alone, so an older one stops working; -Keep (Windows) or --keep (Linux) adds it beside the others.
 ```
 
-3\. In the game: change the map. Central connects on whatever build it runs.
+3. In the game: change the map. Central connects on whatever build it runs.
 
 ## THE TWO HALVES (never in git, never in a package)
 
-- Your PC: H9XASH\ts\addons\amxmodx\data\h9_presence_dev.key (64 hex characters, one line).
+1. Your PC: H9XASH\\ts\\addons\\amxmodx\\data\\h9_presence_dev.key (64 hex characters, one line).
 
 ```text
       - git ignores every *.key file (.gitignore).
@@ -46,10 +46,9 @@ Two scripts do all of it (scripts\devkey\README.txt). Never paste the key into a
       - export.bat copies only named files of TSM's tree, not the data folder.
 ```
 
-2\. The site's machine: modules\presence\dev-keys in h9web's data folder (one key a line, # starts a comment). It does not exist
+2. The site's machine: modules\\presence\\dev-keys in h9web's data folder (one key a line, # starts a comment). It does not exist until a key is put there: make it. h9web's data folder is the "dataDir" of its config.json:
 
 ```text
-    until a key is put there: make it. h9web's data folder is the "dataDir" of its config.json:
       Windows VPS (vps\windows\setup.ps1):  C:\havoc9\data\h9web\modules\presence\dev-keys   (config: C:\havoc9\etc\config.json)
       Linux VPS (vps\linux\setup.sh):       /var/lib/h9web/modules/presence/dev-keys      (config: /etc/h9web/config.json)
       h9web run from its own folder:        h9web\data\modules\presence\dev-keys
@@ -66,11 +65,11 @@ h9_presence.amxx reads the file as the map starts. Each report it sends then car
     "dev": HMAC-SHA256(the key, "dev|<server address>|<report ts>")
 ```
 
-The proof is bound to the server's address and to the report's time stamp, which must rise with every report (an old report cannot be sent again), and the report as a whole is signed with the server's enrollment key. h9web (modules\presence\index.js devProven) checks the proof against every key in dev-keys with a constant-time compare; preset.js then answers official = yes ("a developer key") for that server, which is what the central ARP database asks (arp.js). A report without the proof takes it back at once.
+The proof is bound to the server's address and to the report's time stamp, which must rise with every report (an old report cannot be sent again), and the report as a whole is signed with the server's enrollment key. h9web (modules\\presence\\index.js devProven) checks the proof against every key in dev-keys with a constant-time compare; preset.js then answers official = yes ("a developer key") for that server, which is what the central ARP database asks (arp.js). A report without the proof takes it back at once.
 
 ## BY HAND (what the scripts do)
 
-- On your PC, from the repository:
+1. On your PC, from the repository:
 
 ```text
         node h9web/modules/presence/bin/dev-key.js new "C:/GITStorage/HAVOC-NINE/H9XASH/ts/addons/amxmodx/data"
@@ -78,13 +77,8 @@ The proof is bound to the server's address and to the report's time stamp, which
     taken away. --force makes a new key over an old one; show prints the line again from the file you have.)
 ```
 
-2\. On the site's machine, put that line in the dev-keys file above (make the folder and the file if they are not there) and
-
-```text
-    restart h9web. Its log says presence.dev_keys with the count.
-```
-
-3\. Start your server or change the map.
+2. On the site's machine, put that line in the dev-keys file above (make the folder and the file if they are not there) and restart h9web. Its log says presence.dev_keys with the count.
+3. Start your server or change the map.
 
 ## TAKING IT BACK
 
@@ -92,4 +86,4 @@ Delete its line from dev-keys on the site's machine and restart h9web; delete h9
 
 ## SEE ALSO
 
-scripts\devkey\README.txt, [docs\\H9_PRESENCE.txt](H9_PRESENCE) (section 4d, THE DEVELOPER KEY), h9web\test\presence-devkey.test.js and test\presence-preset.test.js ("preset: a developer key").
+scripts\\devkey\\README.txt, [docs\\H9_PRESENCE.txt](H9_PRESENCE) (section 4d, THE DEVELOPER KEY), h9web\\test\\presence-devkey.test.js and test\\presence-preset.test.js ("preset: a developer key").

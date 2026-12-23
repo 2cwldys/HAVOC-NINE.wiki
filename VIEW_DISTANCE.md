@@ -1,6 +1,6 @@
 # VIEW DISTANCE: HOW FAR A PLAYER SEES, AND WHAT IT COSTS
 
-How far a player sees is set in three places: the server (a ceiling nobody passes), a list of maps (ts\viewdistance_maps.ini: where the player's own setting counts) and the player's own slider. The haze ends where the view ends, so no edge shows, and the renderer draws nothing the haze hides.
+How far a player sees is set in three places: the server (a ceiling nobody passes), a list of maps (ts\\viewdistance_maps.ini: where the player's own setting counts) and the player's own slider. The haze ends where the view ends, so no edge shows, and the renderer draws nothing the haze hides.
 
 ## 1. FOR PLAYERS: THE SLIDER
 
@@ -22,7 +22,7 @@ How far a player sees is set in three places: the server (a ceiling nobody passe
   the distance brings starts at 0.4 of it (1,638), so it never covers what is next to the player.
 ```
 
-## 2. FOR MAPPERS AND HOSTS: ts\viewdistance_maps.ini
+## 2. FOR MAPPERS AND HOSTS: ts\\viewdistance_maps.ini
 
 ```text
   The file lists the maps on which a player's own view distance applies. It ships with:

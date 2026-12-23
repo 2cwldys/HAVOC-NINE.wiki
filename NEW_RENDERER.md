@@ -177,7 +177,7 @@ Looking for faults
                                          are lit by
 ```
 
-The code is the engine's patches engine-h9-newrenderer.patch, engine-h9-shiplight.patch, engine-h9-weather.patch, engine-h9-seams.patch and engine-h9-flashlight.patch (xash3d-h9-patches\patches). client.dll hands the flashlights to the renderer (reTS\cl_dll\h9_spotlight.h, ts_attachments.cpp).
+The code is the engine's patches engine-h9-newrenderer.patch, engine-h9-shiplight.patch, engine-h9-weather.patch, engine-h9-seams.patch and engine-h9-flashlight.patch (xash3d-h9-patches\\patches). client.dll hands the flashlights to the renderer (reTS\\cl_dll\\h9_spotlight.h, ts_attachments.cpp).
 
 Far view and fog (both renderers)
 
@@ -204,8 +204,8 @@ Far view and fog (both renderers)
 
 Building the engine and checking the chain
 
-- Every engine, ref_gl and mainui change is a .patch in xash3d-h9-patches\patches with an entry in PATCH_CHANGELOG.md. The xash3d-fwgs submodule and its three nested repos (mainui, freevgui, library_suffix) stay at the pinned commits: git status empty in all four.
-- xash3d-h9-patches\xash.bat engine builds. It first runs pristine.ps1, which saves any change in those trees under stage\worktree-backup\&lt;time&gt;\ and resets them to the pin, then applies the chain, builds, and copies the DLLs into H9XASH. H9_SKIP_PATCH_VERIFY=1 skips the reset and builds a tree edited in place.
+- Every engine, ref_gl and mainui change is a .patch in xash3d-h9-patches\\patches with an entry in PATCH_CHANGELOG.md. The xash3d-fwgs submodule and its three nested repos (mainui, freevgui, library_suffix) stay at the pinned commits: git status empty in all four.
+- xash3d-h9-patches\\xash.bat engine builds. It first runs pristine.ps1, which saves any change in those trees under stage\\worktree-backup\\&lt;time&gt;\\ and resets them to the pin, then applies the chain, builds, and copies the DLLs into H9XASH. H9_SKIP_PATCH_VERIFY=1 skips the reset and builds a tree edited in place.
 - Each DLL's .patch record beside it (xash.dll.patch, ref_gl.dll.patch, menu.dll.patch) is its diff against the pin, the superproject's xash3d-fwgs gitlink (xash.bat's PIN), with a header of size and hashes.
-- tools\chain.cmd check --all --no-dev replays the chain against the pin: no CHAIN or REJECT, and no SHADOW beyond the baseline's, before a patch change is committed. tools\chain.cmd tree &lt;N&gt; --post --worktree DIR gives a link's result as files; tools\chain.cmd regen &lt;N&gt; --from DIR turns an edit of them back into the patch.
+- tools\\chain.cmd check --all --no-dev replays the chain against the pin: no CHAIN or REJECT, and no SHADOW beyond the baseline's, before a patch change is committed. tools\\chain.cmd tree &lt;N&gt; --post --worktree DIR gives a link's result as files; tools\\chain.cmd regen &lt;N&gt; --from DIR turns an edit of them back into the patch.
 - A build may also be made from such a materialized tree with waf (--targets=ref_gl, menu), leaving the submodule untouched.

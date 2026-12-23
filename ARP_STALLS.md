@@ -22,6 +22,7 @@ YOUR STALL. Press E on it and its window opens beside your inventory: 24 places.
 - Name it: up to 32 letters, shown to everybody who walks up. Without a name it is "Market Stall".
 - Pack it up: the stall and all that is in it go back into your items. There has to be room for it all.
 - What cannot be sold at a stall: the gear of the adventure (each piece has its own grade), a Ship Deed, and another Market Stall.
+
 BUYING. Walk up to somebody's stall and press E. The menu shows what is for sale, how many and the price of one. Pick a thing, then how many: 1, 5, 10, 50 or all. It is paid from your wallet first and the rest from your bank. You need room for it in your items.
 
 THE MONEY. Every sale goes into the owner's bank at once if he is on this server, and else at his next login, less the stall tax. The tax goes to the treasury of the town whose market it is (ARP_PropertyTax's towns), as with the property tax, and the officers of the town's holder spend it at the town's treasury console ([docs\\ARP_TREASURY.txt](ARP_TREASURY)). The rate is the holder's own, set at that console (0 to arp_h9_treasury_stall_max); a holder that has set none, and every map without ARP_H9Treasury, takes arp_h9_stalls_tax (5 percent). An owner on the server is told what sold, and for how much.
@@ -49,7 +50,7 @@ Consoles (an admin of letter z, or the server's console):
 
 ## 3. WHERE A STALL MAY STAND
 
-Only in the markets of configs\arp\maps\&lt;map&gt;\stalls.ini, read when the map loads. A map without that file has no market: the item says so. Up to 32 lines:
+Only in the markets of configs\\arp\\maps\\&lt;map&gt;\\stalls.ini, read when the map loads. A map without that file has no market: the item says so. Up to 32 lines:
 
 ```text
    box  <x1> <y1> <z1> <x2> <y2> <z2> [town]     two corners of a box that the origin of a standing player (36 over the floor) must be in
@@ -71,7 +72,7 @@ Shipped: h9_tsrp_hive has three markets (the plaza of Paradise City, the concour
 
 ## 4. SETTINGS
 
-In configs\arp\arp.cfg:
+In configs\\arp\\arp.cfg:
 
 ```text
    arp_h9_stalls           1 (plugin 0)   0: no stalls. The item is registered when a map starts, so a change needs a map change.
@@ -85,7 +86,7 @@ In configs\arp\arp.cfg:
                                           own is still to be made.
 ```
 
-The recipe is in configs\arp\crafting_craft.ini, [Market Stall]; change it there ([docs\\ARP_CRAFTING.txt](ARP_CRAFTING), 3).
+The recipe is in configs\\arp\\crafting_craft.ini, [Market Stall]; change it there ([docs\\ARP_CRAFTING.txt](ARP_CRAFTING), 3).
 
 ## 5. THE CENTRAL DATABASE
 
@@ -96,11 +97,12 @@ With the central characters ([docs\\ARP_CENTRAL.txt](ARP_CENTRAL)) the stalls ar
 - A character that is deleted takes his stall and what is in it along.
 - The server asks for the map's stalls when the map starts and every minute; a stall that another server changed shows that within a minute.
 - Turning a stall is not kept by the site: after a map change it faces as it was set down.
+
 A server without central keeps its stalls in its own database: tables arp_h9_stalls and arp_h9_stall_items. An owner who is not on the server is paid straight into his row of the users table.
 
 RELEASING THIS: the site first (migration 42, after a backup), then the game servers. An older site refuses the op "stall": the item then cannot be set down.
 
-The site: h9web\modules\presence\arpstalls.js. Its routes, for the game servers only:
+The site: h9web\\modules\\presence\\arpstalls.js. Its routes, for the game servers only:
 
 ```text
    POST /api/presence/arp/stalls {map}            the stalls of a map, with what is in them
@@ -126,12 +128,12 @@ A stall is two entities: the stall that is seen (an info_target, solid, never da
 
 ## 8. WHAT TO LOOK AT IN A GAME
 
-- Build a Market Stall at a Crafting Bench: every market of the map shows its mark and its glowing edge, to you alone (a second player without a stall sees nothing). Use it outside a market: it says to go to one. Use it in the plaza of Paradise City: it stands.
-- A second one: refused. Too close to another stall: refused.
-- E on it: the window. Drag things in and out. CTRL+E: Prices, give one a price; Name it; Turn it.
-- A second player: E shows the name and what is for sale; buy 1 and all. His wallet, then his bank, goes down; the owner's bank goes up by the price less 5 percent (the stall tax of the town's holder); Paradise City's treasury by the tax. The holder's officers set Stall tax to 10 at the treasury console: the next sale keeps back 10 percent.
-- The owner leaves; the second player buys again; the owner comes back: the money is in his bank.
-- Shoot it, throw a grenade at it: nothing.
-- A police officer: E, "look for contraband", seize something.
-- An admin: pick it up for its owner, for himself; destroy one; arp_h9_stall_list and arp_h9_stall_remove.
-- Change the map: every stall stands where it was, with what was in it. With central: the same stall on a second server.
+1. Build a Market Stall at a Crafting Bench: every market of the map shows its mark and its glowing edge, to you alone (a second player without a stall sees nothing). Use it outside a market: it says to go to one. Use it in the plaza of Paradise City: it stands.
+2. A second one: refused. Too close to another stall: refused.
+3. E on it: the window. Drag things in and out. CTRL+E: Prices, give one a price; Name it; Turn it.
+4. A second player: E shows the name and what is for sale; buy 1 and all. His wallet, then his bank, goes down; the owner's bank goes up by the price less 5 percent (the stall tax of the town's holder); Paradise City's treasury by the tax. The holder's officers set Stall tax to 10 at the treasury console: the next sale keeps back 10 percent.
+5. The owner leaves; the second player buys again; the owner comes back: the money is in his bank.
+6. Shoot it, throw a grenade at it: nothing.
+7. A police officer: E, "look for contraband", seize something.
+8. An admin: pick it up for its owner, for himself; destroy one; arp_h9_stall_list and arp_h9_stall_remove.
+9. Change the map: every stall stands where it was, with what was in it. With central: the same stall on a second server.

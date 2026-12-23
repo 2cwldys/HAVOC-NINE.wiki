@@ -7,21 +7,22 @@ For players. Needs HAVOC 9 1.75, which is not out yet, and the mods page, which 
 - HAVOC 9 for Windows. On Linux you can put mods in by hand (6.); installing from the list is not there yet. The browser game and the dedicated server have no mods.
 - A havoc9.org account, linked to your game: main menu, Link your Account.
 - To say Yes to the terms, once.
+
 Nothing else: no DeltaPatcher and no other program.
 
 ## 2. Install one
 
-- Main menu, Browse Content, Browse. The mods page opens in the game.
-- Choose a mod and press Install.
-- The game asks: the mod's name and version, how big it is, and which address the files come from. Say yes.
-- It downloads in the background, with no window of its own. You can stop it; the next try goes on from there.
-- Start the game again when it says so. A mod counts from the next start.
+1. Main menu, Browse Content, Browse. The mods page opens in the game.
+2. Choose a mod and press Install.
+3. The game asks: the mod's name and version, how big it is, and which address the files come from. Say yes.
+4. It downloads in the background, with no window of its own. You can stop it; the next try goes on from there.
+5. Start the game again when it says so. A mod counts from the next start.
 
 ## 3. Where the files come from, and what is checked
 
 The files come from the author's own web space. havoc9.org has only the listing, and that web space sees your internet address, as with any download.
 
-Before it asks you, the game checks that the release is signed by the author HAVOC 9 approved for this mod, that it is not an old release sent again, and that it holds only maps, models, sounds, music, sprites and textures. Programs, plugins and configs are refused, and with them the whole mod. While it downloads it checks every file against the signed list. Nothing is put in place before all of it is right.
+Before it asks you, the game checks that the release is signed by the author HAVOC 9 approved for this mod, that it is not an old release sent again, and that it holds only maps, settings for its own maps (mapconfigs), models, sounds, music, sprites and textures. Programs, plugins and other configs are refused, and with them the whole mod. A mod's map config runs when you host that map. While it downloads it checks every file against the signed list. Nothing is put in place before all of it is right.
 
 A person looks at each mod before it first appears. That is no promise that it is safe or good: you use it at your own risk.
 
@@ -37,7 +38,7 @@ Browse Content, Installed:
   uninstall          deletes the mod's folder; no copy is kept. "Uninstall all" does it for every mod
 ```
 
-Mods lie in H9XASH\ts_mods\, one folder each. They never overwrite the game's own files: turn a mod off and the game is as it was.
+Mods lie in H9XASH\\ts_mods\\, one folder each. They never overwrite the game's own files: turn a mod off and the game is as it was.
 
 The console has the same: h9_mod list, h9_mod on|off|up|down|auto|ask|back|remove &lt;mod&gt;, h9_mod alloff, h9_modget stop ([COMMANDS.txt](COMMANDS)).
 
@@ -47,7 +48,7 @@ Hidden: nobody new can get it, yours stays. Taken down: your game deletes it the
 
 ## 6. Put one in by hand
 
-Make H9XASH\ts_mods\local\&lt;name&gt;\ and lay the files in it as they lie in ts\: maps, models, sound, sprites. Start the game again; it is in the list under Installed. The same file types are allowed. To take it away, delete the folder.
+Make H9XASH\\ts_mods\\local\\&lt;name&gt;\\ and lay the files in it as they lie in ts\\: maps, mapconfigs, models, sound, sprites. Start the game again; it is in the list under Installed. The same file types are allowed. To take it away, delete the folder.
 
 ## 7. The game does not open any more
 

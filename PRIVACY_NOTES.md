@@ -34,12 +34,13 @@ DONE IN THE REPOSITORY
 - havoc9.org/privacy/index.html says what is stored, why, on what basis, who else sees it, how long, and the user's rights; every page's footer links to it.
 - The only cookie is the session cookie (needed to sign in; the mods page inside the game has one of its own, 12 hours, for that window): no consent banner is needed for it, and there is no analytics or advertising.
 - Data minimisation was already the design: no email address is collected.
+
 WHAT THE OWNER STILL HAS TO DO
 
-- The notice names the maintainers and gives the Discord and the GitHub issues as the contact. The GDPR wants the controller's name and a contact address: put your name (or the project's legal name) and an email address in the "WHO IS RESPONSIBLE" paragraph of privacy/index.html. A country's law may also want an imprint.
-- Name the hosting provider in "WHO ELSE SEES IT", and accept the data processing terms of Cloudflare and of the provider (both offer a data processing addendum in the account settings).
-- After the VPS is installed, check the retention the notice states: cat /etc/logrotate.d/nginx (daily, rotate 14) and journalctl --disk-usage with the journald file in place.
-- Answering a user's request (within one month):
+1. The notice names the maintainers and gives the Discord and the GitHub issues as the contact. The GDPR wants the controller's name and a contact address: put your name (or the project's legal name) and an email address in the "WHO IS RESPONSIBLE" paragraph of privacy/index.html. A country's law may also want an imprint.
+2. Name the hosting provider in "WHO ELSE SEES IT", and accept the data processing terms of Cloudflare and of the provider (both offer a data processing addendum in the account settings).
+3. After the VPS is installed, check the retention the notice states: cat /etc/logrotate.d/nginx (daily, rotate 14) and journalctl --disk-usage with the journald file in place.
+4. Answering a user's request (within one month):
 
 ```text
        delete   the account:  node bin/h9web-admin.js delete <username> --yes   (or the admin panel, ACCOUNTS). An account's posts stay, shown
@@ -47,8 +48,7 @@ WHAT THE OWNER STILL HAS TO DO
                 in the forum moderation tools, then delete the account. Backups age out within 14 days.
        copy     (access/portability): there is no self-service export yet. Read the account's rows from h9web.db (accounts, forum_posts,
                 forum_signatures, forum_walls, forum_wall_comments, discord_links, presence_*, compete_*) and send them as JSON or CSV.
-  5. Images in forum posts come from a few allowed hosts and the media page embeds YouTube: the notice says so. If you want none of that,
-     remove the hosts from the pages' img-src and the media page's frame-src.
-  6. Keep a short written record of what is processed and why (the notice and this file are most of it) and, if the site ever has a
-     data breach, tell the supervisory authority within 72 hours.
 ```
+
+5. Images in forum posts come from a few allowed hosts and the media page embeds YouTube: the notice says so. If you want none of that, remove the hosts from the pages' img-src and the media page's frame-src.
+6. Keep a short written record of what is processed and why (the notice and this file are most of it) and, if the site ever has a data breach, tell the supervisory authority within 72 hours.

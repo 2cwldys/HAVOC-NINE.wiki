@@ -4,7 +4,7 @@ This page lists every addition H9 made to Apollo RP (ARP), the roleplay mod of t
 
 "Stock ARP" is Apollo RP as its authors made it, before H9. Every feature H9 added has a switch with a stock "off", so a server can play stock ARP ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10, says what each switch gives when it is off). Fixes of faults (section 7) and the data files of H9's two maps (.sql, npcs.ini, zones.ini, pay.ini, propclip.ini) need no switch.
 
-HOW TO READ AN ENTRY After each title, in square brackets, is where the detail is. ORIGIN is H9ApolloRP\ORIGIN.txt; the number is its item.
+HOW TO READ AN ENTRY After each title, in square brackets, is where the detail is. ORIGIN is H9ApolloRP\\ORIGIN.txt; the number is its item.
 
 ```text
   What      what the addition is, in one sentence.
@@ -88,7 +88,7 @@ CONTENTS
               cl_h9_arphud_icon 0 leaves the picture out.
 ```
 
-1.6  THE ITEM'S PICTURE OVER A DROPPED PACK  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; modelling\arpicons\README.txt; ORIGIN 28]
+1.6  THE ITEM'S PICTURE OVER A DROPPED PACK  [[docs\\APOLLO_RP.txt](APOLLO_RP) 2; modelling\\arpicons\\README.txt; ORIGIN 28]
 
 ```text
      What     a small picture of the item floats over each dropped pack (the bundle a dropped item makes on the floor).
@@ -493,7 +493,7 @@ CONTENTS
      Switch   arp_h9_gear (0 = the guns of the ground are the game's own, as stock); msscript_found_wear "3 12".
 ```
 
-4.11 TRASH CANS AND DUMPSTERS  [configs\arp\trash.ini; ARP_H9Trash]
+4.11 TRASH CANS AND DUMPSTERS  [configs\\arp\\trash.ini; ARP_H9Trash]
 
 ```text
      What     they are searched with the use key, on every map: by the model's name, dumpsters by the map's trash.ini.
@@ -745,7 +745,7 @@ CONTENTS
 
 ## 6. THE HIVE MAP'S DATA
 
-These are the data files of the two roleplay maps, in configs\arp\maps\&lt;map&gt;\. They need no switch. The numbers are the hive's (h9_tsrp_hive) unless a line says New Byzantium (h9_tsrp_newbyzantium).
+These are the data files of the two roleplay maps, in configs\\arp\\maps\\&lt;map&gt;\\. They need no switch. The numbers are the hive's (h9_tsrp_hive) unless a line says New Byzantium (h9_tsrp_newbyzantium).
 
 6.1  THE JOBS  [[docs\\ARP_CONTENT.txt](ARP_CONTENT) 3 and 4; ORIGIN 19, 43]
 
@@ -869,7 +869,7 @@ These have no switch, because each one mends a fault or lets ARP run on H9's gam
   47  The Zones plugin's two faults (5.4).
 ```
 
-7.1  A CHARACTER FOLLOWS THE HAVOC9.ORG ACCOUNT  [H9ApolloRP\ARP_IDS.txt; ORIGIN 15]
+7.1  A CHARACTER FOLLOWS THE HAVOC9.ORG ACCOUNT  [H9ApolloRP\\ARP_IDS.txt; ORIGIN 15]
 
 ```text
      What     H9XASH makes a player's id for each server, so a server that changes its address would have given every
@@ -880,7 +880,7 @@ These have no switch, because each one mends a fault or lets ARP run on H9's gam
 
 ## 8. EVERY H9 SWITCH OF ARP, IN ONE TABLE
 
-The values are read from configs\arp\arp.cfg and from each plugin's register_cvar line. "plugin" is what the plugin uses when no file sets the cvar. "arp.cfg" is what the file ships; (none) means it has no line for it. A value typed at the server console lasts until the next map load, when arp.cfg is read again. To keep a value, put it in arp.cfg.
+The values are read from configs\\arp\\arp.cfg and from each plugin's register_cvar line. "plugin" is what the plugin uses when no file sets the cvar. "arp.cfg" is what the file ships; (none) means it has no line for it. A value typed at the server console lasts until the next map load, when arp.cfg is read again. To keep a value, put it in arp.cfg.
 
 One switch holds all of them at their stock values: arp_h9 0 (arp.cfg ships 1; the plugin ARP_H9Switch). Set it in arp.cfg and change the map. arp_h9_state lists the switches that are not at their stock value.
 
@@ -1122,11 +1122,12 @@ The docs say these were checked without a game, or not at all. The doc that says
 - Uniforms: nothing has been seen in a game; the plugin compiles [[docs\\ARP_UNIFORMS.txt](ARP_UNIFORMS) 10].
 - Solid props: that the box is not drawn on any client, and that a client's own movement agrees with the server's, are read from the engine's source and not seen. Most shots stop at a shelf, not all [ORIGIN 48].
 - Carry weight: nothing has been seen in a game; the plugins compile [[docs\\ARP_CARRY.txt](ARP_CARRY) 8].
+
 Where a doc has no such line, that is no record of a test. Do not read it as a pass.
 
 ## 12. WHERE THE DETAIL IS
 
-THE PLUGINS. build.bat builds eighteen of Apollo RP's plugins and lists them in plugins.ini, ARP_Core first. Six are H9's own: ARP_H9Menu, ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_H9Ctx and ARP_PropClip. The rest are Apollo RP's own plugins with H9's changes. H9ApolloRP\ORIGIN.txt and the H9-*.patch files beside it say what changed in each.
+THE PLUGINS. build.bat builds eighteen of Apollo RP's plugins and lists them in plugins.ini, ARP_Core first. Six are H9's own: ARP_H9Menu, ARP_Inventory, ARP_PropertyTax, ARP_PayScale, ARP_H9Ctx and ARP_PropClip. The rest are Apollo RP's own plugins with H9's changes. H9ApolloRP\\ORIGIN.txt and the H9-*.patch files beside it say what changed in each.
 
 ```text
   docs\APOLLO_RP.txt          what a player sees, jobs and pay, the inventory, the tax, the solid props. Section 10

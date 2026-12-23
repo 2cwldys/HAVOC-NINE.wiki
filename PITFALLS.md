@@ -1,6 +1,6 @@
 # PITFALLS -- mistakes that cost a day each, what they look like, and how to find them
 
-Each one is a rule of the code base now, with a check that fails when it comes back. Run both before a commit that touches a model, a plugin's messages or the client's renderer; CI runs them on every push to main and every pull request (.github\workflows\ci.yml).
+Each one is a rule of the code base now, with a check that fails when it comes back. Run both before a commit that touches a model, a plugin's messages or the client's renderer; CI runs them on every push to main and every pull request (.github\\workflows\\ci.yml).
 
 ```text
     python tools\studio_attachments_check.py     the client's attachment loop, and every model in H9XASH\ts\models (section 1)
@@ -11,15 +11,16 @@ Each one is a rule of the code base now, with a check that fails when it comes b
 
 ## 1. A MODEL WITH MORE THAN FOUR ATTACHMENTS (2026-12-18; client.dll item 231)
 
-THE RULE. A model the client draws has at most four attachments that the client uses, and they are numbers 0 to 3. More are allowed, after those four: they are the server's alone (seats, eyes, fx points; pfnGetAttachment on the server reads any number up to the model's count) and the client ignores them. The first four are what client effects read: the muzzle flash, an exhaust, a light's lens. tools\studio_attachments_check.py lists every model with more than four and fails when one past the fourth is named like a client effect (muzzle, exhaust, flash, lens, light, smoke, flame, tracer, spark, eject).
+THE RULE. A model the client draws has at most four attachments that the client uses, and they are numbers 0 to 3. More are allowed, after those four: they are the server's alone (seats, eyes, fx points; pfnGetAttachment on the server reads any number up to the model's count) and the client ignores them. The first four are what client effects read: the muzzle flash, an exhaust, a light's lens. tools\\studio_attachments_check.py lists every model with more than four and fails when one past the fourth is named like a client effect (muzzle, exhaust, flash, lens, light, smoke, flame, tracer, spark, eject).
 
-WHAT IT LOOKED LIKE. The game closed the moment a Strategy vehicle came into view, with no message on screen. The SDK's CStudioModelRenderer::StudioCalcAttachments (reTS\cl_dll\StudioModelRenderer.cpp) did exit(-1) for any model with more than four attachments, and the vehicles have 8 to 15. Windows' Application log blamed easy_http_amxx.dll (0xc0000409 at +0x9bdb6): exit() ran every module's teardown, and easy_http's aborted there. The module that a crash report names is where the process ended, not always what ended it.
+WHAT IT LOOKED LIKE. The game closed the moment a Strategy vehicle came into view, with no message on screen. The SDK's CStudioModelRenderer::StudioCalcAttachments (reTS\\cl_dll\\StudioModelRenderer.cpp) did exit(-1) for any model with more than four attachments, and the vehicles have 8 to 15. Windows' Application log blamed easy_http_amxx.dll (0xc0000409 at +0x9bdb6): exit() ran every module's teardown, and easy_http's aborted there. The module that a crash report names is where the process ended, not always what ended it.
 
 HOW TO FIND ONE LIKE IT.
 
-- %LOCALAPPDATA%\CrashDumps\HAVOC 9.exe.&lt;pid&gt;.dmp is a full dump (Windows keeps one for each crash). Walk the faulting thread's frames down to the first module that is not the one blamed: here client.dll calling exit() under kernel32's ExitProcess.
+- %LOCALAPPDATA%\\CrashDumps\\HAVOC 9.exe.&lt;pid&gt;.dmp is a full dump (Windows keeps one for each crash). Walk the faulting thread's frames down to the first module that is not the one blamed: here client.dll calling exit() under kernel32's ExitProcess.
 - developer 1 in the console: the SDK's last words ("Too many attachments on models/h9/strategy/st_truck.mdl") go to Con_DPrintf, which shows only with it.
-MORE ATTACHMENTS, IF EVER NEEDED. Two ways, very different in cost: a. The engine's: cl_entity_t's vec3_t attachment[4] (xash3d-fwgs common\cl_entity.h, and reTS\common\cl_entity.h, the client's
+
+MORE ATTACHMENTS, IF EVER NEEDED. Two ways, very different in cost: a. The engine's: cl_entity_t's vec3_t attachment[4] (xash3d-fwgs common\\cl_entity.h, and reTS\\common\\cl_entity.h, the client's
 
 ```text
      copy of the same struct) is shared by xash.dll, ref_gl.dll and client.dll. Raising it is an engine patch
@@ -41,11 +42,11 @@ THE RULE. Under Metamod-R, a user message a plugin registers itself (engfunc(Eng
     engfunc(EngFunc_MessageBegin, MSG_ONE, g_msg, Float:{0.0, 0.0, 0.0}, id)
 ```
 
-never with AMX Mod X's message_begin or emessage_begin; write_byte &amp; co. and message_end follow as usual. And a message that the game DLL does not register (a plugin's, or a Metamod plugin's such as msscript's MSInv) is found with engfunc(EngFunc_RegUserMsg, "Name", -1), which hands back the number the name already has: get_user_msgid answers 0 for it. The game DLL's own messages (TSFade, ScreenShake, the REG_USER_MSG names of reTS\dlls) take message_begin and get_user_msgid as ever. tools\amxx_msgbegin_check.py fails on either mistake in AMXMODX\plugins, src, H9ApolloRP's scripting and H9XASH's.
+never with AMX Mod X's message_begin or emessage_begin; write_byte &amp; co. and message_end follow as usual. And a message that the game DLL does not register (a plugin's, or a Metamod plugin's such as msscript's MSInv) is found with engfunc(EngFunc_RegUserMsg, "Name", -1), which hands back the number the name already has: get_user_msgid answers 0 for it. The game DLL's own messages (TSFade, ScreenShake, the REG_USER_MSG names of reTS\\dlls) take message_begin and get_user_msgid as ever. tools\\amxx_msgbegin_check.py fails on either mistake in AMXMODX\\plugins, src, H9ApolloRP's scripting and H9XASH's.
 
 WHY. Metamod-R records the messages the game DLL registers, and a plugin's registration reaches the engine around it. message_begin refuses an id above 63 that Metamod-R does not know, and get_user_msgid looks a name up in that same record.
 
-WHAT IT LOOKED LIKE. In addons\amxmodx\logs\error_&lt;date&gt;.log, at every map start or at the first send:
+WHAT IT LOOKED LIKE. In addons\\amxmodx\\logs\\error_&lt;date&gt;.log, at every map start or at the first send:
 
 ```text
     Plugin called message_begin with an invalid message id (81).
@@ -69,11 +70,11 @@ WHAT IT LOOKED LIKE. Xash's own crash handler, in the console and the client's l
 
 in a Strategy battle on h9_st_rustwater, right after a soldier's bullet killed a ravager mutant's guided acid ball ("acid ball hit by  for 37: hp 30 -&gt; 0"). The ball's model (weapons/projectiles.mdl) has no death sequence, so CMSMonster::Killed set sequence -1; its game_death then says "setalive 1" (the Classic way to run an explosion after death), which left a living monster on sequence -1 for its next think.
 
-HOW TO FIND ONE LIKE IT. A crash in animation.cpp or studio code under a monster's think: look for what set its sequence (grep "pev-&gt;sequence =" and the script's setprop sequence) and for a revival (setalive 1) after a death on a model without a death sequence. msharness --selftest checks the guards (MSAnim_SelfTest; node msscript\test\hitmath.mjs runs it). There is no Windows dump for this one: Xash's handler catches the fault, so its backtrace in the log is the record.
+HOW TO FIND ONE LIKE IT. A crash in animation.cpp or studio code under a monster's think: look for what set its sequence (grep "pev-&gt;sequence =" and the script's setprop sequence) and for a revival (setalive 1) after a death on a model without a death sequence. msharness --selftest checks the guards (MSAnim_SelfTest; node msscript\\test\\hitmath.mjs runs it). There is no Windows dump for this one: Xash's handler catches the fault, so its backtrace in the log is the record.
 
-## 4. "assert failed at ...\ref\gl\gl_rmain.c:858": AN ENTITY ON THE DRAW LIST WITHOUT A MODEL (2026-12-19; engine-h9-nullmodel.patch)
+## 4. "assert failed at ...\\ref\\gl\\gl_rmain.c:858": AN ENTITY ON THE DRAW LIST WITHOUT A MODEL (2026-12-19; engine-h9-nullmodel.patch)
 
-THE RULE. Nothing on the renderer's draw list loses its model before the list is drawn. Every way onto the list (the engine's CL_AddVisibleEntity, the client's CL_CreateVisibleEntity, a temporary entity) refuses an entity whose model is NULL, but the list keeps POINTERS: an entity the client DLL adds and then changes, empties or reuses in the same frame, or a list drawn again in a frame that did not build its own (a second view pass, the water's mirror, a frame whose entity update was not valid), reaches the renderer without one. A client effect that reuses a static cl_entity_t (a limb, a body copy, a showroom car) sets its new model before anything else and never clears one that is on this frame's list; a model a Strategy entity or effect names is on disk and precached (tools\st_models_check.py, section 4's check: an entity whose model is not there is never drawn, and a client effect that takes that missing model for one it already added empties it).
+THE RULE. Nothing on the renderer's draw list loses its model before the list is drawn. Every way onto the list (the engine's CL_AddVisibleEntity, the client's CL_CreateVisibleEntity, a temporary entity) refuses an entity whose model is NULL, but the list keeps POINTERS: an entity the client DLL adds and then changes, empties or reuses in the same frame, or a list drawn again in a frame that did not build its own (a second view pass, the water's mirror, a frame whose entity update was not valid), reaches the renderer without one. A client effect that reuses a static cl_entity_t (a limb, a body copy, a showroom car) sets its new model before anything else and never clears one that is on this frame's list; a model a Strategy entity or effect names is on disk and precached (tools\\st_models_check.py, section 4's check: an entity whose model is not there is never drawn, and a client effect that takes that missing model for one it already added empties it).
 
 WHAT IT LOOKED LIKE. A Windows box titled "Host Error" reading
 
@@ -81,7 +82,7 @@ WHAT IT LOOKED LIKE. A Windows box titled "Host Error" reading
     assert failed at C:\GITStorage\HAVOC-NINE\xash3d-fwgs\ref\gl\gl_rmain.c:858
 ```
 
-and the game back at the menu (2026-12-19, the owner testing Strategy). It is not a debug build's assert: the renderer's Assert (ref\common\ref_common.h) is a Host_Error in every build, release included, and xash.bat builds release (waf configure -T release). The line is of the patched source the installed ref_gl.dll was built from, not of the pristine submodule: H9XASH\ref_gl.dll.patch holds that whole diff, so apply it to xash3d-fwgs's ref\gl to read the line. 858 is R_DrawEntitiesOnList's first loop (the opaque entities), 898 its sprite pass, 949 its translucent loop; in each the line before is Assert( RI.currententity != NULL ). Since engine-h9-nullmodel.patch such an entity is left out of the frame instead.
+and the game back at the menu (2026-12-19, the owner testing Strategy). It is not a debug build's assert: the renderer's Assert (ref\\common\\ref_common.h) is a Host_Error in every build, release included, and xash.bat builds release (waf configure -T release). The line is of the patched source the installed ref_gl.dll was built from, not of the pristine submodule: H9XASH\\ref_gl.dll.patch holds that whole diff, so apply it to xash3d-fwgs's ref\\gl to read the line. 858 is R_DrawEntitiesOnList's first loop (the opaque entities), 898 its sprite pass, 949 its translucent loop; in each the line before is Assert( RI.currententity != NULL ). Since engine-h9-nullmodel.patch such an entity is left out of the frame instead.
 
 HOW TO FIND ONE LIKE IT.
 
@@ -91,9 +92,8 @@ HOW TO FIND ONE LIKE IT.
         R_EntityHasModel: an entity without a model on the solid list left out: index 0, modelindex 0 (none), player 0, ...
     index 0 is mostly an entity the client DLL made (a temporary entity, a limb); a server entity has its own number, and
     modelindex names the model its last update gave it. That line, with what was on screen, says which code to read.
-  - With developer 1 a Host_Error is a console line, not a box: the game's -log file (or condump) keeps it with the lines before.
-  - The box needs no crash dump and leaves none; %LOCALAPPDATA%\CrashDumps is for crashes (section 1).
-  - Search reTS\cl_dll for writes to an entity that may be on the list: "->model =", "memset(" and "= *" of a cl_entity_t, and
-    for code run between HUD_CreateEntities and the frame's end (events, V_CalcRefdef, the triangle callbacks of a pass before
-    the last one).
 ```
+
+- With developer 1 a Host_Error is a console line, not a box: the game's -log file (or condump) keeps it with the lines before.
+- The box needs no crash dump and leaves none; %LOCALAPPDATA%\\CrashDumps is for crashes (section 1).
+- Search reTS\\cl\_dll for writes to an entity that may be on the list: "-&gt;model =", "memset(" and "= \*" of a cl\_entity\_t, and for code run between HUD\_CreateEntities and the frame's end (events, V\_CalcRefdef, the triangle callbacks of a pass before the last one).

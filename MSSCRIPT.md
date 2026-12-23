@@ -21,7 +21,7 @@ msscript runs Master Sword Classic's script language inside The Specialists. Mon
     6. Add an item                          12. Rules
 ```
 
-Paths beginning with msscript\ are in this repository. "The game's ts folder" is H9XASH\ts.
+Paths beginning with msscript\\ are in this repository. "The game's ts folder" is H9XASH\\ts.
 
 ## 1. WHAT IT IS AND WHERE IT RUNS
 
@@ -39,14 +39,14 @@ msscript_mode (adventure, rp, survival, off) overrides the name. Set it before t
 
 How Classic's code was made to fit The Specialists:
 
-- Classic's source files are in msscript\src\core and src\monsters, close to the original. In src\core our changes stand between #ifndef MSSCRIPT and #endif, so a newer Classic can be compared line by line.
-- Players, weapons, health and damage stay The Specialists' own. A TS bullet that hits a monster is turned into a hit of Classic's (pierce for most guns), and a monster's blow into TS damage (src\plugin\tsgame.cpp).
-- Classic's effects need Classic's client. Ours run on the server instead and are drawn with things every client knows: lights, sprites, beams, shakes (src\host\clientscripts.cpp). An effect that cannot be drawn is named once in the console.
+- Classic's source files are in msscript\\src\\core and src\\monsters, close to the original. In src\\core our changes stand between #ifndef MSSCRIPT and #endif, so a newer Classic can be compared line by line.
+- Players, weapons, health and damage stay The Specialists' own. A TS bullet that hits a monster is turned into a hit of Classic's (pierce for most guns), and a monster's blow into TS damage (src\\plugin\\tsgame.cpp).
+- Classic's effects need Classic's client. Ours run on the server instead and are drawn with things every client knows: lights, sprites, beams, shakes (src\\host\\clientscripts.cpp). An effect that cannot be drawn is named once in the console.
 - Classic's numbers were made for swords and 25 health. Ours are for guns and 100 health. In our scripts the old number stands behind the new one as a comment: hp 320 //was 800.
 
 ## 2. WHERE THINGS GO
 
-Scripts are looked for in msscript\scripts first, then in msscript\scripts-classic. A script of ours with the same name is used in place of Classic's. Never change a file in scripts-classic: copy it to the same path in scripts and change the copy.
+Scripts are looked for in msscript\\scripts first, then in msscript\\scripts-classic. A script of ours with the same name is used in place of Classic's. Never change a file in scripts-classic: copy it to the same path in scripts and change the copy.
 
 ```text
     To add or change                   Put it in
@@ -73,7 +73,7 @@ Scripts are looked for in msscript\scripts first, then in msscript\scripts-class
 
 THE GRENADE KEY. J runs ms_ability grenade, a quick throw: the grenade leaves the hand and the weapon stays in it. A TS grenade the player carries in his weapon slots goes first (the game's, H9QuickThrow_GetInterface ThrowCarried). Without one: on an adventure or a roleplay map an "M61 Grenade" of the Apollo RP inventory (12 s apart), or on an adventure map a class's own grenade. Using the item in the inventory puts TS's grenade into the weapon slots on both kinds of map (ARP_TS). Every grenade is TS's own (ThrowTS: 3 s fuse, TS's blast), thrown by hand or by J. On adventure and roleplay maps (GrenadeMap) it hurts enemies only (the game's h9_grenade_enemiesonly 1: never the thrower, his team as the game rules count it, Apollo RP's factions included, or his squad, ARP_H9Tags' h9grp), and our monsters take the adventure grenade's damage from it (GrenadeBlast, the game's SetGrenadeHooks: 140 Thermal within 64 units, none past 256, the super charged) while TS's blast leaves them alone. On survival maps and the game's own maps it is TS's blast for everything. The game shows every throw (his model's throw, his view's, the grenade from his hand). On any other map msscript leaves the command to the game.
 
-In the game the scripts are in ts\msscript\scripts. They are plain text there too. A change in that folder is the quickest way to try a number, but the next install writes over it: bring it back to msscript\scripts.
+In the game the scripts are in ts\\msscript\\scripts. They are plain text there too. A change in that folder is the quickest way to try a number, but the next install writes over it: bring it back to msscript\\scripts.
 
 ## 3. THE LANGUAGE IN SHORT
 
@@ -107,10 +107,10 @@ A script is a list of blocks. A block with a name is an event; the one without a
    command only.
 ```
 
-* callevent NAME runs an event now, callevent 2.5 NAME in 2.5 seconds. An event that calls itself with a delay is a loop. Begin it with if $get(ent_me,isalive), so that it ends with the monster.
-
+- callevent NAME runs an event now, callevent 2.5 NAME in 2.5 seconds. An event that calls itself with a delay is a loop. Begin it with if $get(ent_me,isalive), so that it ends with the monster.
 - $rand(5,9) is a whole number, $randf(5,9) any number. ent_me is the monster, NPCATK_TARGET the one it hunts, PARAM1 and up are what the event was given.
 - // begins a comment.
+
 Events a monster's script often uses:
 
 ```text
@@ -124,11 +124,11 @@ Events a monster's script often uses:
     my_target_died           it killed its target
 ```
 
-Every command is in msscript\src\core\scriptcmds.cpp and src\monsters\npcscript.cpp.
+Every command is in msscript\\src\\core\\scriptcmds.cpp and src\\monsters\\npcscript.cpp.
 
 ## 4. CHANGE A MONSTER'S ABILITIES
 
-Open scripts\monsters\NAME.script. [docs\\MSSCRIPT_MONSTERS.txt](MSSCRIPT_MONSTERS) lists the file of each monster and the names of its numbers.
+Open scripts\\monsters\\NAME.script. [docs\\MSSCRIPT_MONSTERS.txt](MSSCRIPT_MONSTERS) lists the file of each monster and the names of its numbers.
 
 NUMBERS
 
@@ -219,7 +219,7 @@ A sound, sprite, model or script that is used later must be known as the map sta
 
 ## 5. ADD A NEW MONSTER
 
-The short way is a variant of one that exists. This is a whole script, scripts\monsters\shock_crawler.script:
+The short way is a variant of one that exists. This is a whole script, scripts\\monsters\\shock_crawler.script:
 
 ```text
     // HAVOC 9: the SHOCK CRAWLER: the Crawler Mutant with an electric shock.
@@ -254,16 +254,16 @@ Its constants stand before the #include, so they win over the Crawler's. race de
 
 Then:
 
-- src\host\world.cpp: add monsters/shock_crawler to MSHOST_MUTANTS (a mutant) or MSHOST_MONSTERS (any other). Only a monster in these lists can appear on a map. To try it without a build, set ms_dynamicnpc "monsters/shock_crawler" before the map loads: it then loads that monster and none of the others.
-- tools\package.mjs: add it to MONSTERS. The tool runs the script and installs every file it asks for.
-- Should it turn up by itself? src\plugin\lurkers.cpp, s_Kinds: its weight on roleplay maps, its weight in the other modes, and whether it needs a wide spot.
-- A model of its own: build it into msscript\models\monsters (models\monsters\build.mjs), name it msscript/monsters/NAME.mdl. Its animations must have the names the script uses, and the events (attack_claw1 ...) at the right frames.
-- Write its abilities into [docs\\MSSCRIPT_MONSTERS.txt](MSSCRIPT_MONSTERS) and run node tools\monster-table.mjs --write in msscript for its numbers.
-- scripts-classic\README.txt and CREDITS.md, when it comes from a script or a model of Classic's.
+1. src\\host\\world.cpp: add monsters/shock_crawler to MSHOST_MUTANTS (a mutant) or MSHOST_MONSTERS (any other). Only a monster in these lists can appear on a map. To try it without a build, set ms_dynamicnpc "monsters/shock_crawler" before the map loads: it then loads that monster and none of the others.
+2. tools\\package.mjs: add it to MONSTERS. The tool runs the script and installs every file it asks for.
+3. Should it turn up by itself? src\\plugin\\lurkers.cpp, s_Kinds: its weight on roleplay maps, its weight in the other modes, and whether it needs a wide spot.
+4. A model of its own: build it into msscript\\models\\monsters (models\\monsters\\build.mjs), name it msscript/monsters/NAME.mdl. Its animations must have the names the script uses, and the events (attack_claw1 ...) at the right frames.
+5. Write its abilities into [docs\\MSSCRIPT_MONSTERS.txt](MSSCRIPT_MONSTERS) and run node tools\\monster-table.mjs --write in msscript for its numbers.
+6. scripts-classic\\README.txt and CREDITS.md, when it comes from a script or a model of Classic's.
 
 ## 6. ADD AN ITEM
 
-An item's script is read, not run. The shortest one is scripts\items\ship_fuel.script:
+An item's script is read, not run. The shortest one is scripts\\items\\ship_fuel.script:
 
 ```text
     {
@@ -278,11 +278,11 @@ An item's script is read, not run. The shortest one is scripts\items\ship_fuel.s
 
 There is ONE inventory. An item with BELONGING is an item of Apollo RP and works on every map. For something to fetch in a quest that is the right kind:
 
-- Register the item in Apollo RP (ARP_RegisterItem, [docs\\ARP_ITEMS.txt](ARP_ITEMS)).
-- When nobody should be able to lose it: configs\arp\inventory.ini, the word quest in the fourth field ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY), QUEST ITEMS).
-- The script above, with the item's exact name in BELONGING. It is needed only when monsters, chests or caches of msscript give the item. A quest can ask for any Apollo RP item without one, as "arp:NAME".
-- tools\package.mjs: add it to ITEMS.
-- Where it comes from, whichever fits:
+1. Register the item in Apollo RP (ARP_RegisterItem, [docs\\ARP_ITEMS.txt](ARP_ITEMS)).
+2. When nobody should be able to lose it: configs\\arp\\inventory.ini, the word quest in the fourth field ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY), QUEST ITEMS).
+3. The script above, with the item's exact name in BELONGING. It is needed only when monsters, chests or caches of msscript give the item. A quest can ask for any Apollo RP item without one, as "arp:NAME".
+4. tools\\package.mjs: add it to ITEMS.
+5. Where it comes from, whichever fits:
 
 ```text
       a chest of a quest          "stores" in the dialog maker (section 8)
@@ -293,7 +293,7 @@ There is ONE inventory. An item with BELONGING is an item of Apollo RP and works
                                   info_ms_strike_chest (section 7): crystal_pyrope 1-2 30%
 ```
 
-A gun copies scripts\items\gun_ak47.script; its comments explain each line. A new TS weapon needs [docs\\ADDING_A_WEAPON.txt](ADDING_A_WEAPON) first.
+A gun copies scripts\\items\\gun_ak47.script; its comments explain each line. A new TS weapon needs [docs\\ADDING_A_WEAPON.txt](ADDING_A_WEAPON) first.
 
 ## 7. PLACE MONSTERS ON A MAP
 
@@ -344,18 +344,19 @@ FROM MAP TO MAP. An exit leads the players to another adventure map, and an exit
 - One player alone travels after msscript_travel_notice seconds, and stays when they walk out before. Several vote. Bots, and players who are loading or have no character yet, do not count. Everybody comes along, also those who said no.
 - The travellers keep their character, health, armour and shield. Until they reach a checkpoint of the new map the entrance is where they come back after a death. Whoever joins later, or on another day, starts at the map's own starts.
 - msscript_exits in the server console lists the exits, where they lead, whether they are open and who travelled.
-STRATEGY'S AI. On a map of HAVOC 9's Strategy mode (an h9\_st\_ map, or one whose ts\mapconfigs\&lt;map&gt;.cfg sets st\_enabled 2: host\world.cpp, MSHost\_Strategy; [docs\\STRATEGY.txt](STRATEGY)) msscript gives ts\_strategy.amxx what its AI needs (msscript\_mm.dll item 70):
 
-- The soldiers are loaded as the map starts and are on, whatever Apollo RP's arp_h9_guards and arp_h9_factionai say (plugin\guards.cpp). The mode sends posts with msscript_guard_post (side 99: the neutral defenders), soldiers with msscript_soldier &lt;side&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [count] ["model"] and orders with msscript_soldier_order ([docs\\ARP_GUARDS.txt](ARP_GUARDS), 3 and 4). It finds its soldiers by their bodies: noise1 ms_guard, team their side, iuser3 their post (-1: a faction soldier).
+STRATEGY'S AI. On a map of HAVOC 9's Strategy mode (an h9\_st\_ map, or one whose ts\\mapconfigs\\&lt;map&gt;.cfg sets st\_enabled 2: host\\world.cpp, MSHost\_Strategy; [docs\\STRATEGY.txt](STRATEGY)) msscript gives ts\_strategy.amxx what its AI needs (msscript\_mm.dll item 70):
+
+- The soldiers are loaded as the map starts and are on, whatever Apollo RP's arp_h9_guards and arp_h9_factionai say (plugin\\guards.cpp). The mode sends posts with msscript_guard_post (side 99: the neutral defenders), soldiers with msscript_soldier &lt;side&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [count] ["model"] and orders with msscript_soldier_order ([docs\\ARP_GUARDS.txt](ARP_GUARDS), 3 and 4). It finds its soldiers by their bodies: noise1 ms_guard, team their side, iuser3 their post (-1: a faction soldier).
 - SOLDIERS AT WAR. Two sides are at war once arp_h9_guard_foes lists, for one of them, an entity whose team field is the other: the mode lists each side's foes from its players' pev-&gt;team, so 1 and 2 are at war, and 99 with both. Their soldiers then hate each other (msmonsterserver.cpp asks guards.cpp first, IRelationship) and each one's own AI fights the other's as it fights a mutant. Kept for the map. Neutral posts never fight each other. Elsewhere only with msscript_soldier_wars 1 (default 0).
 - ORDERS to a point, for a faction soldier: msscript_soldier_order &lt;soldier&gt; move|attack|defend &lt;x&gt; &lt;y&gt; &lt;z&gt; [leash]. move: it goes, and fights back only (a player who hurt it; what its own AI sees it still fights); attack: it fights everything on its way; defend: it holds the point from the start. Within 96 of the point the order is done, and it holds the point: it fights only within the leash of it (600) and walks back. follow, stay and free end the order. SEATS (item 72; [docs\\STRATEGY.txt](STRATEGY) 8.10.10): board &lt;vehicle&gt; [dies] hides the soldier in a reTS vehicle while reTS drives it for it (h9_veh_aidriver): not seen, not solid, no damage, no fighting; it dies with a wreck (dies 1, the default) or is put out beside it; unload &lt;x&gt; &lt;y&gt; &lt;z&gt; [leash] puts it out at the point, holding it; any other order puts it out beside its vehicle first.
-- MONSTERS AT A POINT (plugin\place.cpp): msscript_monster_at &lt;monster&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [tag] [leash] puts one of the map's loaded monsters on the floor under the point; msscript_monster_at_end &lt;tag|*&gt; sends a tag's off; the cvar msscript_monsters_alive counts the living ones by tag ("A:3;B:2"). Its body: noise1 ms_placed, iuser3 the tag's number. At most 48. They fight whom their race fights: both teams' players and bots, and the soldiers.
-- LONG WAYS (plugin\lurkers.cpp). The net of points (addons\msscript\mutants\&lt;map&gt;.txt) may hold 16,384 points on a Strategy map (4,096 elsewhere), found through a grid of 384-unit squares. An order's way runs over the whole map (MSLurk_LongPath; elsewhere 4,500 units at most); the mutants' and the hunters' stay within 4,500. What the map's net must give an order: every point linked to the next by a straight walk (way and link lines; no length limit for a link, but a body must walk it straight: 4,000 or less along the roads is safe), a point within 384 units (and 72 up or down, with a straight walk) of where a soldier stands and of every point it is sent to (zone middles, nodes, the bases), and at most 8 links on a point. A soldier off the net, or with no way, walks straight at its point.
+- MONSTERS AT A POINT (plugin\\place.cpp): msscript_monster_at &lt;monster&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [tag] [leash] puts one of the map's loaded monsters on the floor under the point; msscript_monster_at_end &lt;tag|*&gt; sends a tag's off; the cvar msscript_monsters_alive counts the living ones by tag ("A:3;B:2"). Its body: noise1 ms_placed, iuser3 the tag's number. At most 48. They fight whom their race fights: both teams' players and bots, and the soldiers.
+- LONG WAYS (plugin\\lurkers.cpp). The net of points (addons\\msscript\\mutants\\&lt;map&gt;.txt) may hold 16,384 points on a Strategy map (4,096 elsewhere), found through a grid of 384-unit squares. An order's way runs over the whole map (MSLurk_LongPath; elsewhere 4,500 units at most); the mutants' and the hunters' stay within 4,500. What the map's net must give an order: every point linked to the next by a straight walk (way and link lines; no length limit for a link, but a body must walk it straight: 4,000 or less along the roads is safe), a point within 384 units (and 72 up or down, with a straight walk) of where a soldier stands and of every point it is sent to (zone middles, nodes, the bases), and at most 8 links on a point. A soldier off the net, or with no way, walks straight at its point.
 - The cost, at 64 to 128 players: a soldier looks for its foes every 0.3 s at its own moment, at most 12 soldiers in a frame, and traces to at most 6 foes besides its own in a look (nearest first: the nearest visible, unless six nearer ones are hidden). The soldiers at war add no trace (the engine's look every half second takes them already). A new point's walks over 16,384 points take about 1 to 3 ms, at most one a frame, and four are kept (256 KB), so a commander's order to 32 soldiers costs one of them.
 
 ## 8. DIALOG AND QUESTS
 
-A story is a file with NPCs, what they say, places and quests. Make it in the window (tools\dialog_maker\run.cmd), by hand, or let an AI make it through the MCP server. h9dialog guide prints the whole form.
+A story is a file with NPCs, what they say, places and quests. Make it in the window (tools\\dialog_maker\\run.cmd), by hand, or let an AI make it through the MCP server. h9dialog guide prints the whole form.
 
 ```text
     tools\dialog_maker\stories\STORY.json           the story itself: this one is kept and edited
@@ -401,27 +402,28 @@ A CHEST of a story ("stores") has its own content for each character. It is fill
 
 WHAT AN ANSWER CAN ASK FOR ("when"): the state of a quest, an item, credits, level, a skill, the class, the job, team or faction of Apollo RP, the map, the mode, and notes the story made earlier. WHAT IT CAN DO ("do"): start, advance or end a quest, give and take items and credits, give XP, make a note, open a chest, run an event of the NPC's script. One quest opens the next with "when": ["quest first done"].
 
-APOLLO RP. Items of Apollo RP ("arp:NAME", and those with BELONGING such as ship_fuel), jobs, teams and factions need arp_h9_stories 1 in configs\arp\arp.cfg. The plugin ARP_H9Stories has to be in plugins.ini. With arp_h9_stories 0 such a condition is never true and such an item is never taken or given.
+APOLLO RP. Items of Apollo RP ("arp:NAME", and those with BELONGING such as ship_fuel), jobs, teams and factions need arp_h9_stories 1 in configs\\arp\\arp.cfg. The plugin ARP_H9Stories has to be in plugins.ini. With arp_h9_stories 0 such a condition is never true and such an item is never taken or given.
 
 HOW MUCH A CHARACTER HOLDS. Quests and their states are part of the character's save. On a central server that save may be 12288 bytes long; a longer one is not saved, and the server's log says so. A new character has about 900.
 
 WHERE TO PUT AN NPC. Stand at the place in the game and give msscript_story here PLAYER on the server's console. It prints the map and position for "at".
 
-LINK A QUEST TO A MONSTER. A kill step needs only the monster's script name. A new monster of section 5 is in the maker's list as soon as its script is in msscript\scripts\monsters. To have the NPC do something special, such as calling a boss, put an event into a script, name the script in the NPC's "include", and use "run event E" in an answer. The maker does not copy that script: put it below ts\msscript\scripts by hand, on every server that plays the story.
+LINK A QUEST TO A MONSTER. A kill step needs only the monster's script name. A new monster of section 5 is in the maker's list as soon as its script is in msscript\\scripts\\monsters. To have the NPC do something special, such as calling a boss, put an event into a script, name the script in the NPC's "include", and use "run event E" in an answer. The maker does not copy that script: put it below ts\\msscript\\scripts by hand, on every server that plays the story.
 
-APOLLO RP'S SALESMEN. With arp_h9_salesmen 1 (configs\arp\arp.cfg) the salesmen of Apollo RP's npcs.ini are msscript bodies: src\plugin\salesmen.cpp spawns scripts\h9\salesman.script beside each, gives it the NPC's model and name, walks it, and keeps the NPC (hidden, passable) where the body is, so that the shop, the plaque and the voice lines go on as before. They are not talked to like the NPCs above: the use key opens the shop. msscript_salesmen lists them. The link: the body's noise1 is ms_arp; the NPC's iuser2 is the body's entity, -1 while he is dead (the shop is closed and he says nothing) and 0 when he is no living salesman. Every NPC of Apollo RP that wears a player model counts, except the banks, ATMs, recruiters and terminals. A salesman keeps to his shop:
+APOLLO RP'S SALESMEN. With arp_h9_salesmen 1 (configs\\arp\\arp.cfg) the salesmen of Apollo RP's npcs.ini are msscript bodies: src\\plugin\\salesmen.cpp spawns scripts\\h9\\salesman.script beside each, gives it the NPC's model and name, walks it, and keeps the NPC (hidden, passable) where the body is, so that the shop, the plaque and the voice lines go on as before. They are not talked to like the NPCs above: the use key opens the shop. msscript_salesmen lists them. The link: the body's noise1 is ms_arp; the NPC's iuser2 is the body's entity, -1 while he is dead (the shop is closed and he says nothing) and 0 when he is no living salesman. Every NPC of Apollo RP that wears a player model counts, except the banks, ATMs, recruiters and terminals. A salesman keeps to his shop:
 
 - He stands at his place facing the way npcs.ini set him, and every 20 to 45 seconds takes a stroll of up to 128 units, stays 3 to 7 seconds and goes back.
 - A player within 160 units is looked at until he is further than 220.
 - A blow, a hostile monster within 400 units or a shot within 600 runs him 320 units away from it; after 6 quiet seconds he walks back.
 - Further than 640 units from his place, or stuck for 8 seconds on his way back, he is put back there while nobody within 1500 units sees it, or at once when that has not been so for 30 seconds.
 - His place is the NPC's origin, read again every time: when Apollo RP moves the NPC (arp_h9_npcmove, the Black Market and the Scrap Dealer) the body goes there.
-- His trade window stays open across his counter: within 220 units across the floor and 120 up or down (src\plugin\chests.cpp VENDOR_RANGE, VENDOR_RISE); a body or a chest closes past 150 units.
+- His trade window stays open across his counter: within 220 units across the floor and 120 up or down (src\\plugin\\chests.cpp VENDOR_RANGE, VENDOR_RISE); a body or a chest closes past 150 units.
+
 Killed, the shop is closed and he says nothing. After arp_h9_salesmen_respawn seconds (450, a third more or less: 5 to 10 minutes; once no living player or monster stands in his place) he is back, one time in two in another model of arp_h9_salesmen_models when his own is in that list. Apollo RP hears who killed him (arp_h9_salesman_killed, the server's console: ARP_H9Wanted gives five stars in a town, from the faction that holds it). arp_h9_salesmen 0 gives Apollo RP its NPCs back as they were. [docs\\ARP_H9_ADDITIONS.txt](ARP_H9_ADDITIONS), 2.9, says what the dealers sell. With Apollo RP's guards on (arp_h9_guards 1) it hears who hurt one too, once a second at most (arp_h9_salesman_hurt &lt;npc&gt; &lt;player&gt;): the guards of a neutral post near him ([docs\\ARP_GUARDS.txt](ARP_GUARDS), side neutral) take that player for their foe, as a trader's personal guard does.
 
-APOLLO RP'S GUARDS. src\plugin\guards.cpp makes the soldiers of docs\ARP\_GUARDS.txt (scripts\h9\soldier.script). A post of a map's guards.ini may name its own player model and gun (model &lt;name&gt;, gun &lt;weapon&gt;: TS's number or its p\_ model's name, m60 or mininglaser). As the map starts guards.cpp reads those post lines (configs\arp\maps\&lt;map&gt;\guards.ini, else configs\arp\guards.ini) and precaches what they name; Apollo RP then sends the gun and the post's name as the last words of msscript\_guard\_post &lt;n&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;yaw&gt; &lt;side&gt; &lt;model&gt; &lt;count&gt; [gun] ["name"] (the gun is "-" when the post has a name and no gun). The post's gun is in its guards' hands ahead of their side's loadout, its p\_ model in the hand, and they stand as it is held: the M60 and the Mining Laser (45, the M60's row) two-handed, idle\_twohanded, aim\_twohanded, shoot\_twohanded. A post's name (name "&lt;text&gt;" in guards.ini, up to 31 letters) is what its guards are called over their heads and in the kill messages; a changed name dresses them again. Without one they are named by their side, and side 99, a neutral post, names them Guard; they wear and carry what the Proletarians' do unless the post says otherwise. The hive's Mineral Trader's guard is a "Proletarian Miner".
+APOLLO RP'S GUARDS. src\\plugin\\guards.cpp makes the soldiers of [docs\\ARP_GUARDS.txt](ARP_GUARDS) (scripts\\h9\\soldier.script). A post of a map's guards.ini may name its own player model and gun (model &lt;name&gt;, gun &lt;weapon&gt;: TS's number or its p\_ model's name, m60 or mininglaser). As the map starts guards.cpp reads those post lines (configs\\arp\\maps\\&lt;map&gt;\\guards.ini, else configs\\arp\\guards.ini) and precaches what they name; Apollo RP then sends the gun and the post's name as the last words of msscript\_guard\_post &lt;n&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;yaw&gt; &lt;side&gt; &lt;model&gt; &lt;count&gt; [gun] ["name"] (the gun is "-" when the post has a name and no gun). The post's gun is in its guards' hands ahead of their side's loadout, its p\_ model in the hand, and they stand as it is held: the M60 and the Mining Laser (45, the M60's row) two-handed, idle\_twohanded, aim\_twohanded, shoot\_twohanded. A post's name (name "&lt;text&gt;" in guards.ini, up to 31 letters) is what its guards are called over their heads and in the kill messages; a changed name dresses them again. Without one they are named by their side, and side 99, a neutral post, names them Guard; they wear and carry what the Proletarians' do unless the post says otherwise. The hive's Mineral Trader's guard is a "Proletarian Miner".
 
-THE USE KEY ON AN NPC. With Apollo RP's arp_h9_ctx_npc 1 the use key of a player on a living NPC that is no foe of players opens Apollo RP's context menu ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY), 10): src\plugin\guards.cpp tells it arp_h9_npc_used and does nothing else, and Apollo RP's Talk row, or its answer to a game without the menu, is msscript_npc_use, the use key as it was (the NPC's game_playerused, its menu). Its Heal is msscript_npc_heal (msscript's health and the engine's), and h9_shovemod's Shove msscript_npc_push. A free faction soldier's script and a salesman's body (ARP_Core) go their own ways into the same menu. The use key finds its NPC in src\plugin\chests.cpp (MSChests_Use: the nearest one looked at, in reach and in sight). It takes an NPC whose script answers the key (game_playerused), and also one with nothing of its own on the key that Apollo RP's menu takes: a citizen on foot (civilians.cpp) or a posted guard, whose menu then has Heal and Shove and no Talk. A field doctor is left to doctor.cpp: the use key on him opens the implant install mode, not the menu. It works alike on a roleplay map and on an adventure map (adv_...), where ARP_H9Ctx, ARP_H9Beam, ARP_Inventory and ARP_NPCs keep running. msscript hands the key over only while arp_h9_ctx_live is 1 (msscript's cvar: 0 as every map loads, ARP_H9Ctx sets 1 as it starts and 0 when it is paused), so on a map where Apollo RP stands down, every ARP plugin paused, an NPC's use key is as it was. LOOKING AHEAD. A player model's sequences have a pitch blend, and blend 0 points the head and gun at the floor: every guard, hunter and faction soldier (Arm(), which every spawn and dress calls) and every citizen (civilians.cpp) is given blend 128, level, so they look straight ahead armed or not. The salesmen, the doctor and the story envoy play standard_idle and walk2, which have no blend; the boss scripts set 128 themselves.
+THE USE KEY ON AN NPC. With Apollo RP's arp_h9_ctx_npc 1 the use key of a player on a living NPC that is no foe of players opens Apollo RP's context menu ([docs\\ARP_INVENTORY.txt](ARP_INVENTORY), 10): src\\plugin\\guards.cpp tells it arp_h9_npc_used and does nothing else, and Apollo RP's Talk row, or its answer to a game without the menu, is msscript_npc_use, the use key as it was (the NPC's game_playerused, its menu). Its Heal is msscript_npc_heal (msscript's health and the engine's), and h9_shovemod's Shove msscript_npc_push. A free faction soldier's script and a salesman's body (ARP_Core) go their own ways into the same menu. The use key finds its NPC in src\\plugin\\chests.cpp (MSChests_Use: the nearest one looked at, in reach and in sight). It takes an NPC whose script answers the key (game_playerused), and also one with nothing of its own on the key that Apollo RP's menu takes: a citizen on foot (civilians.cpp) or a posted guard, whose menu then has Heal and Shove and no Talk. A field doctor is left to doctor.cpp: the use key on him opens the implant install mode, not the menu. It works alike on a roleplay map and on an adventure map (adv_...), where ARP_H9Ctx, ARP_H9Beam, ARP_Inventory and ARP_NPCs keep running. msscript hands the key over only while arp_h9_ctx_live is 1 (msscript's cvar: 0 as every map loads, ARP_H9Ctx sets 1 as it starts and 0 when it is paused), so on a map where Apollo RP stands down, every ARP plugin paused, an NPC's use key is as it was. LOOKING AHEAD. A player model's sequences have a pitch blend, and blend 0 points the head and gun at the floor: every guard, hunter and faction soldier (Arm(), which every spawn and dress calls) and every citizen (civilians.cpp) is given blend 128, level, so they look straight ahead armed or not. The salesmen, the doctor and the story envoy play standard_idle and walk2, which have no blend; the boss scripts set 128 themselves.
 
 ## 9. QUESTS OVER SEVERAL MAPS
 
@@ -527,7 +529,7 @@ In the game: msscript_spawn and msscript_monster_place bring the monster, msscri
 ## 12. RULES
 
 - scripts-classic stays as it is. Our changes are in scripts, with the old number as "was X".
-- No sound, model or sprite of Half-Life's is shipped. sounds\make_replacements.mjs makes stand-ins.
+- No sound, model or sprite of Half-Life's is shipped. sounds\\make_replacements.mjs makes stand-ins.
 - Plain ASCII in scripts, stories and item names.
 - A new cvar or command goes into [docs\\COMMANDS.txt](COMMANDS).
-- Classic's scripts have no licence yet; LICENSE.md says how they are used. Whoever adds one of them names it in scripts-classic\README.txt.
+- Classic's scripts have no licence yet; LICENSE.md says how they are used. Whoever adds one of them names it in scripts-classic\\README.txt.

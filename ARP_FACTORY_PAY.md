@@ -42,7 +42,7 @@ WHAT THEY MAKE IS THEIRS The pay is for the work alone: what an Unemployed or a 
 
 ## 2. WHAT PAYS, AND HOW
 
-configs\arp\piecepay.ini (a map may have its own in configs\arp\maps\&lt;map&gt;\), one kind of work to a line:
+configs\\arp\\piecepay.ini (a map may have its own in configs\\arp\\maps\\&lt;map&gt;\\), one kind of work to a line:
 
 ```text
    <work> <dollars> [units]      so many dollars for so many units of the work (one when left out)
@@ -66,7 +66,7 @@ The rates are about what a Laborer's salary paid (12 a minute, 720 an hour) for 
 
 ## 3. SETTINGS
 
-In configs\arp\arp.cfg, with the pay ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8):
+In configs\\arp\\arp.cfg, with the pay ([docs\\APOLLO_RP.txt](APOLLO_RP), section 8):
 
 ```text
    arp_h9_piecepay          1 (plugin 0)               0: every job has its salary, as in stock Apollo RP
@@ -91,7 +91,7 @@ THE CAP IS THE CHARACTER'S, FOR A PAYDAY, ON EVERY SERVER. With the paydays on t
 
 The period is the payday's number on the clock (the minutes since 1970, UTC, divided by arp_h9_payday): a count of an earlier period is none. So leaving, another character and another server pay what was earned (the core empties it into the bank) but do not give the cap again. With arp_h9_payday_clock 0 a server counts its paydays on its own, and the cap is what the core holds for the next payday, as before (a leave starts it again).
 
-ON CENTRAL the cap's value is set once, on havoc9.org, for every central server: the central setting piecepayCap (0 to 100000, default 2500), in tools\central_debug, page Central settings (arp-settings.json on the service, read live, h9web modules\presence\arpsettings.js). The claim and every renew send it, and ARP_H9Central puts it into arp_h9_piecepay_cap, over arp.cfg's line, within a renew (a minute). A server off central, or on its local database, keeps arp.cfg's.
+ON CENTRAL the cap's value is set once, on havoc9.org, for every central server: the central setting piecepayCap (0 to 100000, default 2500), in tools\\central_debug, page Central settings (arp-settings.json on the service, read live, h9web modules\\presence\\arpsettings.js). The claim and every renew send it, and ARP_H9Central puts it into arp_h9_piecepay_cap, over arp.cfg's line, within a renew (a minute). A server off central, or on its local database, keeps arp.cfg's.
 
 A job of the list keeps the salary of its row and of pay.ini in the database and on arp_joblist: it is only not paid. Turning arp_h9_piecepay to 0 pays it again from the next minute.
 
@@ -106,7 +106,7 @@ A job of the list keeps the salary of its row and of pay.ini in the database and
 
 ## 5. FOR OTHER PLUGINS
 
-A plugin whose players do work says so (include\ApolloRP_H9Piece.inc):
+A plugin whose players do work says so (include\\ApolloRP_H9Piece.inc):
 
 ```text
    h9_piece_work(id, amount, const why[])      so many units of the work why were done; it asks ARP_H9PiecePay only when that runs (library arp_h9piece)
@@ -115,13 +115,14 @@ A plugin whose players do work says so (include\ApolloRP_H9Piece.inc):
 
 Both answer the dollars added. The plugin's native filter has to let ARP_H9AddEarned through, so that it loads without ARP_H9PiecePay (ARP_H9Trash's and ARP_H9Craft's do). ARP_H9PiecePay decides the rest: the job, whether he is away, the rate and the cap. A new kind of work needs a line in piecepay.ini. ARP_H9Mining pays "mine", the damage each miner's laser did to a crystal that broke (the Ham_TakeDamage amount, counted for each player and crystal). On an adventure map ARP_Core keeps ARP_H9PiecePay running (it pauses every ARP plugin not in its adventure list), and ARP_H9PiecePay pays there the work "mine" and no other (arp_h9_adventure_on 1); the core runs the payday's clock there for this pay alone, with no salary and no ARP_Salary. ARP_H9Mining still asks whether ARP_H9PiecePay is running before it calls h9_piece_work, as a native of a paused plugin is an error.
 
-ARP_Core keeps what was earned with the minutes of salary (ARP_H9_AddEarned(id, amount) and ARP_H9_Earned(id), include\ApolloRP_H9Pay.inc) and pays it at the payday, when the character leaves and when the map ends. The cap does not count what the core holds (a leave empties it) but ARP_H9PiecePay's own count of the payday's period (section 3), kept with the character: its Player_Ready and Player_Save events, and for ARP_H9Central the publics H9Central_PieceLoad(id, text[]), H9Central_PieceGet(id, text[], len) and H9Central_PieceDrop(id) (callfunc), as ARP_H9Mining keeps the Spice addiction. ARP_H9PiecePay answers the forward ARP_Salary with PLUGIN_HANDLED for a job paid by work, so it is listed in plugins.ini before ARP_PayScale and after ARP_HungerMod and ARP_JailMod. ARP_HUD asks its public H9Piece_Job(id) which line to show.
+ARP_Core keeps what was earned with the minutes of salary (ARP_H9_AddEarned(id, amount) and ARP_H9_Earned(id), include\\ApolloRP_H9Pay.inc) and pays it at the payday, when the character leaves and when the map ends. The cap does not count what the core holds (a leave empties it) but ARP_H9PiecePay's own count of the payday's period (section 3), kept with the character: its Player_Ready and Player_Save events, and for ARP_H9Central the publics H9Central_PieceLoad(id, text[]), H9Central_PieceGet(id, text[], len) and H9Central_PieceDrop(id) (callfunc), as ARP_H9Mining keeps the Spice addiction. ARP_H9PiecePay answers the forward ARP_Salary with PLUGIN_HANDLED for a job paid by work, so it is listed in plugins.ini before ARP_PayScale and after ARP_HungerMod and ARP_JailMod. ARP_HUD asks its public H9Piece_Job(id) which line to show.
 
 ## 6. WHAT TO LOOK AT IN A GAME
 
-- As a Laborer: the HUD says "Earned: $0 (paid by work)". Wait a minute: nothing comes (no salary by the minute).
-- Search a trash can and take what is in it: Earned goes up by $5 for each thing.
-- Craft at a bench: $1 for each 4 seconds of the recipe, also when it fails. Repair a damaged bench: $1 a percent. Break a crystal with the Mining Laser on a roleplay map that has crystals (configs\arp\maps\&lt;map&gt;\crystals.ini) or on the asteroid: $3 for each 20 points of your laser's damage on it (a Quartz Crystal about $18), and the chat says what it earned.
+1. As a Laborer: the HUD says "Earned: $0 (paid by work)". Wait a minute: nothing comes (no salary by the minute).
+2. Search a trash can and take what is in it: Earned goes up by $5 for each thing.
+3. Craft at a bench: $1 for each 4 seconds of the recipe, also when it fails. Repair a damaged bench: $1 a percent. Break a crystal with the Mining Laser on a roleplay map that has crystals (configs\\arp\\maps\\&lt;map&gt;\\crystals.ini) or on the asteroid: $3 for each 20 points of your laser's damage on it (a Quartz Crystal about $18), and the chat says what it earned.
+
 3a. On the asteroid as a Laborer: break a crystal, then wait for the payday: the chat says "Payday: $N for your work goes into your bank". Search a trash
 
 ```text

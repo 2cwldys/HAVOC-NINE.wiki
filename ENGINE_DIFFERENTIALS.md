@@ -18,7 +18,7 @@ build.bat   compiles the plugins and deploys plugins, configs, sounds, resource\
             "xash.bat addons".
 ```
 
-export.bat  assembles export\ts, then puts the same client files into H9XASH --
+export.bat  assembles export\\ts, then puts the same client files into H9XASH --
 
 ```text
             sounds, sprites, models, maps, menus, textschemes and the Xash overlay:
@@ -31,8 +31,8 @@ Neither step overwrites a file that is NEWER where it lands (robocopy /XO). Edit
 The same in both:
 
 - the plugins and their configs
-- sounds, sprites, models, maps and resource\ files
-- the menu text colours in ts\&lt;width&gt;_textscheme.txt
+- sounds, sprites, models, maps and resource\\ files
+- the menu text colours in ts\\&lt;width&gt;_textscheme.txt
 - reTS's mp.dll and reTSX's tsx_amxx.dll (both patched, see section 3)
 - Metamod-r, AMX Mod X and RCBot
 
@@ -65,7 +65,7 @@ client.dll Steam  reTS's client, binary-patched to show the server-side cloak on
          (engine-h9-cloak.patch). The cvar cl_h9_cloakfix (default 1) turns it off.
 ```
 
-Main menu and console colours Steam  GameUI (VGUI2) reads resource\trackerscheme.res.
+Main menu and console colours Steam  GameUI (VGUI2) reads resource\\trackerscheme.res.
 
 ```text
   Xash   The menu (mainui) never reads .res files. It reads gfx\shell\colors.lst,
@@ -132,16 +132,16 @@ HUD text channels Steam  GoldSrc keeps four slots for the server's HUD text and 
   the same slot on both engines.
 ```
 
-TS HUD colour Steam  hud_r 190, hud_g 160, hud_b 255, edited into ts\config.cfg.
+TS HUD colour Steam  hud_r 190, hud_g 160, hud_b 255, edited into ts\\config.cfg.
 
 ```text
   Xash   ts\userconfig.cfg sets the same three values on every launch, because
          H9XASH starts from TS's stock config.cfg.
 ```
 
-config.cfg -- your binds and settings Each install keeps its own, and neither is ever copied over the other. Xash writes config.cfg in its own format when it quits. A fresh H9XASH starts from TS 3.0's stock config.cfg and its 64 binds. If keys stop working on Xash (no scoreboard, no chat, no answers to menus), the binds were lost. Count the "bind" lines in H9XASH\ts\config.cfg; TS's binds include TAB, Y, U, X and 1 to 0.
+config.cfg -- your binds and settings Each install keeps its own, and neither is ever copied over the other. Xash writes config.cfg in its own format when it quits. A fresh H9XASH starts from TS 3.0's stock config.cfg and its 64 binds. If keys stop working on Xash (no scoreboard, no chat, no answers to menus), the binds were lost. Count the "bind" lines in H9XASH\\ts\\config.cfg; TS's binds include TAB, Y, U, X and 1 to 0.
 
-gameinfo.txt Xash reads ts\gameinfo.txt, not liblist.gam, and rebuilds gameinfo.txt from liblist.gam whenever liblist.gam is the newer file. The overlay's gameinfo.txt carries liblist.gam's values: HAVOC 9, 4098 edicts, Metamod as the game DLL. After editing liblist.gam, make the same change there.
+gameinfo.txt Xash reads ts\\gameinfo.txt, not liblist.gam, and rebuilds gameinfo.txt from liblist.gam whenever liblist.gam is the newer file. The overlay's gameinfo.txt carries liblist.gam's values: HAVOC 9, 4098 edicts, Metamod as the game DLL. After editing liblist.gam, make the same change there.
 
 Command buffer Xash's exec queue was 32 KB. ts_matchmode.cfg is about 86 KB, so Xash refused to run it. engine-h9-cmdbuf.patch raises the queue to 256 KB, enough for the whole file, as GoldSrc runs it.
 
@@ -223,7 +223,7 @@ A portal's trip to another server Steam  No server can connect a client anywhere
 
 Renderer extras The webassembly patch set is part of the Xash build. On Windows its browser code compiles out. What remains is MSR's bloom (r_bloom 1) and scene MSAA (r_scene_msaa 4), both on by default, with checkboxes in the video menu. The browser build itself has not been made yet. A glowing model (an additive texture: the meridian maps' streetlamps, the RepuTengu glasses, ceiling lights) feeds the bloom. engine-h9-glowfix.patch makes R_Set2DMode bind GL_MODULATE before the bloom is composed: the studio renderer leaves GL_REPLACE bound after the viewmodel, and without it every blur tap was added at full strength and the glow came out as a white rounded square. r_bloom 0 turns the bloom off. engine-h9-upscale.patch adds h9_upscale (0 by default, saved with the renderer's settings): with 1, the 3D scene that r_scene_scale made smaller than the window is carried to the screen by AMD's FidelityFX Super Resolution 1.0 (an edge adaptive upsampling, then a sharpening, as GLSL 1.10 shaders through the ARB shader-object calls the renderer already loads) in place of the plain bilinear blit; h9_upscale_sharp (0.84, AMD's recommended value) sets the sharpening. For a weak PC: r_scene_scale 0.67 to 0.77 with h9_upscale 1. At r_scene_scale 1 it only sharpens; the HUD stays at the window's resolution. Where the renderer cannot run it (no shader objects, a shader that does not build) it says so once and the blit stays. The OpenGL ES and WebGL renderers compile it out and keep the cvars; Windows, Linux and Wine run the same code. See [docs\\H9_UPSCALE.txt](H9_UPSCALE).
 
-Valve's content Steam  The install's own valve\.
+Valve's content Steam  The install's own valve\\.
 
 ```text
   Xash   On the first launch, h9xash.bat copies valve\ from your own Steam
@@ -234,7 +234,7 @@ Servers A Xash client cannot join the Steam HLDS ("STEAM validation rejected"). 
 
 ## 3. Patched DLLs and their .patch files
 
-Every shipped DLL that differs from its upstream build has &lt;name&gt;.patch beside it, in every place it ships (the Steam install, export\ and the repo).
+Every shipped DLL that differs from its upstream build has &lt;name&gt;.patch beside it, in every place it ships (the Steam install, export\\ and the repo).
 
 ```text
   vgui.dll  (Steam)
@@ -290,15 +290,16 @@ Where the sources are:
 
 The Xash engine source is not vendored in this repo. It is the upstream xash3d-fwgs git submodule (https://github.com/FWGS/xash3d-fwgs), pinned to pristine FWGS at base commit e8d773ea. .gitmodules marks it ignore=dirty, so the patching of its working tree at build time never shows as changes to commit.
 
-Every H9 engine change lives as a patch in xash3d-h9-patches\patches\ (90 of them). xash3d-h9-patches\xash.bat's :engine routine applies them, in order, to whatever xash3d-fwgs sits beside it; the webassembly-patch\*.patch (the browser-build parts) go on first. The set is complete: applying it to the pristine submodule reproduces the H9 engine source byte-for-byte, and each H9XASH\*.dll.patch independently holds the full diff for its own binary.
+Every H9 engine change lives as a patch in xash3d-h9-patches\\patches\\ (90 of them). xash3d-h9-patches\\xash.bat's :engine routine applies them, in order, to whatever xash3d-fwgs sits beside it; the webassembly-patch\\*.patch (the browser-build parts) go on first. The set is complete: applying it to the pristine submodule reproduces the H9 engine source byte-for-byte, and each H9XASH\\*.dll.patch independently holds the full diff for its own binary.
 
-It is the same engine built either way. The maintainer's dev tree (TSM\xash3d-fwgs) is a full clone with the changes already in-tree, so xash.bat reports the patches as "in place" and skips them. A fresh clone of this repo uses the pristine submodule plus the patches. To build from a fresh clone:
+It is the same engine built either way. The maintainer's dev tree (TSM\\xash3d-fwgs) is a full clone with the changes already in-tree, so xash.bat reports the patches as "in place" and skips them. A fresh clone of this repo uses the pristine submodule plus the patches. To build from a fresh clone:
 
 - clone the repo, then run  git submodule update --init xash3d-fwgs
 - inside it, run  git submodule update --init 3rdparty/mainui 3rdparty/freevgui 3rdparty/library_suffix  (the 3 patched nested submodules)
 - run xash.bat, with the usual build deps (SDL2, the FFmpeg libs, the MSVC toolchain).
+
 For clean plain patch application, check the tree out with core.autocrlf=false (LF). The main engine forces \*.c, \*.h and wscript to LF through .gitattributes, but the 3 nested submodules carry none, so on Windows they come out CRLF and their LF patches fall to xash.bat's --3way fallback (which works).
 
-The "Submodule Engine Build Scan" CI workflow guards this. On every push that touches the patches or xash.bat it applies the whole set to the pristine submodule and fails on any reject, so a forgotten or stale patch is caught before it can break a fresh build. It reads the patch list straight from xash.bat, so adding a patch never edits the CI. See .github\workflows\submodule-engine-build-scan.yml, tools\submodule-engine-build-scan.sh and [docs\\BUILDING.txt](BUILDING).
+The "Submodule Engine Build Scan" CI workflow guards this. On every push that touches the patches or xash.bat it applies the whole set to the pristine submodule and fails on any reject, so a forgotten or stale patch is caught before it can break a fresh build. It reads the patch list straight from xash.bat, so adding a patch never edits the CI. See .github\\workflows\\submodule-engine-build-scan.yml, tools\\submodule-engine-build-scan.sh and [docs\\BUILDING.txt](BUILDING).
 
 Licensing The engine is upstream FWGS's own and is not licensed by this project; for its own terms see the upstream repository (https://github.com/FWGS/xash3d-fwgs). It does not fall under this project's GPLv3. It is referenced here as a pristine-upstream submodule -- not vendored -- with H9's changes kept separately as the patches above. The built engine binaries ship with the game so the gamemode is functional, but they are upstream's, treated as a nested repository. This note replaces the STUDY_ONLY.MD and UNLICENSED.MD files that used to sit inside the engine folder.

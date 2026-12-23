@@ -1,6 +1,6 @@
 # HAVOC 9 mods: how the site and the game talk to each other
 
-For whoever builds the mods pages of havoc9.org (docs\MODS_SITE.txt) and for whoever builds the game's side. Version 1 of the bridge. Built so far: see the last part.
+For whoever builds the mods pages of havoc9.org (docs\\MODS_SITE.txt) and for whoever builds the game's side. Version 1 of the bridge. Built so far: see the last part.
 
 The files travel with DeltaPatcher, https://github.com/2cwldys/deltapatcher, at commit 3d9e825 (v0.3.0 and its download fix), and with its own code on both ends: authors publish with it, and H9XASH-Updater, which the game starts hidden, downloads, resumes, checks and installs with it (client.update). What is HAVOC 9's own sits round it: whose mod it is (4., 5.), which files a mod may hold, the folders (7.) and what is taken away (6.). No second reader of the format, and nothing in DeltaPatcher has to change for this.
 
@@ -51,7 +51,7 @@ One more message, which asks for nothing:
     chrome.webview.postMessage( { h9mods: 1, do: "terms", version: 1 } )
 ```
 
-version is here the version of the terms the linked account has said Yes to, a whole number from 1 to 999. Exactly these three fields. The page sends it once each time it is loaded, after the answer to "hello", and only when the site has the account's Yes stored: right after a click on Yes, or on opening when it was given earlier, on the website too. The game writes the number into H9XASH\terms_seen.ini ("terms_seen = 1"; 0 in a new client) and answers nothing; the same number again changes nothing. The file only saves the game showing its own line about the terms. The site never asks for it and goes by the account's own Yes: without one the page shows the terms, whatever the file says. New terms: the site asks again and then sends 2. A missing or broken file is 0.
+version is here the version of the terms the linked account has said Yes to, a whole number from 1 to 999. Exactly these three fields. The page sends it once each time it is loaded, after the answer to "hello", and only when the site has the account's Yes stored: right after a click on Yes, or on opening when it was given earlier, on the website too. The game writes the number into H9XASH\\terms_seen.ini ("terms_seen = 1"; 0 in a new client) and answers nothing; the same number again changes nothing. The file only saves the game showing its own line about the terms. The site never asks for it and goes by the account's own Yes: without one the page shows the terms, whatever the file says. New terms: the site asks again and then sends 2. A missing or broken file is 0.
 
 id and version are whole numbers from 1 to 2147483647, not texts ("17" is refused). version is the release number: the site counts each release of a mod, 1, 2, 3 ... It is never the author's own version text ("1.2"), which may stay the same (a shadow patch) or go down (a roll back). A message is at most 256 characters, and only these fields: anything else, and any other form, is dropped without an answer. One question at a time: while the game asks the player or installs, a further install, update or remove is dropped; the state shows "busy". "install" for a version that is there already does nothing. "update" and "remove" for a mod that is not installed do nothing. A release older than the installed one is not refused: the player may go back, and the game's question then says in its first line that it is OLDER.
 
@@ -73,7 +73,7 @@ version   the installed version; while the first one is being fetched, the one b
 text      plain text, at most 200 characters. Show it as text, never as HTML.
 ```
 
-The answer to "hello" comes at once. Without an answer within a second the page is in a normal browser: no install buttons, and it says that this needs the game. Mods the player put in by hand (ts_mods\local\) are never named to the page.
+The answer to "hello" comes at once. Without an answer within a second the page is in a normal browser: no install buttons, and it says that this needs the game. Mods the player put in by hand (ts_mods\\local\\) are never named to the page.
 
 ## 4. What the game fetches itself, all from https://havoc9.org
 
@@ -100,11 +100,12 @@ The two GET need no link and send none: they also run for a player who has unlin
 
 Before it asks the player, the game checks, in this order:
 
-- the AUTHOR text's signature, and that it names this mod;
-- DeltaPatcher's signature of the manifest (signing.check_sig), by the key the AUTHOR text names;
-- that the manifest's "name" is the one the AUTHOR text names, so an author's one mod is never given out as another;
-- that its "published" is not older than that of the newest release this game has accepted for the mod, unless the player goes back himself (the question says OLDER);
-- that every path and file type in it is allowed (7.).
+1. the AUTHOR text's signature, and that it names this mod;
+2. DeltaPatcher's signature of the manifest (signing.check_sig), by the key the AUTHOR text names;
+3. that the manifest's "name" is the one the AUTHOR text names, so an author's one mod is never given out as another;
+4. that its "published" is not older than that of the newest release this game has accepted for the mod, unless the player goes back himself (the question says OLDER);
+5. that every path and file type in it is allowed (7.).
+
 Its question shows the mod's name and version text, the size and the host the files come from, and says that this host sees the player's internet address, that HAVOC 9 does not host the files, and that the player downloads at his own risk. All of it from the signed texts. Then DeltaPatcher's client.update brings the folder of the new version up to that manifest. It gets that very manifest from us (a Source of our own) and only the files from the author's host: &lt;store&gt;/blobs/&lt;sha256&gt;, https only, public addresses only, no BitTorrent, no parts indexes. It resumes a cut download, takes at most the length the manifest says, checks each file by its SHA-256 and puts none in place before all are right. An update starts from a copy of the installed version, so only what changed is fetched.
 
 ## 5. Signed texts
@@ -158,17 +159,17 @@ H9MODS-REMOVED 1                       signed by the list key, which is on the s
 
 serial 12 issued &lt;unix time&gt; gone 17 &lt;unix time&gt; &lt;why, to the end of the line&gt; sig ...
 
-The game has one key built in: the approval key's public half. It is good for AUTHOR and LISTKEY and nothing else. The list key comes with the list and is good for REMOVED and nothing else, so whoever steals it can remove mods and can never add or change one. It is replaced by a LISTKEY with a higher serial; the game needs no new version for that. The game remembers the highest serial of LISTKEY and of REMOVED it has accepted, each for itself, and refuses a lower one. A new list key does not restart the serial of REMOVED. "why" is at most 120 characters of plain ASCII without " % ; ^ \ $ and control characters. "name" is at most 60 of the same. A list without a "gone" line is valid; it is signed too. No key is ever in git. Tests make their own. While the approval key is not built in yet, the game accepts no text at all.
+The game has one key built in: the approval key's public half. It is good for AUTHOR and LISTKEY and nothing else. The list key comes with the list and is good for REMOVED and nothing else, so whoever steals it can remove mods and can never add or change one. It is replaced by a LISTKEY with a higher serial; the game needs no new version for that. The game remembers the highest serial of LISTKEY and of REMOVED it has accepted, each for itself, and refuses a lower one. A new list key does not restart the serial of REMOVED. "why" is at most 120 characters of plain ASCII without " % ; ^ \\ $ and control characters. "name" is at most 60 of the same. A list without a "gone" line is valid; it is signed too. No key is ever in git. Tests make their own. While the approval key is not built in yet, the game accepts no text at all.
 
 ## 6. Taking away
 
 Hidden: the mod is not in the list and not in /api/mods/updates. Who has it keeps it. Taken down: it is in the REMOVED list. When the menu opens and the game is online, it fetches the list and removes each installed mod whose number is in it, without asking, and tells the player in one line which mod went and why. One that is in use goes at the next start. No valid signature, or a lower serial: nothing is removed.
 
-The Uninstall button and this list use one and the same routine. It gets a number and nothing else, takes the folder from the game's own record of that mod, deletes only ts_mods\&lt;number&gt;\, does not follow links out of it, and never touches ts_mods\local\. No copy is kept. "Uninstall all" in the game's own window goes through the same routine, mod by mod. Mods the player put in by hand go with it only when he has ticked their own box; no page and no list can ask for that. terms_seen.ini stays.
+The Uninstall button and this list use one and the same routine. It gets a number and nothing else, takes the folder from the game's own record of that mod, deletes only ts_mods\\&lt;number&gt;\\, does not follow links out of it, and never touches ts_mods\\local\\. No copy is kept. "Uninstall all" in the game's own window goes through the same routine, mod by mod. Mods the player put in by hand go with it only when he has ticked their own box; no page and no list can ask for that. terms_seen.ini stays.
 
 ## 7. On the player's disk
 
-H9XASH\ts_mods\
+H9XASH\\ts_mods\\
 
 ```text
     mods.lst                 one line per mod, the first wins: "on 17", "off local/my pack"
@@ -187,6 +188,7 @@ Allowed in a mod, everything else makes the game refuse the whole mod:
 
 ```text
     maps\                    .bsp .txt (not the name of one the game has), no folders in it
+    mapconfigs\              .cfg (not the name of one the game has), no folders in it; any command, run on the hosting PC when that map starts
     models\                  .mdl
     sound\                   .wav .mp3 .ogg
     sprites\                 .spr
@@ -195,10 +197,10 @@ Allowed in a mod, everything else makes the game refuse the whole mod:
     top level                .wad (not the name of one of the game)
 ```
 
-Previews are PNG, from the site at most 400 x 400, by hand at most 1024 x 1024. maps\mapcycle.txt is refused by name. Paths: at most 63 characters, letters, digits and _ - . + ( ) ! ' &amp; , space; no part that is . or .., ends in a dot or space, or is a Windows device name (CON, NUL, COM1 ...); no two that differ only in upper and lower case. That is narrower than DeltaPatcher's own rules (manifest.py, check_path), which hold as well. The site should check the same when a mod is submitted, so that nobody waits for nothing.
+Previews are PNG, from the site at most 400 x 400, by hand at most 1024 x 1024. maps\\mapcycle.txt is refused by name. Paths: at most 63 characters, letters, digits and _ - . + ( ) ! ' &amp; , space; no part that is . or .., ends in a dot or space, or is a Windows device name (CON, NUL, COM1 ...); no two that differ only in upper and lower case. That is narrower than DeltaPatcher's own rules (manifest.py, check_path), which hold as well. The site should check the same when a mod is submitted, so that nobody waits for nothing.
 
 Updates: each mod is set to "ask" (from the start) or "by itself" by the player, under Installed. By itself: when the menu opens and a newer release is there, it is fetched quietly and counts from the next start of the game. After going back a mod is on "ask", so that it is not carried forward again. Without a linked account nothing is updated; what is installed goes on working.
 
 ## 8. State of the work
 
-2026-12-22. Built on the game's side (branch browse-content) and tested without a start of the game: the folders, Installed, the one removal routine, clear_mods, terms_seen.ini, the window for Browse with the ticket, all messages of 2., fetching and checking (4., 5.: H9XASH-Updater --mods, tools/updater/h9mods.py, on DeltaPatcher's client), the list of mods taken down (6.) and updates by themselves. The approval key's public half is not in the game yet (h9mods.py, APPROVAL_KEY): until then every mod and every list is refused. Not built: going back further than one release from the game's own window (/api/mods/releases); the site's page can do it with "update" and an older number. /api/mods/ticket answering 404 or 503 is "The list is not open yet" in the game. The updater is started only when the list of 6. names a mod that is installed, so most games read it and do nothing. On the disk there is also ts_mods\.job\ (what the engine and the updater tell each other, and a download that is not whole yet) and ts_mods\known.txt (the highest serials and "published" that were accepted). Hosts: at the default port, no redirects.
+2026-12-22. Built on the game's side (branch browse-content) and tested without a start of the game: the folders, Installed, the one removal routine, clear_mods, terms_seen.ini, the window for Browse with the ticket, all messages of 2., fetching and checking (4., 5.: H9XASH-Updater --mods, tools/updater/h9mods.py, on DeltaPatcher's client), the list of mods taken down (6.) and updates by themselves. The approval key's public half is not in the game yet (h9mods.py, APPROVAL_KEY): until then every mod and every list is refused. Not built: going back further than one release from the game's own window (/api/mods/releases); the site's page can do it with "update" and an older number. /api/mods/ticket answering 404 or 503 is "The list is not open yet" in the game. The updater is started only when the list of 6. names a mod that is installed, so most games read it and do nothing. On the disk there is also ts_mods\\.job\\ (what the engine and the updater tell each other, and a download that is not whole yet) and ts_mods\\known.txt (the highest serials and "published" that were accepted). Hosts: at the default port, no redirects.

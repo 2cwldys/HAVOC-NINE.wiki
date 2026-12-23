@@ -4,8 +4,8 @@ The game plays the original The Specialists intro before the main menu shows: 21
 
 HOW IT WORKS
 
-- The engine plays the videos that ts\media\StartupVids.txt lists, one after another, before the menu. H9's list names one: media/ts_intro.avi. (Stock FWGS lists the Sierra and Valve videos, which the game does not have.)
-- engine-h9-intro.patch (xash3d-h9-patches\patches) adds the cvar ts_intro, which skips that entry while it is 0, and makes any key or mouse button going down skip a startup video. A video the movie command plays is left to the escape key.
+- The engine plays the videos that ts\\media\\StartupVids.txt lists, one after another, before the menu. H9's list names one: media/ts_intro.avi. (Stock FWGS lists the Sierra and Valve videos, which the game does not have.)
+- engine-h9-intro.patch (xash3d-h9-patches\\patches) adds the cvar ts_intro, which skips that entry while it is 0, and makes any key or mouse button going down skip a startup video. A video the movie command plays is left to the escape key.
 - The video is an AVI, which is what the engine's FFmpeg plays: MJPEG, 640 x 360, 25 frames a second, with 22050 Hz mono PCM sound (6.9 MB). It was made from the original intro, cut at 21.08 seconds (-t 21.08), specialistsmod.net's "original specialists intro.mp4" in the Specialists archive (H.264 and AAC), with:
 
 ```text
@@ -17,10 +17,9 @@ HOW IT WORKS
     than 16:9 still shows a bar at each side, and a 4:3 screen one above and below.
     The file must really be an AVI (the engine opens it as one). It lives in xash3d-h9-patches\overlay\ts\media, which
     xash.bat lays into H9XASH\ts\media.
-  * The main menu's music (userconfig.cfg starts it a few frames after the intro begins) waits behind the intro's sound and starts
-    when the menu shows; engine-h9-intro.patch makes the engine treat a track started during a startup video as the menu's.
-  * To change the intro: replace ts_intro.avi (any length; keep the name), or name another AVI in StartupVids.txt (the cvar
-    skips entries whose name holds ts_intro.). To leave startup videos out altogether for one run: the launch option -nointro.
 ```
+
+- The main menu's music (userconfig.cfg starts it a few frames after the intro begins) waits behind the intro's sound and starts when the menu shows; engine-h9-intro.patch makes the engine treat a track started during a startup video as the menu's.
+- To change the intro: replace ts_intro.avi (any length; keep the name), or name another AVI in StartupVids.txt (the cvar skips entries whose name holds ts_intro.). To leave startup videos out altogether for one run: the launch option -nointro.
 
 THE BROWSER The browser build has no FFmpeg, so no video starts there and the menu shows as before; ts_intro exists there and does nothing. The intro is the native game's.

@@ -1,6 +1,6 @@
 # STRATEGY BUILDINGS REFERENCE -- every building and barricade, with its real numbers
 
-A reference for commanders and server admins. How to place and raze is in [STRATEGY_COMMANDER.txt](STRATEGY_COMMANDER); how to build up a frame is in [STRATEGY_PLAYER.txt](STRATEGY_PLAYER). The rules are [STRATEGY.txt](STRATEGY) sections 5 and 6. The numbers below are the ones in the shipped configs\ts_strategy.cfg (the st_cost lines) and the plugins; every one is a first guess and can be changed there.
+A reference for commanders and server admins. How to place and raze is in [STRATEGY_COMMANDER.txt](STRATEGY_COMMANDER); how to build up a frame is in [STRATEGY_PLAYER.txt](STRATEGY_PLAYER). The rules are [STRATEGY.txt](STRATEGY) sections 5 and 6. The numbers below are the ones in the shipped configs\\ts_strategy.cfg (the st_cost lines) and the plugins; every one is a first guess and can be changed there.
 
 Columns. Cost is taken from the pool when placed. Health is when finished (a frame starts at 10%). Build is seconds for one ordinary builder (an Engineer is twice as fast; up to 4 builders stack). Cap is the most a side can have standing, frames included (0 means no cap of its own).
 
@@ -94,8 +94,9 @@ The commander places them; Engineers can place most of them through the construc
 - Reinforced Barricades adds 50% health to every piece, including pieces already standing.
 - The Mech walks over sandbags but not over walls, barriers or tank traps.
 - A map can stand its own barricades (st_barricade entities); they are destructible and put back each match.
+
 Counts from the plugin: the four BUILT pieces are the ones in the shipped st_cost lines (sandbags, barrier, hedgehog and wall). The sentry turret and transporter pad are not barricades.
 
 ## TUNING (admins)
 
-Every number is a st_cost line in configs\ts_strategy.cfg: st_cost &lt;kind&gt; &lt;cost&gt; &lt;health&gt; &lt;seconds&gt; &lt;cap&gt;. The kinds are truck, barracks, refinery, armory, tower, sandbags, barrier, hedgehog, wall, lab, sentry and pad. The cvars of building (build and repair rates, damage shares, frame limits, radii) are in [STRATEGY_ADMIN.txt](STRATEGY_ADMIN) and [CVARS.md](CVARS).
+Every number is a st_cost line in configs\\ts_strategy.cfg: st_cost &lt;kind&gt; &lt;cost&gt; &lt;health&gt; &lt;seconds&gt; &lt;cap&gt;. The kinds are truck, barracks, refinery, armory, tower, sandbags, barrier, hedgehog, wall, lab, sentry and pad. The cvars of building (build and repair rates, damage shares, frame limits, radii) are in [STRATEGY_ADMIN.txt](STRATEGY_ADMIN) and [CVARS.md](CVARS).

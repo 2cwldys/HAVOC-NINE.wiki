@@ -41,16 +41,17 @@ There is no separate database server and no SQL script to run. The tables are in
 
 Do the site first and the game servers after it. A game server that asks a site without these tables cannot load anyone's character.
 
-- Run the tests on your PC:  cd h9web, then  node --test test/arp.test.js
-- On the VPS, check the free disk space and make a backup (h9web\backup.cmd).
-- Deliver the site as in every release: .\deploy-vps.ps1 ([SHIP_A_VERSION.txt](SHIP_A_VERSION), 1f). The host package carries all of h9web, so there is nothing extra to copy.
-- The site makes the tables as it starts. It first writes a copy of the database to C:\havoc9\data\h9web\backups\pre-migrate-presence-v&lt;n&gt;-&lt;time&gt;.db.
-- Open tools\central_debug\central_debug.bat, choose REMOTE, and sign in to https://havoc9.org as a site admin. The Characters page opens (empty at first) and Central settings shows the values in force. That proves the tables are there.
-- Set the number of character slots on the Central settings page (4 unless changed).
-- Add the central admins on the Central admins page. Site admins have every right already.
-- Look at the Central maps page: every map your servers play with central characters has to be on it.
-- Update the game servers.
-The site refuses to start on a database newer than its code. To go back to an older site, restore the copy of step 4 (vps\windows\restore-backup.ps1). Everything saved since that copy is lost.
+1. Run the tests on your PC:  cd h9web, then  node --test test/arp.test.js
+2. On the VPS, check the free disk space and make a backup (h9web\\backup.cmd).
+3. Deliver the site as in every release: .\\deploy-vps.ps1 ([SHIP_A_VERSION.txt](SHIP_A_VERSION), 1f). The host package carries all of h9web, so there is nothing extra to copy.
+4. The site makes the tables as it starts. It first writes a copy of the database to C:\\havoc9\\data\\h9web\\backups\\pre-migrate-presence-v&lt;n&gt;-&lt;time&gt;.db.
+5. Open tools\\central_debug\\central_debug.bat, choose REMOTE, and sign in to https://havoc9.org as a site admin. The Characters page opens (empty at first) and Central settings shows the values in force. That proves the tables are there.
+6. Set the number of character slots on the Central settings page (4 unless changed).
+7. Add the central admins on the Central admins page. Site admins have every right already.
+8. Look at the Central maps page: every map your servers play with central characters has to be on it.
+9. Update the game servers.
+
+The site refuses to start on a database newer than its code. To go back to an older site, restore the copy of step 4 (vps\\windows\\restore-backup.ps1). Everything saved since that copy is lost.
 
 ## 3. A game server
 
@@ -59,9 +60,9 @@ The site refuses to start on a database newer than its code. To go back to an ol
   arp_h9_central 0   keep this server's own local database and its own admins
 ```
 
-The line is in ts\addons\amxmodx\configs\arp\arp.cfg and counts from the next map on. "Turning it off" below has the steps, and what happens to characters and ships.
+The line is in ts\\addons\\amxmodx\\configs\\arp\\arp.cfg and counts from the next map on. "Turning it off" below has the steps, and what happens to characters and ships.
 
-It also needs to be enrolled with havoc9.org and authenticated ([H9_PRESENCE.txt](H9_PRESENCE)). A server that is not authenticated uses its local database for that map. For central, what the server runs must be the official plugin list on every map, a roleplay map too: a plugin that is missing, changed or added keeps it on its local database, and so does a changed recipe file of the crafting benches (configs\arp\crafting*.ini). And the map has to be on the central list ("The central maps" below).
+It also needs to be enrolled with havoc9.org and authenticated ([H9_PRESENCE.txt](H9_PRESENCE)). A server that is not authenticated uses its local database for that map. For central, what the server runs must be the official plugin list on every map, a roleplay map too: a plugin that is missing, changed or added keeps it on its local database, and so does a changed recipe file of the crafting benches (configs\\arp\\crafting*.ini). And the map has to be on the central list ("The central maps" below).
 
 ```text
   arp_h9_central_grace 300   seconds havoc9.org may refuse this server in the middle of a
@@ -90,6 +91,7 @@ What a player sees:
 - After a map change the character in play is loaded again without asking.
 - Where a character left a map is in its data as "spot:&lt;map&gt;", with the SHA-256 of the map's file: the next time it comes into play on that map, on any server with that file, it comes out there (arp_h9_logoff_spot; ARP_H9Gate). Places on other maps older than 7 days are taken out at a save. With arp_h9_autospawn 1 the player is brought into play as soon as the character he picks, or had in play, is loaded: no Fire to press.
 - A name and a gender are chosen when a character is made, and the gender stays. With the gender comes its base look, one of four figures on the screen: a man as proletarian_healthy (the first) or proletarian, a woman as prole_fem (the first) or prole_bfem (blonde). It is the character's plain look wherever one is used: the model it comes into play in, which Apollo RP then keeps as the player's own (a uniform taken off gives it back). The adventure plugin keeps it with the character (its quest H9BASE), and each save with an adventure part writes it into the data as "base" (0 or 1). A character made before the choice has none, and wears the first look of its gender, as before.
+
 What a map does not know stays in the database as it is: an item it does not have, a job it does not offer (the player is Unemployed there), and the guns, uniform, bounties, the time of the last free equipment (enlist) or the faction when the plugin that keeps them does not run. So a visit to an adventure map costs nobody their rank or their things.
 
 Ships are central too ([ARP_SHIPS.txt](ARP_SHIPS), section 2): the same ship, hold, crew and deed on every central server. So are the factions that players make ([ARP_FACTIONS.txt](ARP_FACTIONS), section 6). Home containers are still each server's own, as the property is.
@@ -133,11 +135,13 @@ TAKE A MAP OFF. Nobody loses anything:
 - After arp_h9_central_grace seconds (300) everybody is saved once more, and the map goes on with the local characters.
 - A map that ends before that sends its last saves as always.
 - Put back on the list within that time, play goes on as if nothing had been.
+
 ONLY ONE FILE OF A MAP. A name is easy to copy: somebody can call their own map h9_tsrp_hive. An entry can hold the SHA-256 of the map's file, up to 8 of them. Then a server whose file is another one is treated as if the map were not listed. No checksum, which is how the lists begin: any file of that name.
 
 - A new version of the map needs its new checksum on the list BEFORE servers get it. Keep the old one beside it until they all have it (--keep-sums).
 - A server with a plugin from before the lists sends no checksum, and is shut out by an entry that has one.
 - The checksum is what the server says. It stops a copied name, not somebody who changes the plugin; the trusted plugin list is against that.
+
 WHICH MAP A SERVER PLAYS. Each call of ARP_H9Central names its map, when it began and the checksum, signed with the rest. The server's report to havoc9.org names the map too, but comes some 15 seconds after the map's start. As soon as it is in, the two have to agree. A plugin from before the lists names no map: the report alone counts for it.
 
 Every change is in the log (action admin_edit, "map add", "map change", "map remove": who, when, before and after) and in the site's audit log.
@@ -164,6 +168,7 @@ WHAT A BAR DOES:
 - The recruiters of that side do not take the player in (ARP_H9Ranks, [docs\\ARP_FACTIONS.txt](ARP_FACTIONS)).
 - PROPOSED, built that way: a barred player who is a member leaves the faction at once. The character is unemployed, its reputation with that side is 0, and the chat says "You are dismissed. The Republic bars you: &lt;reason&gt; (until &lt;time&gt;)". On an adventure map it is a Proletarian from then on, and keeps the reputation.
 - Somebody who takes a barred player in all the same (arp_employ, arp_setjob): the player is out again within a minute.
+
 WHAT IT DOES NOT DO. When it ends or is removed, the rank does not come back; the player joins again as anybody does. Player-made factions are not concerned. Nor is who stands on a side by access letters that an administrator gave him, and not by a job: take the letters away. A server on its own database knows no bars.
 
 A bar whose time is over does nothing more. It stays on the list, grey, until somebody removes it.
@@ -176,10 +181,11 @@ The site has to have this before the game servers do, but nothing breaks in betw
 
 For a server, or a game you host yourself, that keeps its characters to itself:
 
-- Open ts\addons\amxmodx\configs\arp\arp.cfg in a text editor.
-- Change the line  arp_h9_central "1"  to  arp_h9_central "0"  and save the file.
-- Change the map, or start the server again.
-- Type arp_h9_central_status in the server's console. It says "arp_h9_central 0: off, local database".
+1. Open ts\\addons\\amxmodx\\configs\\arp\\arp.cfg in a text editor.
+2. Change the line  arp_h9_central "1"  to  arp_h9_central "0"  and save the file.
+3. Change the map, or start the server again.
+4. Type arp_h9_central_status in the server's console. It says "arp_h9_central 0: off, local database".
+
 Typing arp_h9_central 0 in the console does not do it. The map that runs stays on the central database, so that nobody loses what they have earned since the last save, and the console says what to do. At the next map the server reads arp.cfg again. A mapconfig does not do it either.
 
 What is different then:
@@ -212,17 +218,17 @@ Which switch do you want? All of them are lines in arp.cfg, and count after a ma
   original Apollo RP, none of H9's additions  arp_h9 "0"   (central is off as well)
 ```
 
-Patrols that stop and search people have theirs in configs\tsrp_roambots.cfg: tsrp_roambots_halt 0 and tsrp_roambots_seize 0.
+Patrols that stop and search people have theirs in configs\\tsrp_roambots.cfg: tsrp_roambots_halt 0 and tsrp_roambots_seize 0.
 
 arp_h9_state, in the server's console, lists which of H9's switches are on.
 
-A server that shall not be linked to havoc9.org: put a ; before h9_presence.amxx in ts\addons\amxmodx\configs\plugins.ini and change the map. It then sends no reports, nobody's account is proven there, it is not shown as authenticated, and it never uses the central database. arp_h9_central 0 alone leaves all of that as it is.
+A server that shall not be linked to havoc9.org: put a ; before h9_presence.amxx in ts\\addons\\amxmodx\\configs\\plugins.ini and change the map. It then sends no reports, nobody's account is proven there, it is not shown as authenticated, and it never uses the central database. arp_h9_central 0 alone leaves all of that as it is.
 
 To keep one server out from the other side, a site admin blocks it (central_debug, Servers). To keep a map out, take it off the central list. There is no switch that turns the central database off for every server at once.
 
 ## Permanent death
 
-Off unless you turn it on: tools\central_debug, The dead. It is one switch for every central server, and each hears of it within a minute (the cvar arp_h9_central_ck shows it there, and setting that cvar changes nothing). While it is on, a character that dies for any reason, on any map, is deleted, and its player is at the character screen.
+Off unless you turn it on: tools\\central_debug, The dead. It is one switch for every central server, and each hears of it within a minute (the cvar arp_h9_central_ck shows it there, and setting that cvar changes nothing). While it is on, a character that dies for any reason, on any map, is deleted, and its player is at the character screen.
 
 ```text
   What it carried   drops into the body as at any death: items, cash, the ship's deed. On
@@ -292,7 +298,7 @@ On a central server, local ARP admins have no ARP admin rights. The rights come 
 
 A site admin gives and takes the rights in central_debug (Central admins) or on havoc9.org's admin page. A change counts in the game within a minute. Site admins have every right.
 
-central_debug changes players' factions and ships too (the pages Factions and Ships). It also finds faults in the whole database and repairs them (Check and repair), shows who gained the most money and items, puts a character back to how it was before a line of the log, brings a deleted one back, and shows every table. tools\central_debug\README.txt has all of it.
+central_debug changes players' factions and ships too (the pages Factions and Ships). It also finds faults in the whole database and repairs them (Check and repair), shows who gained the most money and items, puts a character back to how it was before a line of the log, brings a deleted one back, and shows every table. tools\\central_debug\\README.txt has all of it.
 
 ```text
   arp_central_model <name or #userid> <model>    put a model on a player, with or
@@ -301,7 +307,7 @@ central_debug changes players' factions and ships too (the pages Factions and Sh
   arp_opendoor                                   open the door you look at, locked or not, or shut it
 ```
 
-The model is a folder of models\player on that server. It goes over the player's uniform and faction model, and stays with the character until it is taken back. Each use is written to the server's AMX log with both accounts.
+The model is a folder of models\\player on that server. It goes over the player's uniform and faction model, and stays with the character until it is taken back. Each use is written to the server's AMX log with both accounts.
 
 ```text
   arp_central_skill <name or #userid> <skill or all> <0-100>
@@ -325,6 +331,7 @@ On adventure maps only. The skills are sidearms, primaries, specials, heavy, ene
 - Central characters, ships and factions are loaded only on the maps of the central list.
 - A site admin can block a server (central_debug, Servers).
 - Every claim, save, move, death and admin edit is logged for 90 days.
+
 What it cannot see: the gear inside the adventure part. That part is the adventure plugin's own character file (at most 16,384 characters, a setting). The database checks its length and the level and gold the server names with it, not each item in it. The game server reads it as a stranger's file and trusts no number in it.
 
 ## 6. When a character is saved

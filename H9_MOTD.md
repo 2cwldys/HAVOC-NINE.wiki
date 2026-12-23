@@ -1,4 +1,4 @@
-=============================================================================== H9 SPLASH MOTD -- A SERVER'S PICTURE OR WEB PAGE IN PLACE OF TS'S TEXT MOTD ===============================================================================
+# H9 SPLASH MOTD -- A SERVER'S PICTURE OR WEB PAGE IN PLACE OF TS'S TEXT MOTD
 
 For server hosts, for players, and for whoever works on H9XASH, the web client or the plugin. The host's hands-on guide (where the files go, a web server example, troubleshooting) is [docs\\HTTP_SERVER_MOTD.txt](HTTP_SERVER_MOTD).
 
@@ -6,11 +6,12 @@ The short version
 
 - TS shows a text MOTD (motd.txt) to every player who joins. A host can show a picture or a web page instead, the way Source servers do.
 - The plugin's own default is off (h9_motd "text" leaves TS's text MOTD alone), but the SHIPPED h9_motd.cfg turns it on: "page", pointed at https://havoc9.org/landing/, the welcome splash. A host who wants the plain text MOTD sets h9_motd "text" back, in that cfg or in amxx.cfg.
-- Hosts: h9_motd image or page, and h9_motd_url "https://...", in addons\amxmodx\configs\h9_motd.cfg, or for one map in that map's mapconfigs\&lt;map&gt;.cfg. Once a connection or at every map: h9_motd_show.
+- Hosts: h9_motd image or page, and h9_motd_url "https://...", in addons\\amxmodx\\configs\\h9_motd.cfg, or for one map in that map's mapconfigs\\&lt;map&gt;.cfg. Once a connection or at every map: h9_motd_show.
 - H9XASH shows a web page inside the game, live (Microsoft Edge WebView2, part of Windows 10 and 11). When it cannot, it shows the page's picture or the text MOTD with an OPEN PAGE button.
 - Players: cl_h9_motd 0 in the console (kept in config.cfg) brings the text MOTD back on every server. ESC or CLOSE close the splash.
 - https only. Pictures up to 2 MB and 2048 x 2048 pixels. The host the picture or page comes from is always on screen. Nothing opens the system browser but a click, after the whole address has been shown.
 - A client that cannot show it (stock TS on Steam, an older H9XASH) shows the text MOTD, as it always has.
+
 CONTENTS
 
 ```text
@@ -27,10 +28,15 @@ CONTENTS
    11. Building it
 ```
 
-- WHAT PLAYERS SEE
-------------------- On joining, instead of TS's text window: a panel over the game with the server's name, a line saying where its content comes from ("Picture from example.com", "Web page at example.com"), the picture or the page, and a CLOSE (ESC) button. A web page is live: it scrolls, its links and buttons work.
+## 1. WHAT PLAYERS SEE
 
 ```text
+   On joining, instead of TS's text window: a panel over the game with the
+   server's name, a line saying where its content comes from ("Picture from
+   example.com", "Web page at example.com"), the picture or the page, and a
+   CLOSE (ESC) button. A web page is live: it scrolls, its links and buttons
+   work.
+
    When a page cannot be shown inside the game, the panel says so in one
    line ("This page could not be shown here."), shows the page's picture or
    the server's text MOTD, and an OPEN PAGE button that shows the page's
@@ -44,10 +50,15 @@ CONTENTS
    the player gets the text MOTD instead, as on a server without a splash.
 ```
 
-- SETTING IT UP
----------------- The plugin is h9_motd.amxx (source h9_motd.sma). build.bat builds and registers it; the H9XASH presets list it after h9_presence.amxx. With its own defaults it does nothing -- but the h9_motd.cfg that ships with the package sets "page" and the landing URL, so an unmodified install shows the welcome splash rather than the text MOTD.
+## 2. SETTING IT UP
 
 ```text
+   The plugin is h9_motd.amxx (source h9_motd.sma). build.bat builds and
+   registers it; the H9XASH presets list it after h9_presence.amxx. With its
+   own defaults it does nothing -- but the h9_motd.cfg that ships with the
+   package sets "page" and the landing URL, so an unmodified install shows the
+   welcome splash rather than the text MOTD.
+
      cvar           default    what it does
      h9_motd        "text"     text: TS's own text MOTD (the splash is off)
                                image: a picture, h9_motd_url
@@ -94,8 +105,7 @@ CONTENTS
    log when it refuses one; the players then get the text MOTD.
 ```
 
-- THE PLAYER'S SWITCHES: CL_H9_MOTD, CL_H9_MOTD_WINE
-----------------------------------------------------
+## 3. THE PLAYER'S SWITCHES: CL_H9_MOTD, CL_H9_MOTD_WINE
 
 ```text
      cl_h9_motd 1        the splash, when a server has one (default)
@@ -122,10 +132,12 @@ CONTENTS
    one has been seen.
 ```
 
-- IN H9XASH
------------- H9XASH's engine shows the splash itself (engine-h9-motd.patch), whatever client DLL is loaded.
+## 4. IN H9XASH
 
 ```text
+   H9XASH's engine shows the splash itself (engine-h9-motd.patch), whatever
+   client DLL is loaded.
+
    A picture
      * PNG (best), TGA or BMP. Not JPEG, GIF or WebP: H9XASH's image
        loader has none of them, and the text MOTD is shown instead.
@@ -199,10 +211,12 @@ CONTENTS
    example a picture that could not be fetched or is too large.
 ```
 
-- LINUX (WINE AND PROTON)
--------------------------- H9XASH is a Windows program; on Linux it runs under Wine or Proton. Pictures and the text MOTD work there as on Windows.
+## 5. LINUX (WINE AND PROTON)
 
 ```text
+   H9XASH is a Windows program; on Linux it runs under Wine or Proton.
+   Pictures and the text MOTD work there as on Windows.
+
    Web pages are NOT embedded by default under Wine: the panel shows the
    page's picture or the text MOTD and OPEN PAGE, and OPEN IN BROWSER hands
    the address to the Linux browser (Wine's winebrowser). The reason, in one
@@ -240,10 +254,12 @@ CONTENTS
    H9XASH never ships one, and the client ZIPs leave the folder out.
 ```
 
-- IN THE WEB CLIENT
--------------------- The page (havoc9.org\webclient\client.js) shows the splash over the game, when the engine hands it over.
+## 6. IN THE WEB CLIENT
 
 ```text
+   The page (havoc9.org\webclient\client.js) shows the splash over the game,
+   when the engine hands it over.
+
    A picture
      Any picture the browser shows (PNG, JPEG, GIF, WebP), up to 2048 x
      2048 pixels, fetched with no referrer and shown once it has loaded,
@@ -276,16 +292,16 @@ CONTENTS
    gives the game the mouse again.
 ```
 
-- STOCK AND OLDER CLIENTS
---------------------------
+## 7. STOCK AND OLDER CLIENTS
 
 - The plugin sends the splash only to clients that send the h9_clientid userinfo key: H9XASH and the web client. Stock TS on Steam never gets it and shows the text MOTD.
 - An H9XASH without engine-h9-motd.patch gets the message, has nothing to handle it with, skips it, and shows the text MOTD.
 - On a GoldSrc (Steam) server the plugin works the same: Steam players keep the text MOTD.
-- SECURITY
------------ What a malicious host cannot do, by design:
+
+## 8. SECURITY
 
 ```text
+   What a malicious host cannot do, by design:
      * Use anything but https. Plain http, file:, javascript: and the like
        are refused by the plugin, the engine, the embedded view and the
        web page alike.
@@ -341,10 +357,17 @@ CONTENTS
    private-network rules apply there.
 ```
 
-- HOW IT WORKS
---------------- The message. TS sends its text MOTD from InitHUD, on the player's first PreThink of each map. h9_motd.sma sends the H9Motd user message from a hook that runs just before that PreThink, so it arrives first. (A user message sent earlier, from client_putinserver, is dropped by the engine: the player is not in the game yet.) H9Motd comes in parts, like TS's MOTD: a byte, 1 on the last part, then up to 150 characters. The parts make one info string:
+## 9. HOW IT WORKS
 
 ```text
+   The message. TS sends its text MOTD from InitHUD, on the player's first
+   PreThink of each map. h9_motd.sma sends the H9Motd user message from a
+   hook that runs just before that PreThink, so it arrives first. (A user
+   message sent earlier, from client_putinserver, is dropped by the engine:
+   the player is not in the game yet.) H9Motd comes in parts, like TS's
+   MOTD: a byte, 1 on the last part, then up to 150 characters. The parts
+   make one info string:
+
      \v\1\type\image\show\connect\image\<address>\page\<address>\title\<name>
 
    with \asked\1 at the end when the player typed motd. type is image or
@@ -373,8 +396,7 @@ CONTENTS
    page without Module.motd, and the text MOTD is shown.
 ```
 
-- THE FILES
--------------
+## 10. THE FILES
 
 ```text
    TSM\h9_motd.sma                     the plugin
@@ -395,10 +417,20 @@ CONTENTS
    docs\HTTP_SERVER_MOTD.txt           the host's guide
 ```
 
-- BUILDING IT
---------------- One heavy build at a time on this PC.
+## 11. BUILDING IT
 
-- The plugin: build.bat (h9_motd is in its list), or build.bat h9_motd alone. Restart the server so the cvars register.
-- H9XASH: xash3d-h9-patches\xash.bat engine replays the whole patch chain (engine-h9-motd.patch last), builds xash.dll, then builds h9webview.dll (webview\build_webview.bat, into stage\webview) and copies it, its .patch and the SDK's licence into H9XASH; then export.bat. ENGINE.txt lists engine-h9-motd.patch and h9webview.dll.
-- The web client: copy the tree into webclient-build again (DEPLOY.txt 3B), so cl_motd.c and cl_motd.h are there, then waf build; package (3D); deploy the engine, client.js and index.html. The browser build has no h9webview.dll; its page shows the splash.
-Nothing in reTS changes: the client DLL never sees the splash.
+```text
+   One heavy build at a time on this PC.
+   1. The plugin: build.bat (h9_motd is in its list), or build.bat h9_motd
+      alone. Restart the server so the cvars register.
+   2. H9XASH: xash3d-h9-patches\xash.bat engine replays the whole patch
+      chain (engine-h9-motd.patch last), builds xash.dll, then builds
+      h9webview.dll (webview\build_webview.bat, into stage\webview) and
+      copies it, its .patch and the SDK's licence into H9XASH; then
+      export.bat. ENGINE.txt lists engine-h9-motd.patch and h9webview.dll.
+   3. The web client: copy the tree into webclient-build again (DEPLOY.txt
+      3B), so cl_motd.c and cl_motd.h are there, then waf build; package
+      (3D); deploy the engine, client.js and index.html. The browser build
+      has no h9webview.dll; its page shows the splash.
+   Nothing in reTS changes: the client DLL never sees the splash.
+```

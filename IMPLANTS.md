@@ -23,7 +23,7 @@ Some implants are active. They have a key, and each use adds neural load. Others
 
 ## 2. WHERE TO GET THEM
 
-Finding them. Implants are loot, rolled like other gear. About one rolled drop in seven is an implant. On an adventure the rolled drops are a strike boss's and the strike's end chest's. Off adventures, a killed monster's rare drop is one too. The test chest (scripts\chests\h9_testchest.script) gives one now and then.
+Finding them. Implants are loot, rolled like other gear. About one rolled drop in seven is an implant. On an adventure the rolled drops are a strike boss's and the strike's end chest's. Off adventures, a killed monster's rare drop is one too. The test chest (scripts\\chests\\h9_testchest.script) gives one now and then.
 
 Installing them takes a doctor. Nothing can be installed or removed out in the field, away from one.
 
@@ -174,4 +174,4 @@ If you want the screen effects fainter, set cl_h9_implantfx between 0 and 1 (0 i
 
 A game must say \_msimp 1 (H9's client does) to be sent the implant meters and window. Older clients are sent nothing, so none of this drops them from the server.
 
-Every command and cvar is in [docs\\COMMANDS.txt](COMMANDS). The design and the numbers' source are msscript\design\implants.md and msscript\src\character\implants.cpp (capacity, cost, load, overload), and msscript\scripts\items\implant_*.script (each implant).
+Every command and cvar is in [docs\\COMMANDS.txt](COMMANDS). The design and the numbers' source are msscript\\design\\implants.md and msscript\\src\\character\\implants.cpp (capacity, cost, load, overload), and msscript\\scripts\\items\\implant_*.script (each implant).

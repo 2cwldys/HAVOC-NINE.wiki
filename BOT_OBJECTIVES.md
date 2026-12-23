@@ -1,6 +1,6 @@
 # BOT OBJECTIVES -- how the bots play Assault, the Uplink, Capture the Flag and Strategy, and TS's own capture game, and what the plugins publish for them
 
-rcbot\_mm.dll (rcbot-patch, CHANGE 11) plays the objectives of a mode while the mode's plugin runs, the round is live and tsm\_bot\_objectives is 1. It reads what ts\_assault, ts\_uplink and ts\_ctf write on their own entities: no message, no cvar per value, no extra entity. This file is the contract. include\tsm\_botobj.inc holds the helpers the three plugins share. TS's own capture game (the briefcase, on the ctb\_ and ctf\_ maps) has no plugin: rcbot reads what the game gives out itself (section 5).
+rcbot\_mm.dll (rcbot-patch, CHANGE 11) plays the objectives of a mode while the mode's plugin runs, the round is live and tsm\_bot\_objectives is 1. It reads what ts\_assault, ts\_uplink and ts\_ctf write on their own entities: no message, no cvar per value, no extra entity. This file is the contract. include\\tsm\_botobj.inc holds the helpers the three plugins share. TS's own capture game (the briefcase, on the ctb\_ and ctf\_ maps) has no plugin: rcbot reads what the game gives out itself (section 5).
 
 ## 1. THE SWITCH
 
@@ -181,7 +181,7 @@ Sides are 1 and 2 (pev-&gt;team of a player is his side); 0 is nobody. A float o
 
 ## 3. WHAT RCBOT DOES WITH THEM
 
-Once a second rcbot reads the entities above and gives each bot a post (bot_objective.h; unit tests in rcbot-patch\test). A quarter of each side, and any bot without a post, fights and roams as it always did. Bots that follow an Officer, the citizens of a roleplay map and a bot held by the plugin play no objective.
+Once a second rcbot reads the entities above and gives each bot a post (bot_objective.h; unit tests in rcbot-patch\\test). A quarter of each side, and any bot without a post, fights and roams as it always did. Bots that follow an Officer, the citizens of a roleplay map and a bot held by the plugin play no objective.
 
 ```text
   Assault   Two bots for a neutral point and three for the other side's (one more while an enemy stands in it); the bots
@@ -278,7 +278,7 @@ TS plays a capture game of its own, the briefcase ([docs\\CAPTURE_THE_FLAG.txt](
 
 ## 6. WAYPOINTS
 
-rcbot walks only along a map's waypoints: rcbot\waypoints\ts\&lt;map&gt;.rcw. The visibility table beside it, rcbot\visibility\ts\&lt;map&gt;.rcv2, is worked out by rcbot itself the first time the map loads, and again whenever the waypoint count changes (a table of another size is ignored). A post where no waypoint stands is played badly or not at all. What objective play (CHANGE 11, bot.cpp ObjAddRing, ObjAddUplink, ObjAddFlag) asks of them:
+rcbot walks only along a map's waypoints: rcbot\\waypoints\\ts\\&lt;map&gt;.rcw. The visibility table beside it, rcbot\\visibility\\ts\\&lt;map&gt;.rcv2, is worked out by rcbot itself the first time the map loads, and again whenever the waypoint count changes (a table of another size is ignored). A post where no waypoint stands is played badly or not at all. What objective play (CHANGE 11, bot.cpp ObjAddRing, ObjAddUplink, ObjAddFlag) asks of them:
 
 ```text
   ring        An Assault point or an Uplink zone: goal waypoints within 0.6 of its radius across the floor and within
@@ -294,7 +294,7 @@ rcbot walks only along a map's waypoints: rcbot\waypoints\ts\&lt;map&gt;.rcw. Th
   all         They must be on the bots' graph both ways: reached along the paths from the base spawns, and back.
 ```
 
-HOW COVERAGE IS CHECKED. tools\waypoints\coverage.mjs measures each objective map as rcbot meets it. The objectives come from what the plugins read (configs\tsm_assault_&lt;map&gt;.cfg, tsm_uplink_&lt;map&gt;.cfg, tsm_ctf_&lt;map&gt;.cfg, then the map's own tsm_as_N, tsm_cap_N, tsm_uplink and tsm_flag_N entities), the waypoints from H9XASH\rcbot\waypoints\ts (or --rcw-dir):
+HOW COVERAGE IS CHECKED. tools\\waypoints\\coverage.mjs measures each objective map as rcbot meets it. The objectives come from what the plugins read (configs\\tsm_assault_&lt;map&gt;.cfg, tsm_uplink_&lt;map&gt;.cfg, tsm_ctf_&lt;map&gt;.cfg, then the map's own tsm_as_N, tsm_cap_N, tsm_uplink and tsm_flag_N entities), the waypoints from H9XASH\\rcbot\\waypoints\\ts (or --rcw-dir):
 
 ```text
     node tools\waypoints\coverage.mjs [map ...]     one row an objective: waypoints inside, nearest one, reach, status
@@ -304,7 +304,7 @@ HOW COVERAGE IS CHECKED. tools\waypoints\coverage.mjs measures each objective ma
   UNREACHED not reached from a base, or no way back    FAR    an item with no waypoint near it or in sight
 ```
 
-HOW A MAP MAKER ADDS THEM. The map needs a .rcw first (SMAK's walker, export-map\waypoints.mjs); these tools add to one that exists.
+HOW A MAP MAKER ADDS THEM. The map needs a .rcw first (SMAK's walker, export-map\\waypoints.mjs); these tools add to one that exists.
 
 ```text
   1. node tools\waypoints\coverage.mjs <map>                        what is short

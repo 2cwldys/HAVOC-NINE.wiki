@@ -1,12 +1,13 @@
 # THE PATCH NOTES ON THE DOWNLOADS PAGE
 
-havoc9.org/downloads/ carries the patch notes: one entry a release, newest at the top, the first one open and the rest folded away. They are kept in the database and edited on the site, not in a file in this repository, so a correction needs no release. tools/release-notes.mjs writes the whole page out of the commits, so nobody has to remember what went into a build.
+havoc9.org/downloads/ lists the newest five releases, one line each; a click opens that release's notes on a page of their own, havoc9.org/patchnotes/#1.75. They are kept in the database and edited on the site, not in a file in this repository, so a correction needs no release. tools/release-notes.mjs writes the whole page out of the commits, so nobody has to remember what went into a build.
 
 ## 1. WHERE THEY LIVE
 
 ```text
   the page        havoc9.org/downloads/, under INSTALLATION
-  the editor      the admin panel's PATCH NOTES tab, or EDIT NOTES on the page itself
+  the notes       havoc9.org/patchnotes/#<version>; #all lists every release
+  the editor      the admin panel's PATCH NOTES tab, or EDIT NOTES on the downloads page
   who edits       admins, and whom "patchNotesEditors" names: moderators and developers
                   (docs\H9WEB_ADMIN.txt, section 12)
   the store       one row in forum_patchnotes (forum migration 12), the page as JSON;
@@ -90,14 +91,18 @@ Before a ship: run it, read the lines, commit both files, then ship.
 The switch: admin panel, PATCH NOTES, "Automatic patch notes", for admins. It is OFF at first.
 
 ```text
-  ON    once the site hands a version out (site\downloads\.build), its notes go on the downloads page by
-        themselves, and a later delivery of the same version brings them up to date. The Discord bot's
-        post for the release gets "Read the patch notes", a link to downloads/#notes-1.75. If the site
+  ON    once the site hands a version out (site\downloads\.build), its notes go on the site by
+        themselves (a line on the downloads page, the notes on a page of their own), and a later delivery of the same version brings them up to date. The Discord bot's
+        post for the release gets "Read the patch notes", a link to patchnotes/#1.75. If the site
         does not answer yet, the bot asks again for about two and a half minutes, then posts without it.
   OFF   nothing goes on the page by itself, and the Discord post has no link.
 ```
 
 An entry somebody wrote, changed or removed on the site is never touched again.
+
+The downloads page lists the newest five releases; patchnotes/#all lists all of them, and so does the editor. The page holds 100 releases and 400000 characters together: past that, new notes are refused until older ones are shortened or removed.
+
+The post again, by hand, on the host: announce-release.cmd --dry-run in the server list's folder shows it, --force sends it once more. That pings the role again.
 
 ## 5. WHAT RELEASE-NOTES.MJS DOES NOT DO
 

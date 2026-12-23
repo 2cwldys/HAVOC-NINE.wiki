@@ -2203,6 +2203,21 @@ h9_p2p_unban [account|*]
      browser player's ban (amx_ban, amx_banip) holds for the account.
 ```
 
+cl_h9_webback
+
+```text
+     The browser game only, for its player: back into the friend's game whose
+     connection was lost or that you left, within 5 minutes and as long as the
+     host keeps it open. A server cannot send it.
+```
+
+h9_web_friend
+
+```text
+     The browser game only, sent by its page and not meant to be typed: the page
+     has asked for a friend's game, and the game now waits for the answer.
+```
+
 h9_p2p_revoke &lt;invite&gt;
 
 ```text
@@ -4672,6 +4687,10 @@ ITS SIEGE ALARM. ARP_SiegeAlarm ([docs\\APOLLO_RP.txt](APOLLO_RP), section 10) p
        none; bots do not choke. Random travel (the gate's and the ship's Join random) never goes to a vacuum map. 0: stock ARP. Read live. docs\ARP_UNIFORMS.txt, 12.
    arp_h9_spacesuit_price  (cvar, plugin default 25000; configs\arp\arp.cfg ships 25000)
        The Dock Master's price of a space suit. Read live.
+   arp_h9_softsuit_price  (cvar, plugin default 10000; configs\arp\arp.cfg ships 10000)
+       The Dock Master's price of a softsuit, the cheaper space suit.
+   arp_h9_softsuit_store, arp_h9_softsuit_use  (cvars, plugin defaults 50 and 2.0; configs\arp\arp.cfg ships the same)
+       A softsuit's air store as a percent of the Space Suit's (1 to 100), and how fast it uses air against the Space Suit (0.1 to 10).
    arp_h9_vacuum_damage, arp_h9_vacuum_every  (cvars, plugin defaults 5 and 2; configs\arp\arp.cfg ships 5 and 2)
        The vacuum: the damage of each breath a player without air does not get, and the seconds between them (at least 1). 5 every 2 s kills from 100 health
        in 40 seconds. The game's own damage from within, as drowning: no armour or shielding stops it. Read live.

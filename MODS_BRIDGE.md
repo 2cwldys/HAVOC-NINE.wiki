@@ -87,7 +87,9 @@ GET /api/mods/updates?ids=17,23         { "17": 43 }, the newest release number;
 POST /api/mods/package/<id>/<version>   {}, as the linked account, JSON, at most 4 MB:
     { store: "https://...", author: "<signed text, 5.>", manifest: "<the exact text of manifest.json>",
       signature: "<the exact text of its .sig file>", title: "<the name in the list>",
-      preview: "<base64 of a PNG, at most 400 x 400>" }        title and preview are to show only, not signed
+      by: "<its author on havoc9.org>", madeFor: "1.75" or null, worksTo: "1.80" or null,
+      preview: "<base64 of a PNG, at most 400 x 400>" }        title, by, madeFor, worksTo and
+                                                                preview are to show only, not signed
     401 not_linked, 403 terms (not agreed to yet), 404: nothing is installed, the player is told why.
     Asked only when the player has pressed Install or Update, or for a mod that updates by itself.
 POST /api/mods/installed                { id: 17, version: 42, update: false }, as the linked account, once everything
@@ -100,7 +102,7 @@ The two GET need no link and send none: they also run for a player who has unlin
 
 Before it asks the player, the game checks, in this order:
 
-1. the AUTHOR text's signature, and that it names this mod;
+1. that there is an AUTHOR text and it names this mod. It comes from https://havoc9.org, the address fixed in the game, with the certificate checked; that makes it an approval (5.);
 2. DeltaPatcher's signature of the manifest (signing.check_sig), by the key the AUTHOR text names;
 3. that the manifest's "name" is the one the AUTHOR text names, so an author's one mod is never given out as another;
 4. that its "published" is not older than that of the newest release this game has accepted for the mod, unless the player goes back himself (the question says OLDER);
@@ -119,7 +121,7 @@ Ed25519. UTF-8 without a byte order mark, LF line ends. Each text ends with
 and the signature covers every byte from its first letter up to the "s" of that line, so with the LF before it. keyid is the first 16 hex digits of the SHA-256 of the 32 bytes of the public key. The first line names the kind: one kind never passes for another. A line that the game does not know makes the whole text invalid.
 
 ```text
-H9MODS-AUTHOR 1                        the approval key (docs\MODS_SITE.txt, 3.)
+H9MODS-AUTHOR 1                        the site's stamp, made when an admin approves
 ```
 
 mod 17 serial 1 name Two valleys
@@ -143,12 +145,12 @@ What the author does with DeltaPatcher, each time a normal release:
 
 So a release is told apart by its manifest's SHA-256 and put in order by the signed "published", never by the version text. An old signed manifest played back by somebody else has an old "published" and is refused (check 4).
 
-What the site can do by itself: hide a mod, leave a new release out, count, and take a mod down (the list key). What it cannot: add a mod, change a file of one, or give one mod's files out as another's.
+What the site cannot do: change a file of a mod, or give one mod's files out as another's. For that it would need the author's key.
 
 /api/mods/removed answers with two texts and one empty line between them:
 
 ```text
-H9MODS-LISTKEY 1                       signed by the approval key
+H9MODS-LISTKEY 1                       the site's stamp again
 ```
 
 serial 1 issued &lt;unix time&gt; key &lt;keyid&gt; &lt;base64 of the 32 bytes of the public key&gt; sig ...
@@ -159,7 +161,7 @@ H9MODS-REMOVED 1                       signed by the list key, which is on the s
 
 serial 12 issued &lt;unix time&gt; gone 17 &lt;unix time&gt; &lt;why, to the end of the line&gt; sig ...
 
-The game has one key built in: the approval key's public half. It is good for AUTHOR and LISTKEY and nothing else. The list key comes with the list and is good for REMOVED and nothing else, so whoever steals it can remove mods and can never add or change one. It is replaced by a LISTKEY with a higher serial; the game needs no new version for that. The game remembers the highest serial of LISTKEY and of REMOVED it has accepted, each for itself, and refuses a lower one. A new list key does not restart the serial of REMOVED. "why" is at most 120 characters of plain ASCII without " % ; ^ \\ $ and control characters. "name" is at most 60 of the same. A list without a "gone" line is valid; it is signed too. No key is ever in git. Tests make their own. While the approval key is not built in yet, the game accepts no text at all.
+The game has no key of HAVOC 9 built in and does not judge whose stamp is on AUTHOR and LISTKEY: it takes havoc9.org's word over https. The list key comes with the list and is good for REMOVED and nothing else. The site makes its stamps itself; a new LISTKEY has a higher serial (the time it was made). The game remembers the highest serial of LISTKEY and of REMOVED it has accepted, each for itself, and refuses a lower one. A new list key does not restart the serial of REMOVED. "why" is at most 120 characters of plain ASCII without " % ; ^ \\ $ and control characters. "name" is at most 60 of the same. A list without a "gone" line is valid; it is signed too. No key is ever in git. Tests make their own.
 
 ## 6. Taking away
 
@@ -175,7 +177,7 @@ H9XASH\\ts_mods\\
     mods.lst                 one line per mod, the first wins: "on 17", "off local/my pack"
     17\record.txt            id, name, maker, where from, the release in use, the one before it, and
                              whether it updates by itself (written by the game and its updater only)
-    17\42.txt                of release 42: its version text, "published", the manifest's SHA-256
+    17\42.txt                of release 42: its version text, "published", the manifest's SHA-256, "game" (which HAVOC 9 it is for)
     17\preview.png
     17\42\maps\...           the files of release 42, laid out as in ts\
     17\42\.deltapatcher\     DeltaPatcher's own notes on that folder; the game passes over it
@@ -203,4 +205,4 @@ Updates: each mod is set to "ask" (from the start) or "by itself" by the player,
 
 ## 8. State of the work
 
-2026-12-22. Built on the game's side (branch browse-content) and tested without a start of the game: the folders, Installed, the one removal routine, clear_mods, terms_seen.ini, the window for Browse with the ticket, all messages of 2., fetching and checking (4., 5.: H9XASH-Updater --mods, tools/updater/h9mods.py, on DeltaPatcher's client), the list of mods taken down (6.) and updates by themselves. The approval key's public half is not in the game yet (h9mods.py, APPROVAL_KEY): until then every mod and every list is refused. Not built: going back further than one release from the game's own window (/api/mods/releases); the site's page can do it with "update" and an older number. /api/mods/ticket answering 404 or 503 is "The list is not open yet" in the game. The updater is started only when the list of 6. names a mod that is installed, so most games read it and do nothing. On the disk there is also ts_mods\\.job\\ (what the engine and the updater tell each other, and a download that is not whole yet) and ts_mods\\known.txt (the highest serials and "published" that were accepted). Hosts: at the default port, no redirects.
+2026-12-22. Built on the game's side (branch browse-content) and tested without a start of the game: the folders, Installed, the one removal routine, clear_mods, terms_seen.ini, the window for Browse with the ticket, all messages of 2., fetching and checking (4., 5.: H9XASH-Updater --mods, tools/updater/h9mods.py, on DeltaPatcher's client), the list of mods taken down (6.) and updates by themselves. Not built: going back further than one release from the game's own window (/api/mods/releases); the site's page can do it with "update" and an older number. /api/mods/ticket answering 404 or 503 is "The list is not open yet" in the game. The updater is started only when the list of 6. names a mod that is installed, so most games read it and do nothing. On the disk there is also ts_mods\\.job\\ (what the engine and the updater tell each other, and a download that is not whole yet) and ts_mods\\known.txt (the highest serials and "published" that were accepted). Hosts: at the default port, no redirects.

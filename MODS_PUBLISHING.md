@@ -309,38 +309,97 @@ Every player downloads from you, so look at your host's limits for traffic and f
        Description                           shown on the mod's page
        Who made what                         everybody whose work is in it
        Your own page for it                  if you have one
-       Made for version, Works up to         the game version, for example 1.75
+       Made for version, Works up to         which HAVOC 9 (H9XASH) it is for, for example 1.75; see 6f
        Pictures                              one to five, JPG or PNG. The first is shown in the list
        What is new                           taken over from DeltaPatcher; change it if you like
 ```
 
 5. Tick "Everything in it belongs to me and is mine to share", and press "Send in".
 
-A person looks at your FIRST release and at your key. Until then it waits under "My mods". After that it is in the list, on the site and in the game.
+An admin looks at your FIRST release and approves it. Until then it waits under "My mods". After that it is in the list, on the site and in the game.
 
-## 6. Release an update
+## 6. Updates, shadow patches and going back
 
-1. Change the files in C:\\Mods\\night-market.
-2. Release again, with the SAME name and the same key, and a new version:
+No admin has to approve these again: a mod that is approved is approved. All three go the same way:
+
+1. Change the files in C:\\Mods\\night-market, the folder with your assets. Never change anything in the release folder or on the VPS by hand.
+2. Release again in DeltaPatcher (6a, 6b or 6c), with the SAME name and the SAME signing key.
+3. Get it onto your VPS or web space. With "Your server (SSH)" (4b) DeltaPatcher has done that already. Otherwise upload to the same folder: the new files in blobs and sigs first, manifest.json last. Files that are there already need not go again.
+4. On havoc9.org: Mods, My mods, your mod, "New release". Press "Look at it", check "Made for HAVOC 9 version" (6f), then "Send it out". It is live at once.
+
+UNTIL YOU PRESS "Send it out", PLAYERS GET THE OLD RELEASE. Press it after every upload: DeltaPatcher keeps the files of the newest release and of the one before it on your VPS, and removes older ones. After two uploads without "Send it out", players may not be able to download the mod.
+
+## 6a. An update: a new version number
+
+For anything players should notice: a new map, new models, changed rules.
 
 ```text
-       App                 change Version to 1.1, write what is new, press Release
-       Command line        the same line as before, with --version 1.1 and --notes "Longer rounds."
+  App                change Version from 1.0 to 1.1, write "What is new, for players", press Release
+  Command line       deltapatcher release night-market --version 1.1 --notes "A second map." and the rest of the line from 4b
 ```
 
-3. With DeltaPatcher sending to your VPS (4b) it is there now. Otherwise upload to the same folder: the new files in blobs and sigs first, manifest.json last. Files that are there already need not go again.
-4. On havoc9.org: My mods, the mod, "New release". Press "Look at it", then "Send it out".
+## 6b. A shadow patch: the same version number
 
-It goes out without waiting for a person, once the automatic checks pass. Players download only the files that changed.
+For a quiet repair: a hole in a map, a missing texture, a wrong sound.
 
 ```text
-  A small repair     the same, with the version left as it was.
-  Going back         release the older folder again.
-  Moving             put the release at the new address first, then change the address under Edit.
-  A second mod       a folder, a Name and an address of its own. In the app, make a project for it: "New project..." in the list of projects.
+  App                leave Version at 1.1, press Release
+  Command line       the same line as before, with the same --version 1.1
+```
+
+On havoc9.org leave "What is new" empty if you like. Players' games still see that there is something new and fetch it; only the version number they read stays the same.
+
+## 6c. Going back to an older release
+
+Put the older files back into C:\\Mods\\night-market (so keep a copy of the folder for each version) and release it again, with the old version number or a new one. For DeltaPatcher and the game it is the newest release, with the older files in it.
+
+## 6d. What players see
+
+- Their game looks for new releases in the main menu, about once an hour, and never during a game.
+- The mod's page and the game list every file with its size: green is new in this release, orange has changed, red is gone. Players see it before they update.
+- Under Browse Content, Installed, each player chooses "ask first" (as it is from the start) or "automatic".
+- Only files that changed are downloaded. A changed map comes whole; the models and sounds that stayed the same are not fetched again.
+- The new release counts from the next start of the game. The one before it stays on their PC: "version before" goes back to it.
+- A release that turns out bad can be blocked by an admin. Players then get the one before it.
+
+## 6e. When a person has to look again
+
+Only when the signing key or the Name in DeltaPatcher is another one than before. Players keep the release they have until an admin approves.
+
+```text
+  Moving             put the release at the new address first, then change the address under Edit
+  A second mod       a folder, a Name and an address of its own. In the app, make a project for it: "New project..." in the list of projects
 ```
 
 Leave the files on your web space as long as the mod is in the list.
+
+## 6f. Your version and the game's version
+
+Your mod has two versions, and players see both:
+
+```text
+  Version            your own number, 1.0, 1.1, 2.0. You set it in DeltaPatcher when you release (6a)
+  Made for           the version of HAVOC 9 (H9XASH) you made it with, such as 1.75
+  Works up to        the newest HAVOC 9 you tried it with, if that is another one. Leave it empty otherwise
+```
+
+Where you set "Made for" and "Works up to":
+
+```text
+  A new mod          in the form "Add a mod". The game's version of today is filled in already
+  A new release      in the form "New release", under Mods, My mods
+  At any time        Mods, My mods, Edit beside your mod. No new release is needed, for example when HAVOC 9 1.80 is out and your mod still works
+```
+
+Where players see it:
+
+```text
+  On the website and in Browse Content     "Made for 1.75" on the mod's page. Beside it the page says how that suits their own game: "Fits version
+                                           1.75", "Needs version 1.80 of the game" or "Not tried with 1.80 yet". The list can show only mods that fit
+  In the game                              in the question before an install, and under Installed, as "Made for HAVOC 9 1.75"
+```
+
+A mod that says "Not tried yet" can still be installed.
 
 ## 7. Hide it or take it down
 

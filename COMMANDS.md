@@ -6076,6 +6076,12 @@ h9_mod on|off|up|down|auto|ask|back|remove &lt;mod&gt;
                                  updates automatic or ask first, back to the
                                  version before, uninstall (not one put in by
                                  hand). It counts from the next start
+ h9_mod files <mod>              write its files and their sizes into
+                                 ts_mods/files.txt, with what its last update
+                                 added, changed and removed (the menu's
+                                 button Files)
+ h9_mod folder <mod>             open its folder in the file explorer (the
+                                 menu's button Open folder)
  h9_mod alloff                   turn all mods off; none is deleted
  h9_mod removeall [local]        uninstall all from havoc9.org; with local
                                  those put in by hand too. The menu asks

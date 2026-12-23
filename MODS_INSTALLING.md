@@ -1,6 +1,6 @@
 # INSTALLING MODS -- how Browse Content downloads what other players made
 
-For players. Needs HAVOC 9 1.75, which is not out yet, and the mods page, which is not open to everybody yet. Making a mod: [MODS_PUBLISHING.txt](MODS_PUBLISHING).
+For players. Needs HAVOC 9 1.75 or newer. The mods page is not open to everybody yet. Making a mod: [MODS_PUBLISHING.txt](MODS_PUBLISHING).
 
 ## 1. What you need
 

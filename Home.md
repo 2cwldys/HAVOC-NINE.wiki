@@ -5,7 +5,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 ## Playing and commands
 
 - [ASSAULT](ASSAULT): ASSAULT -- the capture-point mode: how it plays, every number you can change, how to make a map
-- [BOT_OBJECTIVES](BOT_OBJECTIVES): BOT OBJECTIVES -- how the bots play Assault, the Uplink and Capture the Flag, and TS's own capture g
+- [BOT_OBJECTIVES](BOT_OBJECTIVES): BOT OBJECTIVES -- how the bots play Assault, the Uplink, Capture the Flag and Strategy, and TS's own
 - [CAPTURE_THE_FLAG](CAPTURE_THE_FLAG): CAPTURE THE FLAG -- H9's own flag mode: how it plays, every number you can change, how to make a map
 - [CHAT_BUBBLES](CHAT_BUBBLES): CHAT BUBBLES: WHAT A PLAYER SAID, DRAWN OVER HIS HEAD BY THE CLIENT
 - [CLASSES](CLASSES): CLASSES — TS MATCH MODE
@@ -28,6 +28,22 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [TEXT_TO_SPEECH](TEXT_TO_SPEECH): TEXT TO SPEECH: WHAT PLAYERS SAY IN CHAT, SPOKEN TO THE PLAYERS NEAR THEM
 - [WEAPON_DAMAGES](WEAPON_DAMAGES): WEAPON DAMAGES -- the damage of every weapon, as the game builds it
 - [WEATHER](WEATHER): WEATHER -- how it works, and what a map can do with it
+
+## Strategy mode
+
+- [STRATEGY_OVERVIEW](STRATEGY_OVERVIEW): STRATEGY OVERVIEW -- what Strategy is, how a match flows, and how to start one
+- [STRATEGY_PLAYER](STRATEGY_PLAYER): STRATEGY PLAYER GUIDE -- classes, spawning, building, vehicles and the screens
+- [STRATEGY_CONTROLS](STRATEGY_CONTROLS): STRATEGY CONTROLS -- every Strategy key and command on one page
+- [STRATEGY_COMMANDER](STRATEGY_COMMANDER): STRATEGY COMMANDER GUIDE -- running a side: the truck, the command view, building, research, vehicle
+- [STRATEGY_BUILDINGS](STRATEGY_BUILDINGS): STRATEGY BUILDINGS REFERENCE -- every building and barricade, with its real numbers
+- [STRATEGY_VEHICLES](STRATEGY_VEHICLES): STRATEGY VEHICLES REFERENCE -- the roster, the parts, the rules, and what is built
+- [STRATEGY_RESEARCH](STRATEGY_RESEARCH): STRATEGY RESEARCH TREE -- the 20 items, what each unlocks, and which the lab offers today
+- [STRATEGY_ADMIN](STRATEGY_ADMIN): STRATEGY ADMIN GUIDE -- setting up and running a Strategy server
+- [STRATEGY_CUSTOMIZING](STRATEGY_CUSTOMIZING): STRATEGY CUSTOMIZING -- what a server can change, and where the line goes
+- [STRATEGY_MAPPING](STRATEGY_MAPPING): STRATEGY MAPPING GUIDE -- making an h9\_st\_ map
+- [STRATEGY_VEHICLE_MODELS](STRATEGY_VEHICLE_MODELS): STRATEGY VEHICLE MODELS -- what a vehicle model must have, how to make one, and how a server swaps i
+- [STRATEGY](STRATEGY): STRATEGY -- the rules sheet for owner approval: two sides, two commanders, a wasteland to hold
+- [STRATEGY_STUDY](STRATEGY_STUDY): STRATEGY STUDY -- what four older games do well, and what HAVOC 9's Strategy mode takes from each
 
 ## Apollo RP (roleplay)
 
@@ -111,6 +127,9 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [LOADING_PICTURES](LOADING_PICTURES): LOADING PICTURES: A PICTURE FOR EACH MAP
 - [MAP_ENTITIES](MAP_ENTITIES): TS MATCH MODE -- MAP ENTITIES
 - [MODEL_GENERATOR](MODEL_GENERATOR): MODEL GENERATOR: A PLAYERMODEL FROM AN IMAGE GENERATOR'S PICTURES ALONE
+- [MODS_BRIDGE](MODS_BRIDGE): HAVOC 9 mods: how the site and the game talk to each other
+- [MODS_INSTALLING](MODS_INSTALLING): INSTALLING MODS -- how Browse Content downloads what other players made
+- [MODS_PUBLISHING](MODS_PUBLISHING): PUBLISHING A MOD -- how to put your maps, models and sounds into Browse Content
 - [SMAK_MAX_THREADS](SMAK_MAX_THREADS): MAP COMPILE THREADS: TURNING THEM DOWN ON A WEAKER OR OLDER PC
 - [XASH_MAPPING_LIMITATIONS](XASH_MAPPING_LIMITATIONS): Mapping for H9's Xash: the limits, exactly
 
@@ -133,3 +152,9 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [STATUS_CHECK](STATUS_CHECK): THE STATUS CHECK -- every check this repository has, in one run, before a commit
 - [TESTFLOW](TESTFLOW): TESTFLOW -- what to check in the game after the build of 2026-11-13
 - [TOOLS](TOOLS): THE TOOLS FOLDER: WHAT IS IN IT
+
+## Everything else
+
+- [H9_USERINFO_FLAGS](H9_USERINFO_FLAGS): USERINFO: 1024 BYTES, AND H9'S ONE-FLAG KEYS PACKED IN \_h9f
+- [PITFALLS](PITFALLS): PITFALLS -- mistakes that cost a day each, what they look like, and how to find them
+- [VIEW_DISTANCE](VIEW_DISTANCE): VIEW DISTANCE: HOW FAR A PLAYER SEES, AND WHAT IT COSTS

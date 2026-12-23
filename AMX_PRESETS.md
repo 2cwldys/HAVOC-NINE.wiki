@@ -64,6 +64,8 @@ The concrete case this was built for: Apollo-RP (github.com/DouglasSherk/ Apollo
 - It has no multi-database concept of its own -- one database per install, hand-edited. Running several modes with separate databases is entirely this project's own addition, done by swapping which arp.ini (or equivalent) is in place, the same as any other preset.
 What this means concretely: this tool's job stops at swapping config files, including a database-connection config, as one action. It does NOT install Apollo-RP, fix its SQLite/MySQL schema mismatch, write per-map seed data for any map other than the two it already ships for, or check its plugin load order (ARP_Core.amxx must load before the others, per its own comments). That's a separate, larger integration task -- this tool is what you'd use once it's done, to switch into and out of it cleanly.
 
+6a. THE GAME-MODE PROFILES THAT SHIP ------------------------------------- Four tags ship in H9XASH\presets, each a whole server setup: Siege, Assault, TeamElimination and Strategy. Each has its plugins.&lt;Tag&gt;.ini, its h9\_preset.&lt;Tag&gt;.cfg (the name h9\_presence reports, docs\H9\_PRESENCE.txt 4d), its h9\_compete.&lt;Tag&gt;.cfg, and a copy of each mode's config with that mode switched on and the others off. Strategy's (the h9\_st\_ maps, [docs\\STRATEGY.txt](STRATEGY)) adds ts\_strategy.amxx to the plugin list and ts\_strategy.Strategy.cfg, and its ts\_matchmode.Strategy.cfg is the Assault one with the browser name Strategy. tools\preset-check.mjs --write makes official-preset-&lt;Tag&gt;.json for each.
+
 - FILES
 --------
 

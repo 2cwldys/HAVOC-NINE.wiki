@@ -65,7 +65,7 @@ Rules for the list values:
 
 - Each base URL must start with http:// or https://. Anything else is skipped with a warning. Trailing slashes are removed.
 - A base URL is the address without /v1/servers/ts. The game adds that part.
-- https:// needs a certificate bundle at the path http_tls_cafile names (default cacert.pem). One ships already: xash-extras' cacert.pem goes into valve\extras.pk3 on every xash.bat engine build, and H9XASH carries that pk3. https:// has not been tested against a real server yet.
+- https:// needs a certificate bundle at the path http_tls_cafile names (default cacert.pem). One ships already: xash-extras' cacert.pem goes into valve\extras.pk3 on every xash.bat engine build, and H9XASH carries that pk3. https:// has not been tested against a real server yet. Without a list that can be read nothing is fetched over https at all, and the console says so (engine-h9-tlsverify.patch).
 What the launcher writes on every start (h9_networking.ps1, run by h9xash.bat):
 
 ```text

@@ -126,7 +126,7 @@ The leaf, and nothing else. The Sectigo intermediate that issued it is not sent.
 
 Port 8061 is TLS-only, so there is no http:// address to fall back to; a plain connection to it is simply dropped.
 
-THE FIX. The engine verifies against valve\cacert.pem, named by the http_tls_cafile cvar and built on every launch by h9_cacerts.ps1 from Mozilla's list plus every root this PC trusts. The Sectigo ROOT is in there. The INTERMEDIATE is not, because h9_cacerts.ps1 copies Windows' trusted ROOT stores and an intermediate lives in "Intermediate Certification Authorities" instead.
+THE FIX. The engine verifies against valve\cacert.pem, named by the http_tls_cafile cvar and built on every launch by h9_cacerts.ps1 from Mozilla's list (ts\addons\amxmodx\data\cacert_mozilla.pem) plus every root this PC trusts. The Sectigo ROOT is in there. The INTERMEDIATE is not, because h9_cacerts.ps1 copies Windows' trusted ROOT stores and an intermediate lives in "Intermediate Certification Authorities" instead.
 
 So valve\cacert-extra.pem carries "Sectigo Public Server Authentication CA DV R36", and h9_cacerts.ps1 adds every certificate in that file to both of the game's lists on every launch. The station then verifies normally, with nothing switched off and no loss of security for any other site: it is a public intermediate, signed by a root the bundle already holds. Checked against the live station with the shipped bundle:
 

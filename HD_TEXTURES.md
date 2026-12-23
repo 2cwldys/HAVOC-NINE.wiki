@@ -87,6 +87,8 @@ Measured, not estimated. 13,383 places a texture is used, which dedupe to 6,189 
 
 SKYBOXES ARE COVERED TOO, by a pass of their own. gfx\env\ holds 25 sets of six loose TGAs (150 faces: 24 sets at 256 px and one at 512) that the engine loads by worldspawn's skyname, not through any wad, bsp, mdl or spr, so extract.mjs never sees them. tools\texpack\skies.py makes each set 4x into materials\gfx\env (section 5). The 25 are 366 MB of the pack.
 
+A SKY OF OUR OWN goes in tools\texpack\skies\_own\&lt;set&gt;\ as rt bk lf ft up dn .png: skies.py places those six in place of an upscale, without the model. tsccity\_ (ts\_lobby) is one: its 256 px city came out of the upscaler as crooked boxes, so it is a city built in Blender (city.py beside the pictures). Players without HD textures keep the original.
+
 GLASS IS NOT UPSCALED BUT DRAWN NEW. The old glass textures are dirty streaks, and four times the size is four times the dirt. tools\texpack\art.mjs makes clear panes with a soft reflection for glass_med, glass_bright, glass_dark and h9p_glass; place.mjs puts them in place of the upscale. How clear a pane is still comes from the map (its renderamt). Another glass texture: a line in RULES in art.mjs. To have the old glass back, take its line out and run place.mjs again; with HD textures off nothing of this shows.
 
 NOT covered, and why:

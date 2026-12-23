@@ -43,6 +43,7 @@ See VERSION.txt for which build this is.
 
 ```text
  docs\COMMANDS.txt            every console command this plugin provides
+ docs\strategy\               the Strategy guides (start at STRATEGY_OVERVIEW.txt)
 ```
 
 =============================================================================== INSTALLING ON ANOTHER MACHINE ===============================================================================

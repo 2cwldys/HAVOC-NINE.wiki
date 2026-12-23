@@ -42,6 +42,10 @@ The short version
    * The skeleton: The Specialists' models\player.mdl, from the game folder
      (--game "D:\Games\Half-Life\ts") or the repository's copy
      (H9XASH\ts\models\player.mdl). h9modelgen --check says which it found.
+   * Optional, for --shape blender (3j): Blender and MakeHuman's base body.
+     setup.cmd --with-blender fetches both into the tool's own folder (a
+     portable Blender 5.3.1, about 430 MB, and 9 MB of CC0 base body), each
+     checked by its hash; nothing is installed anywhere else.
 ```
 
 - THE COMMAND
@@ -64,11 +68,11 @@ The short version
 - WHAT IT DOES, STEP BY STEP
 -----------------------------
 
-3a. The figures Every figure is cut off the backdrop (the BMP generator's sheet code: the backdrop is read from the picture's edge, the figures split apart, the edges matted) and given its side. Each figure is then cut again in passes, on every make (core\cutout.py of the BMP generator, shared by both tools). A pass measures the backdrop's colour and noise round the figure, asks of every pixel whether it could be a piece of that backdrop, takes out what is (open backdrop, closed gaps between an arm and the body, rims, the floor's shadow, a JPEG's noise, specks) and puts back figure pixels the first cut had taken. The next pass measures closer to the figure. It stops when a pass finds nothing more or is not better, after 12 at most. The line "matte: figure N: ..." says what each pass removed and whether any backdrop is left; a backdrop that is not plain (a photo) is cut once and reported as NOT checked. A picture with a transparent background is cut out by its transparency instead, after a look at it (corelpha.py of the BMP generator): edge pixels take the nearest solid colour, so nothing hidden under the transparency reaches the texture; a haze and specks go; a closed hole in the figure is filled when the picture from the other side shows the figure there and the hole still holds a colour (else the log says HOLES LEFT); a gap both sides show stays open. A transparent frame round a picture with a backdrop, or a painted checkerboard, goes the ordinary way, and the log says so. Pictures with and without transparency can be mixed.
+3a. The figures Every figure is cut off the backdrop (the BMP generator's sheet code: the backdrop is read from the picture's edge, the figures split apart, the edges matted) and given its side. Each figure is then cut again in passes, on every make (core\cutout.py of the BMP generator, shared by both tools). A pass measures the backdrop's colour and noise round the figure, asks of every pixel whether it could be a piece of that backdrop, takes out what is (open backdrop, closed gaps between an arm and the body, rims, the floor's shadow, a JPEG's noise, specks) and puts back figure pixels the first cut had taken. The next pass measures closer to the figure. It stops when a pass finds nothing more or is not better, after 12 at most. On a coloured backdrop its hue goes last, lighter or darker (a glow, a shadow, a haze between the legs). The line "matte: figure N: ..." says what each pass removed and whether any backdrop is left; a backdrop that is not plain (a photo) is cut once and reported as NOT checked. A picture with a transparent background is cut out by its transparency instead, after a look at it (corelpha.py of the BMP generator): edge pixels take the nearest solid colour, so nothing hidden under the transparency reaches the texture; a haze and specks go; a closed hole in the figure is filled when the picture from the other side shows the figure there and the hole still holds a colour (else the log says HOLES LEFT); a gap both sides show stays open. A transparent frame round a picture with a backdrop, or a painted checkerboard, goes the ordinary way, and the log says so. Pictures with and without transparency can be mixed.
 
 3b. Carving (the visual hull) The figures are scaled to one height with their feet on one line, each centred on its middle line (the middle of its torso band). In a grid of voxels 160 tall, a voxel is kept only when it falls inside the figure of every line of sight, each seen from its own side (orthographic, turned about the upright axis by the view's angle). Before that, each figure's middle line is shifted, by search (on a half size grid, then finer), until the carved body's outline agrees best with all the figures. Two figures from opposite sides count as one line of sight: a voxel is inside it when either has it inside, so a cut-out mistake in one of them (dark trousers taken for a dark backdrop) carves nothing away. Pieces of the carving apart from the body are left out.
 
-3b'. The shaping (on every make; --no-shaping turns it off) A visual hull is the largest body that fits every outline, so it is right in every picture and too big where no picture looks. Two steps take that back, each without changing any picture's outline (a voxel goes only when every line of sight through it keeps a voxel that stays):
+3b'. The shaping (on every make; --no-shaping turns it off) A visual hull is the largest body that fits every outline, so it is right in every picture and too big where no picture looks. Three steps take that back, each without changing any picture's outline (a voxel goes only when every line of sight through it keeps a voxel that stays):
 
 ```text
      mirror  a voxel whose mirror across the body's middle is outside goes: a
@@ -77,7 +81,11 @@ The short version
              one-sided detail the pictures show stays
      round   the corners of each cross-section go, three layers: where no
              view looks, the hull's slices end in corners a body does not have
-   The steps were chosen on a test set of nine characters, never one
+     quarters  the head only, and only without a three quarter picture: the
+             surface goes to where the front (or back) and the side picture
+             show the same colours, so a visor's frame or an eye has one
+             place and is not painted twice
+   Mirror and round were chosen on a test set of nine characters, never one
    picture (section 4). The log and NAME_report.json give the outline
    against each picture before and after, overall and per band of the body
    (head, upper body, hips to knees, lower legs) and the worst; the picture
@@ -171,6 +179,74 @@ The short version
 
 3i. Install Copy NAME.mdl to &lt;game&gt;\ts\models\player\NAME\NAME.mdl. The tool never writes into the game.
 
+3j. The Blender body (--shape blender; optional) A visual hull is right in every picture and too big where no picture looks, and it bends like a lump. With --shape blender the body is not carved: MakeHuman's base human (CC0) is fitted to the pictures and bound in Blender, run in the background (blender --background).
+
+```text
+   1  Fit (numpy, mg\basefit.py): the base human is set to the carving's
+      height and place; its sliders (gender, muscle, weight, 18 measures:
+      limb lengths and girths, hips, waist, chest, shoulders, neck, head)
+      and its arm and leg spread are searched for the best outline overlap
+      with every picture. Then ten passes move the points on each view's
+      outline onto the picture's outline. A point outside any one picture's
+      figure goes in (it is surely outside the body); a point inside goes out
+      only where no picture says otherwise.
+   2  Pose: the arms and legs are turned about their joints onto the
+      skeleton's bones in the pose most like the pictures. Each point keeps
+      where it was in the pictures and is painted from there.
+   3  Blender (mg\bl\finish.py): the skeleton built as an armature, the
+      body bound with MakeHuman's own weights gathered onto the skeleton's
+      bones (--weights auto: Blender's automatic weights, which bleed more),
+      cut down to the triangle budget, symmetric, and saved as NAME.blend.
+      One bone a point (GoldSrc): each point takes its strongest.
+   4  Paint, the .mdl and the checks as every make. No self-repair: the
+      body is not a hull.
+
+   Every other make writes the carve path's own result as NAME.blend too
+   (whenever Blender is found; --no-blend: never): the mesh as it is, the
+   skeleton as an armature, one vertex group a bone, for the same hand fixes.
+   Blender and the base body live in model\ beside the program (the tool's
+   own model\ from source); setup fetches them, build copies them.
+```
+
+3k. The sweep and the polish (after the self-repair) The sweep plays every animation the skeleton has on the made model (150 poses out of 118 or so sequences) and chooses the seam points' bones again over all of them, one part of the body at a time, each kept only when the deformation goes down and no region gets worse (mg\sweep.py). --polish MINUTES then keeps trying, a kick and a mend at a time, for that long (mg\polish.py); --focus walk,run,crouch samples those animations more densely. Numpy only: no network, no download, no tokens. A search, not a neural net. Off by default.
+
+```text
+   The mend (mg\blmend.py, when Blender is found; --no-mend: never) then cuts
+   rings of points round the joints in a background Blender, so a bent elbow
+   or knee folds in one line, and keeps the set that stretches least over the
+   same 150 poses with nothing else worse. The shape stays the pictures'.
+
+   SMAK then tests the written .mdl (mg\smaktest.py): bone controllers, hit
+   boxes, attachments, names, texture, budget, winding, normals, bones,
+   holes, spikes and what tears in seven fixed poses. What is wrong in the
+   file SMAK mends in the file; the shape goes to the repair loop. Each step
+   is one named action of one table and is tested by SMAK again.
+
+   The repair loop (mg\heal.py; --loop-steps, --loop-minutes) comes last: it
+   measures 32 areas of the body, takes the worst one that is broken, mends
+   it, measures again, keeps the step only when nothing else is worse, else
+   undoes it and tries the next way. It goes on until nothing is over the
+   limits (the game's own hand-made models', and a quarter more), every way
+   was tried, or 40 steps or 3 minutes are over. It ends with REPAIRED,
+   NOTHING BROKEN, or STILL BROKEN with the places, what was tried and
+   pictures (NAME_broken_<area>.png); then the make says NOT FINISHED.
+     h9modelgen test NAME.mdl                     SMAK's test, nothing changed
+     h9modelgen repair NAME.mdl [--minutes M]     the whole repair again
+     h9modelgen repair NAME.mdl --undo            the files before it
+   Exit code 3 from make, test or repair: the model is still broken.
+   An optional AI helper may choose the steps (--agent; setup --with-agent;
+   README.txt AI HELPER). The measurements decide with it or without it.
+
+   To fix one by hand: open NAME.blend in Blender (an AI can drive a live
+   Blender through the Blender MCP, the repository's rust-blender-mcp
+   submodule), change the mesh or the vertex groups, keep the armature,
+   save, then
+     h9modelgen finish NAME.blend
+   takes the mesh and its weights as they are, paints them again and writes
+   the .mdl again (after --shape blender also give the same pictures, --out
+   and --name).
+```
+
 - WHAT A GOOD RUN PRINTS
 -------------------------
 
@@ -234,8 +310,21 @@ The short version
      1  views(pictures=[...])             check the sides
      2  make(pictures=[...], name=NAME, views=... only if the guess was wrong)
 
+     3  read the last lines: STILL BROKEN names the places. Look at the
+        pictures; for a place you see is wrong:
+        areas(name) -> look_at(name, area, animation) ->
+        mend(name, area, how) -> compare the before and after it answers
+        with -> mend(name, how="undo") when it is not better
+     4  repair(name, minutes=10)          the whole repair again, longer
+        or step by step: test(name) -> actions() -> act(name, action, area)
+        -> undo(name) when the test after it is not better
+
    Do not run the same make again hoping for a different result: every step
    is deterministic.
+
+   A Blender body fixed by hand: make(..., shape="blender"), then the hand
+   fix through the Blender MCP (open NAME.blend, change it, save), then
+   finish(blend=NAME.blend, pictures=[...], name=NAME).
 ```
 
 - WHERE THINGS ARE
@@ -248,11 +337,24 @@ The short version
                             layout, paint, files), mg\rig.py (skeleton, pose,
                             bones), mg\smak_build.mjs and mg\smak.py (the
                             .mdl through SMAK), mg\pipeline.py, mg\cli.py,
-                            mg\mcp.py, mg\selftest.py
+                            mg\mcp.py, mg\selftest.py; for --shape blender
+                            mg\basemesh.py (MakeHuman's base body),
+                            mg\basefit.py (its fit), mg\blender.py (Blender
+                            found, fetched, run), mg\bl\finish.py (inside
+                            Blender), mg\blbody.py (start to end); mg\blmend.py
+                            (rings), mg\touch.py (mends by area), mg\heal.py
+                            (the repair loop), mg\smaktest.py and
+                            mg\smak_test.mjs (SMAK's test, the action table),
+                            mg\agent.py (the optional helper),
+                            mg\toolkit.py (the Blender MCP)
+   The Blender MCP          <repo>\rust-blender-mcp (Apache-2.0; drives a live
+                            Blender from an AI client; when it is installed
+                            the tool starts it by itself for its mends, with
+                            a background Blender of its own)
    Read from the BMP generator   core\sheet.py, core\cutout.py (the matte),
                             core\generate.py, core\project.py (the paint),
                             core\look.py, core\mdl_read.py
    SMAK                     <repo>\SMAK: putBody, replaceTexture, clearModel,
                             setModelName, check, sheet
-   Self test                h9modelgen --selftest [--work DIR]
+   Self test                h9modelgen --selftest [--work DIR] [--shape blender]
 ```

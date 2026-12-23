@@ -2,7 +2,7 @@
 
 Who this is for: whoever runs an H9 server whose matches should count, whoever runs havoc9.org, and any player who wants to know how the numbers on havoc9.org/ladder/ are made.
 
-Status: built (2026-11-02), ranked play on every server and the career level since 2026-11-03. h9_compete.amxx 1.2 and h9_rank.amxx 1.0 on the game servers, compete.js in h9web's presence module, the LADDER page and the admin panel's LEVELS tab on havoc9.org. Section 13 lists what is left for later.
+Status: built (2026-11-02), ranked play on every server and the career level since 2026-11-03. h9_compete.amxx 1.2 and h9_rank.amxx 1.0 on the game servers, compete.js in h9web's presence module, the LADDER page and the admin panel's LEVELS tab on havoc9.org. Section 13 lists what is left for later. Strategy's own rating (section 5a): h9_compete 1.5, h9_rank 1.2 and the presence module's migration 48 (2026-12-17).
 
 The short version
 
@@ -10,6 +10,7 @@ The short version
 - Ratings move per kill, as in compts, and a rated match adds +100 to each winner and -70 to each loser, as compts's README planned. Every kill and match is kept, so each player has a match history.
 - Ranked play is always on: every mode but roleplay, on every server enrolled with havoc9.org, counts for its own table, its community's ladder where the staff count it, and the H9 ladder, unless H9's admins mark the server UNRANKED.
 - Only proven players count: an account whose game proved its player id on that server in the last 10 minutes (h9_presence's challenge), or a web client player on the relay. Anyone else, bots included, plays as ever, moves nothing and holds up nothing.
+- Strategy has a rating of its own, STRATEGY, beside MATCH and DM, and its own rule: bots play in it without making it unrated (section 5a).
 - A server signs its reports with its h9_presence key, so there is no API key to set. A server havoc9.org does not know sends nothing.
 - Every account has a level, Lv 0 to 99: its career, overall experience from kills and matches in every mode, on top of the compts rating, which stays the skill figure. The badge shows by the name on the in-game scoreboard, the forum and the ladder, for everyone: no privacy switch hides a level or a rating (section 8a).
 - .rank in game, and a read-only API, give anyone's rank (section 8c).
@@ -21,6 +22,7 @@ CONTENTS
     3. Who counts: proven players only
     4. The rule
     5. Matches and the two ladders
+   5a. Strategy: its own rating, with bots left out
     6. What the plugin sends: h9web's API
     7. What h9web keeps
     8. The site: havoc9.org/ladder/
@@ -74,7 +76,7 @@ h9web checks this for both players of every kill, when the batch arrives, and fo
 
 Anyone else plays as ever and is never stored: an H9XASH on its own random id, a game that cannot answer the challenge, a Steam client. A kill by or of such a player, a bot, a team kill or a suicide moves nothing. Nothing kicks them either.
 
-Bots never count. Only proven havoc9.org accounts are tracked: bots and players who are not signed in get no rating and no level, and change nobody's. A bot proves nothing, so a kill of a bot or a death to one is dropped before anything is kept (applyKill in compete.js): no rating moves, no experience is given, the kills and deaths that career experience's kills-to-deaths factor reads do not see it, and no level changes. The kills between proven players in the same match still count. A match with bots on its sides, by the plugin's count at its start or at its end, has no rated result (no +100 or -70, no win's experience), but each proven player who plays it out still has the experience for playing it (section 8a). Unproven humans hold up nothing either: they are left out of a match's sides, and the proven players' match is rated as if they were not there. This holds whatever a server reports, since only a proof makes a player count.
+Bots never count. Only proven havoc9.org accounts are tracked: bots and players who are not signed in get no rating and no level, and change nobody's. A bot proves nothing, so a kill of a bot or a death to one is dropped before anything is kept (applyKill in compete.js): no rating moves, no experience is given, the kills and deaths that career experience's kills-to-deaths factor reads do not see it, and no level changes. The kills between proven players in the same match still count. A match with bots on its sides, by the plugin's count at its start or at its end, has no rated result (no +100 or -70, no win's experience), but each proven player who plays it out still has the experience for playing it (section 8a). Strategy is the one exception: its bots are left out of the sides, as unproven humans are, and its result is rated on its own rule (section 5a). Unproven humans hold up nothing either: they are left out of a match's sides, and the proven players' match is rated as if they were not there. This holds whatever a server reports, since only a proof makes a player count.
 
 - THE RULE
 ----------- compts's, from its README:
@@ -106,8 +108,8 @@ Why per kill and per match: compts moved its number per kill, and its README pla
 
 ```text
           1): Team Elimination, Siege, Uplink, Assault, Capture the Flag, Mech Warrior
-          and Wave Survival. Kills, and the result when the match is
-          rated
+          and Wave Survival; Strategy too, in a table of its own (5a).
+          Kills, and the result when the match is rated
    DM     every other map: TS's own game on its own rules, deathmatch or
           teamplay (the stock ts_ and ctb_ maps, h9_dm_, h9_tdm_, h9_ctb_ and the
           rest). Kills only; each map is one match, ranked by frags minus
@@ -129,7 +131,7 @@ A MATCH-ladder match runs from its first round going live to its end:
 
 A DM map's match ends 20 seconds before the map's time runs out.
 
-A result is rated when:
+A result is rated when (Strategy has its own rule, section 5a):
 
 - the match finished or a side forfeited, and it has a winner;
 - no bot played on either side;
@@ -140,6 +142,50 @@ Each table decides for itself, so a match can be rated on its server's table and
 
 Assists: ts_matchmode counts them for the scoreboard's A column (TSM_ASSIST_MIN damage to a victim an enemy other than the killer finishes, within 10 seconds). It keeps a second count for ranked play (tsm_assists_ranked) that leaves out an assist on a kill a bot had a part in, as victim or killer, as kills of bots and by them count for nothing; the scoreboard counts them all. h9_compete reads the second count (the first from a ts_matchmode without it) and sends each player's assists in the match in its end report: what the count added between their joining the match and its end or their leaving, summed over each time they were in it. They are summed into each of the match's tables, as kills are, and a void takes them back. A ts_matchmode without tsm_assists leaves the native unbound, and the report says null: the site shows assists only where a server counted them.
 
+5a. STRATEGY: ITS OWN RATING, WITH BOTS LEFT OUT ------------------------------------------------ Strategy (ts_strategy.amxx, [docs\\STRATEGY.txt](STRATEGY) section 17) is on the MATCH ladder and rates in a table of its own: every scope (a server's table, a community's ladder, the H9 ladder) keeps a STRATEGY rating beside MATCH and DM, an account's own Elo track there, by compts's rule (section 4) as every table is. h9web knows a Strategy match when it starts: its ladder is match and modes.js names its mode ("strategy", ts_matchmode's tsm_pres_mode) or its map (h9_st_) "Strategy". Every other mode keeps the rule of section 5 exactly, and its kills and results go to MATCH as before. when it starts  h9_compete starts it as it goes live (ts_strategy's
+
+```text
+                   st_match_start, after the commander vote and the
+                   countdown), not at ts_matchmode's round, and reports it as
+                   one round (oneRound). st_rank 0 reports no Strategy match.
+   kills           as in every mode: between proven players, into the
+                   STRATEGY table. A kill of a bot or by one moves nothing.
+   rated when      * it finished or a side forfeited, and it has a winner;
+                   * each side had strategyMinPerSide (4) proven players as it
+                     went live (h9web counts the start's roster) and at its
+                     end (players who count, below);
+                   * it lasted strategyMinSeconds (15 minutes).
+                   Bots on the sides do not stop it: they are left out, as
+                   unproven humans are. h9web holds these numbers whatever a
+                   server says; a server's own st_rank_min_humans and
+                   st_rank_min_minutes, sent in its end report (rule), count
+                   only where they ask for more.
+   who counts      a player who played half of the match's time, or left
+                   after strategyLeftSeconds (5 minutes); a leaver loses.
+   a result        +100 to each winner, -70 to each loser, as every match.
+                   The commander's result is everyone's.
+   experience      as every match (section 8a), with two changes to the
+                   kills-to-deaths factor: zones captured and enemy buildings
+                   destroyed count beside kills, (kills + captures + buildings
+                   + 1) / (deaths + 1); and a player who commanded his side
+                   for half his time in the match or more has a factor of at
+                   least 1, so commanding, which kills little, never costs
+                   him experience. A win's share needs the result rated on
+                   the H9 ladder, as everywhere.
+   its numbers     each proven player's zones captured (h9_compete: a zone
+                   that changes hands credits every live proven player of the
+                   taking side inside it), buildings destroyed (null for now:
+                   nothing reports who destroyed a building yet) and seconds
+                   as his side's commander (st_commander, counted each second
+                   of play); the most bots seen on each side at once. The site
+                   shows them on the match page; a player's line says
+                   "commanded" where he commanded half his time or more, and
+                   the player's page counts the Strategy matches he commanded
+                   and won.
+```
+
+The site's three numbers are settings (section 11): strategyMinPerSide 4, strategyMinSeconds 900, strategyLeftSeconds 300.
+
 - WHAT THE PLUGIN SENDS: H9WEB'S API
 ------------------------------------- All four calls are POSTs to /api/presence/compete/..., signed as h9_community's calls are ([docs\\H9_COMMUNITIES.txt](H9_COMMUNITIES), section 12): the body is { "v": 1, "server", "ts", "nonce", ... }, with X-H9-Server and X-H9-Signature made with h9_presence's live key (h9p_sign).
 
@@ -147,7 +193,9 @@ Assists: ts_matchmode counts them for the scoreboard's A column (TSM_ASSIST_MIN 
    start   { ladder: "match" | "dm", map, mode, humans, bots,
              players: [ [h9_clientid, side], ... ] }
            -> { ok, match, scopes: [ "server", "community", "network" ],
-                proven }
+                proven, table: "match" | "dm" | "strategy" }
+           table "strategy" for a Strategy match (section 5a), whose
+           proven players on each side are kept for its rule.
            Starting a match closes any match still open on that server as
            cancelled. 409 not_rated on a roleplay map or an UNRANKED server,
            and on a server that is not authenticated: it runs something
@@ -164,13 +212,20 @@ Assists: ts_matchmode counts them for the scoreboard's A column (TSM_ASSIST_MIN 
    end     { match, seq, result: { how: "finished" | "forfeit" |
              "cancelled", winner, score1, score2, rounds },
              players: [ [h9_clientid, side, rounds, seconds, left 0|1,
-                          assists | null], ... ],
-             others: { "1": n, "2": n }, bots }
+                          assists | null, captures | null,
+                          buildings | null, command | null], ... ],
+             others: { "1": n, "2": n }, bots,
+             botSides: { "1": n, "2": n }, rule: { minPerSide,
+             minSeconds } }
            -> { ok, match, rated, why, changes: { "<h9_clientid>":
                 { server, network } } }
            others counts the humans on each side without a proven h9_clientid.
-           The plugin tells each player their own change.
-   rating  { ladder, ids: [ h9_clientid, ... ] }  at most 64
+           The plugin tells each player their own change. captures,
+           buildings and command (seconds as commander), botSides and rule
+           are a Strategy match's (section 5a); a server leaves them out
+           elsewhere, and h9web ignores them on any other match.
+   rating  { ladder: "match" | "dm" | "strategy", ids: [ h9_clientid,
+             ... ] }  at most 64 (a Strategy map asks its STRATEGY table)
            -> { players: { "<h9_clientid>": null | { public,
                 server: { elo, rank }, network: { elo, rank } } } }
            For the join line. null: not proven here now. public: always
@@ -188,7 +243,7 @@ Assists: ts_matchmode counts them for the scoreboard's A column (TSM_ASSIST_MIN 
 Headshots: kills come from DeathMsg, which ts_matchmode relies on too. A kill is marked a headshot when TSX's client_death reports a head hit for the same kill. Where TSX does not fire, every kill counts as a body shot. Limits: callsPerServer (240 a minute) after the signature, and presence's serverCallsPerIp before it. The plugin keeps up to 256 kills while h9web does not answer, and counts any beyond that as dropped (h9_compete_status).
 
 - WHAT H9WEB KEEPS
-------------------- The presence module's migration 5 (modules\presence\migrations.js says what each column means):
+------------------- The presence module's migration 5 (modules\presence\migrations.js says what each column means; migration 48 adds Strategy's, below):
 
 ```text
    compete_servers      a server's flags: UNRANKED (migration 11; the old
@@ -213,6 +268,22 @@ Headshots: kills come from DeathMsg, which ts_matchmode relies on too. A kill is
                         or the career experience, before and after, the
                         note, who and when (migration 11)
    compete_pairs        kills per pair per day, for the pair cap (2 days)
+```
+
+Migration 48, for Strategy (section 5a):
+
+```text
+   compete_ratings      its ladder takes "strategy" beside "match" and "dm":
+                        Strategy's own table per scope and account. SQLite
+                        changes a CHECK only by a new table, so the table is
+                        made again with every row copied as it was (nothing
+                        points at it); everything else is new columns
+   compete_matches      track ("strategy" for a Strategy match, whose ladder
+                        stays "match"), proven1 and proven2 (its proven
+                        players a side as it went live), bots1 and bots2 (the
+                        most bots on each side at once)
+   compete_players      st_captures, st_buildings, st_command (seconds as the
+                        side's commander); NULL outside Strategy
    compete_disputes     players' disputes, until an H9 admin resolves them
 ```
 
@@ -228,10 +299,19 @@ A deleted account: its ratings go, and its rows in matches stay as "a deleted pl
    ladder/?scope=c:<short name>   a community's ladder
    ladder/?scope=s:<server id>    a server's own table
      &ladder=dm                   the DM ladder; &page=N further down
-   ladder/?p=<username>           a player: each rating and rank, and the
-                                  latest 20 matches
+     &ladder=strategy             the STRATEGY table (section 5a)
+   ladder/?p=<username>           a player: each rating and rank (MATCH,
+                                  STRATEGY and DM), the latest 20 matches
+                                  with their mode ("Strategy", and
+                                  "commanded" on a Strategy line he
+                                  commanded), and the Strategy matches
+                                  commanded and won
    ladder/?m=<match>              a match: sides, score, rounds, and each
-                                  player's numbers and change per table
+                                  player's numbers and change per table; a
+                                  Strategy match its rule, each player's
+                                  zones, buildings, time as commander and
+                                  time in it, and each side's bots, listed
+                                  as not rated
 ```
 
 Tabs along the top lead to the H9 ladder, each community ladder that is on, and each rated server's table. The SERVERS page links to it.
@@ -246,7 +326,7 @@ A void takes back exactly what the match gave and took in the tables voided, and
 The API behind the page (ratings and levels show for every account; matches follow SHOW WHICH SERVER AND MAP and SHOW "LAST SEEN"): GET  /api/presence/compete/board?scope=network|c:&lt;slug&gt;|s:&lt;server id&gt;
 
 ```text
-        &ladder=match|dm&page=N              50 to a page
+        &ladder=match|dm|strategy&page=N     50 to a page
    GET  /api/presence/compete/player/<username>
    GET  /api/presence/compete/me             signed in: all of one's own
    GET  /api/presence/compete/match/<id>
@@ -271,7 +351,8 @@ The API behind the page (ratings and levels show for every account; matches foll
    GET  /api/presence/compete/accounts/<name>   (moderators) a whole rank,
         its experience and its adjustments
    POST /api/presence/compete/accounts/<name>/adjust   (admins) { field:
-        "elo" | "xp", scope, ladder, set | by, note, password }
+        "elo" | "xp", scope, ladder ("match", "dm" or "strategy"), set | by,
+        note, password }
    GET  /api/presence/compete/rank/<username>   anyone's rank (section 8c)
 ```
 
@@ -320,7 +401,7 @@ Where it shows:
 - in game, as the level's badge before the name on the scoreboard: h9web's answer to each presence report gives each proven player's level ("levels", per slot), and h9_presence (1.6) tells every client in the H9Level user message (byte slot, byte level, 255 for none; a joining client gets the whole table, and a slot that empties is cleared). H9's client.dll draws it (reTS cl_dll\vgui_ScorePanel.cpp, H9 LEVELS and H9 LEVEL BADGES): the picture gfx\vgui\h9_levels\lv-&lt;N&gt;.tga, scaled to the row as the player's picture is, or the text "Lv N" where that picture is missing. It shows on every server that reports, rated or not. Bots, players without an account and games that did not prove their player id show none;
 - on the forum, as a badge beside the name: each post's author (with its ELO figure), the thread and category lists (author and last poster), "Started by" on a thread, and a large badge with its ELO figure on the member profile, the page the game's profile link opens; the player's card and the ACCOUNT page too;
 - on the ladder: the LEVEL column of every table, and the player's page;
-- the RANK block, on the ACCOUNT page under the player's card and on the member profile under theirs: the badge (72 px), "LV N" and the ELO figure, "SEASON N, SINCE &lt;date&gt;", the H9 ladder's rating and place, this season's matches won and lost, kills, deaths (and assists) and K/D, and the career's experience. With no rated match it says "No ranked matches yet this season." It comes in the presence views' "rank" (compete.js, rankOf), the same for everyone; the batch read for authors leaves it out. presence.js's renderRank draws it, and a profile's data-h9-presence="rank" shares the card's one read.
+- the RANK block, on the ACCOUNT page under the player's card and on the member profile under theirs: the badge (72 px), "LV N" and the ELO figure, "SEASON N, SINCE &lt;date&gt;", the H9 ladder's rating and place, this season's matches won and lost, kills, deaths (and assists) and K/D, the H9 ladder's STRATEGY rating, place and record once there is one, and the career's experience. With no rated match it says "No ranked matches yet this season." It comes in the presence views' "rank" (compete.js, rankOf), the same for everyone; the batch read for authors leaves it out. presence.js's renderRank draws it, and a profile's data-h9-presence="rank" shares the card's one read.
 One renderer draws every badge on the site: presence.js's levelBadge, which fills any element marked data-h9-level="&lt;username&gt;" from the presence views' "level", read in batches and cached. The pictures are havoc9.org/assets/levels/lv-&lt;N&gt;-24.png, -48.png and -96.png, Lv 0 to 99 (a picture that does not load leaves its alt and title, "Lv N"), and the game's copies gfx\vgui\h9_levels\lv-&lt;N&gt;.tga (64 x 64 with alpha), in the Xash overlay, H9XASH and reTS\binaries\ts; export.bat takes them into the package, and from there they reach the repo and the web client. modelling/make-level-badges.mjs draws them all. Its CONFIG, TIERS and UNRANKED decide the look: a new shape and more ornament every ten levels, in H9's purples, and for Lv 0 the first tier's disc, darker, with a dashed rim and a lavender number. A rerun takes about fifteen seconds, and D:/temp/level-badges-sheet.png shows them all, Lv 0 in its last cell.
 
 Kept: compete_levels (each account's level and experience, worked out again whenever its experience or the settings change), compete_xp (each match's experience per player, its kills' and its end's) and compete_config (the settings), the presence module's migration 8; compete_adjustments (an admin's changes to the experience add into it), migration 11.
@@ -418,6 +499,17 @@ Cvars (configs\h9_compete.cfg):
    h9_compete_notice   1     the join lines
 ```
 
+Cvars for Strategy (h9_compete registers them; configs\h9_compete.cfg):
+
+```text
+   st_rank             1     1: Strategy matches are reported (0: none)
+   st_rank_min_humans  4     proven players a side, as it goes live and at
+                             its end, for a rated result; h9web's own 4 is
+                             the floor, so this only raises it
+   st_rank_min_minutes 15    the least length of a rated result, in
+                             minutes; h9web's own 15 is the floor
+```
+
 Cvars (configs\h9_rank.cfg):
 
 ```text
@@ -425,7 +517,7 @@ Cvars (configs\h9_rank.cfg):
    h9_rank_cooldown    5     seconds between one player's asks (1 to 60)
 ```
 
-The level's settings (the admin panel's LEVELS tab, compete_config): matchXp 100, winXp 50, killXp 1, characterXp 10, kdaMin 0.5, kdaMax 2, eloMultMin 0.5, eloMultMax 2, xpBase 20, xpPower 2.3 (1 to 5), showZero on h9web settings, moduleSettings.presence.compete (each has a default): startElo 1000, killPoints 1, headshotPoints 1, bonusPer 100, winPoints 100, lossPoints 70, decayAfterDays 30, decayPerDay 10, pairKillsPerDay 30, minRounds 3, minSeconds 300, networkMinPerSide 2, abandonHours 6, disputeHours 48, maxKillsPerCall 150, maxPlayers 128, pageSize 50, matchesShown 20, listenRated 0, matchKillsPerMinute 120, playerKillsPerMinute 12, killBurst 40, minRoundSeconds 20, xpPerDayMax 6000, eloGainPerDayMax 1500 (0 turns a limit off, 9a), limits { callsPerServer, staffPerAccount, disputePerAccount } ts_matchmode's API (include\tsm_api.inc), as h9_compete uses it: tsm_round_live, tsm_match_complete, tsm_match_forfeit (forwards); tsm_match_running, tsm_side_of, tsm_score, tsm_assists (natives). tsm_match_forfeit and tsm_score were added for this, and tsm_assists for the assists, guarded by h9_compete's native filter. Files:
+The level's settings (the admin panel's LEVELS tab, compete_config): matchXp 100, winXp 50, killXp 1, characterXp 10, kdaMin 0.5, kdaMax 2, eloMultMin 0.5, eloMultMax 2, xpBase 20, xpPower 2.3 (1 to 5), showZero on h9web settings, moduleSettings.presence.compete (each has a default): startElo 1000, killPoints 1, headshotPoints 1, bonusPer 100, winPoints 100, lossPoints 70, decayAfterDays 30, decayPerDay 10, pairKillsPerDay 30, minRounds 3, minSeconds 300, networkMinPerSide 2, abandonHours 6, disputeHours 48, maxKillsPerCall 150, maxPlayers 128, pageSize 50, matchesShown 20, listenRated 0, matchKillsPerMinute 120, playerKillsPerMinute 12, killBurst 40, minRoundSeconds 20, xpPerDayMax 6000, eloGainPerDayMax 1500 (0 turns a limit off, 9a), strategyMinPerSide 4, strategyMinSeconds 900, strategyLeftSeconds 300 (Strategy's rule, 5a), limits { callsPerServer, staffPerAccount, disputePerAccount } ts_matchmode's API (include\tsm_api.inc), as h9_compete uses it: tsm_round_live, tsm_match_complete, tsm_match_forfeit (forwards); tsm_match_running, tsm_side_of, tsm_score, tsm_assists (natives). ts_strategy's API (include\st_api.inc), as h9_compete uses it for Strategy: st_match_start (forward); st_active, st_phase, st_commander, st_zone_count, st_zone_info, st_zone_owner (natives), behind the native filter, so h9_compete loads and runs without ts_strategy. tsm_match_forfeit and tsm_score were added for this, and tsm_assists for the assists, guarded by h9_compete's native filter. Files:
 
 ```text
    h9_compete.sma, h9_compete.cfg           the plugin and its settings
@@ -433,15 +525,18 @@ The level's settings (the admin panel's LEVELS tab, compete_config): matchXp 100
    H9XASH\presets\h9_compete.<preset>.cfg   the Siege, TeamElimination and Assault copies
    h9web\modules\presence\compete.js        the rule, the routes, the views
    h9web\modules\presence\migrations.js     versions 5, 8, 9, 10, 11: the tables;
-                                            13: two indexes, for the day's limits
-   h9web\modules\presence\modes.js          roleplayMap, the roleplay rule
+                                            13: two indexes, for the day's limits;
+                                            48: Strategy's table and numbers
+   h9web\modules\presence\modes.js          roleplayMap, the roleplay rule;
+                                            modeFor, which names a Strategy match
    havoc9.org\admin\admin.js                LEVELS (settings, the road to 99,
                                             RANKED SERVERS, the seasons) and
                                             an account's RANK box
    h9web\test\compete.test.js               the tests
    h9web\test\site-rank.test.js             presence.js's ELO figure and RANK
                                             block, in a stand-in page; the
-                                            admin account page's box order
+                                            admin account page's box order;
+                                            ladder.js's Strategy views
    havoc9.org\ladder\index.html, havoc9.org\assets\ladder.js   the page
    havoc9.org\assets\presence.js            levelBadge, compactElo (the ELO
                                             figure), renderRank (the RANK block)
@@ -452,7 +547,7 @@ The level's settings (the admin panel's LEVELS tab, compete_config): matchXp 100
 ```
 
 - TESTS AND BUILDS
--------------------- node --test --test-concurrency=1 test/compete.test.js 40 tests: a kill, a headshot and the bonus with the README's numbers; team kills, unproven players and suicides; batch order and duplicates; a forged call; a rated match with a leaver; too short, too few rounds, bots and a cancel; every server on the H9 ladder, unproven players stopping nothing, UNRANKED with its void; roleplay maps refused; a server h9web does not know refused before anything is kept; the boards and the player page whatever the privacy switches; a void and a dispute; a community's ladder and a staff void; the join line's rating; a deleted account; DM places; the pair cap; abandoning and decay; the settings; the career level, its experience and curve, a void taking it back, the estimate; the level beside a name and in game for every account; bots and unproven players; seasons, and back to season 1; the rank API, the RANK block and .rank; assists; an admin's rank adjustment. node --test --test-concurrency=1 test/site-rank.test.js 4 tests: havoc9.org's assets\presence.js run in a stand-in page: the ELO figure in thousands (one decimal under 10K, a ".0" dropped), beside the badge of a name that asks for it and in the RANK block, and the badge alone beside any other; and the admin panel's account page, whose boxes (DISCORD, LINKED GAMES, RANK, DEVELOPER) all go in before the audit trail's own heading. The whole suite: node --test --test-concurrency=1 "test/*.test.js". The plugins build with build.bat (both are in TARGETS), with no warnings.
+-------------------- node --test --test-concurrency=1 test/compete.test.js 62 tests: a kill, a headshot and the bonus with the README's numbers; team kills, unproven players and suicides; batch order and duplicates; a forged call; a rated match with a leaver; too short, too few rounds, bots and a cancel; every server on the H9 ladder, unproven players stopping nothing, UNRANKED with its void; roleplay maps refused; a server h9web does not know refused before anything is kept; the boards and the player page whatever the privacy switches; a void and a dispute; a community's ladder and a staff void; the join line's rating; a deleted account; DM places; the pair cap; abandoning and decay; the settings; the career level, its experience and curve, a void taking it back, the estimate; the level beside a name and in game for every account; bots and unproven players; seasons, and back to season 1; the rank API, the RANK block and .rank; assists; an admin's rank adjustment; Strategy (section 5a): its own table, rated with bots, the start's and the end's 4 a side, 15 minutes, a leaver, a commander's and a capturer's experience, a server's stricter rule and never a looser one, the board, the player and match pages and the rank, a void, and Team Elimination keeping its rule beside it; and migration 48 keeping every rating made before it. node --test --test-concurrency=1 test/site-rank.test.js 7 tests: havoc9.org's assets\presence.js run in a stand-in page: the ELO figure in thousands (one decimal under 10K, a ".0" dropped), beside the badge of a name that asks for it and in the RANK block, and the badge alone beside any other; the RANK block's STRATEGY line; assets\ladder.js's Strategy match page (its rule, zones, time as commander, each side's bots as not rated) and its STRATEGY tab; and the admin panel's account page, whose boxes (DISCORD, LINKED GAMES, RANK, DEVELOPER) all go in before the audit trail's own heading. The whole suite: node --test --test-concurrency=1 "test/*.test.js". The plugins build with build.bat (both are in TARGETS), with no warnings.
 
 - LEFT FOR LATER, AND DECISIONS
 --------------------------------- Not built yet:
@@ -462,7 +557,8 @@ The level's settings (the admin panel's LEVELS tab, compete_config): matchXp 100
 - the players' own games vouching for a match (9b);
 - an end report that survives a map change. An end lost that way leaves the match abandoned, with its kills counted and its result lost;
 - Steam players, and match results sent to Discord.
-Decisions taken: Elo as compts has it, per kill, with match results on top (the README's +100 and -70). There is one MATCH ladder and one DM ladder. Ranked play is always on: every mode, Wave Survival and TS's own maps included, on every enrolled server, roleplay maps excepted and UNRANKED servers left out. Kill points between proven players always count; results only without bots. Unproven players hold up nothing. The badge is the career level, overall experience on top of the rating, and no privacy switch hides a level or a rating. Steam players are left out, and a deleted account shows as "a deleted player". Leavers and forfeits lose. Open:
+- Strategy's buildings destroyed: the end report and the site carry the number, but nothing in game says who destroyed a building yet (the building plugin's report has no attacker). It stays null, and out of the experience factor, until it does.
+Decisions taken: Elo as compts has it, per kill, with match results on top (the README's +100 and -70). There is one MATCH ladder and one DM ladder. Ranked play is always on: every mode, Wave Survival and TS's own maps included, on every enrolled server, roleplay maps excepted and UNRANKED servers left out. Kill points between proven players always count; results only without bots, but in Strategy, which has its own table and rule (5a: a table per scope rather than a mode column on every row, as the ratings are keyed by scope, ladder and account). Unproven players hold up nothing. The badge is the career level, overall experience on top of the rating, and no privacy switch hides a level or a rating. Steam players are left out, and a deleted account shows as "a deleted player". Leavers and forfeits lose. Open:
 
 - should kills in a cancelled match keep counting, as compts's did?
 - is the pair cap of 30 kills a day right?

@@ -1,6 +1,6 @@
 # PUBLISHING A MOD -- how to put your maps, models and sounds into Browse Content
 
-For authors. A step-by-step guide, from a folder on your PC to a mod that players install in the game. You need no server knowledge beyond uploading files to a website. HAVOC 9 1.75 is not out yet, and the mods page (https://havoc9.org/mods/) is not open to everybody yet; you can do steps 1 to 4 today.
+For authors. A step-by-step guide, from a folder on your PC to a mod that players install in the game. You need a VPS or a web host with https. HAVOC 9 1.75 is not out yet, and the mods page (https://havoc9.org/mods/) is not open to everybody yet; you can do steps 1 to 4 today.
 
 ## 1. How it works
 
@@ -87,7 +87,7 @@ Get it from https://github.com/2cwldys/deltapatcher/releases/latest
 4. Under "Sign releases (optional)", which is NOT optional here, press "New signing key" and choose a passphrase (first time only). Then turn on "Sign each release".
 5. Under "Send to players", press Release and type the passphrase.
 
-C:\\Mods\\night-market-release now holds your release. Go on with 3c.
+C:\\Mods\\night-market-release now holds your release. Go on with 3c. (With a VPS, DeltaPatcher can send it there in the same go: 4b.)
 
 ## 3b. With the command line
 
@@ -138,15 +138,156 @@ KEEP YOUR KEY. The signature is how players' games know that a release comes fro
 
 Copy it somewhere safe, remember its passphrase, and give neither to anybody: we never ask for them. Without the key you cannot update your mod until a person at HAVOC 9 has looked at a new one.
 
-## 4. Put it on your web space
+## 4. Put it on your VPS or web space
 
-Any place that hands out plain files over https does: an ordinary web host, a VPS with a web server, a storage bucket with a public address.
+WHAT GOES WHERE. Three folders, and only the last one is on the internet:
 
-1. Make a folder for the mod on your web space, for example night-market, so that its address is https://mods.example.net/night-market/
-2. Upload what is IN the release folder into it, with your host's file manager or an FTP/SFTP program. Upload blobs, sigs (and parts, if it is there) first and manifest.json LAST, so that nobody gets half a release. Turn on "show hidden files" to see .htaccess.
-3. Test it from another device, a phone will do: https://mods.example.net/night-market/manifest.json must show a page of text.
+```text
+  1  your PC     C:\Mods\night-market\             YOUR ASSET FILES: maps, models, sound ... You add and change files here, and only here
+  2  your PC     C:\Mods\night-market-release\     THE RELEASE: what DeltaPatcher makes out of 1
+  3  the VPS     /var/www/mods/night-market/        A COPY OF 2: manifest.json, blobs/, sigs/. Your web server shows it to the internet
+```
 
-What does not work:
+Do NOT put your maps, models and sounds on the VPS as they are. There is no maps folder on the VPS. DeltaPatcher has already put every asset into blobs, under a name made of its SHA-256, and manifest.json says which blob is which file:
+
+```text
+  C:\Mods\night-market\maps\night_market.bsp       is on the VPS as       /var/www/mods/night-market/blobs/0a8650006445a1e6...
+  C:\Mods\night-market\sound\night_market\rain.wav is on the VPS as       /var/www/mods/night-market/blobs/92aedcf0aef96750...
+```
+
+The game reads the manifest, fetches the blobs and gives the files their real names and folders back.
+
+The folder on the VPS and the address belong together. The web server is told "https://mods.example.net/ is the folder /var/www/mods", so:
+
+```text
+  Folder on the VPS                                Address
+  /var/www/mods/night-market/                      https://mods.example.net/night-market/            you give this one to havoc9.org
+  /var/www/mods/night-market/manifest.json         https://mods.example.net/night-market/manifest.json
+  /var/www/mods/my-second-mod/                     https://mods.example.net/my-second-mod/           every mod has a folder of its own
+```
+
+You need a name for the address (mods.example.net), with its DNS record pointing at the VPS: https does not work with a bare IP address here. Choose what you have: a Linux VPS (4a, then 4b), a Windows VPS (4c) or an ordinary web host (4d). Then 4e.
+
+## 4a. Linux VPS: prepare it, once
+
+For Ubuntu or Debian, with the web server Caddy, which gets its https certificate by itself. Log in as you always do and type:
+
+```text
+  sudo adduser deploy
+  sudo mkdir -p /var/www/mods
+  sudo chown deploy:deploy /var/www/mods
+  sudo apt install caddy
+  sudo nano /etc/caddy/Caddyfile
+```
+
+"deploy" is a user that only uploads; choose a password for it. In the Caddyfile, put your own name in the first line:
+
+```text
+  mods.example.net {
+      root * /var/www/mods
+      file_server
+  }
+```
+
+Then:
+
+```text
+  sudo systemctl reload caddy
+  sudo ufw allow 22,80,443/tcp
+  ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+The second line is for a VPS that uses ufw; if your host has a firewall page, open ports 80 and 443 there. The third prints the server's fingerprint: keep it for 4b. If apt does not know caddy: https://caddyserver.com/docs/install. If the VPS already has nginx or Apache, keep it, and let a site with https show the folder /var/www/mods; DeltaPatcher's own guide has the lines for both: https://github.com/2cwldys/deltapatcher/wiki/Setting-up-a-VPS
+
+You make no folder for the mod: DeltaPatcher makes /var/www/mods/night-market at the first upload.
+
+## 4b. Linux VPS: let DeltaPatcher upload
+
+DeltaPatcher then does steps 3 and 4 in one go: it makes the release and sends it to the VPS, in the right order, only what is not there yet.
+
+WITH THE APP, on the Release page:
+
+1. "Where players get it": choose "Your server (SSH)" and fill in:
+
+```text
+       Host                       mods.example.net
+       User                       deploy
+       Port                       22
+       Remote folder              /var/www/mods/night-market            the folder on the VPS, with the mod's name at the end
+       Players download from      https://mods.example.net/night-market/
+```
+
+2. Under "Set up your server", press "New key" and choose a passphrase. This is the key for logging in to the VPS, not the signing key.
+3. Press "Check host key" and compare with the fingerprint from 4a. If it is the same, press "They match: trust this server".
+4. Press "Put key on server" and type the password of the user deploy. Then "Unlock key", then "Test connection": the log says "logged in". On Windows, "Unlock key" needs the ssh-agent service, which is off at first. In a PowerShell started as administrator, once: Get-Service ssh-agent | Set-Service -StartupType Automatic; Start-Service ssh-agent
+5. Check that "Folder to release" is C:\\Mods\\night-market (your asset files) and that "Sign each release" is on. Press Release.
+
+WITH THE COMMAND LINE:
+
+```text
+  deltapatcher ssh keygen
+  deltapatcher ssh install-key --host mods.example.net --user deploy
+  deltapatcher ssh unlock
+  deltapatcher ssh test --host mods.example.net --user deploy --remote-root /var/www/mods/night-market
+```
+
+That was the setup. The release itself, in one line:
+
+```text
+  deltapatcher release night-market --name "Night Market" --version 1.0 --notes "First release." --sign --to sftp --host mods.example.net --user deploy --remote-root /var/www/mods/night-market
+```
+
+A VPS that takes no passwords, only keys: "Copy server line" (or deltapatcher ssh pubkey) gives you one line of text. Add it on the VPS to /home/deploy/.ssh/authorized_keys instead of "Put key on server".
+
+What is on the VPS afterwards:
+
+```text
+  /var/www/mods/night-market/
+      manifest.json
+      blobs/            one file for each of your assets, with long names and no endings
+      sigs/
+      .htaccess
+```
+
+## 4c. Windows VPS
+
+1. On the VPS, make the folder C:\\www\\mods. It is the one the web server shows; each mod gets a folder in it.
+2. Download Caddy for Windows from https://caddyserver.com/download, save it as C:\\caddy\\caddy.exe, and make the file C:\\caddy\\Caddyfile:
+
+```text
+       mods.example.net {
+           root * C:/www/mods
+           file_server
+       }
+```
+
+3. Open ports 80 and 443, in a PowerShell started as administrator:
+
+```text
+       New-NetFirewallRule -DisplayName "Web" -Direction Inbound -Protocol TCP -LocalPort 80,443 -Action Allow
+```
+
+4. Start it: in a Command Prompt in C:\\caddy, type caddy run. The window must stay open; to have it start with Windows, see https://caddyserver.com/docs/running#windows-service
+5. On your PC, make the release as in step 3. Copy what is IN C:\\Mods\\night-market-release to C:\\www\\mods\\night-market on the VPS, for example by copy and paste through Remote Desktop: blobs and sigs first, manifest.json last.
+
+With the OpenSSH server of Windows on the VPS, 4b works too. The Remote folder is then C:/www/mods/night-market, with forward slashes.
+
+## 4d. An ordinary web host, without a server of your own
+
+1. Make the release on your PC as in step 3.
+2. In your host's file manager, or with an FTP/SFTP program, open the folder your website is in (often public_html or www) and make a folder night-market in it. Its address is then https://&lt;your site&gt;/night-market/
+3. Upload what is IN C:\\Mods\\night-market-release into it: blobs, sigs (and parts, if it is there) first and manifest.json LAST, so that nobody gets half a release. Turn on "show hidden files" to see .htaccess.
+
+A storage bucket with a public https address works the same way.
+
+## 4e. Test it, and what does not work
+
+Open https://mods.example.net/night-market/manifest.json on another device, a phone will do. It must show a page of text that begins with {. If it does not:
+
+- "Not found": the folder and the address do not belong together, or there is a folder too many: /var/www/mods/night-market/night-market-release/
+- No answer at all: the DNS record does not point at the VPS, or ports 80 and 443 are closed.
+
+These cannot be used:
 
 - Google Drive, Dropbox, MediaFire and the files of a GitHub release: their links send the visitor on to another address.
 - http without the s, a port other than 443, or a home computer that the internet cannot reach.
@@ -154,8 +295,6 @@ What does not work:
 - A web server that compresses files although the visitor did not ask for it. Turn that off for this folder.
 
 Every player downloads from you, so look at your host's limits for traffic and for the size of a file.
-
-With a server of your own that you reach over SSH, DeltaPatcher uploads for you, in the right order: choose "Your server (SSH)" instead of "A folder" under "Where players get it". Its guide: https://github.com/2cwldys/deltapatcher/wiki/Setting-up-a-VPS
 
 ## 5. Send it in on havoc9.org
 
@@ -182,14 +321,14 @@ A person looks at your FIRST release and at your key. Until then it waits under 
 ## 6. Release an update
 
 1. Change the files in C:\\Mods\\night-market.
-2. Release again, with the SAME name, the same key and the same release folder, and a new version:
+2. Release again, with the SAME name and the same key, and a new version:
 
 ```text
        App                 change Version to 1.1, write what is new, press Release
-       Command line        deltapatcher publish night-market night-market-release --name "Night Market" --version 1.1 --notes "Longer rounds." --sign
+       Command line        the same line as before, with --version 1.1 and --notes "Longer rounds."
 ```
 
-3. Upload to the same address: the new files in blobs and sigs first, manifest.json last. Files that are there already need not go again.
+3. With DeltaPatcher sending to your VPS (4b) it is there now. Otherwise upload to the same folder: the new files in blobs and sigs first, manifest.json last. Files that are there already need not go again.
 4. On havoc9.org: My mods, the mod, "New release". Press "Look at it", then "Send it out".
 
 It goes out without waiting for a person, once the automatic checks pass. Players download only the files that changed.
@@ -198,6 +337,7 @@ It goes out without waiting for a person, once the automatic checks pass. Player
   A small repair     the same, with the version left as it was.
   Going back         release the older folder again.
   Moving             put the release at the new address first, then change the address under Edit.
+  A second mod       a folder, a Name and an address of its own. In the app, make a project for it: "New project..." in the list of projects.
 ```
 
 Leave the files on your web space as long as the mod is in the list.
@@ -226,7 +366,7 @@ An admin can do both too. What an admin hid or took down, only an admin brings b
   "It is not on the host" or "It has another size on the host."
        The upload stopped half way. Upload blobs again.
   "The host sends us on to another address."
-       Give the address where the files really are. Share links of cloud drives do not work (step 4).
+       Give the address where the files really are. Share links of cloud drives do not work (4e).
   "The host compresses its answers."
        Turn that off on the web server for this folder.
   "The address must begin with https://"

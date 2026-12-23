@@ -52,6 +52,7 @@ What goes out after a release without a new build number (a shadow patch) may ha
     node tools\patch-letter.mjs                says which patch this tree is
     node tools\patch-letter.mjs --next         a after the plain build, then b, c ...; --set c, --none
     ... --after <commit>                       with the first letter, when patches without one went out before it: the last commit they had
+                                               (the same --after with another letter: the letter before it was never handed out)
 
   the main menu     the corner says H9XASH 1.75a (mainui-h9-letter.patch)
   the patch notes   node tools\player-notes.mjs writes notes of its own for 1.75a, from the commits no notes tell yet. With the automatic notes

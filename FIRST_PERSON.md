@@ -23,7 +23,7 @@ It shows while the server has custom hands on (h9_customhands 1 or 2). It does n
     h9_customhands 0          TS 3.0's own hands
 ```
 
-With 1 your game makes the pictures itself the first time you wear a model, and keeps them beside it: models\\player\\&lt;model&gt;\\&lt;model&gt;\_h9hands\_\*.bmp and \_h9legs\_\*.bmp. They can be deleted; they are made again. A Mech and a droid keep their own sets. The knives and swords of adventure maps show your own hands too. [docs\\COMMANDS.txt](COMMANDS) (h9\_customhands, tsm\_rp\_hands) has the sets.
+With 1 your game makes the pictures itself the first time you wear a model, and keeps them beside it: models\\player\\&lt;model&gt;\\&lt;model&gt;\_h9hands\_\*.bmp and \_h9legs\_\*.bmp. They can be deleted; they are made again. The hands of what you carry are made ahead, and a weapon waits a moment for them, at most a second, so the default hands do not show first. EntMod's phaser is held in the same hand of your own. A Mech and a droid keep their own sets. The knives and swords of adventure maps show your own hands too. [docs\\COMMANDS.txt](COMMANDS) (h9\_customhands, tsm\_rp\_hands) has the sets.
 
 ## 3. Your own weapon models  (cl_h9_ownweapons)
 

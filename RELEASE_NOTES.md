@@ -88,6 +88,8 @@ It takes every commit since the version before was first released (the commit th
 
 Before a ship: run it, read the lines, commit both files, then ship.
 
+A patch with a letter (1.75a: node tools/patch-letter.mjs --next, [docs\\H9_RELEASE.txt](H9_RELEASE) 2a) has files of its own, 1.75a.json, and an entry of its own on the site, a hotfix over its build's entry. It tells only what the notes of 1.75 and of the letters before it do not. The downloads page counts builds for its newest five; the patches of a build that is shown are shown with it.
+
 The switch: admin panel, PATCH NOTES, "Automatic patch notes", for admins. It is OFF at first.
 
 ```text

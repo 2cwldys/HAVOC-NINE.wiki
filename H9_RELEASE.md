@@ -44,6 +44,25 @@ tools\\release-check.mjs says whether the build (VERSION in ts_matchmode.sma) an
 
 Both sides read the same file: the client engine (cl\_presence.c, CL\_Presence\_Init) sets its read-only cvar \_h9rel to it and writes the same key into its userinfo (a cvar set that way never reaches the userinfo by itself), which every connect carries to the server; `setinfo` in the console lists the keys a client sends. The connect packet takes the release from the game folder's file itself (cl\_main.c, CL\_H9PacketUserinfo), first among its keys, and puts it back into the userinfo when that has lost it, so what a saved config's setinfo lines do to the userinfo cannot take it out of a join. The server engine (common/h9\_release.c, H9\_Release) reads it for a server that has no plugins' release to give. The plugins carry the release they were BUILT with.
 
+## 2a. A PATCH WITH A LETTER: 1.75a, 1.75b (optional)
+
+What goes out after a release without a new build number (a shadow patch) may have a letter. Without one it is part of the build, as before. The letter is the first word of H9XASH\\ts\\h9_patch.txt, "1.75a", which ships with the game:
+
+```text
+    node tools\patch-letter.mjs                says which patch this tree is
+    node tools\patch-letter.mjs --next         a after the plain build, then b, c ...; --set c, --none
+    ... --after <commit>                       with the first letter, when patches without one went out before it: the last commit they had
+
+  the main menu     the corner says H9XASH 1.75a (mainui-h9-letter.patch)
+  the patch notes   node tools\player-notes.mjs writes notes of its own for 1.75a, from the commits no notes tell yet. With the automatic notes
+                    on, the site puts them over 1.75's when the patch is handed out, at patchnotes\#1.75a (docs\RELEASE_NOTES.txt, 4)
+  CHANGELOG.txt     a section "Build 1.75a" over the build's: what was committed since the patch before, up to the commit that
+                    writes the new letter, so write it last
+  the updater       manifest.json and downloads\release.json have "patch": "a"
+```
+
+The join gate does not look at it: 1.75, 1.75a and 1.75b play together. Whatever must keep older games out needs a new build. The letter names its build, so a new build is plain again by itself. The Discord bot announces builds alone; announce-release.cmd --build 1.75a on the host posts a patch, with the link to its notes.
+
 ## 3. THE CVARS (h9_presence.amxx registers both; a cvar in h9_presence.cfg or server.cfg changes them)
 
 ```text

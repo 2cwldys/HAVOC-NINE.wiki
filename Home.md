@@ -157,4 +157,5 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 
 - [H9_USERINFO_FLAGS](H9_USERINFO_FLAGS): USERINFO: 1024 BYTES, AND H9'S ONE-FLAG KEYS PACKED IN \_h9f
 - [PITFALLS](PITFALLS): PITFALLS -- mistakes that cost a day each, what they look like, and how to find them
+- [SEARCH_ENGINES](SEARCH_ENGINES): SEARCH ENGINES -- getting havoc9.org found on Google and Bing, for free
 - [VIEW_DISTANCE](VIEW_DISTANCE): VIEW DISTANCE: HOW FAR A PLAYER SEES, AND WHAT IT COSTS

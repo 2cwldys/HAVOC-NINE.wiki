@@ -429,7 +429,7 @@ LATE JOINERS AND CLASS CHANGES  (ts_matchmode.amxx; tsm_latejoin, tsm_classchang
                held-class state (late=, class=, next=).
 ```
 
-DUEL  (ts_duel.amxx; the maps called ts_duel_&lt;name&gt;; [DUEL.txt](DUEL)) One against one, over TS's deathmatch, not a mode of ts_matchmode. In the menu (M) a player picks an opponent on the scoreboard and the kind: katana, hand to hand, specialist or knife. Every duel is in an instance of its own on the one server, others see, hear and touch nothing of it. A map needs four info_target entities: the two marks (h9_dojo_a, h9_dojo_b) and two corners of the square (h9_ring_a, h9_ring_b). [DUEL.txt](DUEL) has the settings and how to make a map.
+DUEL  (ts_duel.amxx; the maps called ts_duel_&lt;name&gt;; [DUEL.txt](DUEL)) One against one, over TS's deathmatch, not a mode of ts_matchmode. In the menu (M) a player picks an opponent on the scoreboard and the kind: katana, hand to hand, knife, or specialist (any of the three, with the kung fu powerup). Every duel is in an instance of its own on the one server, others see, hear and touch nothing of it. A map needs four info_target entities: the two marks (h9_dojo_a, h9_dojo_b) and two corners of the square (h9_ring_a, h9_ring_b). [DUEL.txt](DUEL) has the settings and how to make a map.
 
 ## 3. SETTING UP A MAP
 

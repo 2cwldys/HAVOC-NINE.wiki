@@ -10753,7 +10753,7 @@ Whoever gains health, from whatever source, has a cyan light and red crosses abo
 
 DUEL  (ts_duel.amxx; the maps called ts_duel_&lt;name&gt;, as ts_duel_katanadojo)
 
-Blades and fists only: no guns, no buy menu. Alone nobody can strike or be hurt. While you fight no duel a menu is open. "Begin a duel" puts the scoreboard up with the mouse free, everybody on it with the duels won and lost; a name in grey with DUEL beside it is fighting. Click a free name and choose: katana, hand to hand, specialist (katana, and the kung fu powerup from the start), or knife. A bot says yes at once, a player gets a window with ACCEPT and DECLINE (12 seconds). Click who is in a duel to watch it. Both are put on their marks and healed, held there while the seconds are counted down, and they fight until one falls.
+Blades and fists only: no guns, no buy menu. Alone nobody can strike or be hurt. While you fight no duel a menu is open. "Begin a duel" puts the scoreboard up with the mouse free, everybody on it with the duels won and lost; a name in grey with DUEL beside it is fighting. Click a free name and choose: katana, hand to hand, knife, or specialist, which asks again: katana, knife or bare hands, both of you with the kung fu powerup from the start. A bot says yes at once, a player gets a window with ACCEPT and DECLINE (12 seconds). Click who is in a duel to watch it. Both are put on their marks and healed, held there while the seconds are counted down, and they fight until one falls.
 
 ```text
  The menu key (M, arp_menu)           hides and shows the menu, and closes the scoreboard. While the

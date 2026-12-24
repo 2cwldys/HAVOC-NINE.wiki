@@ -121,8 +121,8 @@ Each table has two ladders: MATCH  a ts_matchmode match, wherever its match mode
           and Wave Survival; Strategy too, in a table of its own (5a).
           Kills, and the result when the match is rated
    DM     every other map: TS's own game on its own rules, deathmatch or
-          teamplay (the stock ts_ and ctb_ maps, h9_dm_, h9_tdm_, h9_ctb_ and the
-          rest). Kills only; each map is one match, ranked by frags minus
+          teamplay (the stock ts_ and ctb_ maps, h9_dm_, h9_tdm_, h9_ctb_, Duel's
+          ts_duel_ and the rest). Kills only; each map is one match, ranked by frags minus
           deaths for the history
 ```
 
@@ -361,7 +361,7 @@ The API behind the page (ratings and levels show for every account; matches foll
    POST /api/presence/compete/season/reset    { confirm: "RESET" }  (admins)
    POST /api/presence/compete/season/restart  { confirm: "SEASON 1" }  (admins)
    GET  /api/presence/compete/levels   (admins) the settings and the estimate
-   POST /api/presence/compete/levels  { matchXp, winXp, killXp, characterXp,
+   POST /api/presence/compete/levels  { matchXp, winXp, killXp, duelXp, duelLossXp, characterXp,
         kdaMin, kdaMax, eloMultMin, eloMultMax, xpBase, xpPower, showZero }  (admins)
    GET  /api/presence/compete/accounts/<name>   (moderators) a whole rank,
         its experience and its adjustments
@@ -382,6 +382,10 @@ Experience, for proven players only, where the match counts for the H9 ladder (n
 ```text
    a kill       killXp (1) to the killer, for each kill of a proven player
                 (not a team kill, not past the pair cap)
+   a duel       on a Duel map (ts_duel_) a kill is a duel won: duelXp (10)
+                to the winner and duelLossXp (4) to the loser, in place of
+                killXp. Both proven players; the pair cap (30 a day) and the
+                day's limit stand, and a duel with a bot gives nothing
    a match      each proven player who plays it out: half its rounds or
                 more, and not leaving; a match that finished (not
                 cancelled) and lasted minSeconds (5 minutes)
@@ -551,7 +555,7 @@ Cvars (configs\\h9_rank.cfg):
    h9_rank_cooldown    5     seconds between one player's asks (1 to 60)
 ```
 
-The level's settings (the admin panel's LEVELS tab, compete_config): matchXp 100, winXp 50, killXp 1, characterXp 10, kdaMin 0.5, kdaMax 2, eloMultMin 0.5, eloMultMax 2, xpBase 20, xpPower 2.3 (1 to 5), showZero on h9web settings, moduleSettings.presence.compete (each has a default): startElo 1000, killPoints 1, headshotPoints 1, bonusPer 100, winPoints 100, lossPoints 70, decayAfterDays 30, decayPerDay 10, pairKillsPerDay 30, minRounds 3, minSeconds 300, networkMinPerSide 2, abandonHours 6, disputeHours 48, maxKillsPerCall 150, maxPlayers 128, pageSize 50, matchesShown 20, listenRated 0, matchKillsPerMinute 120, playerKillsPerMinute 12, killBurst 40, minRoundSeconds 20, xpPerDayMax 6000, eloGainPerDayMax 1500 (0 turns a limit off, 9a), strategyMinPerSide 4, strategyMinSeconds 900, strategyLeftSeconds 300 (Strategy's rule, 5a), limits { callsPerServer, staffPerAccount, disputePerAccount } ts_matchmode's API (include\\tsm_api.inc), as h9_compete uses it: tsm_round_live, tsm_match_complete, tsm_match_forfeit (forwards); tsm_match_running, tsm_side_of, tsm_score, tsm_assists (natives). ts_strategy's API (include\\st_api.inc), as h9_compete uses it for Strategy: st_match_start (forward); st_active, st_phase, st_commander, st_zone_count, st_zone_info, st_zone_owner (natives), behind the native filter, so h9_compete loads and runs without ts_strategy. tsm_match_forfeit and tsm_score were added for this, and tsm_assists for the assists, guarded by h9_compete's native filter. Files:
+The level's settings (the admin panel's LEVELS tab, compete_config): matchXp 100, winXp 50, killXp 1, duelXp 10, duelLossXp 4, characterXp 10, kdaMin 0.5, kdaMax 2, eloMultMin 0.5, eloMultMax 2, xpBase 20, xpPower 2.3 (1 to 5), showZero on h9web settings, moduleSettings.presence.compete (each has a default): startElo 1000, killPoints 1, headshotPoints 1, bonusPer 100, winPoints 100, lossPoints 70, decayAfterDays 30, decayPerDay 10, pairKillsPerDay 30, minRounds 3, minSeconds 300, networkMinPerSide 2, abandonHours 6, disputeHours 48, maxKillsPerCall 150, maxPlayers 128, pageSize 50, matchesShown 20, listenRated 0, matchKillsPerMinute 120, playerKillsPerMinute 12, killBurst 40, minRoundSeconds 20, xpPerDayMax 6000, eloGainPerDayMax 1500 (0 turns a limit off, 9a), strategyMinPerSide 4, strategyMinSeconds 900, strategyLeftSeconds 300 (Strategy's rule, 5a), limits { callsPerServer, staffPerAccount, disputePerAccount } ts_matchmode's API (include\\tsm_api.inc), as h9_compete uses it: tsm_round_live, tsm_match_complete, tsm_match_forfeit (forwards); tsm_match_running, tsm_side_of, tsm_score, tsm_assists (natives). ts_strategy's API (include\\st_api.inc), as h9_compete uses it for Strategy: st_match_start (forward); st_active, st_phase, st_commander, st_zone_count, st_zone_info, st_zone_owner (natives), behind the native filter, so h9_compete loads and runs without ts_strategy. tsm_match_forfeit and tsm_score were added for this, and tsm_assists for the assists, guarded by h9_compete's native filter. Files:
 
 ```text
    h9_compete.sma, h9_compete.cfg           the plugin and its settings

@@ -20,7 +20,7 @@ The consequence is that two plugins must never both drive that channel. ts_match
 
 ```text
     SRC_OFF      nothing
-    SRC_AMBIENT  the local rotation, the same sixteen tracks
+    SRC_AMBIENT  the local rotation, the same eighteen tracks
     SRC_RADIO    an mp3 stream
 ```
 
@@ -143,7 +143,7 @@ The best outcome is still to tell the station. A missing intermediate is a one-l
 
 ## 7. KNOWN GAPS
 
-- The sixteen track names and lengths are duplicated between h9_radio.sma and ts_matchmode.sma. Two copies of the same list will drift; one should include the other.
+- The eighteen track names and lengths are duplicated between h9_radio.sma and ts_matchmode.sma. Two copies of the same list will drift; one should include the other.
 - /radio off restarts the ambient track from the beginning rather than resuming it where it was. "mp3 play" has no position argument. The "music" command does, but it looks in media\\ rather than sound\\music\\.
 - Not tested against a live station, for the reason in section 6.
 

@@ -28,6 +28,8 @@ The map's name decides, as it loads. TS picks its gamerules (teamplay or deathma
   ctb_<name>, or         the same: ctb_ or ctf_ at the start of the  teamplay
   <x>_ctb_<y>,           name, or _ctb_ or _ctf_ anywhere in it
   ctf_<name>, <x>_ctf_<y>  (the stock ctb_deadheat, ts_ctf_<name>)
+  ts_duel_<name>         Duel: swordsmen one against one, each duel  deathmatch
+                         in an instance of its own (ts_duel.amxx)
   ts_<name>, and any     the game as it ships: TS's deathmatch       deathmatch
   other name
   roleplay names         the game as it ships, whatever else the     deathmatch
@@ -424,6 +426,8 @@ LATE JOINERS AND CLASS CHANGES  (ts_matchmode.amxx; tsm_latejoin, tsm_classchang
                other rows of COMMANDS.txt). amx_tsm_whystuck <target> shows a player's late and
                held-class state (late=, class=, next=).
 ```
+
+DUEL  (ts_duel.amxx; the maps called ts_duel_&lt;name&gt;; [DUEL.txt](DUEL)) One against one, over TS's deathmatch, not a mode of ts_matchmode. In the menu (M) a player picks an opponent on the scoreboard and the kind: katana, hand to hand, or specialist. Every duel is in an instance of its own on the one server, others see, hear and touch nothing of it. A map needs four info_target entities: the two marks (h9_dojo_a, h9_dojo_b) and two corners of the square (h9_ring_a, h9_ring_b). [DUEL.txt](DUEL) has the settings and how to make a map.
 
 ## 3. SETTING UP A MAP
 

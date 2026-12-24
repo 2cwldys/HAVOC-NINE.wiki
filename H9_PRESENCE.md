@@ -39,7 +39,7 @@ CONTENTS
 
 Every 60 seconds (a server nobody is on reports too: that is its heartbeat, and its chain, section 4d, needs it), and a few seconds after anyone joins, leaves or changes name, h9_presence.sma POSTs a report to h9web (the service behind havoc9.org) at /api/presence/report; a player's proof (section 8) is reported at once, 0.3 seconds after its answer and one report every 2 seconds at most (h9_presence 1.8), so a proven player's chain, picture and level reach every scoreboard a second or two after the player is in game, at a map's start as well. A report holds:
 
-- the map, and the mode named the way the Discord card names it (Team Elimination, Siege, Capture the Uplink, Wave Survival, Mech Warrior, Assault, Capture the Flag, Strategy, Roleplay, Match Mode, Deathmatch), with the mode's progress where there is one ("Siege - Insurgents attacking: 2 of 5 objectives", "Assault - points: Middle Sea Republic 2, Insurrectionists 1 of 5"). Its sides go by the names the game itself shows (h9_presence 1.7): entries 1 and 2 of mp_teamlist when it has them, "Middle Sea Republic" and "Insurrectionists" on H9XASH ("Capture the Uplink - zones: Middle Sea Republic 1, Insurrectionists 2 of 4", initials such as MSR where a line would run long), else ts_matchmode's tsm_team1_name and tsm_team2_name ("msr", "insurgents" on GoldSrc), else MSR and Insurgents;
+- the map, and the mode named the way the Discord card names it (Team Elimination, Siege, Capture the Uplink, Wave Survival, Mech Warrior, Assault, Capture the Flag, Strategy, Duel, Roleplay, Match Mode, Deathmatch), with the mode's progress where there is one ("Siege - Insurgents attacking: 2 of 5 objectives", "Assault - points: Middle Sea Republic 2, Insurrectionists 1 of 5"). Its sides go by the names the game itself shows (h9_presence 1.7): entries 1 and 2 of mp_teamlist when it has them, "Middle Sea Republic" and "Insurrectionists" on H9XASH ("Capture the Uplink - zones: Middle Sea Republic 1, Insurrectionists 2 of 4", initials such as MSR where a line would run long), else ts_matchmode's tsm_team1_name and tsm_team2_name ("msr", "insurgents" on GoldSrc), else MSR and Insurgents;
 - for every human player with an h9_clientid: that id, the name, when they joined and how long they have been in game. Bots and HLTV are left out.
 
 Each report is signed with that server's own key (section 4a; HMAC-SHA256 over the whole body) and carries a timestamp, which must be within 2 minutes of h9web's clock and later than the last report h9web took from that server. A forged, changed, stale or replayed report is refused.
@@ -443,6 +443,7 @@ Where it shows, through havoc9.org\\assets\\presence.js:
 - a player's card, which opens from any name marked for it;
 - "who's playing": each server with its map picture, "&lt;map&gt; (&lt;mode&gt;)" and its players; then players in game who hide the server, and who is in the web client or on the site;
 - "online now": one line with the counts and the names;
+- the landing page has the number of people online and nothing more: no server, no names, no list that opens;
 - both also count who plays there WITHOUT an account: "3 playing, 1 guest" is three people, one of them a guest. A number only, no names (section 5b);
 - the player's own ACCOUNT page: everything about them, and the switches.
 

@@ -16,6 +16,7 @@ The documentation of HAVOC 9: The Specialists on H9XASH, its game modes, Apollo 
 - [CUSTOM_XASH_SPRAYS](CUSTOM_XASH_SPRAYS)
 - [CUSTOM_XASH_USERID](CUSTOM_XASH_USERID): CUSTOM XASH USERID: A REGENERABLE PER-SERVER CLIENT ID
 - [CVARS](CVARS): Cvar index
+- [DUEL](DUEL): DUEL -- one against one: how it plays, every setting, and how to make a map
 - [FIRST_PERSON](FIRST_PERSON): FIRST PERSON: YOUR OWN BODY, HANDS AND WEAPONS
 - [GAME_MODES](GAME_MODES): GAME MODES -- what each H9 map plays, and how to set a map up for each
 - [H9_VGUI](H9_VGUI): H9 VGUI: SERVER-DRIVEN VGUI PANELS FOR AMX MOD X PLUGINS

@@ -35,7 +35,7 @@ One rule, no list of menus: it is up while any of these is open, and stays up fr
                                      shopkeepers, terminals, items, jobs, doors
 ```
 
-A menu of any other plugin (admin, vote, map chooser) does not raise it. A page shown with show_motd does not either: the server is never told when that is closed.
+The Duel mode's menu (ts_duel.amxx) raises it as well, by the server command h9_anim menu. A menu of any other plugin (admin, vote, map chooser) does not raise it. A page shown with show_motd does not either: the server is never told when that is closed.
 
 It is down, and the window still opens as ever, for a Mech, a player who is dead, watching, driving, handcuffed, tied or in a stunt; for 1.2 seconds after a shot or a reload and 0.8 after a hit, after which it comes up again if the window is still open. What the others see changes at most every 0.4 seconds, whatever a client sends.
 

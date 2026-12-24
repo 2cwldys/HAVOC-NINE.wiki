@@ -325,3 +325,19 @@ The matching cvars live in ts_matchmode.cfg; the matching commands (amx_tsm_obj,
   Only the tool reads them: run it again after the map is built. The game does
   nothing with them.
 ```
+
+## 8. DUEL: THE MARKS AND THE SQUARE  --  targetname  h9_dojo_a, h9_dojo_b,
+
+```text
+     h9_ring_a  and  h9_ring_b
+```
+
+```text
+  On a map called ts_duel_<name> four info_target entities say where a duel is
+  fought. DUEL.txt, section 4, is the whole guide:
+
+    h9_dojo_a, h9_dojo_b   where the two start: the origin 37 units over the
+                           floor, the angles the way they look
+    h9_ring_a, h9_ring_b   two opposite corners of the square; who leaves it
+                           brings both back to their marks. Height is not read
+```

@@ -9532,6 +9532,13 @@ THE VEHICLE FACTORY  (st_factory.amxx; its cvars are in configs\\ts_strategy.cfg
                                       by their bones only where one stands before
                                       it; 0: everything every time, by the bones
                                       (rcbot_mm.dll)
+ rcbot_bursts              1          1: from 768 units on bots fire automatics in
+                                      short bursts, by how much each gun kicks;
+                                      0: they hold the trigger (rcbot_mm.dll)
+ rcbot_dodge_grenades      1          1: bots on foot run from a live grenade near
+                                      them, behind something if they can; not when
+                                      ordered to hold; 0: they do not
+                                      (rcbot_mm.dll)
  rcbot_st_gunners          1          1: bot gunners of tanks, APCs, trucks and
                                       buggies lead what moves and hold fire
                                       with their own side in the line; 0: they
@@ -10701,7 +10708,7 @@ Hold the attack key and let go: a cut, harder the longer it was held. Hold +atta
  h9_blade_cost_charged     15         stamina a held cut costs
  h9_blade_cost_guard       3          stamina raising the guard costs
  h9_blade_cost_hold        5          holding it, for each second
- h9_blade_cost_feint       5          turning a raised cut into a guard
+ h9_blade_cost_feint       12         turning a raised cut into a guard
  h9_blade_cost_block       8          blocking a quick cut or a knife
  h9_blade_cost_block_charged  14      blocking a held cut
  h9_blade_cost_perfect     -8         blocking just in time; below 0 it gives stamina
@@ -10721,6 +10728,11 @@ Hold the attack key and let go: a cut, harder the longer it was held. Hold +atta
  h9_blade_bot_parry        50         percent of the blades raised at a bot
                                       that it guards against on the right side,
                                       when it guards
+ h9_blade_bot_throw        4          percent a second that a bot in a sword fight
+                                      throws its blade at an enemy 160 to 500 units
+                                      off: its guard goes up first. 0: never
+ h9_blade_bot_catch        50         percent of the blades thrown at a bot that it
+                                      tries to strike down. A knife stops no katana
  h9_blade_bot_windup       0.3        seconds a bot's blade is up at the least
                                       before it cuts, so that its side can be seen
  h9_duel_indicators        1          0: no player's game shows the directions of
@@ -10764,6 +10776,9 @@ The scoreboard counts duels won and lost. Between two proven players a duel coun
                                       somebody plays
  duel_countdown            10         seconds from the yes to the fight
  duel_limit                180        seconds after which a duel is a draw, 0 never
+ duel_bot_scores           0          1: a duel with a bot in it counts on the
+                                      scoreboard too. 0: only duels between two
+                                      players do, and bots stay at 0 won, 0 lost
  duel_auto                 0          how many duels the bots keep going among
                                       themselves, each in an instance of its own
                                       (20 at most). Each takes two of duel_bots; the

@@ -6,7 +6,7 @@ Status: BUILT unless marked. UNTESTED means no full human match has confirmed it
 
 ## WHAT STRATEGY NEEDS
 
-- The H9 game libraries (mp.dll and client.dll built for this branch) and the H9XASH engine. Vehicles, the Sapper's Torch, the construction kit, the medpack and the sentry kit are made by the game library and exist on h9\_st\_ maps only.
+- The H9 game libraries (mp.dll and client.dll built for this branch) and the H9XASH engine. Vehicles, the Sapper's Torch, the construction kit, the medpack, the sentry kit and the teleporter are made by the game library and exist on h9\_st\_ maps only.
 - The plugin set. The Strategy preset's plugin list (H9XASH\\presets\\plugins.Strategy.ini) loads, besides the usual admin plugins and the match-mode core:
 
 ```text
@@ -15,6 +15,7 @@ Status: BUILT unless marked. UNTESTED means no full human match has confirmed it
      st_loadout          kits and the spawn screen        st_build        buildings, research, razing
      st_tools            reads the torch and kit events   st_medic        the medpack
      st_sentry           the Engineer's sentry turret
+     st_tpad             the teleporters
      st_factory          the factory and depot            st_vmod         vehicle models by cvar
      st_bots             bot fill: makes way for people
      st_forcewave        the commander's forced respawn wave
@@ -115,6 +116,8 @@ ECONOMY st_start_credits 1500, st_refinery_amount 25, st_refinery_tick 10, st_tr
 BUILDING st_build_radius_truck 4000, st_build_radius_barracks 2500, st_build_enemy_gap 1200, st_frames_max 4, st_place_cooldown 1.0 st_build_workers 4, st_build_auto 0.25, st_repair_rate 40, st_repair_rate_vehicle 25, st_repair_pause 3 st_place_range 1024 (how far the ghost goes), st_build_slope 30 (steepest ground, degrees), st_place_spawn_gap 160 and st_place_node_gap 256 (nothing nearer to a spawn point, nothing but a refinery nearer to a node) st_boom_damage 150, st_boom_radius 300 (the blast of a destroyed building), st_bdmg_monster 0.33 (a monster's hit on a building) st_barracks_enemy 300 (a barracks takes no respawns while an enemy stands this near) st_bdmg_bullet 0.10, st_bdmg_frame 1.5, st_wreck_time 60, st_raze_time 10, st_raze_refund 0.5 st_barricade_max 60, st_barricade_reach 2000, st_eng_turret_max 6
 
 TOWERS AND GUNS ([STRATEGY_BUILDINGS.txt](STRATEGY_BUILDINGS)) MG Tower: st_tower_damage 16, st_tower_rate 8, st_tower_range 1500, st_tower_spread 2.0, st_tower_aim_time 0.5, st_tower_turn 120, st_tower_vehicles 1 (buggies, trucks, helicopters too), st_tower_armour 0, st_tower_man 1 (a player may take the gun) Anti-Tank Gun: st_atgun 1, st_atgun_max 4, st_atgun_damage 850, st_atgun_reload 5, st_atgun_range 3000, st_atgun_spread 0.3, st_atgun_splash 60, st_atgun_radius 120, st_atgun_turn 40, st_atgun_aim_time 1.0, st_atgun_man 2. Not tried in a game Anti-Air Tower: st_aa_tower_max 2, st_aa_tower_reload 8
+
+THE TELEPORTERS (st_tpad.amxx; [STRATEGY.txt](STRATEGY) 5.1b) st_tpad 1 (0: only the Engineer's pad under his feet, as before), st_tpad_carry 2 (a player's at a time), st_tpad_engineer 1 (free for Combat Engineers), st_tpad_cost 60 (at an Armory, for the others). A side's most: the last number of st_cost pad (16). The pads themselves: tsm_transporter_hp 200, tsm_transporter_resist 0.5, tsm_transporter_cooldown 3; tsm_transporter 0 takes them away.
 
 THE ENGINEER'S SENTRY (st\_sentry.amxx; [STRATEGY.txt](STRATEGY) 5.1 and 18.5) st\_sentry\_carry 2, st\_sentry\_respawn\_restock 1, st\_sentry\_hp 400, st\_sentry\_resist 0.5, st\_sentry\_range 1200, st\_sentry\_crush 1 (vehicles run over enemy sentries; 0: they do not), st\_sandbag\_crush 1 (tanks run over enemy sandbag lines; 0: they do not), st\_sentry\_damage 16, st\_sentry\_rate 8.0, st\_sentry\_spread 1.5, st\_sentry\_repair 100, st\_sentry\_repair\_cooldown 30, st\_sentry\_torch\_rate 40, st\_sentry\_scrap\_below 25, st\_sentry\_scrap\_refund 15, st\_sentry\_with\_owner 1, st\_sentry\_commander 1 (the commander places sentries whatever his class; 0: Combat Engineers only) st\_sentry\_bots 1 (bot Engineers place them too and pack them up when the front moves), st\_sentry\_bots\_max 4 (of a side's 6) The match mode's tsm\_turret\_\* cvars do nothing on a Strategy map: the sentry is st\_sentry's copy of that turret. st\_cost &lt;kind&gt; &lt;cost&gt; &lt;health&gt; &lt;seconds&gt; &lt;cap&gt;: one config line per building ([STRATEGY_BUILDINGS.txt](STRATEGY_BUILDINGS))
 
@@ -320,7 +323,7 @@ ts_matchmode.amxx on this branch is main's, plus two generic fixes meant for mai
   tsm_live_gate                 1        ts_strategy   only when it was 0: the match mode never starts the match itself
   tsm_classchange               0        st_loadout    the match mode's class menu is never offered
   tsm_medic_range               0        st_medic      the Medic perk's E-heal is off; the medpack is the one heal
-  tsm_transporter_per_engineer  64       st_build      only for the moment a pad is placed
+  tsm_transporter_per_engineer  64       st_build      only for the moment a pad is placed with st_tpad 0
 ```
 
 A server.cfg or mapconfig line for these is overridden on a Strategy map and back in force on the next map. The warmup bar shows the lobby's line ("STRATEGY LOBBY -- MATCH IN 63 s"), written by ts_strategy. A running Strategy match with nobody on either side, bots included, is cancelled after 10 seconds (amx_match_cancel) and the lobby starts again; the map stays.

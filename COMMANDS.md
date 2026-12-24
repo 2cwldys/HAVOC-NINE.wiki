@@ -361,6 +361,24 @@ Every cvar is listed at the end, in CVAR REFERENCE: its default, and the shipped
      -- never affects humans. Only affects bots currently following YOU.
 ```
 
+THE COMBAT ENGINEER'S TURRET AND PADS ARE WEAPONS (tsm_kit_weapons 1, HAVOC 9's game library)
+
+```text
+     In a live round the Engineer has the Sentry Kit and the Teleporter in
+     the tools' column of his weapon bar; the number is how many he may still
+     place. Held, a picture of the thing lies before him, green where it may
+     stand and red where not. Left click places it, and the weapon he held
+     before comes back. They take no slot, cannot be dropped, thrown or
+     knocked out of his hands, and a dead Engineer leaves none. .turret and
+     .transporter below take the weapon in hand, and place it when it is in
+     hand already. The rules (one turret a round, two pads) are the same.
+     +USE on YOUR OWN turret or pad opens a menu: Repair (a damaged turret),
+     Pick up (back in your hands), Destroy (asks once more; gone for this
+     round). Everybody else's +USE is as before: an engineer of its side
+     repairs it. In every mode a damaged turret or pad smokes, throws sparks
+     when it is nearly gone, and sparks when it is hit.
+```
+
 ```text
  .turret                       (Combat Engineer only, live round, alive)
      Stand a sentry turret on the floor 64 units in front of you, facing the
@@ -388,8 +406,9 @@ Every cvar is listed at the end, in CVAR REFERENCE: its default, and the shipped
 
 ```text
  .transporter                  (Combat Engineer only, live round, alive)
-     Set a transporter pad on the floor where you stand, in your side's
-     light: tsm_transporter_per_engineer of them a round (two). Two pads of
+     Set a transporter pad on the floor before you (where you stand while
+     tsm_kit_weapons is 0), in your side's light:
+     tsm_transporter_per_engineer of them a round (two). Two pads of
      one engineer are a pair; once they are, an arrow on each pad points at
      the other, and anyone of your side who steps on one is carried to the
      other (then waits tsm_transporter_cooldown seconds). A lone pad does
@@ -5426,13 +5445,13 @@ STRATEGY'S ZONES AND BUILDINGS  (st_zones.amxx, st_build.amxx; [docs\\STRATEGY.t
      keeps it. Only at his truck.
 ```
 
-.turret  /  .transporter  /  turret  /  transporter
+.turret  /  .transporter  /  turret  /  transporter .teleporter  /  teleporter
 
 ```text
      On a Strategy map: .turret takes the sentry kit in your hands (weapon
-     50), its ghost before you; .transporter shows the transporter pad's
-     ghost; both paid from the pool (st_eng_turret_max a side).
-     Elsewhere the match mode's own, as before.
+     50), its ghost before you; .transporter and .teleporter take a
+     teleporter (weapon 53) in the same way. A click places it.
+     Elsewhere .turret and .transporter are the match mode's own, as before.
 ```
 
 .research  /  st_research
@@ -5660,6 +5679,19 @@ Armory items (st_antiveh.amxx; [docs\\STRATEGY.txt](STRATEGY) 8.23; on: st_satch
                                  Engineer takes one off
  st_satchel_fire                 set off your satchels
 ```
+
+Teleporters (st_tpad.amxx; [docs\\STRATEGY.txt](STRATEGY) 5.1b; on: st_tpad 1):
+
+```text
+ st_take_teleporter              take one at your side's Armory (E on it does
+                                 the same); Combat Engineers spawn with two
+ .teleporter                     take one in your hands; a click lays it. Two of
+                                 yours are a pair your side can step through
+ .pickup                         beside your own pad: back in your hands
+ E on your own pad               Pick up, or Destroy (asks once more)
+```
+
+The Sapper's Torch, held on a pad of your side, repairs it.
 
 Mines (st_mines.amxx; [docs\\STRATEGY.txt](STRATEGY) 8.14; research Mines):
 
@@ -6308,7 +6340,11 @@ h9_travel &lt;a.b.c.d:port&gt; [name] that offer; servers send it, and only your
                                  (a colour a player set stays). The menus and
                                  the scoreboard take 0's colours at the next
                                  start of the game, the rest at once, and 1 and 2
-                                 change at once. Saved. H9XASH's client.dll
+                                 change at once. With 1 and 2, in Roleplay and
+                                 Adventure, a line that a panel or a banner
+                                 shows as well stays out of the chat and the
+                                 event log (the console keeps it); with 0 it is
+                                 there as ever. Saved. H9XASH's client.dll
                                  (docs\H9_VGUI.txt 4j and 4l)
  cl_h9_marks 0|1                 the marks a server shows through the walls (1):
                                  Assault's capture points, Capture the
@@ -7634,13 +7670,27 @@ THE GAME LIBRARY  (reTS's mp.dll registers this one; server.cfg sets it)
                                       to every Medic (st_medpack_weapon). Left
                                       click heals the teammate it points at,
                                       right click heals yourself (st_medic.amxx)
- h9_sentrykit              1          the same for Strategy's sentry kit in the
-                                      hands (weapon 50): h9_st_ maps only; whoever
+ h9_sentrykit              1          the same for the sentry kit in the hands
+                                      (weapon 50): h9_st_ maps, and the match
+                                      mode's (h9_matchkits); whoever
                                       carries sentry kits has it, its number is how
                                       many. Held, it shows the turret's ghost; left
                                       click places it, right click or R turns it.
                                       Plugins count it with the server command
                                       h9_sentrykit_set <slot> <count> [select|place]
+ h9_teleporter             1          the same for the teleporter in the hands
+                                      (weapon 53): h9_st_ maps, and the match
+                                      mode's (h9_matchkits), 1 while its
+                                      three models are on the server. Whoever
+                                      carries teleporters has it, its number is how
+                                      many. Held, it shows the pad's ghost; left
+                                      click lays it. Plugins count it with
+                                      h9_teleporter_set <slot> <count> [select|place]
+ h9_matchkits              0          set by ts_matchmode as a map of the match
+                                      mode loads (not one for you to set): its
+                                      Engineers hold the turret and the pads as
+                                      weapons 50 and 53 there. 0 again when their
+                                      models are not on the server
  h9_mechrocket             1          present and 1 when the game library has the
                                       Mech rocket launcher (weapon 41), so a
                                       plugin can give a library without it
@@ -8219,6 +8269,10 @@ tsm_rp_hands_prolehealthy proletarian_healthy  the same for the pale hand of
                                       monsters that fight players (msscript's,
                                       while msscript_botfight is 1), whichever
                                       side it belongs to, and they attack it
+ tsm_kit_weapons           1          the Engineer's turret and transporter
+                                      pads are weapons in his hands, placed
+                                      with a click; 0: by .turret and
+                                      .transporter alone
  tsm_turret_per_team       2          standing at once per side
  tsm_turret_hp             400        its health
  tsm_turret_resist         0.5        share of each hit its armour turns aside
@@ -9093,6 +9147,16 @@ STRATEGY'S BUILDINGS  (st_build.amxx; its cvars are in configs\\ts_strategy.cfg)
                                       it
  st_sentry_carry           2          sentry kits an Engineer carries, less
                                       the sentries he has standing
+ st_tpad                   1          1: teleporters in the hand (weapon 53);
+                                      0: only the Engineer's pad under his feet
+ st_tpad_carry             2          teleporters a player may have, carried and
+                                      lying together (0 to 2)
+ st_tpad_engineer          1          1: Combat Engineers get theirs free, at each
+                                      spawn and at an Armory; 0: they pay too
+ st_tpad_cost              60         credits from the side's pool for one taken at
+                                      an Armory
+ st_tpad_torch_rate        40         health a second the Sapper's Torch gives a
+                                      teleporter
  st_sentry_respawn_restock 1          1: the kits are given at each spawn; 0:
                                       at an Armory only
  st_sentry_scrap_below     25         percent of its health under which it
@@ -10600,14 +10664,15 @@ arp_h9_adventure_on, arp_h9_central_ck, arp_h9_wears, arp_h9_wanted_for, arp_h9_
 
 KATANA  (the game library; server.cfg or the server console; the rule is reTS common\\h9_blade.h)
 
-Hold the attack key and let go: a cut, harder the longer it was held. Hold +attack2 or +reload: a guard, which stops a cut only from the side it faces. The purple arrow around the crosshair is a blow that comes: guard to that side. +alt1 (the middle mouse button) while on guard throws the katana. A raised cut and a guard stop the stamina from refilling. With none left the guard falls, and the next blow takes the katana out of his hands. Punches and kicks go through a guard. A guard also stops a knife from any side. A knife's own block does not stop a katana: it takes off as much as the smaller blade is worth, and the rest gets through (a combat knife lets a third of a katana's blow pass, a seal knife a little over half), without a parry. Only two katanas clash. In Adventure every blade, club and staff that is swung as the katana has this too, with its own damage and stamina, and guards against the monsters' and soldiers' melee blows; the higher the skill the weapon uses, the less a block costs ([docs\\MSSCRIPT.txt](MSSCRIPT)). What a player sets himself: cl_h9_blade_dir, cl_h9_blade_block and the two markers.
+Hold the attack key and let go: a cut, harder the longer it was held. Hold +attack2 or +reload: a guard, which stops a cut only from the side it faces. The purple arrow around the crosshair is a blow that comes: guard to that side. TO THROW THE KATANA: right mouse + middle mouse. Hold the guard (+attack2, the right mouse button, or +reload, R) and press +alt1 (the middle mouse button); +alt1 alone dives, as ever. With h9_blade 0 +attack2 alone throws it. A raised cut and a guard stop the stamina from refilling. With none left the guard falls, and the next blow takes the katana out of his hands. Punches and kicks go through a guard. A guard also stops a knife from any side. Only two katanas clash. The combat knife and the seal knife guard in the same way, with one hand: hold +attack2 or +reload, and +alt1 (the middle mouse button) while on guard throws the knife. Hold the attack key to go on stabbing at The Specialists' own pace; a knife has no held cut and no sides to its stabs. Against a katana a knife must guard the side the cut comes from, and still only takes off as much as the smaller blade is worth: a combat knife lets a third of the blow pass, a seal knife a little over half, without a parry. On the wrong side the whole blow lands. Another knife it stops in full. In Adventure every blade, club and staff that is swung as the katana has this too, with its own damage and stamina, and guards against the monsters' and soldiers' melee blows; the higher the skill the weapon uses, the less a block costs ([docs\\MSSCRIPT.txt](MSSCRIPT)). What a player sets himself: cl_h9_blade_dir, cl_h9_blade_block and the two markers.
 
 ```text
  h9_blade                  1          1: the katana cuts and guards in four
                                       directions (left, right, overhead,
                                       thrust), in every mode, Roleplay and
-                                      Adventure too. 0: The Specialists 3.0's
-                                      own katana everywhere
+                                      Adventure too, and the knives guard in
+                                      them. 0: The Specialists 3.0's own katana
+                                      and knives everywhere
  h9_blade_strike           0.15       seconds from letting go of the attack key
                                       to the hit; two who cut within it of each
                                       other clash and neither is hurt
@@ -10623,12 +10688,13 @@ Hold the attack key and let go: a cut, harder the longer it was held. Hold +atta
                                       blocks for h9_blade_cost_perfect
  h9_blade_cost_quick       8          stamina (of 100) a quick cut costs
  h9_blade_cost_charged     15         stamina a held cut costs
- h9_blade_cost_guard       8          stamina raising the guard costs
- h9_blade_cost_hold        12         holding it, for each second
+ h9_blade_cost_guard       3          stamina raising the guard costs
+ h9_blade_cost_hold        5          holding it, for each second
  h9_blade_cost_feint       5          turning a raised cut into a guard
- h9_blade_cost_block       15         blocking a quick cut or a knife
- h9_blade_cost_block_charged  25      blocking a held cut
- h9_blade_cost_perfect     5          blocking just in time
+ h9_blade_cost_block       8          blocking a quick cut or a knife
+ h9_blade_cost_block_charged  14      blocking a held cut
+ h9_blade_cost_perfect     -8         blocking just in time; below 0 it gives stamina
+                                      back
  h9_blade_cost_blocked     33         to him whose cut was blocked, instead of
                                       the cut's own price
  h9_blade_cost_clash       10         to each of two whose cuts met, instead of
@@ -10660,7 +10726,7 @@ Whoever gains health, from whatever source, has a cyan light and red crosses abo
 
 DUEL  (ts_duel.amxx; the maps called ts_duel_&lt;name&gt;, as ts_duel_katanadojo)
 
-Blades and fists only: no guns, no buy menu. Alone nobody can strike or be hurt. While you fight no duel a menu is open. "Begin a duel" puts the scoreboard up with the mouse free, everybody on it with the duels won and lost; a name in grey with DUEL beside it is fighting. Click a free name and choose: katana, hand to hand, or specialist (katana, and the kung fu powerup from the start). A bot says yes at once, a player gets a window with ACCEPT and DECLINE (12 seconds). Click who is in a duel to watch it. Both are put on their marks and healed, held there while the seconds are counted down, and they fight until one falls.
+Blades and fists only: no guns, no buy menu. Alone nobody can strike or be hurt. While you fight no duel a menu is open. "Begin a duel" puts the scoreboard up with the mouse free, everybody on it with the duels won and lost; a name in grey with DUEL beside it is fighting. Click a free name and choose: katana, hand to hand, specialist (katana, and the kung fu powerup from the start), or knife. A bot says yes at once, a player gets a window with ACCEPT and DECLINE (12 seconds). Click who is in a duel to watch it. Both are put on their marks and healed, held there while the seconds are counted down, and they fight until one falls.
 
 ```text
  The menu key (M, arp_menu)           hides and shows the menu, and closes the scoreboard. While the
@@ -10690,6 +10756,17 @@ The scoreboard counts duels won and lost. Between two proven players a duel coun
                                       config sets duel_bots 9 and duel_auto 4: four
                                       duels and one bot free. One place on the server
                                       always stays open for a player
+ duel_brawlers             0          how many more bots live in the group room, with
+                                      "[No Duel]" before their names. They fight each
+                                      other and the players there, refuse duels asked
+                                      from the menu or the scoreboard and accept from
+                                      who stands before them and presses the use key
+                                      (E). The dojo's config: 3. The other bots are
+                                      never in the group room
+ duel_sparring             0          how many more bots duel players only, with
+                                      "[Players Only]" before their names. They never
+                                      duel another bot, so one is always free for you.
+                                      The dojo's config: 2
  duel_powerups             0          1: players may use The Specialists' powerups on
                                       a Duel map. Bots never do there, nor anywhere
                                       with nopowerup 1. The specialist duel has its

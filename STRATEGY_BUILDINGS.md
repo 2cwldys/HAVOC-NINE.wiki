@@ -28,11 +28,12 @@ Status: BUILT means st_build places it and the game works it. NOT BUILT means th
   Rocket Tower      350   1200    35     6    Anti-Armour Rockets           NOT BUILT
 ```
 
-The Vehicle Factory and Depot costs and health are in the factory plugin; the others are the st_cost lines of the config. The two engineer pieces below are placed by an Engineer: the sentry is st_sentry's (its health is st_sentry_hp), the pad the match mode's own.
+The Vehicle Factory and Depot costs and health are in the factory plugin; the others are the st_cost lines of the config. The two pieces below are carried in the hand: the sentry is st_sentry's (its health is st_sentry_hp), the teleporter st_tpad's (its health is tsm_transporter_hp).
 
 ```text
   Sentry turret     100   400     --     6/side  Engineer's kit             BUILT
-  Transporter pad   60    200     --     8/side  Engineer's kit             BUILT
+  Teleporter        free  200     --     16/side Engineer's kit; others 60  BUILT
+                                                 credits at an Armory
 ```
 
 What each does:
@@ -52,7 +53,7 @@ What each does:
 - SUPPLY DEPOT. Only on a server with st_supply 1. Makes 12 supplies a minute (more for each zone held) and holds 200; barracks, factories and Helipads within 1500 draw from it first. The commander places it.
 - ROCKET TOWER (NOT BUILT). Would fire one 200-damage rocket every 3 seconds at vehicles and helicopters, range 2500.
 - SENTRY TURRET. Strategy's copy of the match mode's turret (st_sentry.amxx), placed from one of an Engineer's kits: take the Sentry Kit in hand (or .turret), then left click at the ghost (R turns it). 16 a round, 8 rounds a second, range 1200, armour turns aside half of every hit. E on it: Repair (+100, once every 30 s; its Engineer or any Engineer of the side), Pick up (its Engineer; back into his kits with its health; refused below 25%), Scrap (its Engineer; 15% of its cost back). Kits: 2 an Engineer, given at each spawn and at an Armory less his standing sentries; the commander has them too (st_sentry_commander 1). Blows up when its Engineer dies. Cvars: [STRATEGY.txt](STRATEGY) 18.5.
-- TRANSPORTER PAD. The match mode's own (.transporter), placed by an Engineer through the kit, paid from the pool.
+- TELEPORTER. Take it in hand (or .teleporter), then left click where its ghost lies. Two of one player's are a pair: his side steps on one and comes out at the other. Two a player a life, free for Combat Engineers, 60 credits at an Armory for the others; a destroyed one can be replaced there. E on your own: Pick up. Blows up when its owner dies. Cvars: st_tpad*, [STRATEGY.txt](STRATEGY) 5.1b.
 - Neither counts toward the "every enemy building" win goal.
 
 ## FRAMES, DAMAGE AND LOSS

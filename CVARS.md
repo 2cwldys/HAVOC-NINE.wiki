@@ -198,6 +198,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `_h9corpse` | `1` | His game says it draws a dead player's body with the look its player had (H9Corpse): the server sends the look to games that say 1 (reTS dlls\ts_deadcorpse.cpp). | client library |
 | `_h9f` | (empty) | a plain cvar of the key's name, so that config.cfg never keeps _h9f as a setinfo line | client library |
 | `_h9hive` | `1` | the server sends H9Go "hive" only to a game that says it reads it (ARP_H9Gate) | client library |
+| `_h9look` | (empty) | Frame: what the server may know of it (h9_uinfo.cpp puts it in the userinfo) | client library |
 | `_h9qt` | `1` | the server sends H9QThrow only to a game that says 1 | client library |
 | `_h9race` | `0` | the userinfo key through which the server learns whether this game draws the race HUD (set from cl_h9_racehud) | client library |
 | `_h9rage` | `1` | the server sends H9Rage (Spice's red rage haze) only to a game that says it knows it | client library |
@@ -375,21 +376,21 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `cl_h9_windows` | (empty) | "": every window in its own place | client library |
 | `cl_h9_wrist` | `1` | your left wrist comes up with its light, and you hear it, while a window or menu of Apollo RP is open (1); 0: your own view stays as it is, the others still see it on you. | client library |
 | `h9_attach_answer` | (empty) | The game library's answer to h9_attach (the held weapon's attachments), read by the plugin h9_attachments: ok and the weapon's attachments, or why not (off, noplayer, dead, nogun, busy). | server library |
-| `h9_blade` | `1` | 1: the katana cuts and guards in four directions (left, right, overhead, thrust), in every mode, Roleplay and Adventure too. | server library |
+| `h9_blade` | `1` | 1: the katana cuts and guards in four directions (left, right, overhead, thrust), in every mode, Roleplay and Adventure too, and the knives guard in | server library |
 | `h9_blade_arc` | `120` | degrees in front of him a guard covers | server library |
 | `h9_blade_bot_parry` | `50` | percent of the blades raised at a bot that it guards against on the right side, when it guards | server library |
 | `h9_blade_bot_windup` | `0.3` | seconds a bot's blade is up at the least before it cuts, so that its side can be seen | server library |
 | `h9_blade_charge` | `1.6` | times the katana's damage that one does | server library |
 | `h9_blade_cost_auto` | `1.5` | times the price of a block whose side the player's game picked (cl_h9_blade_block 3) | server library |
-| `h9_blade_cost_block` | `15` | blocking a quick cut or a knife | server library |
-| `h9_blade_cost_block_charged` | `25` | blocking a held cut | server library |
+| `h9_blade_cost_block` | `8` | blocking a quick cut or a knife | server library |
+| `h9_blade_cost_block_charged` | `14` | blocking a held cut | server library |
 | `h9_blade_cost_blocked` | `33` | to him whose cut was blocked, instead of the cut's own price | server library |
 | `h9_blade_cost_charged` | `15` | stamina a held cut costs | server library |
 | `h9_blade_cost_clash` | `10` | to each of two whose cuts met, instead of the cut's own price | server library |
 | `h9_blade_cost_feint` | `5` | turning a raised cut into a guard | server library |
-| `h9_blade_cost_guard` | `8` | stamina raising the guard costs | server library |
-| `h9_blade_cost_hold` | `12` | holding it, for each second | server library |
-| `h9_blade_cost_perfect` | `5` | blocking just in time | server library |
+| `h9_blade_cost_guard` | `3` | stamina raising the guard costs | server library |
+| `h9_blade_cost_hold` | `5` | holding it, for each second | server library |
+| `h9_blade_cost_perfect` | `-8` | blocking just in time; below 0 it gives stamina back | server library |
 | `h9_blade_cost_quick` | `8` | stamina (of 100) a quick cut costs | server library |
 | `h9_blade_full` | `0.6` | seconds the key is held for the hardest cut | server library |
 | `h9_blade_log` | `0` | 1: every cut, block, clash and disarm in the server console | server library |
@@ -442,6 +443,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `h9_heli_fence` | `1` | 1: a Strategy helicopter is held inside the players' clip round the map ([docs\\STRATEGY.txt](STRATEGY) 8.11.2); 0: it flies on past it | server library |
 | `h9_heli_pilot` | `1` | 1: AI pilots fly Strategy's helicopters and gunships ([docs\\STRATEGY.txt](STRATEGY) 8.11.8); 0: they stay where they are | server library |
 | `h9_laserrifle` | `1` | the same for the laser rifle (weapon 40) | server library |
+| `h9_matchkits` | `0` | set by ts_matchmode as a map of the match mode loads (not one for you to set): its Engineers hold the turret and the pads as weapons 50 and 53 there. | server library |
 | `h9_mechrocket` | `1` | present and 1 when the game library has the Mech rocket launcher (weapon 41), so a plugin can give a library without it another gun. | server library |
 | `h9_mechrocket_clip` | `4` | rockets in a clip (1 to 30): one salvo | server library |
 | `h9_mechrocket_damage` | `200` | damage at the middle of one rocket's blast (full out to a quarter of the radius, then falling to nothing at the radius; armour takes none of it). | server library |
@@ -475,7 +477,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `h9_rocket_light_has` | `1` | mp.dll has the light launcher; do not change it | server library |
 | `h9_sapperstorch` | `1` | the same for Strategy's Sapper's Torch, weapon 47, the build tool: made on h9_st_ maps only, in no buy menu and no class. | server library |
 | `h9_satchel` | `0` | set by mp.dll at each map: 1 while the satchel's three models are there. | server library |
-| `h9_sentrykit` | `1` | the same for Strategy's sentry kit in the hands (weapon 50): h9_st_ maps only; whoever carries sentry kits has it, its number is how many. | server library |
+| `h9_sentrykit` | `1` | the same for the sentry kit in the hands (weapon 50): h9_st_ maps, and the match mode's (h9_matchkits); whoever carries sentry kits has it, its number is how | server library |
 | `h9_shielding_lib` | `1` | says that this game library has combat shielding, for ARP_H9Shielding: do not change it | server library |
 | `h9_shielding_violet` | `1` | read-only, set by the library: h9_shielding on takes colour 4, violet (ARP_H9Shielding sends violet as blue without it) | server library |
 | `h9_ship_answer` | (empty) | What the last h9_ship_ command answered; ARP_H9Ships reads it. | server library |
@@ -483,6 +485,7 @@ reTS is the mod's game library (`mp.dll`) and client library (`client.dll`), reb
 | `h9_ship_devtrip` | `0` | a development tool: 1, the local ship trip works (h9_ship_undock, h9_ship_dock, h9_ship_board, h9_ship_leave); never on a dedicated server | server library |
 | `h9_smartpistol` | `1` | the same for the smart pistol (weapon 43) | server library |
 | `h9_smartsmg` | `1` | the same for the smart SMG (weapon 44). | server library |
+| `h9_teleporter` | `0` | the same for the teleporter in the hands (weapon 53): h9_st_ maps, and the match mode's (h9_matchkits), 1 while its three models are on the server. | server library |
 | `h9_veh_ai_gunner` | `1` | its wheel whose turret nobody lays lays and fires it itself; AI artillery deploys and fires on its side's marks, never near its own side ([STRATEGY.txt](STRATEGY) 8.10.10) | server library |
 | `h9_veh_crew_bodies` | `1` | a destroyed vehicle's crew are bodies beside it, some in pieces; 0 all in pieces | server library |
 | `h9_veh_hatch_open` | `1` | the gunners in the hatches of tank, APC and artillery and in the helicopters' doors can be shot; 0 not ([docs\\STRATEGY.txt](STRATEGY) 8.1) | server library |
@@ -1246,6 +1249,18 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `st_supply_vehicles` | `1` | 0: vehicles cost credits only |
 | `st_supply_zone_pct` | `10` | percent faster for each zone held |
 
+#### st_tpad
+
+`src/st_tpad.sma`. Config: `ts_strategy.cfg`. 5 cvars.
+
+| Cvar | Default | What it does |
+|---|---|---|
+| `st_tpad` | `1` | 1: teleporters in the hand (weapon 53); 0: only the Engineer's pad under his feet |
+| `st_tpad_carry` | `2` | teleporters a player may have, carried and lying together (0 to 2) |
+| `st_tpad_cost` | `60` | credits from the side's pool for one taken at an Armory |
+| `st_tpad_engineer` | `1` | 1: Combat Engineers get theirs free, at each spawn and at an Armory; 0: they pay too |
+| `st_tpad_torch_rate` | `40` | health a second the Sapper's Torch gives a teleporter |
+
 #### st_units
 
 `src/st_units.sma`. Config: `ts_strategy.cfg`. 10 cvars.
@@ -1439,16 +1454,18 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ts_duel
 
-`src/ts_duel.sma`. 6 cvars.
+`src/ts_duel.sma`. 8 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
 | `duel_auto` | `0` | how many duels the bots keep going among themselves, each in an instance of its own (20 at most). |
 | `duel_bots` | `1` | how many bots RCBot keeps on a Duel map while somebody plays |
+| `duel_brawlers` | `0` | how many more bots live in the group room, with "[No Duel]" before their names. |
 | `duel_countdown` | `10` | seconds from the yes to the fight |
 | `duel_enabled` | `1` | 1: Duel on the maps called ts_duel_&lt;name&gt;, 2: on every map, 0: never. |
 | `duel_limit` | `180` | seconds after which a duel is a draw, 0 never |
 | `duel_powerups` | `0` | 1: players may use The Specialists' powerups on a Duel map. |
+| `duel_sparring` | `0` | how many more bots duel players only, with "[Players Only]" before their names. |
 
 #### ts_floatchat
 
@@ -1477,7 +1494,7 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 
 #### ts_matchmode
 
-`src/ts_matchmode.sma`. Config: `ts_matchmode.cfg`. 289 cvars.
+`src/ts_matchmode.sma`. Config: `ts_matchmode.cfg`. 290 cvars.
 
 | Cvar | Default | What it does |
 |---|---|---|
@@ -1589,6 +1606,7 @@ AMX Mod X plugins. Each section is one plugin, with the config file that carries
 | `tsm_hover_range` | `640` | how far that reaches |
 | `tsm_icon_height` | `52.0` | units above the player's origin |
 | `tsm_icon_scale` | `0.25` | sprite scale; the sheet is 64x64 per frame |
+| `tsm_kit_weapons` | `1` | the Engineer's turret and transporter pads are weapons in his hands, placed with a click; 0: by .turret and .transporter alone |
 | `tsm_latejoin` | `1` | a person arriving after the match began (or leaving the spectators) may pick a side and is let in at his side's next respawn: the next respawn wave, else the start of the |
 | `tsm_linear_obj` | `1` | numbered order, the default: a charge or a gunshot counts on an objective only when every lower number has fallen ("Objective 2 has to fall first.") |
 | `tsm_listen_guard` | `1` | a game with maxplayers 1 is single-player, where the fire click of "Press Fire To Play" restarts the map in a loop: 1 refuses the click there and says why in chat; no |

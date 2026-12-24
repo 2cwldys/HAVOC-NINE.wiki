@@ -158,7 +158,9 @@ MECH WARRIOR  (ts_mechwarrior.amxx, configs\\ts_mechwarrior.cfg) The match as in
                The lives need tsm_respawns 1.
   Engineer     tsm_mw_engineer (1; 0 leaves him out): the Combat Engineer is played at his
                class's own limit a side (tsm_class_limits) and lives (tsm_class_lives). His
-               sentry turret (.turret), transporter pads (.transporter) and ammunition
+               sentry turret and transporter pads (weapons in his hands; .turret and
+               .transporter take them there; E on his own: repair, pick up or destroy)
+               and ammunition
                resupply (+USE on a teammate) work as in any match, and the resupply is what
                fills a Mech's ammo bay again. Every bot stays a Mech: only people play him.
   Mech ammo    a Mech's spare rounds are tsm_mech_ammo_mult (2.0) times what it is armed
@@ -427,7 +429,7 @@ LATE JOINERS AND CLASS CHANGES  (ts_matchmode.amxx; tsm_latejoin, tsm_classchang
                held-class state (late=, class=, next=).
 ```
 
-DUEL  (ts_duel.amxx; the maps called ts_duel_&lt;name&gt;; [DUEL.txt](DUEL)) One against one, over TS's deathmatch, not a mode of ts_matchmode. In the menu (M) a player picks an opponent on the scoreboard and the kind: katana, hand to hand, or specialist. Every duel is in an instance of its own on the one server, others see, hear and touch nothing of it. A map needs four info_target entities: the two marks (h9_dojo_a, h9_dojo_b) and two corners of the square (h9_ring_a, h9_ring_b). [DUEL.txt](DUEL) has the settings and how to make a map.
+DUEL  (ts_duel.amxx; the maps called ts_duel_&lt;name&gt;; [DUEL.txt](DUEL)) One against one, over TS's deathmatch, not a mode of ts_matchmode. In the menu (M) a player picks an opponent on the scoreboard and the kind: katana, hand to hand, specialist or knife. Every duel is in an instance of its own on the one server, others see, hear and touch nothing of it. A map needs four info_target entities: the two marks (h9_dojo_a, h9_dojo_b) and two corners of the square (h9_ring_a, h9_ring_b). [DUEL.txt](DUEL) has the settings and how to make a map.
 
 ## 3. SETTING UP A MAP
 

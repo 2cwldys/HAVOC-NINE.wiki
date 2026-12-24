@@ -86,7 +86,7 @@ Every player carries the Sapper's Torch (weapon 47), outside the kit slots. Hold
 - Frames are solid. The commander cannot place one where anyone stands.
 - Only the commander razes (removes) buildings.
 
-The Combat Engineer also carries the CONSTRUCTION KIT (weapon 48): left button opens a build menu of DEFENCES (barricades, the MG Tower, the sentry turret and transporter pads), each placed with a ghost, green where it may stand and red where not, paid from the team pool. The pieces and numbers are in [STRATEGY_BUILDINGS.txt](STRATEGY_BUILDINGS).
+The Combat Engineer also carries the CONSTRUCTION KIT (weapon 48): left button opens a build menu of DEFENCES (barricades, the MG Tower, the sentry turret and teleporters), each placed with a ghost, green where it may stand and red where not, paid from the team pool. The pieces and numbers are in [STRATEGY_BUILDINGS.txt](STRATEGY_BUILDINGS).
 
 THE SENTRY. A Combat Engineer carries 2 sentry kits (st_sentry_carry), given again at each spawn and at an Armory, less the sentries he has standing. They are the SENTRY KIT on his weapon bar (weapon 50, beside the tools; the number is how many): take it in hand, or type .turret, and the turret's ghost stands before him. Left click puts it down (100 credits from the pool), right click or R turns it 15 degrees, another weapon puts it away. The hint line under the crosshair says the cost and whether it may stand there. A sentry shoots the other side's players within 1200 units (16 a round, 8 rounds a second), never a cloaked Recon, and blows up when its Engineer dies. Aim at it and press E:
 
@@ -99,7 +99,9 @@ THE SENTRY. A Combat Engineer carries 2 sentry kits (st_sentry_carry), given aga
 
 The Sapper's Torch repairs a sentry too, 40 health a second, by anyone of its side. A destroyed sentry is gone: the next spawn or an Armory gives a new kit. The commander carries 2 kits too, whatever his class, and places, repairs, picks up and scraps the same way. A new commander gets them as he takes the chair, once a life; without the chair he cannot place them. His standing sentries stay up.
 
-The torch and the kit exist on h9\_st\_ maps only. UNTESTED in a full human match.
+TELEPORTERS. A Combat Engineer carries 2 (weapon 53 on his weapon bar, beside the sentry kit), free, at each spawn. Any other class takes one at an Armory: press E on it, "Take a teleporter", 60 credits from the team pool. Take it in hand, or type .teleporter: the pad's ghost lies before you, green where it may lie. Left click lays it. Lay the second one somewhere else and the two are linked: anyone of your side who steps on one is at the other. You can have two at a time, those in your hands and those on the ground together. If the enemy destroys one, an Armory gives you another. Both blow up when you die. E on your own pad, or .pickup beside it, takes it back.
+
+The torch and the kits exist on h9\_st\_ maps only. UNTESTED in a full human match.
 
 ## THE MEDIC AND THE MEDPACK
 

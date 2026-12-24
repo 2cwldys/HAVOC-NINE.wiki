@@ -189,9 +189,10 @@ A knife or katana blow is scaled by the melee bar (0 to 100): x(bar x 0.5 + 50) 
   35  Seal Knife      slash                                     20
                       thrown, touching a player                 50
   34  Katana          slash, on the ground                      45
-                      with h9_blade 1 (the default; never in Roleplay and Adventure): a cut aimed with
+                      with h9_blade 1 (the default; in every mode): a cut aimed with
                       a click does x0.3 of it (14), one held 0.6 s or longer x1.6 (72); between
-                      0.2 and 0.6 s it grows with the time held (docs\COMMANDS.txt, KATANA)
+                      0.2 and 0.6 s it grows with the time held (docs\COMMANDS.txt, KATANA). On a
+                      knife's block x0.33 of the blow passes (Combat Knife), x0.56 (Seal Knife)
                       slash, ducking                            65
                       slash while moving backward               75, swung behind the player
                       slash in the air                          speed x 2/13, from 35 to 55

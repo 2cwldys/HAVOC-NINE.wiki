@@ -14,6 +14,8 @@ ts_duel.amxx, over The Specialists' own deathmatch rules. Maps named ts_duel_&lt
                    3  Group room       everybody who chose it sees everybody else there and may fight for practice; nothing of it counts
                    4  Attack and block how cuts and guards are aimed, and what is shown of them
                    0  Hide
+                 In a duel 1, 2 and 3 are grey until it is over.
+  Talking        say_team is heard in the same duel or room only, say by everybody.
   The question   a player gets a window with ACCEPT and DECLINE for 12 seconds; a bot says yes at once. /duel <part of a name> asks too.
   The kinds      katana; hand to hand (no blade); specialist (katana, and the kung fu powerup from the start).
   The duel       both are put on their marks, healed and held while duel_countdown runs, then they fight until one falls or duel_limit
@@ -37,6 +39,7 @@ ts_duel.amxx, over The Specialists' own deathmatch rules. Maps named ts_duel_&lt
   The arrows     a purple arrow around the crosshair is a cut that comes: guard to that side, and it turns green. h9_duel_indicators 0 takes
                  them away for everybody on the server.
   Two at once    cuts that meet clash and hurt nobody.
+  Knives         a guard stops a knife from any side. A knife's block only takes its share off a katana's blow; the rest gets through.
   Stamina        cuts, guards and blocks take it. With none left the guard falls, and the next blow knocks the katana away.
   h9_blade 0     The Specialists' own katana.
 ```

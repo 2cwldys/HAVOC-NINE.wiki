@@ -10600,14 +10600,14 @@ arp_h9_adventure_on, arp_h9_central_ck, arp_h9_wears, arp_h9_wanted_for, arp_h9_
 
 KATANA  (the game library; server.cfg or the server console; the rule is reTS common\\h9_blade.h)
 
-Hold the attack key and let go: a cut, harder the longer it was held. Hold +attack2 or +reload: a guard, which stops a cut only from the side it faces. The purple arrow around the crosshair is a blow that comes: guard to that side. +alt1 (the middle mouse button) while on guard throws the katana. A raised cut and a guard stop the stamina from refilling. With none left the guard falls, and the next blow takes the katana out of his hands. Punches and kicks go through a guard. A guard also stops a knife from any side, but a knife stops no katana, and only two katanas clash. What a player sets himself: cl_h9_blade_dir, cl_h9_blade_block and the two markers.
+Hold the attack key and let go: a cut, harder the longer it was held. Hold +attack2 or +reload: a guard, which stops a cut only from the side it faces. The purple arrow around the crosshair is a blow that comes: guard to that side. +alt1 (the middle mouse button) while on guard throws the katana. A raised cut and a guard stop the stamina from refilling. With none left the guard falls, and the next blow takes the katana out of his hands. Punches and kicks go through a guard. A guard also stops a knife from any side. A knife's own block does not stop a katana: it takes off as much as the smaller blade is worth, and the rest gets through (a combat knife lets a third of a katana's blow pass, a seal knife a little over half), without a parry. Only two katanas clash. In Adventure every blade, club and staff that is swung as the katana has this too, with its own damage and stamina, and guards against the monsters' and soldiers' melee blows; the higher the skill the weapon uses, the less a block costs ([docs\\MSSCRIPT.txt](MSSCRIPT)). What a player sets himself: cl_h9_blade_dir, cl_h9_blade_block and the two markers.
 
 ```text
  h9_blade                  1          1: the katana cuts and guards in four
                                       directions (left, right, overhead,
-                                      thrust), on every map but roleplay and
-                                      adventure ones. 2: on those too. 0: TS
-                                      3.0's own katana
+                                      thrust), in every mode, Roleplay and
+                                      Adventure too. 0: The Specialists 3.0's
+                                      own katana everywhere
  h9_blade_strike           0.15       seconds from letting go of the attack key
                                       to the hit; two who cut within it of each
                                       other clash and neither is hurt
@@ -10649,6 +10649,15 @@ Hold the attack key and let go: a cut, harder the longer it was held. Hold +atta
                                       the server console
 ```
 
+HEALING LIGHT  (the game library; server.cfg or the server console)
+
+Whoever gains health, from whatever source, has a cyan light and red crosses about him for as long as it goes on: a healing room, a charger, a medkit, a spell, a potion, in every mode but Strategy. Only those who can see him are told of it.
+
+```text
+ h9_healfx                 1          the light and the crosses about a player who is
+                                      being healed; 0: none
+```
+
 DUEL  (ts_duel.amxx; the maps called ts_duel_&lt;name&gt;, as ts_duel_katanadojo)
 
 Blades and fists only: no guns, no buy menu. Alone nobody can strike or be hurt. While you fight no duel a menu is open. "Begin a duel" puts the scoreboard up with the mouse free, everybody on it with the duels won and lost; a name in grey with DUEL beside it is fighting. Click a free name and choose: katana, hand to hand, or specialist (katana, and the kung fu powerup from the start). A bot says yes at once, a player gets a window with ACCEPT and DECLINE (12 seconds). Click who is in a duel to watch it. Both are put on their marks and healed, held there while the seconds are counted down, and they fight until one falls.
@@ -10658,11 +10667,12 @@ Blades and fists only: no guns, no buy menu. Alone nobody can strike or be hurt.
                                       menu is open the left wrist is up, for the others in the group
                                       room too
  1, 2, 3, 4, 0                        begin a duel, watch one, into the group room or out of it, how
-                                      you aim cuts and guards and what is shown of them, hide
+                                      you aim cuts and guards and what is shown of them, hide.
+                                      In a duel 1, 2 and 3 are grey until it is over
  say /duel                            the menu; say /duel <part of a name> asks that player
 ```
 
-Each duel is in an instance of its own on the one map and server: its two see, hear and touch nobody else, and nobody them; slow motion stays in its instance too. Who fights none is by himself, or in the group room with all who chose it. There anybody may fight anybody with katana or fists, and nothing of it counts; the bots walk about and strike only at who has struck them. A katana that is dropped or knocked away stays gone until the next duel or respawn. 29 duels at once, on up to 128 slots; a 30th pair is told to wait. A duel is fought in its square: who leaves it brings both back to their marks ("Stay in the battle"), their health as it is. A hot spring heals nobody who is in a duel, and the use key does not shove here (h9_shovemod).
+Each duel is in an instance of its own on the one map and server: its two see, hear and touch nobody else, and nobody them; slow motion stays in its instance too. say_team is heard by those in the same duel or room, say by everybody. Who fights none is by himself and may swing at the air, or is in the group room with all who chose it. There anybody may fight anybody with katana or fists, and nothing of it counts; the bots walk about and strike only at who has struck them. A katana that is dropped or knocked away stays gone until the next duel or respawn. 29 duels at once, on up to 128 slots; a 30th pair is told to wait. A duel is fought in its square: who leaves it brings both back to their marks ("Stay in the battle"), their health as it is. A hot spring heals nobody who is in a duel, and the use key does not shove here (h9_shovemod).
 
 The scoreboard counts duels won and lost. Between two proven players a duel counts for the career too ([docs\\H9_COMPETITIVE.txt](H9_COMPETITIVE), 8a). Bots wear the player models of The Specialists 3.0 itself; a player whose model is a mech or another machine is seen as one of those as well. With cl_h9_vgui 0 or h9_customvgui 0 the menu and the question are plain text menus, and the names are in the menu itself, five to a page.
 

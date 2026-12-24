@@ -155,6 +155,17 @@ Every cvar is listed at the end, in CVAR REFERENCE: its default, and the shipped
 ```
 
 ```text
+ M    (the key's command is arp_menu)
+     In a match: a small window with your two packs, each good ONCE A ROUND:
+         1  Stimpack     as .stim
+         2  Ammo pack    as .ammo, 25 rounds for every gun you carry
+     A row is grey when it cannot be used, and says why. Your left wrist comes up
+     with its purple light while the window is open, for the others to see too; not
+     on a Mech. M again closes it, and using a pack does. Strategy, Duel and Roleplay
+     have their own menu on this key.
+```
+
+```text
  .stim    (or bind a key to:  stim)
      Use your stimpack: 25 to 50 health to yourself, ONCE A ROUND, whatever class
      you are. How much is rolled when you use it, so spending it early may buy little.

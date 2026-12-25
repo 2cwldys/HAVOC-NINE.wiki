@@ -86,7 +86,7 @@ It takes every commit since the version before was first released (the commit th
   h9web/modules/forum/notes/1.75.json     made from it, 40000 characters at most; the site's code carries it
 ```
 
-Before a ship: run it, read the lines, commit both files, then ship.
+Before a ship: run it, read the lines, commit the two files, then ship. A pull request whose site notes or changelog do not tell of its version fails (.github/workflows/preset-hash.yml), and deploy-vps.ps1 does not send it.
 
 A patch with a letter (1.75a: node tools/patch-letter.mjs --next, [docs\\H9_RELEASE.txt](H9_RELEASE) 2a) has files of its own, 1.75a.json, and an entry of its own on the site, a hotfix over its build's entry. It tells only what the notes of 1.75 and of the letters before it do not. The downloads page counts builds for its newest five; the patches of a build that is shown are shown with it.
 

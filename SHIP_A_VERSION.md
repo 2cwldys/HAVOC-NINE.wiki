@@ -31,7 +31,7 @@ The owner: "When we go to increase version and drop a new update on all fronts, 
 - THE GAME SERVER IS THE NEW BUILD: .\\ship.ps1 -UpdateServer (update-game.ps1 -Apply on the host), and verify-release.ps1 has no WARN for the game server folder.
 - THE CHANGELOG SHIPS: stage-h9xash.ps1 writes H9XASH\\CHANGELOG.txt from git (tools\\changelog.mjs) after the build is settled, so every package and the manifest carry it; its top section is the build being shipped. Commit it with the release commit.
 - THE WIKI IS CURRENT (the owner, 2026-12-10: "any new docs get the wiki updated"): python docs\\make_wiki.py --out "D:\\GIT Storage\\HAVOC-NINE.wiki" --clean rebuilds every page of https://github.com/2cwldys/HAVOC-NINE/wiki from docs\\, then its commit (only with the owner's OK) and the owner's push in GitHub Desktop. --check first lists links to docs that are not there.
-- A SHADOW PATCH MAY HAVE A LETTER (1.75a; [docs\\H9_RELEASE.txt](H9_RELEASE), 2a): node tools\\patch-letter.mjs --next before its patch notes and its changelog. deploy-vps.ps1 stops before it sends anything when game files changed under the version that is live already; -SameLetter lets them through.
+- A SHADOW PATCH MAY HAVE A LETTER (1.75a; [docs\\H9_RELEASE.txt](H9_RELEASE), 2a): node tools\\patch-letter.mjs --next, then node tools\\release-check.mjs --write, before its patch notes and its changelog. deploy-vps.ps1 stops before it sends anything when game files changed under the version that is live already; -SameLetter lets them through.
 - THE PATCH NOTES ARE THERE: node tools\\player-notes.mjs before the ship, both its files committed, and "Automatic patch notes" ON in the admin panel's Patch notes tab BEFORE the deploy ([docs\\RELEASE_NOTES.txt](RELEASE_NOTES), section 4). The switch was off for 1.75, so the Discord post went out without its link: GET https://havoc9.org/api/forum/patchnotes/link?version=&lt;build&gt; answers a url when all is well.
 
 Say in the ship report, for each of them, the value checked (the build, the hash, the wiki's commit) and where it was read.
@@ -69,7 +69,7 @@ c. Plugins:  from D:\\Downloads\\TSM run
     a new build number: node tools\release-prepare.mjs --bump (it rebuilds the plugins with it). --release alone makes the release the current build.
     Everyone on an older build is refused by the gate until they update (the updater does it): say so in the report.
     The ship does not write dockerfiles\VERSION or the Pterodactyl egg (they live only in the git copy, and the GitHub check fails on both until they say the new build):
-    after the ship, in the git copy, run  node tools\release-check.mjs --write  then  python dockerfiles\pterodactyl\build-egg.py,  and commit both with the release.
+    after the ship, in the git copy, run  node tools\release-check.mjs --write  and commit both with the release.
 ```
 
 d. Linux:  build-linux.cmd (no -Stage), then export.bat again so H9XASH-linux reaches the git copy. e. Web client:  node tools\\webclient-sync.mjs  (rebuilds the wasm engine and client, lays the stage out, runs a headless-browser smoke test), then

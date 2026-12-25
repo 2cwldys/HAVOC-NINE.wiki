@@ -25,7 +25,7 @@ A clone gives you the whole game: 7,330 files, 1.89 GiB of maps, models, sounds,
 What a clone does NOT give you is the 32-bit Linux binaries. H9XASH-linux/ is build output and is git-ignored on purpose: the engine (xashds), the game library (ts_i386.so), Metamod-R and the AMX Mod X modules are made by linux/build-linux.sh and are not in version control. They are 44 MiB across 46 files, so they are a small overlay on top of the content.
 
 ```text
-    H9_BINARIES=download   fetch the published H9XASH-linux-server.zip and take its binaries.
+    H9_BINARIES=download   fetch the published server package (1.5 GB) and take its binaries.
                            The default. Needs nothing of you but a network.
     H9_BINARIES=local      use the H9XASH-linux/ folder in this clone, if you built it yourself.
 ```
@@ -161,11 +161,15 @@ THE DONE STRING is "player server started", which the engine prints from sv_init
 
 ## 8. THE BUILD NUMBER
 
-dockerfiles/VERSION holds the build this tree is for, and tools/release-prepare.mjs writes it with every bump like every other place the number appears ([docs/H9_RELEASE.txt](H9_RELEASE), 5b). Tag images with it:
+dockerfiles/VERSION holds the version this tree is for, with a patch's letter (1.75c). tools/release-check.mjs --write puts it there and into both Dockerfiles, docker-compose.yml and the egg, and a pull request where one of them is behind fails. docker compose names the image by it. By hand, from the repository root:
 
 ```text
-    docker build --build-arg H9_BUILD=$(cat ../VERSION) -t h9xash-server:$(cat ../VERSION) ..
+    docker build -f dockerfiles/Dockerfile -t h9xash-server:$(cat dockerfiles/VERSION) .
 ```
+
+WHAT IS DOWNLOADED is the version havoc9.org hands out at that moment, under its own name: downloads/release.json says which, and the package is downloads/files/H9XASH-linux-server-1.75c.zip. SERVER_ZIP_URL (the image) and H9_SERVER_ZIP_URL (the egg's install script) name another one.
+
+AT EVERY START the log says the version of the game files that are in place, and whether havoc9.org hands out a newer one. H9_VERSION_CHECK=0 turns that off.
 
 This matters because of the join gate: a server refuses a player whose game is a different release than its own. An operator wants to see at a glance whether their container is behind the players they are trying to serve. The gate still decides who may play; the tag only makes the answer visible before anyone tries.
 

@@ -189,8 +189,8 @@ H9XASH\\ts_mods\\
 Allowed in a mod, everything else makes the game refuse the whole mod:
 
 ```text
-    maps\                    .bsp .txt (not the name of one the game has), no folders in it
-    mapconfigs\              .cfg (not the name of one the game has), no folders in it; any command, run on the hosting PC when that map starts
+    maps\                    .bsp .txt (not one the game has); ships for the sub-BSP system in maps\ships\
+    mapconfigs\              .cfg (not one the game has); any command, run on the hosting PC when that map starts
     models\                  .mdl
     sound\                   .wav .mp3 .ogg
     sprites\                 .spr
@@ -199,7 +199,7 @@ Allowed in a mod, everything else makes the game refuse the whole mod:
     top level                .wad (not the name of one of the game)
 ```
 
-Previews are PNG, from the site at most 400 x 400, by hand at most 1024 x 1024. maps\\mapcycle.txt is refused by name. Paths: at most 63 characters, letters, digits and _ - . + ( ) ! ' &amp; , space; no part that is . or .., ends in a dot or space, or is a Windows device name (CON, NUL, COM1 ...); no two that differ only in upper and lower case. That is narrower than DeltaPatcher's own rules (manifest.py, check_path), which hold as well. The site should check the same when a mod is submitted, so that nobody waits for nothing.
+Folders inside these folders are free: the kind of a file decides, not the folder it is in. Previews are PNG, from the site at most 400 x 400, by hand at most 1024 x 1024. maps\\mapcycle.txt is refused by name. Paths: at most 63 characters, letters, digits and _ - . + ( ) ! ' &amp; , space; no part that is . or .., ends in a dot or space, or is a Windows device name (CON, NUL, COM1 ...); no two that differ only in upper and lower case. That is narrower than DeltaPatcher's own rules (manifest.py, check_path), which hold as well. The site should check the same when a mod is submitted, so that nobody waits for nothing.
 
 Updates: each mod is set to "ask" (from the start) or "by itself" by the player, under Installed. By itself: when the menu opens and a newer release is there, it is fetched quietly and counts from the next start of the game. After going back a mod is on "ask", so that it is not carried forward again. Without a linked account nothing is updated; what is installed goes on working.
 

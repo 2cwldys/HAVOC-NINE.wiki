@@ -112,7 +112,14 @@ Good to know:
 - To do it by hand: on GitHub, in the archive, Actions, Goldmine, Run workflow. Do that too after "hide" or "none" of section 2 has been pushed for a model that is still new.
 - The Action takes the tools and the list of known models from the main branch of HAVOC NINE. Its file is .github\\workflows\\goldmine.yml in the archive; the master copy is tools\\goldmine\\archive-workflow.yml here.
 - On the server the new models are in &lt;dataDir&gt;\\modules\\mods\\goldmine-new\\. "goldmineNew": false in moduleSettings.mods stops the looking.
-- A model that is taken out of the archive stays on the page until the pictures are made again (section 6). Hide it with section 1.
+- The Action starts at every push to the archive's main branch that adds, changes or deletes something in models\\player\\, a merged pull request too. A pull request that is still open does not start it, and a fork runs only its own copy. Starting it by hand needs write access to the archive.
+- What is merged into the archive can be installed by players about half an hour later. So look at a model before you merge it, and take models only from people you trust.
+
+A MODEL IS DELETED FROM THE ARCHIVE
+
+- One that was still new goes from the page and the Models tab by itself.
+- One of the gallery's own list stays on the page, and can still be installed, until the pictures are made again (section 6). Hide it with section 1. Its link to GitHub leads nowhere then.
+- The file itself stays on the branch goldmine-store, so that the picks of players who have it go on working. To take it off GitHub as well, delete it from that branch, and hide the model first: whoever picked it cannot download it any more.
 
 ## 5. THE MODELS TAB IN THE GAME
 

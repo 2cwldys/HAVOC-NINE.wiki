@@ -2,7 +2,7 @@
 
 For whoever builds the mods pages of havoc9.org (docs\\MODS_SITE.txt) and for whoever builds the game's side. Version 1 of the bridge. Built so far: see the last part.
 
-The files travel with DeltaPatcher, https://github.com/2cwldys/deltapatcher, at commit 3d9e825 (v0.3.0 and its download fix), and with its own code on both ends: authors publish with it, and H9XASH-Updater, which the game starts hidden, downloads, resumes, checks and installs with it (client.update). What is HAVOC 9's own sits round it: whose mod it is (4., 5.), which files a mod may hold, the folders (7.) and what is taken away (6.). No second reader of the format, and nothing in DeltaPatcher has to change for this.
+The files travel with DeltaPatcher, https://github.com/2cwldys/deltapatcher, at commit 7c92b2b (0.3.1 and its file check), and with its own code on both ends: authors publish with it, and H9XASH-Updater, which the game starts hidden, downloads, resumes, checks and installs with it (client.update). What is HAVOC 9's own sits round it: whose mod it is (4., 5.), which files a mod may hold, the folders (7.) and what is taken away (6.). No second reader of the format, and nothing in DeltaPatcher has to change for this.
 
 ## 1. The rule
 
@@ -108,7 +108,7 @@ Before it asks the player, the game checks, in this order:
 4. that its "published" is not older than that of the newest release this game has accepted for the mod, unless the player goes back himself (the question says OLDER);
 5. that every path and file type in it is allowed (7.).
 
-Its question shows the mod's name and version text, the size and the host the files come from, and says that this host sees the player's internet address, that HAVOC 9 does not host the files, and that the player downloads at his own risk. All of it from the signed texts. Then DeltaPatcher's client.update brings the folder of the new version up to that manifest. It gets that very manifest from us (a Source of our own) and only the files from the author's host: &lt;store&gt;/blobs/&lt;sha256&gt;, https only, public addresses only, no BitTorrent, no parts indexes. It resumes a cut download, takes at most the length the manifest says, checks each file by its SHA-256 and puts none in place before all are right. An update starts from a copy of the installed version, so only what changed is fetched.
+Its question shows the mod's name and version text, the size and the host the files come from, and says that this host sees the player's internet address, that HAVOC 9 does not host the files, and that the player downloads at his own risk. All of it from the signed texts. Then DeltaPatcher's client.update brings the folder of the new version up to that manifest. It gets that very manifest from us (a Source of our own) and only the files from the author's host: &lt;store&gt;/blobs/&lt;sha256&gt;, https only, public addresses only, no BitTorrent, no parts indexes. It resumes a cut download, takes at most the length the manifest says, checks each file by its SHA-256 and puts none in place before all are right. An update starts from a copy of the installed version, so only what changed is fetched. Before a file is put in place DeltaPatcher's file check looks into it (its SECURITY.md): a program under another name, a .mdl, .bsp or .wad with a number that leads out of the file. ClamAV looks too where the player's PC has it, the system's own or the one DeltaPatcher installed; the game does not bring or fetch it. One bad file refuses the release, and the version before it stays.
 
 ## 5. Signed texts
 

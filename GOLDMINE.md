@@ -1,0 +1,142 @@
+# THE MODEL GOLDMINE -- the gallery at havoc9.org/goldmine/, how to mark a model
+
+as NSFW, and the Models tab that installs models in the game
+
+The gallery shows the player models of The Specialists Archive's collection, https://github.com/The-Specialists-Archive/ts-model-goldmine. The downloads page links to it. Each model has a small picture that turns all the way round. The models themselves are not on our site: "Download model" goes to the archive on GitHub, at the commit the pictures were made from.
+
+CONTENTS
+
+```text
+    1. Hide a model on the live site
+    2. Mark a model for good, in the repository
+    3. The files
+    4. New models
+    5. The Models tab in the game
+    6. Make all pictures again
+```
+
+## 1. HIDE A MODEL ON THE LIVE SITE
+
+On the server, no deploy needed. Windows: on the desktop, right-click Hide-Goldmine-Model, Run as administrator. Linux:
+
+```text
+   sudo node /opt/h9web/bin/goldmine.js
+```
+
+Type the name that stands under the model's picture and press Enter; part of the name is enough. Then choose:
+
+```text
+   1    hide it from the page (Enter alone takes this)
+   2    grey, "NSFW", with no picture
+   3    grey, "NSFW", until the visitor presses "Show it"
+   4    show it again
+```
+
+"new" lists new models nobody has checked (section 4), "list" shows what this server has marked. Enter on an empty line ends. The page has the change the next time somebody loads it.
+
+Good to know:
+
+- The marks are in goldmine\\goldmine-marks.json in the server's site folder (Windows: C:\\havoc9\\site). Updates and deploys leave that file alone. The daily backup does not hold it.
+- It also hides the model in the game's Models tab: nobody can install it from there any more. Those who have it keep it until they next add or remove one.
+- This hides a model on the page. Its small picture stays on the server, and somebody who has the picture's own address can still open it. Section 2 with "none" or "hide" deletes the picture too.
+- Models the repository leaves out ("hide" in section 2) are not known here.
+
+## 2. MARK A MODEL FOR GOOD, IN THE REPOSITORY
+
+In the repository's folder, with the name that stands under the picture:
+
+```text
+   node tools/goldmine/cover.mjs Maya cover
+```
+
+The last word says what happens to it:
+
+```text
+   cover    grey, "NSFW", until the visitor presses "Show it"
+   none     grey, "NSFW", and there is no picture to show
+   hide     not on the page at all
+   show     no cover: takes a mark off again
+```
+
+```text
+ Several models at once:         node tools/goldmine/cover.mjs Maya Motoko cover
+ A name with a space in it:      node tools/goldmine/cover.mjs "css urban" cover
+ What is marked now:             node tools/goldmine/cover.mjs
+```
+
+Then commit what changed and deploy the pages ([docs\\WEBSITE.txt](WEBSITE), section 6).
+
+Good to know:
+
+- "none" and "hide" delete the model's pictures. To show it again after that, make the pictures again (section 6).
+- Some models are in the archive twice under different names. They share one picture and are marked together.
+- The marks are kept in tools\\goldmine\\covered.json. Use the command and do not edit that file alone: the page reads its own list, models.json, and the command changes both.
+
+## 3. THE FILES
+
+```text
+   havoc9.org\goldmine\index.html       the page, with goldmine.css and
+                                        goldmine.js
+   havoc9.org\goldmine\models.json      its list of models
+   havoc9.org\goldmine\pics\ID.webp     a model from the front, 2 to 3 KB;
+                                        loaded when it is scrolled to
+   havoc9.org\goldmine\pics\ID_s.webp   from 16 sides, about 28 KB; loaded when
+                                        somebody turns it
+   havoc9.org\goldmine\lineup.webp      the group picture, also on the
+                                        downloads page
+   tools\goldmine\                      covered.json (the marks), cover.mjs,
+                                        render.mjs, encode.py, catalog.py,
+                                        common.py; for new models update.py and
+                                        archive-workflow.yml
+   havoc9.org\mods\models\             the Models tab (section 5)
+   h9web\modules\mods\goldmine.js      its server part, with goldmine.json, the
+                                        models that can be installed, and
+                                        goldminenew.js, the new ones
+   h9web\bin\goldmine.js               the server's script of section 1
+```
+
+## 4. NEW MODELS
+
+Push a model to the archive (models\\player\\NAME\\NAME.mdl on its main branch) and it appears by itself, without a deploy:
+
+1. The archive's GitHub Action "Goldmine" draws the new models and lists them on the archive's branch goldmine-store. A few minutes.
+2. h9web looks at that branch every half hour and keeps the list and the pictures.
+3. The models stand first on the page and in the game's Models tab, and can be installed. The page's ZIP, "Download all", is GitHub's own and always has them.
+
+Nobody has looked at such a model yet. So it is grey, "New, Not checked yet", until the visitor presses "Show it". To check them, run the script of section 1: it names those that wait. Type a name, then 4 to show it or 1 to hide it.
+
+A model whose file changes is new again. One that is a copy of a model marked "none" or "hide" in section 2 is treated like that one, whatever its name. A name the game cannot take (signs other than letters, digits, spaces and _ - . + ( ) ! ' &amp; , or a path of more than 63 letters) is shown and cannot be installed.
+
+Good to know:
+
+- To do it by hand: on GitHub, in the archive, Actions, Goldmine, Run workflow. Do that too after "hide" or "none" of section 2 has been pushed for a model that is still new.
+- The Action takes the tools and the list of known models from the main branch of HAVOC NINE. Its file is .github\\workflows\\goldmine.yml in the archive; the master copy is tools\\goldmine\\archive-workflow.yml here.
+- On the server the new models are in &lt;dataDir&gt;\\modules\\mods\\goldmine-new\\. "goldmineNew": false in moduleSettings.mods stops the looking.
+- A model that is taken out of the archive stays on the page until the pictures are made again (section 6). Hide it with section 1.
+
+## 5. THE MODELS TAB IN THE GAME
+
+Main menu, Browse Content, Models: the same gallery, at havoc9.org/mods/models/. In a normal browser it only shows the models. In the game the player can install one, several at once or all of them (2.2 GB), and remove them the same way. [docs\\MODS_INSTALLING.txt](MODS_INSTALLING) tells players how.
+
+How it works:
+
+- The game holds 256 mods at most. So all picked models are one mod to it, "Model goldmine (12 models)", with the number 2000000000. Under Installed it is one line, to switch off or uninstall as a whole.
+- Each time models are added or removed, h9web makes a new release of that mod for this account and signs it. The game asks the player and downloads only the files it does not have. Removing downloads nothing.
+- The files come from the branch goldmine-store of the archive on GitHub. It has the archive's own files under their SHA-256, so it takes no extra space there; the Action of section 4 makes it. Without it nothing can be installed. Do not move the archive to Git LFS: the game could not download from it.
+- 49 models have the name of a model that HAVOC 9 comes with. They are shown as "Comes with the game" and are never installed, so none of the game's own models is replaced.
+- It follows the rest of the mods pages: a linked account, the terms, and the site part "mods". While that is closed, only admins can install.
+- An account's picks are in h9web's database (the table mods_goldmine); the key that signs is goldmine-key.pem in &lt;dataDir&gt;\\modules\\mods\\. If the key is lost, a new one is made at the next start and nothing else has to be done.
+- Cloudflare's human check stands before /goldmine/ and not before /mods/ and /api/ ([docs\\DEPLOY_CLOUDFLARE.txt](DEPLOY_CLOUDFLARE), section 9): the game's window cannot pass it. So the tab gets the gallery's lists from h9web, /api/mods/goldmine/.
+
+## 6. MAKE ALL PICTURES AGAIN
+
+Not needed for new models. It takes them over into this repository, where the marks of section 2 work for them, and it brings back pictures that were deleted. It needs the archive (about 2.5 GB), the SMAK submodule, Node.js, and Python with Pillow. ARCHIVE and WORK are two folders of your own, outside the repository.
+
+```text
+   git clone --depth 1 https://github.com/The-Specialists-Archive/ts-model-goldmine ARCHIVE
+   node tools/goldmine/render.mjs --repo ARCHIVE --work WORK
+   python tools/goldmine/encode.py --work WORK --repo ARCHIVE
+   python tools/goldmine/catalog.py --repo ARCHIVE
+```
+
+render.mjs draws every model from 16 sides on four processor cores, and keeps the pictures that WORK already has. encode.py makes the site's small files and its list from them, and follows the marks of section 2. catalog.py lists what the game can install. Commit, deploy the pages and h9web ([docs\\WEBSITE.txt](WEBSITE), section 6), and run the Action once by hand when it is on main.
